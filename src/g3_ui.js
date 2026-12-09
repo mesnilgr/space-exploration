@@ -1,0 +1,319 @@
+/* ================= SONS, VOIX, INTERFACE, ÉPREUVES ================= */
+let AC=null,master=null,eng=null,humN=null;
+function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);Music.start()}catch(e){}}
+function tone(f,d=.12,type='sine',v=.25,slide=0,delay=0){if(!AC)return;const t=AC.currentTime+delay;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
+function noise(d=.2,v=.2,f=1200,delay=0){if(!AC)return;const t=AC.currentTime+delay;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate);const a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource();s.buffer=b;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;const g=AC.createGain();g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(master);s.start(t)}
+function sweep(type,fs,ts,v,fb){if(!AC)return;const t=AC.currentTime,d=ts[ts.length-1];const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type=type;f.type='bandpass';f.Q.value=3;
+ o.frequency.setValueAtTime(fs[0],t);f.frequency.setValueAtTime(fb[0],t);ts.forEach((x,i)=>{o.frequency.exponentialRampToValueAtTime(fs[i+1],t+x);f.frequency.exponentialRampToValueAtTime(fb[i+1],t+x)});
+ g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.1,d*.3));g.gain.exponentialRampToValueAtTime(.001,t+d+.03);o.connect(f);f.connect(g);g.connect(master);o.start(t);o.stop(t+d+.06)}
+const SFX={
+ swing:(p=1)=>{sweep('sawtooth',[140*p,340*p,105*p],[.12,.34],.2,[500,1900,420]);noise(.3,.06,1700)},
+ spin:()=>{sweep('sawtooth',[120,300,150,320,110],[.12,.26,.4,.58],.2,[450,1700,600,1800,400]);noise(.55,.07,1500)},
+ dive:()=>sweep('sawtooth',[90,420],[.35],.16,[300,2200]),
+ whir:()=>{sweep('sawtooth',[180,260],[.1],.06,[700,1400])},
+ slam:()=>{tone(70,.55,'sine',.5,.4);noise(.45,.35,280);noise(.25,.22,2600,.02);tone(140,.3,'square',.08,.5)},
+ ignite:(v=1)=>{sweep('sawtooth',[45,190,120],[.25,.45],.16*v,[200,1400,500]);noise(.35,.08*v,2000)},
+ hit:()=>{noise(.2,.32,3600);noise(.12,.18,900);tone(118,.16,'square',.08,.6);tone(2600,.07,'sawtooth',.04,.5)},
+ power:()=>{[784,988,1175,1568,1976,2349].forEach((f,i)=>tone(f,.22,'triangle',.13,1,i*.06));noise(.5,.05,6000)},
+ unlock:()=>{[523,784,659,1047,1319].forEach((f,i)=>tone(f,.3,'triangle',.17,1,i*.11));tone(262,.8,'sine',.15,1,.1)},
+ hum:(on,int)=>{if(!AC)return;if(!humN){const o1=AC.createOscillator(),o2=AC.createOscillator(),lfo=AC.createOscillator(),lg=AC.createGain(),f=AC.createBiquadFilter(),g=AC.createGain();
+   o1.type=o2.type='sawtooth';o1.frequency.value=86;o2.frequency.value=89.5;lfo.frequency.value=5.5;lg.gain.value=1.6;lfo.connect(lg);lg.connect(o1.frequency);
+   f.type='lowpass';f.frequency.value=380;f.Q.value=2;o1.connect(f);o2.connect(f);f.connect(g);g.connect(master);g.gain.value=0;o1.start();o2.start();lfo.start();humN={o1,o2,f,g}}
+  const t=AC.currentTime;humN.g.gain.setTargetAtTime(on?.028+int*.08:0,t,.06);humN.o1.frequency.setTargetAtTime(86+int*60,t,.04);humN.o2.frequency.setTargetAtTime(89.5+int*63,t,.04);humN.f.frequency.setTargetAtTime(380+int*1100,t,.04)},
+ poof:()=>{[880,1175,1568,2093].forEach((f,i)=>tone(f,.12,'triangle',.12,1,i*.05))},spot:()=>tone(660,.12,'square',.08,1.4),
+ boing:()=>tone(300,.3,'sine',.25,.4),jump:()=>tone(330,.2,'sine',.15,2),land:()=>noise(.12,.15,400),
+ force:()=>{tone(140,.5,'sine',.3,3);noise(.4,.15,800)},star:()=>{tone(1320,.08,'triangle',.12);tone(1760,.12,'triangle',.12,1,.06)},
+ ring:()=>{tone(988,.1,'triangle',.15);tone(1319,.16,'triangle',.15,1,.08)},turbo:()=>{tone(200,.5,'sawtooth',.12,4);noise(.4,.12,1500)},
+ ok:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.16,'triangle',.18,1,i*.08))},no:()=>tone(240,.22,'sine',.15,.8),
+ tap:()=>tone(700,.05,'sine',.1),crystal:()=>{[784,988,1175,1568,1976].forEach((f,i)=>tone(f,.25,'sine',.15,1,i*.09))},
+ open:()=>{tone(180,.6,'sawtooth',.08,1.8);noise(.5,.1,600)},win:()=>{[523,659,784,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.18,1,i*.12))},
+ mount:()=>tone(400,.15,'sine',.12,1.5),go:()=>{tone(440,.15,'square',.1);tone(440,.15,'square',.1,1,.3);tone(880,.3,'square',.12,1,.6)},
+ boss:()=>{[196,185,175,165].forEach((f,i)=>tone(f,.3,'sawtooth',.1,1,i*.25))},shield:()=>tone(520,.25,'sine',.15,1.6),crack:()=>{noise(.35,.3,3000);tone(1200,.3,'triangle',.12,.5)},
+ step:()=>{},
+ engine:v=>{if(!AC)return;if(!eng){const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.value=60;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=500;o.connect(f);f.connect(g);g.connect(master);g.gain.value=0;o.start();eng={o,g}}
+  eng.o.frequency.setTargetAtTime(55+v*120,AC.currentTime,.1);eng.g.gain.setTargetAtTime(me.car?.05+v*.05:0,AC.currentTime,.1)}
+};
+// Musique d'aventure originale (petit séquenceur)
+const Music=(()=>{let timer=null,step=0,bossMode=false,g=null;
+ const mel=[0,4,7,9,7,4,2,4, 0,4,7,12,9,7,4,7, 5,9,12,9,7,4,2,0, 2,4,7,4,2,-1,0,null];
+ const bassA=[-12,-12,-5,-5,-7,-7,-5,-5],bassB=[-12,-12,-15,-15,-17,-17,-10,-10];
+ function n2f(n){return 392*Math.pow(2,n/12)}
+ function tick(){if(!AC||!SAVE.music||state==='menu')return;const t=AC.currentTime;const i=step%32;const n=mel[i];
+  if(n!==null&&step%2===0||bossMode&&n!==null)note(n2f(bossMode?n-5:n),.22,'triangle',.05);
+  if(step%4===0){const b=(bossMode?bassB:bassA)[(step/4)%8];note(n2f(b-12),.4,'sine',.09)}
+  if(bossMode&&step%2===1)noise(.05,.05,5000);
+  step++}
+ function note(f,d,type,v){const t=AC.currentTime;const o=AC.createOscillator(),gg=AC.createGain();o.type=type;o.frequency.value=f;gg.gain.setValueAtTime(v,t);gg.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gg);gg.connect(master);o.start(t);o.stop(t+d+.02)}
+ return{start(){if(!timer)timer=setInterval(tick,170)},boss(b){bossMode=b}}})();
+
+// Voix
+let frVoice=null;
+function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices();frVoice=vs.find(v=>/fr[-_]FR/i.test(v.lang)&&/Amélie|Audrey|Thomas|Marie|Google/i.test(v.name))||vs.find(v=>/fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}
+if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(t){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,''));u.lang='fr-FR';if(frVoice)u.voice=frVoice;u.rate=AGE()<=6?.88:.95;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
+
+/* ---------- Bulle, toast, gros texte ---------- */
+let bubT=null;
+function say(t,boss){const b=$('bubble');$('bubT').textContent=t;b.classList.remove('hide');b.querySelector('.bip').style.borderColor=boss?'#7b4bb3':'#38d9f5';b.style.animation='none';b.offsetWidth;b.style.animation='';speak(t);clearTimeout(bubT);bubT=setTimeout(()=>b.classList.add('hide'),Math.max(3800,t.length*75))}
+$('bubble').addEventListener('click',()=>$('bubble').classList.add('hide'));
+let toastT=null;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
+function bigText(t){const e=$('big');e.textContent=t;e.classList.remove('go');e.offsetWidth;e.classList.add('go')}
+function fadeTo(mid,after){const f=$('fade');f.classList.add('on');setTimeout(()=>{mid&&mid();setTimeout(()=>{f.classList.remove('on');after&&after()},150)},480)}
+function updHUD(){$('starsN').textContent=SAVE.stars;if(SAVE.stars>=150&&!hasMove('twin'))unlockMove('twin');$('hearts').textContent=hurtOn()?'❤️'.repeat(Math.max(0,me.hearts))+'🤍'.repeat(Math.max(0,maxHearts()-me.hearts)):'🛡️';
+ [...$('crys').children].forEach((e,i)=>{e.classList.toggle('on',SAVE.crys[i]);e.textContent=['💎','💗','💛'][i]})}
+$('objSay').addEventListener('click',()=>speak($('objT').textContent));
+
+/* ---------- Modale générique ---------- */
+let state='menu',cut=false,onModalClose=null;
+function openModal(html,k){const m=$('modal');m.innerHTML=html;m.dataset.k=k||'';m.classList.remove('hide');if(state==='play')state='modal';return m}
+function closeModal(){$('modal').classList.add('hide');$('modal').innerHTML='';$('modal').dataset.k='';if(state==='modal')state='play';if(window.speechSynthesis)speechSynthesis.cancel()}
+
+/* ---------- Progression : orthographe ---------- */
+function spLv(){if(SAVE.sp.lv<0)SAVE.sp.lv=SPELL_START[AGE()]??1;return SAVE.sp.lv}
+const spRecent=[];
+function spNext(){
+ const L=SPELL_LV[spLv()];const ws=L.words;
+ const cand=ws.filter(w=>!spRecent.includes(w[0]));
+ const weak=cand.filter(w=>(SAVE.sp.err[w[0]]||0)>(SAVE.sp.ok[w[0]]||0));
+ const fresh=cand.filter(w=>!SAVE.sp.ok[w[0]]);
+ const w=(weak.length&&Math.random()<.4)?pick(weak):fresh.length?pick(fresh):pick(cand.length?cand:ws);
+ spRecent.push(w[0]);if(spRecent.length>5)spRecent.shift();return w;
+}
+function spResult(w,first){
+ const k=w[0];if(first)SAVE.sp.ok[k]=(SAVE.sp.ok[k]||0)+1;else SAVE.sp.err[k]=(SAVE.sp.err[k]||0)+1;
+ const L=SPELL_LV[spLv()];const got=L.words.filter(x=>SAVE.sp.ok[x[0]]).length;
+ if(got>=Math.ceil(L.words.length*.8)&&SAVE.sp.lv<SPELL_LV.length-1){SAVE.sp.lv++;setTimeout(()=>toast('🎉 Nouveau niveau de mots : '+SPELL_LV[SAVE.sp.lv].name),900)}
+ save();
+}
+const spellCount=()=>AGE()<=5?3:AGE()<=7?2:2;
+function openSpell(count,title,instr,done){
+ let n=0,perfect=true;
+ const one=()=>{
+  const lv=spLv(),L=SPELL_LV[lv],w=spNext(),units=spellUnits(L,w);let tiles=spellTiles(lv,L,w);let pos=0,errs=0,slotErr=0;
+  const first=L.mode==='first';
+  const sayW=()=>speak(first?`Par quelle lettre commence le mot : ${w[0]} ?`:L.mode==='syl'?`Construis le mot : ${w[0]}`:`Écris le mot : ${w[0]}`);
+  const m=openModal(`<div class="card"><div class="ctop"><span class="tag">${title} · ${L.name}</span><button class="say" id="sSay" aria-label="Écouter">🔊</button></div>
+   <p class="instr">${instr}</p><div class="emo">${w[1]}</div>${w[2]&&L.mode!=='syl'?`<p class="clue">${w[2]}</p>`:''}
+   <div class="slots" id="slots">${first?`<div class="slot next" style="min-width:90px">?</div><div style="font:700 44px/68px Andika,sans-serif;color:#9a8fbf">${w[0].slice(1)}</div>`:units.map((u,i)=>`<div class="slot${i===0?' next':''}" style="min-width:${u.length>1?90:54}px"></div>`).join('')}</div>
+   <div class="tiles" id="tiles">${tiles.map((t,i)=>`<button class="tile${first?' big':''}" data-i="${i}" style="animation-delay:${i*.04}s">${first?`${t.toUpperCase()}<small>${t}</small>`:t}</button>`).join('')}</div>
+   <div class="prog">${Array.from({length:count},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div></div>`,'spell');
+  sayW();m.querySelector('#sSay').onclick=()=>{SFX.tap();sayW()};
+  const slots=[...m.querySelectorAll('.slot')];
+  const tryU=(u,btn)=>{
+   const need=first?w[0][0]:units[pos];
+   if(u===need){SFX.tap();if(btn)btn.classList.add('used');
+    if(first){slots[0].textContent=need;slots[0].classList.add('on');finish();return}
+    slots[pos].textContent=u;slots[pos].classList.add('on');slots[pos].classList.remove('next');pos++;slotErr=0;
+    m.querySelectorAll('.tile.glow').forEach(t=>t.classList.remove('glow'));
+    if(pos>=units.length)finish();else slots[pos].classList.add('next');
+   }else{SFX.no();errs++;slotErr++;if(btn){btn.classList.remove('no');btn.offsetWidth;btn.classList.add('no')}
+    if(slotErr>=2){const g=[...m.querySelectorAll('.tile:not(.used)')].find(t=>tiles[+t.dataset.i]===need);g&&g.classList.add('glow');if(slotErr===2)speak(first?`${w[0]}… ${need}`:L.mode==='syl'?need:`La lettre ${need}`)}}
+  };
+  m.querySelector('#tiles').onclick=e=>{const b=e.target.closest('.tile');if(!b||b.classList.contains('used'))return;tryU(tiles[+b.dataset.i],b)};
+  const kh=e=>{if(e.key.length!==1)return;const k=e.key.toLowerCase();const b=[...m.querySelectorAll('.tile:not(.used)')].find(t=>tiles[+t.dataset.i]===k);if(b)tryU(k,b);else if(!first&&L.mode!=='syl'){tryU(k,null)}};
+  addEventListener('keydown',kh);
+  function finish(){removeEventListener('keydown',kh);spResult(w,errs===0);if(errs)perfect=false;SFX.ok();burstDom();n++;
+   setTimeout(()=>speak(errs===0?`Bravo ! ${w[0]}`:`Bien joué ! ${w[0]}`),150);
+   setTimeout(()=>{if(n<count)one();else{closeModal();done&&done();setTimeout(()=>grantPower(perfect?40:20),600)}},1500)}
+ };
+ one();
+}
+function burstDom(){const c=$('modal').querySelector('.card');if(!c)return;c.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:350})}
+
+/* ---------- Progression : calcul ---------- */
+function mIdx(){
+ if(SAVE.m.idx<0){const ceil=M_CEIL[AGE()];const lv=Math.max(0,ceil-1);SAVE.m.idx=M_CONCEPTS.findIndex(c=>c.lv>=lv)}
+ return SAVE.m.idx;
+}
+const mRecent=[];let mRelearn=[];
+function mNext(){
+ const idx=mIdx();let c;
+ if(mRelearn.length&&Math.random()<.5)c=M_CONCEPTS.find(x=>x.id===mRelearn.shift());
+ else if(idx>0&&Math.random()<.3)c=M_CONCEPTS[Math.floor(Math.random()*idx)];
+ else c=M_CONCEPTS[idx];
+ let Q;for(let k=0;k<8;k++){Q=c.gen();if(!mRecent.includes(Q.txt))break}
+ mRecent.push(Q.txt);if(mRecent.length>6)mRecent.shift();Q.cid=c.id;Q.opts=mOptions(Q);return Q;
+}
+function mResult(Q,first){
+ const key=Q.txt;if(first)SAVE.m.ok[key]=(SAVE.m.ok[key]||0)+1;else{SAVE.m.err[key]=(SAVE.m.err[key]||0)+1;mRelearn.push(Q.cid)}
+ const idx=mIdx(),c=M_CONCEPTS[idx];
+ if(Q.cid===c.id){SAVE.m.streak[c.id]=first?(SAVE.m.streak[c.id]||0)+1:0;
+  const ceil=M_CEIL[AGE()];const need=c.lv<ceil?3:5;const top=M_CONCEPTS.findLastIndex(x=>x.lv<=Math.min(5,ceil+1));
+  if(SAVE.m.streak[c.id]>=need&&idx<top){SAVE.m.idx++;setTimeout(()=>toast('🎉 Nouveau défi de calcul : '+M_CONCEPTS[SAVE.m.idx].name),900)}}
+ save();
+}
+function openQuiz(title,done,inRace){
+ const Q=mNext();let first=true;
+ const qz=$('quiz');qz.classList.remove('hide','out');
+ const dots=Q.dots?`<div class="dots">${Q.dots.map(n=>`<span>${'<i></i>'.repeat(n)}</span>`).join('<b>+</b>')}</div>`:'';
+ qz.innerHTML=`<div class="card"><div class="ctop"><span class="tag">${title} · ${M_CONCEPTS.find(c=>c.id===Q.cid).name}</span><button class="say" id="qSay" aria-label="Écouter">🔊</button></div>
+  <div class="qq">${Q.dots&&Q.txt==='Combien ?'?'':Q.txt.replace('?','<span style="color:var(--pink)">?</span>')+(Q.txt.includes('?')?'':' = <span style="color:var(--pink)">?</span>')}</div>${dots}
+  <div class="opts">${Q.opts.map(o=>`<button class="opt" data-v="${o}">${fr(o)}</button>`).join('')}</div></div>`;
+ if(!inRace&&state==='play')state='modal';
+ speak(Q.say);qz.querySelector('#qSay').onclick=()=>{SFX.tap();speak(Q.say)};
+ const kh=e=>{const n=parseInt(e.key);if(n>=1&&n<=4){const b=qz.querySelectorAll('.opt')[n-1];b&&b.click()}};addEventListener('keydown',kh);
+ qz.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const v=parseFloat(b.dataset.v);
+  if(Math.abs(v-Q.ans)<1e-6){b.classList.add('yes');SFX.ok();mResult(Q,first);removeEventListener('keydown',kh);
+   speak(first?['Bravo !','Super !','Génial !','Exact !'][Math.floor(Math.random()*4)]:'Oui, c’est ça !');
+   qz.querySelectorAll('.opt').forEach(o=>o.disabled=true);
+   setTimeout(()=>{qz.classList.add('out');setTimeout(()=>{qz.classList.add('hide');qz.innerHTML='';if(state==='modal'&&$('modal').classList.contains('hide'))state='play';done&&done();if(!inRace)setTimeout(()=>grantPower(first?35:20),500)},350)},700)}
+  else{b.classList.add('no');SFX.no();if(first){first=false;speak('Essaie encore !')}
+   if(qz.querySelectorAll('.opt.no').length>=2)qz.querySelectorAll('.opt').forEach(o=>{if(Math.abs(parseFloat(o.dataset.v)-Q.ans)<1e-6)o.classList.add('glow')})}};
+}
+
+/* ---------- Programmer le droïde ---------- */
+function pLv(){if(SAVE.p.lv<0)SAVE.p.lv=P_START[AGE()]??0;return SAVE.p.lv}
+function openDroid(done){
+ const lv=pLv();const PZ=genPuzzle(lv);const L=P_LV[lv];let prog=[],fails=0,running=false;
+ const cmds=PZ.rel?[['F','⬆','Avancer'],['L','↺','Gauche'],['R','↻','Droite']]:[['blank'],['up','⬆'],['blank'],['left','⬅'],['down','⬇'],['right','➡']];
+ const icon={F:'⬆',L:'↺',R:'↻',up:'⬆',down:'⬇',left:'⬅',right:'➡'};
+ const intro=PZ.rel?'Le droïde avance tout droit. Tourne-le à gauche ou à droite.':'Touche les flèches pour guider le droïde jusqu’à l’éclair.';
+ const m=openModal(`<div class="card dcard" style="width:min(880px,100%)"><div class="ctop"><span class="tag">Porte de la falaise · ${L.name}</span><div style="display:flex;gap:8px"><button class="say" id="dSay">🔊</button><button class="x" id="dX">✕</button></div></div>
+  <h2>Programme le droïde</h2><p class="instr">${intro}</p>
+  <div class="dwrap"><div class="grid" id="dg" style="grid-template-columns:repeat(${PZ.n},auto)"></div>
+  <div class="dside"><div class="strip" id="ds"></div>${PZ.loops?`<div class="lim" id="dlim"></div>`:''}
+   <div class="cmds">${cmds.map(c=>c[0]==='blank'?'<span class="cmd blank"></span>':`<button class="cmd${PZ.rel?' col':''}" data-c="${c[0]}">${c[1]}${c[2]?`<small>${c[2]}</small>`:''}</button>`).join('')}
+   ${PZ.loops?`<button class="cmd rep" data-r="2">×2</button><button class="cmd rep" data-r="3">×3</button><span class="cmd blank"></span>`:''}</div>
+   <div class="drow"><button class="clr" id="dc" aria-label="Effacer">🗑️</button><button class="go" id="dgo">▶ C'est parti !</button></div></div></div></div>`,'droid');
+ const speakI=()=>speak(intro+(PZ.loops?` Tu as droit à ${PZ.maxBlocks} blocs. Utilise fois 2 ou fois 3 pour répéter le dernier bloc.`:''));speakI();
+ m.querySelector('#dSay').onclick=speakI;m.querySelector('#dX').onclick=()=>{closeModal()};
+ const grid=m.querySelector('#dg');const rocks=new Set(PZ.rocks.map(r=>r[0]+','+r[1]));
+ function draw(st,hint){grid.innerHTML='';const path=new Set(PZ.path.map(p=>p[0]+','+p[1]));
+  for(let y=0;y<PZ.n;y++)for(let x=0;x<PZ.n;x++){const c=document.createElement('div');c.className='cell'+(hint&&path.has(x+','+y)?' hint':'');const k=x+','+y;
+   if(rocks.has(k))c.textContent='🪨';else if(x===PZ.end[0]&&y===PZ.end[1])c.textContent='⚡';
+   if(x===st.x&&y===st.y){c.textContent='';const d=document.createElement('div');d.className='droid'+(st.bump?' bump':'');d.style.transform=`rotate(${st.f*90}deg)`;c.appendChild(d)}
+   grid.appendChild(c)}}
+ const st0={x:PZ.start[0],y:PZ.start[1],f:0};draw(st0,false);
+ const strip=m.querySelector('#ds');
+ const count=()=>prog.length;
+ function drawStrip(active=-1){strip.innerHTML=prog.map((b,i)=>`<button class="blk${i===active?' run':''}" data-i="${i}">${icon[b.c]}${b.rep>1?`<b>×${b.rep}</b>`:''}</button>`).join('');
+  if(PZ.loops){m.querySelector('#dlim').textContent=`Blocs : ${count()} / ${PZ.maxBlocks}`}
+  m.querySelectorAll('.cmd[data-c]').forEach(b=>b.disabled=count()>=Math.min(PZ.maxBlocks,14))}
+ drawStrip();
+ strip.onclick=e=>{const b=e.target.closest('.blk');if(!b||running)return;SFX.tap();prog.splice(+b.dataset.i,1);drawStrip()};
+ m.querySelector('.cmds').onclick=e=>{const b=e.target.closest('.cmd');if(!b||running||b.disabled)return;SFX.tap();
+  if(b.dataset.r){if(prog.length){prog[prog.length-1].rep=+b.dataset.r;drawStrip()}return}
+  prog.push({c:b.dataset.c,rep:1});drawStrip();
+  if(!PZ.rel)speak({up:'haut',down:'bas',left:'gauche',right:'droite'}[b.dataset.c]);else speak({F:'avancer',L:'tourner à gauche',R:'tourner à droite'}[b.dataset.c])};
+ m.querySelector('#dc').onclick=()=>{if(running)return;prog=[];drawStrip();draw(st0,fails>=2)};
+ m.querySelector('#dgo').onclick=()=>{if(running||!prog.length)return;running=true;const res=runProgram(PZ,prog);let i=0;
+  // index du bloc actif pour chaque pas
+  const map=[];prog.forEach((b,bi)=>{for(let r=0;r<(b.rep||1);r++)map.push(bi)});
+  const tick=()=>{if(i>=res.steps.length){running=false;
+    if(res.win){SFX.ok();speak('Bravo ! Le droïde est arrivé !');SAVE.p.wins++;if(fails===0&&SAVE.p.wins>=2&&SAVE.p.lv<P_LV.length-1){SAVE.p.lv++;SAVE.p.wins=0;setTimeout(()=>toast('🎉 Nouveau niveau de programmation : '+P_LV[SAVE.p.lv].name),900)}save();SAVE.stars+=5;
+     setTimeout(()=>{closeModal();done&&done();setTimeout(()=>grantPower(fails===0?40:25),600)},1300)}
+    else{fails++;SFX.no();speak(res.bump?'Oups ! Le droïde s’est cogné. On réessaie !':'Presque ! Le droïde n’est pas sur l’éclair. Essaie encore !');
+     setTimeout(()=>{draw(st0,fails>=2);drawStrip();if(fails===2)speak('Regarde : le chemin brille pour t’aider !')},1100)}
+    return}
+   const s=res.steps[i];draw(s,fails>=2);drawStrip(map[i]);s.bump?SFX.boing():SFX.tap();i++;setTimeout(tick,AGE()<=6?560:430)};
+  tick()};
+}
+
+/* ---------- Faits ---------- */
+function openFact(i){
+ const F=FACTS[i];const isNew=!SAVE.facts.includes(i);if(isNew){SAVE.facts.push(i);SAVE.stars+=3;save();updHUD();SFX.crystal()}
+ const txt=F.s+(AGE()>=8?' '+F.m:'');
+ const m=openModal(`<div class="card fact"><div class="ctop"><span class="tag">Balise ${SAVE.facts.length} / ${FACTS.length}</span><button class="say" id="fSay">🔊</button></div>
+  <div class="emo">${F.e}</div><h2>${F.t}</h2><p>${F.s}</p>${AGE()>=8?`<p class="more">${F.m}</p>`:''}
+  <div class="btns"><button class="btn main" id="fOk">${isNew?'Super ! +3 ⭐':'OK'}</button></div></div>`,'fact');
+ speak(txt);m.querySelector('#fSay').onclick=()=>speak(txt);m.querySelector('#fOk').onclick=()=>{SFX.tap();closeModal();setObjective()};
+}
+function albumHTML(){return`<div class="album">${FACTS.map((F,i)=>SAVE.facts.includes(i)?`<div><em>${F.e}</em><b>${F.t}</b>${F.s}</div>`:`<div class="lock"><em>❔</em><b>Balise cachée</b>Trouve-la sur Mars !</div>`).join('')}</div>`}
+function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album de Mars · ${SAVE.facts.length}/${FACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
+
+/* ---------- Galaxie ---------- */
+function showGalaxy(fromShip){
+ const m=openModal(`<div class="card" style="width:min(980px,100%)"><div class="ctop"><span class="tag">Ma galaxie</span><button class="x" id="gX">✕</button></div>
+  <h2>Le système solaire</h2><p class="instr">${SAVE.boss?'Mars est libérée ! Les autres planètes arrivent bientôt.':'Libère Mars pour commencer ton voyage !'}</p>
+  <div class="gal">${PLANETS.map(p=>`<div class="pl${p.play?(SAVE.boss?' done':' play'):''}${p.ring?' ring':''}"><i style="width:${p.s*1.3}px;height:${p.s*1.3}px;background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${p.home?'Maison':p.play?(SAVE.boss?'Libérée ✓':'En cours'):'Bientôt'}</small></div>`).join('')}</div>
+  <div class="btns"><button class="btn main" id="gOk">${fromShip?'Rester sur Mars':'OK'}</button></div></div>`,'gal');
+ const c=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()};m.querySelector('#gX').onclick=c;m.querySelector('#gOk').onclick=c;
+}
+function showVictory(){
+ const m=openModal(`<div class="card" style="overflow:hidden"><div class="emo">🏆</div><h2>Mars est libérée !</h2>
+  <p class="instr">${SAVE.name?SAVE.name+', tu':'Tu'} as retrouvé les 3 cristaux et fait fuir le Capitaine Grisaille !</p>
+  <p class="instr">⭐ ${SAVE.stars} étoiles · 📖 ${SAVE.facts.length}/${FACTS.length} balises</p>
+  <div class="btns"><button class="btn" id="vG">🪐 Ma galaxie</button><button class="btn main" id="vOk">Explorer Mars</button></div></div>`,'vic');
+ speak('Mars est libérée ! Bravo, chevalier des étoiles !');
+ m.querySelector('#vOk').onclick=()=>{SFX.tap();closeModal();setObjective();checkUnlocks(false,true)};m.querySelector('#vG').onclick=()=>{SFX.tap();closeModal();checkUnlocks(false,true);showGalaxy(true)};
+}
+
+/* ---------- Pause ---------- */
+function pause(){if(state!=='play')return;const m=openModal(`<div class="card"><div class="emo">⏸</div><h2>Pause</h2>
+ <div class="btns"><button class="btn main" id="pR">Reprendre</button><button class="btn" id="pS">🚀 Retour au vaisseau</button></div>
+ <div class="btns"><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
+ m.querySelector('#pR').onclick=resume;m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};
+ m.querySelector('#pS').onclick=()=>{resume();if(!boss.on)rescue()};
+ m.querySelector('#pM').onclick=e=>{SAVE.music=!SAVE.music;save();e.target.textContent='🎵 Musique : '+(SAVE.music?'oui':'non')};
+ m.querySelector('#pQ').onclick=()=>{closeModal();showMenu()}}
+function resume(){SFX.tap();closeModal()}
+$('bMenu').addEventListener('click',()=>{audioInit();pause()});
+
+/* ---------- Menu et réglages ---------- */
+function showMenu(){
+ state='menu';$('menu').classList.remove('hide');$('bParents').classList.remove('hide');$('hud').classList.add('hide');$('acts').classList.add('hide');$('stickHint').classList.add('hide');$('bubble').classList.add('hide');$('quiz').classList.add('hide');
+ const w=$('who');if(SAVE.age){w.classList.remove('hide');w.textContent=`${SAVE.name||'Chevalier'} · ${SAVE.age} ans · ⭐ ${SAVE.stars}`}else w.classList.add('hide');
+ $('play').textContent=SAVE.intro?'Continuer':'C’est parti !';
+}
+$('play').addEventListener('click',()=>{audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()});
+$('mGal').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showGalaxy()});
+$('mAlb').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showAlbum()});
+$('mMov').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showMoves()});
+$('bMoves').addEventListener('click',()=>{audioInit();if(state==='play'){SFX.tap();showMoves()}});
+$('mSet').addEventListener('click',()=>{audioInit();SFX.tap();setup(false)});
+function setup(thenPlay){
+ $('menu').classList.add('hide');let age=SAVE.age||0,col=SAVE.color||0;
+ const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon chevalier</span><button class="x" id="sX">✕</button></div>
+  <h2>Quel âge as-tu ?</h2><div class="ages">${[5,6,7,8,9,10,11].map(a=>`<button class="seg${a===age?' sel':''}" data-a="${a}">${a}${a===11?'+':''}<small>ans</small></button>`).join('')}</div>
+  <h2 style="margin-top:12px">Comment tu t'appelles ?</h2><input id="nameIn" maxlength="14" placeholder="Ton prénom" value="${(SAVE.name||'').replace(/"/g,'')}">
+  <h2 style="margin-top:12px">Couleur de ton épée</h2><div class="sabers">${SABER_COLORS.map((s,i)=>`<button class="sab${i===col?' sel':''}" data-c="${i}" style="background:#${s.c.toString(16).padStart(6,'0')}" aria-label="${s.n}"></button>`).join('')}</div>
+  <div class="btns"><button class="btn main" id="sOk">C'est moi !</button></div></div>`,'setup');
+ speak('Quel âge as-tu ?');
+ m.querySelector('.ages').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SFX.tap();age=+b.dataset.a;m.querySelectorAll('.ages .seg').forEach(x=>x.classList.toggle('sel',x===b));speak(age+' ans')};
+ m.querySelector('.sabers').onclick=e=>{const b=e.target.closest('.sab');if(!b)return;SFX.tap();col=+b.dataset.c;m.querySelectorAll('.sab').forEach(x=>x.classList.toggle('sel',x===b));setSaberColor(col)};
+ m.querySelector('#sX').onclick=()=>{closeModal();showMenu()};
+ m.querySelector('#sOk').onclick=()=>{if(!age){m.querySelector('.ages').animate([{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'none'}],{duration:300});speak('Touche ton âge !');return}
+  SFX.ok();const changed=age!==SAVE.age;SAVE.age=age;if(changed){SAVE.sp.lv=-1;SAVE.m.idx=-1;SAVE.p.lv=-1}SAVE.name=m.querySelector('#nameIn').value.trim().slice(0,14);SAVE.color=col;setSaberColor(col);save();closeModal();
+  if(thenPlay)startGame();else showMenu()};
+}
+
+/* ---------- Espace parents ---------- */
+const GATES=[[274,'deux cent soixante-quatorze'],[358,'trois cent cinquante-huit'],[491,'quatre cent quatre-vingt-onze'],[637,'six cent trente-sept'],[815,'huit cent quinze']];
+$('bParents').addEventListener('click',()=>{audioInit();SFX.tap();openGate()});
+function openGate(){
+ const[n,w]=pick(GATES);const s=String(n);const opts=shuffle([n,+(s[0]+s[2]+s[1]),+(s[1]+s[0]+s[2]),n+100].filter((v,i,a)=>a.indexOf(v)===i));
+ $('menu').classList.add('hide');$('bParents').classList.add('hide');
+ const m=openModal(`<div class="pcard"><div class="gate"><h2>Espace parents</h2><p>Pour entrer, touchez ce nombre :</p><div class="w">${w}</div><div class="row">${opts.map(v=>`<button class="seg" data-g="${v}">${v}</button>`).join('')}</div><div class="btns"><button class="btn" id="gB">Retour</button></div></div></div>`,'gate');
+ m.querySelector('.row').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;if(+b.dataset.g===n)parents();else{closeModal();showMenu()}};
+ m.querySelector('#gB').onclick=()=>{closeModal();showMenu()};
+}
+function parents(){
+ const age=SAVE.age||6;const sl=spLv(),mi=mIdx(),pl=pLv();
+ const spWeak=Object.entries(SAVE.sp.err).filter(([k,v])=>v>(SAVE.sp.ok[k]||0)).map(([k])=>k).slice(0,12);
+ const mWeak=Object.entries(SAVE.m.err).sort((a,b)=>b[1]-a[1]).map(([k])=>k).slice(0,12);
+ const m=openModal(`<div class="pcard"><h2>Espace parents</h2>
+  <p>Le jeu ajuste tout seul la difficulté : l'âge fixe le point de départ, puis chaque matière monte d'un niveau quand l'étape en cours est maîtrisée. Les réponses ne sont jamais bloquantes : après deux erreurs, la bonne réponse brille.</p>
+  <h3>Âge</h3><div class="row" id="pAge">${[5,6,7,8,9,10,11].map(a=>`<button class="seg${a===age?' sel':''}" data-a="${a}">${a===11?'11 ans et +':a+' ans'}</button>`).join('')}</div>
+  <p style="font-size:14px;color:#7a6a9e">Changer l'âge remet le point de départ des trois matières au niveau correspondant (les mots et calculs réussis restent mémorisés).</p>
+  <h3>✏️ Orthographe : cadenas et boucliers</h3><div class="lvls" id="pSp">${SPELL_LV.map((L,i)=>{const got=L.words.filter(w=>SAVE.sp.ok[w[0]]).length;return`<button class="lvl${i===sl?' cur':''}${i<sl?' done':''}" data-l="${i}"><span><b>${L.name}</b> · ${L.lv}</span><em>${got}/${L.words.length} mots réussis</em></button>`}).join('')}</div>
+  <p style="font-size:14px;color:#7a6a9e">Touchez un niveau pour le choisir.</p>
+  ${spWeak.length?`<p>Mots à retravailler :</p><div class="chips">${spWeak.map(w=>`<b>${w}</b>`).join('')}</div>`:''}
+  <h3>🔢 Calcul : course du canyon et boss</h3><p>Étape en cours : <b>${M_CONCEPTS[mi].name}</b> (${M_LV[M_CONCEPTS[mi].lv]}). Plafond pour ${age} ans : ${M_LV[Math.min(5,M_CEIL[age]+1)]}.</p>
+  <div class="row" id="pM">${M_LV.map((l,i)=>`<button class="seg${M_CONCEPTS[mi].lv===i?' sel':''}" data-m="${i}">${l}</button>`).join('')}</div>
+  ${mWeak.length?`<p>Calculs ratés au premier essai :</p><div class="chips">${mWeak.map(w=>`<b>${w}</b>`).join('')}</div>`:''}
+  <h3>🤖 Programmation : porte du droïde</h3><div class="row" id="pP">${P_LV.map((L,i)=>`<button class="seg${i===pl?' sel':''}" data-p="${i}" title="${L.desc}">${L.name}</button>`).join('')}</div><p style="font-size:14px;color:#7a6a9e">${P_LV[pl].desc}.</p>
+  <h3>Réglages</h3>
+  <label class="tog"><input type="checkbox" id="pHurt" ${hurtOn()?'checked':''}> Les robots font perdre des cœurs (sinon ils ne font que repousser). Par défaut : à partir de 7 ans.</label>
+  <label class="tog"><input type="checkbox" id="pMus" ${SAVE.music?'checked':''}> Musique</label>
+  <h3>Progression</h3><p>⭐ ${SAVE.stars} étoiles · cristaux ${SAVE.crys.filter(Boolean).length}/3 · boss ${SAVE.boss?'vaincu':'pas encore'} · balises ${SAVE.facts.length}/${FACTS.length}</p>
+  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission</button><button class="btn" id="pRes">Tout effacer</button><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
+ m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.m.idx=-1;SAVE.p.lv=-1;save();parents()};
+ m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;SAVE.sp.lv=+b.dataset.l;save();parents()};
+ m.querySelector('#pM').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.m.idx=M_CONCEPTS.findIndex(c=>c.lv>=+b.dataset.m);save();parents()};
+ m.querySelector('#pP').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.p.lv=+b.dataset.p;SAVE.p.wins=0;save();parents()};
+ m.querySelector('#pHurt').onchange=e=>{SAVE.hurt=e.target.checked;save()};
+ m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
+ m.querySelector('#pMis').onclick=()=>{Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});save();location.reload()};
+ m.querySelector('#pRes').onclick=e=>{if(e.target.dataset.c){store.set('save',{});location.reload()}else{e.target.dataset.c=1;e.target.textContent='Touchez encore pour confirmer'}};
+ m.querySelector('#pB').onclick=()=>{closeModal();showMenu()};
+}
