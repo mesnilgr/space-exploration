@@ -1,0 +1,11 @@
+#!/bin/sh
+cd "$(dirname "$0")"
+mkdir -p dist
+{ cat src/head.html
+  echo "<script type=\"module\">"
+  echo "import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';"
+  echo "{"
+  cat src/edu.js src/g1_world.js src/g2_play.js src/g2b_moves.js src/g3_ui.js src/g4_loop.js
+  echo "}"
+  echo "</script></body></html>"
+} > dist/index.html
