@@ -10,11 +10,13 @@ Jeu d'aventure 3D pour enfants de 5 à 11 ans, qui tourne dans le navigateur (th
 
 ## Jouer
 
-Ouvrir `dist/index.html` dans un navigateur récent. Le fichier est autonome : three.js et les polices viennent d'un CDN.
+En ligne : https://mesnilgr.github.io/space-exploration/ (avec GitHub Pages activé sur la branche `main`, dossier racine).
+
+En local : ouvrir `index.html` dans un navigateur récent. Le fichier est autonome : three.js et les polices viennent d'un CDN.
 
 ## Construire
 
-Le jeu est écrit en plusieurs fichiers dans `src/`, assemblés en un seul `dist/index.html` :
+Le jeu est écrit en plusieurs fichiers dans `src/`, assemblés en un seul `index.html` à la racine (servi tel quel par GitHub Pages) :
 
 ```sh
 ./build.sh
