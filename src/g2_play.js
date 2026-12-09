@@ -2,7 +2,7 @@
 const SAVE_DEF={name:'',age:0,color:0,stars:0,crys:[false,false,false],camp:false,door:false,race:false,boss:false,facts:[],starsTaken:[],
  sp:{lv:-1,ok:{},err:{}},m:{idx:-1,streak:{},ok:{},err:{}},p:{lv:-1,wins:0},music:true,hurt:null,intro:false};
 let SAVE=Object.assign(JSON.parse(JSON.stringify(SAVE_DEF)),store.get('save',{}));
-function save(){store.set('save',SAVE)}
+function save(){store.set('save',SAVE);publishShared()}
 const AGE=()=>SAVE.age||6;
 const hurtOn=()=>SAVE.hurt==null?AGE()>=7:SAVE.hurt;
 
