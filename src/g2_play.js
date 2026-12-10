@@ -379,11 +379,26 @@ function getCrystal(i){
  if(SAVE.crys[i])return;SAVE.crys[i]=true;SAVE.stars+=10;save();crystals[i].g.visible=false;burst(crystals[i].g.position,CRYS_C[i],50,8);SFX.crystal();bigText('Cristal !');updHUD();
  const n=SAVE.crys.filter(Boolean).length;checkUnlocks();
  say(n<3?`Super ! Encore ${3-n} cristal${3-n>1?'x':''} à retrouver.`:'Les trois cristaux ! Retourne au vaisseau pour décoller !');setObjective();
+ if(n===3)setTimeout(shortcutHome,3500);
+}
+// Raccourci : avec les trois cristaux, loin du vaisseau, Bip ramène le héros (et le glisseur) au vaisseau
+function shortcutHome(tries=0){
+ if(SAVE.boss||boss.on)return;
+ const p=me.car?car.p:me.p;if(Math.hypot(p.x-P.ship[0],p.z-P.ship[1])<60)return;
+ if(state!=='play'||cut||!$('quiz').classList.contains('hide')){if(tries<40)setTimeout(()=>shortcutHome(tries+1),500);return}
+ fadeTo(()=>{if(me.car)mount(false);car.p.set(P.speeder[0],H(...P.speeder)+.6,P.speeder[1]);car.yaw=-.6;car.spd=0;car.col.x=car.p.x;car.col.z=car.p.z;
+  sp.g.position.copy(car.p);sp.g.rotation.set(0,car.yaw,0);
+  me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);me.yaw=Math.atan2(P.ship[0]-H0.x,P.ship[1]-H0.z);camYaw=me.yaw+Math.PI;setObjective()},
+  ()=>say('Bip ! Je t’ai ramené au vaisseau avec les trois cristaux. Touche le vaisseau pour décoller !'));
 }
 function objTarget(){
  if(race.on&&me.car){const r=rings[race.next]||rings[RING_N-1];const e=RACE_SAMPLES[RACE_SAMPLES.length-1];return race.next>=RING_N?[e.x,e.z,'Fonce vers le cristal doré !']:[r.m.position.x,r.m.position.z,'Passe dans les anneaux d\u2019or']}
  if(boss.on)return[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille'];
- if(!SAVE.crys[0])return SAVE.camp?[P.camp[0],P.camp[1],'Ouvre le cadenas de la cage avec le mot magique']:[P.camp[0],P.camp[1],'Libère le camp des Ronchonbots avec ton épée et ton Élan'];
+ if(!SAVE.crys[0]){if(SAVE.camp)return[P.camp[0],P.camp[1],'Ouvre le cadenas de la cage avec le mot magique'];
+  // le rayon montre le robot du camp le plus proche, pour ne jamais chercher le dernier
+  const left=robots.filter(r=>r.camp&&r.alive&&r.state!=='poof');let near=null,nd=1e9;for(const r of left){const d=Math.hypot(r.p.x-me.p.x,r.p.z-me.p.z);if(d<nd){nd=d;near=r}}
+  if(near&&Math.hypot(me.p.x-P.camp[0],me.p.z-P.camp[1])<45)return[near.p.x,near.p.z,left.length>1?`Libère le camp : encore ${left.length} Ronchonbots`:'Plus qu’un Ronchonbot ! Suis le rayon de lumière'];
+  return[P.camp[0],P.camp[1],'Libère le camp des Ronchonbots avec ton épée et ton Élan']}
  if(!SAVE.crys[1])return SAVE.door?[door.crys[0],door.crys[1],'Prends le cristal rose derrière la porte']:[door.console[0],door.console[1],'Programme le droïde pour ouvrir la porte de la falaise'];
  if(!SAVE.crys[2])return me.car?(race.on?[...(()=>{const r=rings[race.next]||rings[RING_N-1];return[r.m.position.x,r.m.position.z]})(),'Passe dans les anneaux d’or']:[RACE_SAMPLES[2].x,RACE_SAMPLES[2].z,'Fonce jusqu’à l’arche de la course du canyon']):[car.p.x,car.p.z,'Monte sur le glisseur orange'];
  if(!SAVE.boss)return boss.on?[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille']:[P.ship[0],P.ship[1],'Retourne au vaisseau avec les trois cristaux'];
