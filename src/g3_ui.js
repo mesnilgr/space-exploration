@@ -1,5 +1,5 @@
 /* ================= SONS, VOIX, INTERFACE, ÉPREUVES ================= */
-let AC=null,master=null,eng=null,humN=null;
+let AC=null,master=null,eng=null,humN=null,rumN=null;
 function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);Music.start()}catch(e){}}
 function tone(f,d=.12,type='sine',v=.25,slide=0,delay=0){if(!AC)return;const t=AC.currentTime+delay;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
 function noise(d=.2,v=.2,f=1200,delay=0){if(!AC)return;const t=AC.currentTime+delay;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate);const a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource();s.buffer=b;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;const g=AC.createGain();g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(master);s.start(t)}
@@ -30,6 +30,9 @@ const SFX={
  mount:()=>tone(400,.15,'sine',.12,1.5),go:()=>{tone(440,.15,'square',.1);tone(440,.15,'square',.1,1,.3);tone(880,.3,'square',.12,1,.6)},
  boss:()=>{[196,185,175,165].forEach((f,i)=>tone(f,.3,'sawtooth',.1,1,i*.25))},shield:()=>tone(520,.25,'sine',.15,1.6),crack:()=>{noise(.35,.3,3000);tone(1200,.3,'triangle',.12,.5)},
  step:()=>{},
+ rumble:on=>{if(!AC)return;if(!rumN){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+   const src=AC.createBufferSource();src.buffer=b;src.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=160;const g=AC.createGain();g.gain.value=0;src.connect(f);f.connect(g);g.connect(master);src.start();rumN={g}}
+  rumN.g.gain.setTargetAtTime(on?.5:0,AC.currentTime,.3)},
  engine:v=>{if(!AC)return;if(!eng){const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.value=60;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=500;o.connect(f);f.connect(g);g.connect(master);g.gain.value=0;o.start();eng={o,g}}
   eng.o.frequency.setTargetAtTime(55+v*120,AC.currentTime,.1);eng.g.gain.setTargetAtTime(me.car?.05+v*.05:0,AC.currentTime,.1)}
 };
@@ -60,7 +63,7 @@ let toastT=null;function toast(t){const e=$('toast');e.textContent=t;e.classList
 function bigText(t){const e=$('big');e.textContent=t;e.classList.remove('go');e.offsetWidth;e.classList.add('go')}
 function fadeTo(mid,after){const f=$('fade');f.classList.add('on');setTimeout(()=>{mid&&mid();setTimeout(()=>{f.classList.remove('on');after&&after()},150)},480)}
 function updHUD(){$('starsN').textContent=SAVE.stars;if(SAVE.stars>=150&&!hasMove('twin'))unlockMove('twin');$('hearts').textContent=hurtOn()?'❤️'.repeat(Math.max(0,me.hearts))+'🤍'.repeat(Math.max(0,maxHearts()-me.hearts)):'🛡️';
- [...$('crys').children].forEach((e,i)=>{e.classList.toggle('on',SAVE.crys[i]);e.textContent=['💎','💗','💛'][i]})}
+ [...$('crys').children].forEach((e,i)=>{e.classList.toggle('on',WS.crys[i]);e.textContent=['💎','💗','💛'][i]})}
 $('objSay').addEventListener('click',()=>speak($('objT').textContent));
 
 /* ---------- Modale générique ---------- */
@@ -218,30 +221,35 @@ function openDroid(done){
 
 /* ---------- Faits ---------- */
 function openFact(i){
- const F=FACTS[i];const isNew=!SAVE.facts.includes(i);if(isNew){SAVE.facts.push(i);SAVE.stars+=3;save();updHUD();SFX.crystal()}
+ const F=WFACTS[i];const isNew=!WS.facts.includes(i);if(isNew){WS.facts.push(i);SAVE.stars+=3;save();updHUD();SFX.crystal()}
  const txt=F.s+(AGE()>=8?' '+F.m:'');
- const m=openModal(`<div class="card fact"><div class="ctop"><span class="tag">Balise ${SAVE.facts.length} / ${FACTS.length}</span><button class="say" id="fSay">🔊</button></div>
+ const m=openModal(`<div class="card fact"><div class="ctop"><span class="tag">Balise ${WS.facts.length} / ${WFACTS.length}</span><button class="say" id="fSay">🔊</button></div>
   <div class="emo">${F.e}</div><h2>${F.t}</h2><p>${F.s}</p>${AGE()>=8?`<p class="more">${F.m}</p>`:''}
   <div class="btns"><button class="btn main" id="fOk">${isNew?'Super ! +3 ⭐':'OK'}</button></div></div>`,'fact');
  speak(txt);m.querySelector('#fSay').onclick=()=>speak(txt);m.querySelector('#fOk').onclick=()=>{SFX.tap();closeModal();setObjective()};
 }
-function albumHTML(){return`<div class="album">${FACTS.map((F,i)=>SAVE.facts.includes(i)?`<div><em>${F.e}</em><b>${F.t}</b>${F.s}</div>`:`<div class="lock"><em>❔</em><b>Balise cachée</b>Trouve-la sur Mars !</div>`).join('')}</div>`}
-function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album de Mars · ${SAVE.facts.length}/${FACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
+function albumHTML(){return`<div class="album">${WFACTS.map((F,i)=>WS.facts.includes(i)?`<div><em>${F.e}</em><b>${F.t}</b>${F.s}</div>`:`<div class="lock"><em>❔</em><b>Balise cachée</b>Trouve-la sur Mars !</div>`).join('')}</div>`}
+function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album ${IS_MOON?'de la Lune':'de Mars'} · ${WS.facts.length}/${WFACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
 
 /* ---------- Galaxie ---------- */
 function showGalaxy(fromShip){
+ const here=IS_MOON?'Lune':'Mars';
+ const st={Mars:{open:true,done:!!SAVE.boss},Lune:{open:!!SAVE.boss,done:!!SAVE.lune.boss}};
+ const lab=p=>{const w=st[p.n];if(p.home)return'Maison';if(!w)return'Bientôt';if(p.n===here)return'Tu es ici';if(!w.open)return'🔒 Libère Mars';return w.done?'Libérée ✓':'À explorer'};
+ const can=p=>fromShip&&st[p.n]&&st[p.n].open&&p.n!==here;
  const m=openModal(`<div class="card" style="width:min(980px,100%)"><div class="ctop"><span class="tag">Ma galaxie</span><button class="x" id="gX">✕</button></div>
-  <h2>Le système solaire</h2><p class="instr">${SAVE.boss?'Mars est libérée ! Les autres planètes arrivent bientôt.':'Libère Mars pour commencer ton voyage !'}</p>
-  <div class="gal">${PLANETS.map(p=>`<div class="pl${p.play?(SAVE.boss?' done':' play'):''}${p.ring?' ring':''}"><i style="width:${p.s*1.3}px;height:${p.s*1.3}px;background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${p.home?'Maison':p.play?(SAVE.boss?'Libérée ✓':'En cours'):'Bientôt'}</small></div>`).join('')}</div>
-  <div class="btns"><button class="btn main" id="gOk">${fromShip?'Rester sur Mars':'OK'}</button></div></div>`,'gal');
+  <h2>Le système solaire</h2><p class="instr">${fromShip&&SAVE.boss?'Touche une planète pour y voyager avec la Comète.':SAVE.lune.boss?'Mars et la Lune sont libérées ! Saturne arrive bientôt.':SAVE.boss?'Mars est libérée ! Monte dans la Comète pour aller sur la Lune.':'Libère Mars pour commencer ton voyage !'}</p>
+  <div class="gal">${PLANETS.map(p=>{const w=st[p.n];return`<${can(p)?'button':'div'} class="pl${w?(w.done?' done':' play'):''}${p.ring?' ring':''}${can(p)?' go':''}"${can(p)?` data-go="${p.n==='Lune'?'lune':'mars'}"`:''}><i style="width:${p.s*1.3}px;height:${p.s*1.3}px;background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${lab(p)}</small></${can(p)?'button':'div'}>`}).join('')}</div>
+  <div class="btns"><button class="btn main" id="gOk">${fromShip?(IS_MOON?'Rester sur la Lune':'Rester sur Mars'):'OK'}</button></div></div>`,'gal');
  const c=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()};m.querySelector('#gX').onclick=c;m.querySelector('#gOk').onclick=c;
+ m.querySelector('.gal').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.ok();travel(b.dataset.go)};
 }
 function showVictory(){
- const m=openModal(`<div class="card" style="overflow:hidden"><div class="emo">🏆</div><h2>Mars est libérée !</h2>
-  <p class="instr">${SAVE.name?SAVE.name+', tu':'Tu'} as retrouvé les 3 cristaux et fait fuir le Capitaine Grisaille !</p>
-  <p class="instr">⭐ ${SAVE.stars} étoiles · 📖 ${SAVE.facts.length}/${FACTS.length} balises</p>
-  <div class="btns"><button class="btn" id="vG">🪐 Ma galaxie</button><button class="btn main" id="vOk">Explorer Mars</button></div></div>`,'vic');
- speak('Mars est libérée ! Bravo, chevalier des étoiles !');
+ const m=openModal(`<div class="card" style="overflow:hidden"><div class="emo">🏆</div><h2>${IS_MOON?'La Lune est libérée !':'Mars est libérée !'}</h2>
+  <p class="instr">${SAVE.name?SAVE.name+', tu':'Tu'} as retrouvé les 3 cristaux${IS_MOON?' de lune':''} et fait fuir le Capitaine Grisaille${IS_MOON?' : il file vers Saturne… Prochaine aventure bientôt !':' !'}</p>
+  <p class="instr">⭐ ${SAVE.stars} étoiles · 📖 ${WS.facts.length}/${WFACTS.length} balises</p>
+  <div class="btns"><button class="btn" id="vG">🪐 Ma galaxie</button><button class="btn main" id="vOk">${IS_MOON?'Explorer la Lune':'Explorer Mars'}</button></div></div>`,'vic');
+ speak(IS_MOON?'La Lune est libérée ! Bravo, chevalier des étoiles !':'Mars est libérée ! Bravo, chevalier des étoiles ! La Lune t’attend.');
  m.querySelector('#vOk').onclick=()=>{SFX.tap();closeModal();setObjective();checkUnlocks(false,true)};m.querySelector('#vG').onclick=()=>{SFX.tap();closeModal();checkUnlocks(false,true);showGalaxy(true)};
 }
 
@@ -260,7 +268,9 @@ $('bMenu').addEventListener('click',()=>{audioInit();pause()});
 function showMenu(){
  state='menu';$('menu').classList.remove('hide');$('bParents').classList.remove('hide');$('hud').classList.add('hide');$('acts').classList.add('hide');$('stickHint').classList.add('hide');$('bubble').classList.add('hide');$('quiz').classList.add('hide');
  const w=$('who');if(SAVE.age){w.classList.remove('hide');w.textContent=`${SAVE.name||'Chevalier'} · ${SAVE.age} ans · ⭐ ${SAVE.stars}`}else w.classList.add('hide');
- $('play').textContent=SAVE.intro?'Continuer':'C’est parti !';
+ $('play').textContent=WS.intro?'Continuer':'C’est parti !';
+ document.querySelector('#menu .title p').textContent=IS_MOON?'Mission Lune : rattrape le Capitaine Grisaille !':'Mission Mars : libère la planète rouge !';
+ document.title=IS_MOON?'Chevaliers des Étoiles : Mission Lune':'Chevaliers des Étoiles : Mission Mars';
 }
 $('play').addEventListener('click',()=>{audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()});
 $('mGal').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showGalaxy()});
@@ -308,20 +318,26 @@ function parents(){
   <h3>🔢 Calcul : course du canyon et boss</h3><p>Étape en cours : <b>${M_CONCEPTS[mi].name}</b> (${M_LV[M_CONCEPTS[mi].lv]}). Plafond pour ${age} ans : ${M_LV[Math.min(5,M_CEIL[age]+1)]}.</p>
   <div class="row" id="pM">${M_LV.map((l,i)=>`<button class="seg${M_CONCEPTS[mi].lv===i?' sel':''}" data-m="${i}">${l}</button>`).join('')}</div>
   ${mWeak.length?`<p>Calculs ratés au premier essai :</p><div class="chips">${mWeak.map(w=>`<b>${w}</b>`).join('')}</div>`:''}
+  <h3>📻 Lecture : messages radio (sur la Lune)</h3><div class="lvls" id="pR">${RADIO_LV.map((L,i)=>{const got=L.items.filter(x=>SAVE.r&&SAVE.r.ok[x.txt]).length;return`<button class="lvl${i===rLv()?' cur':''}${i<rLv()?' done':''}" data-l="${i}"><span><b>${L.name}</b> · ${L.lv}</span><em>${got}/${L.items.length} messages réussis</em></button>`}).join('')}</div>
   <h3>🤖 Programmation : porte du droïde</h3><div class="row" id="pP">${P_LV.map((L,i)=>`<button class="seg${i===pl?' sel':''}" data-p="${i}" title="${L.desc}">${L.name}</button>`).join('')}</div><p style="font-size:14px;color:#7a6a9e">${P_LV[pl].desc}.</p>
   ${sharedParentsHTML()}
   <h3>Réglages</h3>
   <label class="tog"><input type="checkbox" id="pHurt" ${hurtOn()?'checked':''}> Les robots font perdre des cœurs (sinon ils ne font que repousser). Par défaut : à partir de 7 ans.</label>
   <label class="tog"><input type="checkbox" id="pMus" ${SAVE.music?'checked':''}> Musique</label>
-  <h3>Progression</h3><p>⭐ ${SAVE.stars} étoiles · cristaux ${SAVE.crys.filter(Boolean).length}/3 · boss ${SAVE.boss?'vaincu':'pas encore'} · balises ${SAVE.facts.length}/${FACTS.length}</p>
-  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission</button><button class="btn" id="pRes">Tout effacer</button><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
+  <h3>Progression</h3><p>⭐ ${SAVE.stars} étoiles.</p>
+  <p>Mars : cristaux ${SAVE.crys.filter(Boolean).length}/3 · boss ${SAVE.boss?'vaincu':'pas encore'} · balises ${SAVE.facts.length}/${FACTS.length}</p>
+  <p>Lune : ${SAVE.boss?`cristaux ${SAVE.lune.crys.filter(Boolean).length}/3 · boss ${SAVE.lune.boss?'vaincu':'pas encore'} · balises ${SAVE.lune.facts.length}/${FACTS_LUNE.length}`:'s’ouvre quand Mars est libérée'}</p>
+  <p>Monde actuel : <b>${IS_MOON?'la Lune':'Mars'}</b>.${SAVE.boss?` <button class="seg" id="pW">Aller ${IS_MOON?'sur Mars':'sur la Lune'}</button>`:''}</p>
+  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${IS_MOON?'de la Lune':'de Mars'}</button><button class="btn" id="pRes">Tout effacer</button><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
  m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.m.idx=-1;SAVE.p.lv=-1;save();parents()};
  m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;SAVE.sp.lv=+b.dataset.l;save();parents()};
  m.querySelector('#pM').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.m.idx=M_CONCEPTS.findIndex(c=>c.lv>=+b.dataset.m);save();parents()};
  m.querySelector('#pP').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.p.lv=+b.dataset.p;SAVE.p.wins=0;save();parents()};
  m.querySelector('#pHurt').onchange=e=>{SAVE.hurt=e.target.checked;save()};
  m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
- m.querySelector('#pMis').onclick=()=>{Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});save();location.reload()};
+ m.querySelector('#pMis').onclick=()=>{if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});save();location.reload()};
+ m.querySelector('#pR').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;rLv();SAVE.r.lv=+b.dataset.l;save();parents()};
+ const pw2=m.querySelector('#pW');if(pw2)pw2.onclick=()=>{SAVE.world=IS_MOON?'mars':'lune';save();location.reload()};
  m.querySelector('#pRes').onclick=e=>{if(e.target.dataset.c){store.set('save',{});location.reload()}else{e.target.dataset.c=1;e.target.textContent='Touchez encore pour confirmer'}};
  m.querySelector('#pB').onclick=()=>{closeModal();showMenu()};
 }
