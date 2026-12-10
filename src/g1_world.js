@@ -5,6 +5,10 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const angDiff=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
 let seed=11;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const store={get(k,d){try{const v=localStorage.getItem('etoiles.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('etoiles.'+k,JSON.stringify(v))}catch(e){}}};
+// Le monde à construire (Mars ou la Lune) est choisi au chargement d'après la sauvegarde : un seul monde en mémoire à la fois.
+const WORLD=(((store.get('save',{})||{}).world)==='lune')?'lune':'mars';
+const IS_MOON=WORLD==='lune';
+{const l=document.getElementById('loading');if(l&&IS_MOON){l.textContent='Atterrissage sur la Lune…';l.style.background='linear-gradient(#0d0e1c,#4a4b58)'}}
 
 /* ---------- Rendu ---------- */
 const canvas=$('c');
@@ -13,14 +17,14 @@ const isTouch=matchMedia('(pointer:coarse)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
-const SKY_H=new THREE.Color('#f2c9a0'),SKY_T=new THREE.Color('#c98a5a');
-scene.fog=new THREE.Fog(SKY_H,140,620);
+const SKY_H=new THREE.Color(IS_MOON?'#0d0e1c':'#f2c9a0'),SKY_T=new THREE.Color(IS_MOON?'#000004':'#c98a5a');
+scene.fog=IS_MOON?new THREE.Fog(0x07070f,260,1300):new THREE.Fog(SKY_H,140,620);
 const camera=new THREE.PerspectiveCamera(60,1,.1,2000);
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1.3?70:60;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
-const hemi=new THREE.HemisphereLight(0xffe6c8,0x8a3b1e,1.7);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff0dc,2.4);sun.position.set(60,90,40);sun.castShadow=true;
+const hemi=IS_MOON?new THREE.HemisphereLight(0xa8b2c8,0x2c2c30,.55):new THREE.HemisphereLight(0xffe6c8,0x8a3b1e,1.7);scene.add(hemi);
+const sun=new THREE.DirectionalLight(IS_MOON?0xffffff:0xfff0dc,IS_MOON?2.7:2.4);sun.position.set(60,90,40);sun.castShadow=true;
 sun.shadow.mapSize.set(isTouch?1024:2048,isTouch?1024:2048);
 Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:260});sun.shadow.bias=-.0006;
 scene.add(sun);scene.add(sun.target);
@@ -32,22 +36,40 @@ scene.add(sun);scene.add(sun.target);
  const sky=new THREE.Mesh(g,m);sky.renderOrder=-1;scene.add(sky);window.__sky=sky;}
 // Soleil (petit, pâle), Phobos et Deimos
 const skyGroup=new THREE.Group();scene.add(skyGroup);
-{const s=new THREE.Mesh(new THREE.CircleGeometry(18,32),new THREE.MeshBasicMaterial({color:0xfff8ea,fog:false}));s.position.set(480,700,320);s.lookAt(0,0,0);skyGroup.add(s);
- const mk=(r,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),new THREE.MeshLambertMaterial({color:c,fog:false,flatShading:true}));m.scale.set(1.3,.9,1);m.position.set(x,y,z);skyGroup.add(m);return m};
- mk(26,-380,420,-600,0x9c8b7e);mk(13,250,520,-700,0xb3a598);}
+{const s=new THREE.Mesh(new THREE.CircleGeometry(IS_MOON?22:18,32),new THREE.MeshBasicMaterial({color:IS_MOON?0xffffff:0xfff8ea,fog:false}));s.position.set(480,700,320);s.lookAt(0,0,0);skyGroup.add(s);
+ if(!IS_MOON){const mk=(r,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),new THREE.MeshLambertMaterial({color:c,fog:false,flatShading:true}));m.scale.set(1.3,.9,1);m.position.set(x,y,z);skyGroup.add(m);return m};
+  mk(26,-380,420,-600,0x9c8b7e);mk(13,250,520,-700,0xb3a598);}
+ else{
+  // la Terre dans le ciel noir, avec des continents et des nuages inventés (pas une vraie carte)
+  const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.fillStyle='#2f6fd6';x.fillRect(0,0,512,256);
+  let sd=7;const r=()=>(sd=(sd*9301+49297)%233280)/233280;
+  x.fillStyle='#4caa5a';for(let i=0;i<9;i++){const cx=r()*512,cy=40+r()*176;for(let k=0;k<14;k++){x.beginPath();x.ellipse(cx+(r()-.5)*90,cy+(r()-.5)*50,10+r()*28,8+r()*18,r()*3,0,7);x.fill()}}
+  x.fillStyle='#f4f6fb';x.fillRect(0,0,512,14);x.fillRect(0,242,512,14);
+  x.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<60;i++){x.beginPath();x.ellipse(r()*512,r()*256,14+r()*40,3+r()*7,r()*.6,0,7);x.fill()}
+  const earth=new THREE.Mesh(new THREE.SphereGeometry(60,32,20),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),fog:false}));earth.position.set(-420,230,-760);earth.rotation.z=.4;skyGroup.add(earth);
+  const halo=new THREE.Mesh(new THREE.SphereGeometry(64,32,20),new THREE.MeshBasicMaterial({color:0x6fb6ff,transparent:true,opacity:.18,fog:false,blending:THREE.AdditiveBlending,depthWrite:false}));halo.position.copy(earth.position);skyGroup.add(halo);
+  window.__earth=earth;
+  const n=1600,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,y=Math.abs(u)*.98+.02,q=Math.sqrt(1-y*y);pos.set([Math.cos(a)*q*1100,y*1100-60,Math.sin(a)*q*1100],i*3)}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  skyGroup.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,fog:false})));
+ }}
 
 /* ---------- Terrain ---------- */
 const S=560,N=210,CELL=S/N;
 const HG=new Float32Array((N+1)*(N+1));
-const CRATERS=[[120,40,22],[-60,110,16],[-140,-120,28],[150,-150,18],[40,-140,14],[-170,60,20],[90,170,15]];
-// Points importants
-const P={ship:[0,0],speeder:[11,14],camp:[78,-62],door:[-92,-38],start:[22,38],boss:[-18,22]};
-const RACE_PTS=[[22,44],[26,80],[46,112],[78,130],[104,158],[100,196],[70,218],[38,232],[10,250]];
-const FLAT=[[0,0,24],[78,-62,26],[-92,-38,20],[22,38,10],[11,14,6],[10,250,10]];
+const CRATERS=IS_MOON?[[62,-74,26],[-130,-20,30],[130,20,26],[-20,140,22],[20,-150,18],[-150,120,16],[150,-120,20],[100,140,14],[-100,-140,18],[0,90,9],[-40,-110,10],[95,-5,8],[-30,40,7],[40,30,6],[-70,95,8]]
+ :[[120,40,22],[-60,110,16],[-140,-120,28],[150,-150,18],[40,-140,14],[-170,60,20],[90,170,15]];
+// Points importants (sur la Lune : radio = antenne des messages, plat = cratère aux rochers flottants, boss = base du Capitaine Grisaille)
+const P=IS_MOON?{ship:[0,0],speeder:[300,300],camp:[74,58],door:[-300,-300],start:[300,300],boss:[-62,-56],radio:[-78,30],plat:[62,-74]}
+ :{ship:[0,0],speeder:[11,14],camp:[78,-62],door:[-92,-38],start:[22,38],boss:[-18,22]};
+const HAS_RACE=!IS_MOON;
+const RACE_PTS=HAS_RACE?[[22,44],[26,80],[46,112],[78,130],[104,158],[100,196],[70,218],[38,232],[10,250]]:[[300,300],[310,310]];
+const FLAT=IS_MOON?[[0,0,24],[74,58,26],[-78,30,14],[-62,-56,22]]:[[0,0,24],[78,-62,26],[-92,-38,20],[22,38,10],[11,14,6],[10,250,10]];
+const NO_ROCKS=IS_MOON?[[62,-74,30]]:[];
 function baseH(x,z){
- let h=3.2*Math.sin(x*.021)*Math.cos(z*.017)+1.8*Math.sin(x*.052+1.3)*Math.sin(z*.046+.7)+.7*Math.sin(x*.13+z*.11)+.35*Math.sin(x*.31-z*.27);
- for(const[cx,cz,r]of CRATERS){const d=Math.hypot(x-cx,z-cz)/r;if(d<1.6){h+=d<1?-(1-d*d)*r*.28:0;h+=Math.exp(-((d-1)*(d-1))/.04)*r*.12}}
- const R=Math.hypot(x,z);h+=Math.pow(clamp((R-170)/90,0,1),1.6)*55;
+ let h=(IS_MOON?.55:1)*(3.2*Math.sin(x*.021)*Math.cos(z*.017)+1.8*Math.sin(x*.052+1.3)*Math.sin(z*.046+.7))+.7*Math.sin(x*.13+z*.11)+.35*Math.sin(x*.31-z*.27);
+ for(const[cx,cz,r]of CRATERS){const d=Math.hypot(x-cx,z-cz)/r;if(d<1.6){h+=d<1?-(1-d*d)*r*(IS_MOON?.24:.28):0;h+=Math.exp(-((d-1)*(d-1))/(IS_MOON?.025:.04))*r*(IS_MOON?.16:.12)}}
+ const R=Math.hypot(x,z);h+=Math.pow(clamp((R-170)/90,0,1),1.6)*(IS_MOON?24:55);
  return h;
 }
 // Chemin de course lissé
@@ -61,7 +83,7 @@ for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
  for(const[fx,fz,r]of FLAT){const d=Math.hypot(x-fx,z-fz);if(d<r*1.6){const t=smooth((d-r)/(r*.6));h=lerp(baseH(fx,fz)*.4,h,t)}}
  // couloir de course
  let best=1e9,by=0;for(let k=0;k<RACE_SAMPLES.length;k+=2){const p=RACE_SAMPLES[k];const d=(x-p.x)**2+(z-p.z)**2;if(d<best){best=d;by=p.y}}
- best=Math.sqrt(best);if(best<22){h=lerp(by,h,smooth((best-9)/13))}
+ best=Math.sqrt(best);if(HAS_RACE&&best<22){h=lerp(by,h,smooth((best-9)/13))}
  HG[j*(N+1)+i]=h;
 }
 function H(x,z){
@@ -73,19 +95,21 @@ for(const p of RACE_SAMPLES)p.y=H(p.x,p.z);
 {
  const g=new THREE.PlaneGeometry(S,S,N,N);g.rotateX(-Math.PI/2);
  const pos=g.attributes.position;const col=new Float32Array(pos.count*3);const c=new THREE.Color();
- const c1=new THREE.Color('#c8552b'),c2=new THREE.Color('#e08a57'),c3=new THREE.Color('#9a3d1e'),c4=new THREE.Color('#f0b07c');
+ const c1=new THREE.Color(IS_MOON?'#8e8f96':'#c8552b'),c2=new THREE.Color(IS_MOON?'#b9bac0':'#e08a57'),c3=new THREE.Color(IS_MOON?'#5c5e68':'#9a3d1e'),c4=new THREE.Color(IS_MOON?'#c9cad0':'#f0b07c');
  for(let k=0;k<pos.count;k++){
   const x=pos.getX(k),z=pos.getZ(k);const i=Math.round((x+S/2)/CELL),j=Math.round((z+S/2)/CELL);const h=HG[j*(N+1)+i];pos.setY(k,h);
   const n=.5+.5*Math.sin(x*.09+Math.sin(z*.07)*2)*Math.cos(z*.08);
-  c.copy(c1).lerp(c2,n*.8);if(h>12)c.lerp(c3,clamp((h-12)/30,0,.7));if(h<-1.5)c.lerp(c3,.35);
-  let near=1e9;for(let q=0;q<RACE_SAMPLES.length;q+=4){const p=RACE_SAMPLES[q];near=Math.min(near,(x-p.x)**2+(z-p.z)**2)}if(near<36)c.lerp(c4,.35);
+  c.copy(c1).lerp(c2,n*.8);
+  if(IS_MOON){const mare=.5+.5*Math.sin(x*.011+1.7)*Math.cos(z*.013-.4);if(mare>.62)c.lerp(c3,clamp((mare-.62)*2.4,0,.75));if(h>14)c.lerp(c4,clamp((h-14)/30,0,.6))}
+  else{if(h>12)c.lerp(c3,clamp((h-12)/30,0,.7));if(h<-1.5)c.lerp(c3,.35);
+   let near=1e9;for(let q=0;q<RACE_SAMPLES.length;q+=4){const p=RACE_SAMPLES[q];near=Math.min(near,(x-p.x)**2+(z-p.z)**2)}if(near<36)c.lerp(c4,.35)}
   col[k*3]=c.r;col[k*3+1]=c.g;col[k*3+2]=c.b;
  }
  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
  const t=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));t.receiveShadow=true;scene.add(t);
 }
 // Olympus Mons au loin
-{const g=new THREE.ConeGeometry(220,70,40,4,true);const p=g.attributes.position;for(let k=0;k<p.count;k++){const y=p.getY(k);if(y>30)p.setY(k,30+(y-30)*.15)}g.computeVertexNormals();
+if(!IS_MOON){const g=new THREE.ConeGeometry(220,70,40,4,true);const p=g.attributes.position;for(let k=0;k<p.count;k++){const y=p.getY(k);if(y>30)p.setY(k,30+(y-30)*.15)}g.computeVertexNormals();
  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xb2603a,flatShading:true}));m.position.set(-360,30,-460);scene.add(m);}
 
 /* ---------- Collisions ---------- */
@@ -104,16 +128,16 @@ function mesh(g,m,x=0,y=0,z=0,par){const o=new THREE.Mesh(g,m);o.position.set(x,
 
 /* ---------- Rochers ---------- */
 {
- const g=new THREE.DodecahedronGeometry(1,0);const im=new THREE.InstancedMesh(g,lam(0x8e3a1c,{flatShading:true}),340);im.castShadow=true;im.receiveShadow=true;
+ const g=new THREE.DodecahedronGeometry(1,0);const im=new THREE.InstancedMesh(g,lam(IS_MOON?0x75767e:0x8e3a1c,{flatShading:true}),340);im.castShadow=true;im.receiveShadow=true;
  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=new THREE.Vector3(),v=new THREE.Vector3();let n=0;
- const avoid=(x,z)=>{for(const[fx,fz,r]of FLAT)if(Math.hypot(x-fx,z-fz)<r+4)return true;for(let k=0;k<RACE_SAMPLES.length;k+=3){const p=RACE_SAMPLES[k];if(Math.hypot(x-p.x,z-p.z)<11)return true}return false};
+ const avoid=(x,z)=>{for(const[fx,fz,r]of FLAT.concat(NO_ROCKS))if(Math.hypot(x-fx,z-fz)<r+4)return true;for(let k=0;k<RACE_SAMPLES.length;k+=3){const p=RACE_SAMPLES[k];if(Math.hypot(x-p.x,z-p.z)<11)return true}return false};
  while(n<340){const x=(rnd()-.5)*400,z=(rnd()-.5)*400;if(Math.hypot(x,z)>200||avoid(x,z))continue;
   const sc=rnd()<.12?2+rnd()*2.6:.3+rnd()*1.1;e.set(rnd()*3,rnd()*3,rnd()*3);q.setFromEuler(e);s.set(sc*(1+rnd()*.5),sc*(.6+rnd()*.5),sc);v.set(x,H(x,z)+sc*.25,z);
   m.compose(v,q,s);im.setMatrixAt(n++,m);if(sc>1.6)addCol(x,z,sc*1.05)}
  scene.add(im);
 }
 // Mesas le long du canyon
-for(let k=6;k<RACE_SAMPLES.length-4;k+=7){const p=RACE_SAMPLES[k],q2=RACE_SAMPLES[k+2];const dx=q2.x-p.x,dz=q2.z-p.z,L=Math.hypot(dx,dz)||1;
+if(HAS_RACE)for(let k=6;k<RACE_SAMPLES.length-4;k+=7){const p=RACE_SAMPLES[k],q2=RACE_SAMPLES[k+2];const dx=q2.x-p.x,dz=q2.z-p.z,L=Math.hypot(dx,dz)||1;
  for(const side of[-1,1]){const off=15+rnd()*6;const x=p.x-dz/L*off*side,z=p.z+dx/L*off*side;const h=8+rnd()*14,r=3.5+rnd()*3;
   // jamais dans la piste, même dans les virages : on garde 12 m libres autour de toute la course
   let near=1e9;for(const q of RACE_SAMPLES)near=Math.min(near,Math.hypot(q.x-x,q.z-z));if(near<r*1.15+12)continue;
@@ -185,7 +209,12 @@ function makeRobot(){
  const brow=mesh(ROBO_G.brow,lam(0x3b2f7a),0,.42,.52,b);brow.rotation.z=.25;
  const ant=mesh(ROBO_G.ant,lam(0x3b2f7a),.15,.72,0,b);const ball=mesh(ROBO_G.ball,glowM(0xff6f61),.15,.92,0,b);
  const fL=mesh(ROBO_G.foot,lam(0x3b2f7a),-.24,.07,.04,g),fR=mesh(ROBO_G.foot,lam(0x3b2f7a),.24,.07,.04,g);
- return{g,b,eyeM,pu,brow,ball,fL,fR};
+ let spring=null;
+ if(IS_MOON){// Rebondobot : un gros ressort sous le corps, des pieds-ventouses
+  body.material=lam(0xe6f2ff);fL.visible=fR.visible=false;spring=new THREE.Group();g.add(spring);
+  for(let i=0;i<4;i++)mesh(ROBO_G.band,lam(0xbfc6d6),0,.08+i*.14,0,spring).scale.set(.42,.42,.42),spring.children[i].rotation.x=Math.PI/2;
+  mesh(new THREE.CylinderGeometry(.3,.34,.1,16),lam(0x38d9f5),0,.03,0,g);}
+ return{g,b,eyeM,pu,brow,ball,fL,fR,spring};
 }
 /* ---------- Capitaine Grisaille (boss original) ---------- */
 function makeBoss(){
@@ -203,6 +232,9 @@ function makeBoss(){
  // chapeau haut-de-forme
  mesh(new THREE.CylinderGeometry(.95,.95,.12,20),lam(0x26214d),0,1.35,0,b);mesh(new THREE.CylinderGeometry(.6,.65,1,20),lam(0x26214d),0,1.9,0,b);mesh(new THREE.CylinderGeometry(.66,.66,.18,20),lam(0xff6f61),0,1.5,0,b);
  const shield=new THREE.Mesh(new THREE.SphereGeometry(3.2,24,16),new THREE.MeshBasicMaterial({color:0x7fe3ff,transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending}));shield.position.y=2.4;g.add(shield);
+ if(IS_MOON){const helm=new THREE.Mesh(new THREE.SphereGeometry(2.3,24,16),new THREE.MeshLambertMaterial({color:0xcfefff,transparent:true,opacity:.28,depthWrite:false}));helm.position.y=2.9;g.add(helm);
+  mesh(new THREE.TorusGeometry(2.05,.22,8,28),lam(0xf5efe3),0,1.25,0,b).rotation.x=Math.PI/2;
+  mesh(new THREE.BoxGeometry(1.4,1.5,.7),lam(0xf5efe3),0,-.2,-1.6,b);}
  const dizzy=new THREE.Group();dizzy.position.y=4.8;g.add(dizzy);
  for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.22),glowM(0xffe14d));const a=i*Math.PI*2/5;s.position.set(Math.sin(a)*1.1,0,Math.cos(a)*1.1);dizzy.add(s)}
  return{g,b,saucer,shield,dizzy,eyeM};

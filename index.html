@@ -229,6 +229,20 @@ body.car #bSaber,body.car #bForce{display:none}
 #loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:linear-gradient(#e7b98c,#c8552b);color:#fff;font:700 28px Fredoka,sans-serif}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 @media (pointer:coarse){.ab kbd{display:none}}
+body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:none!important}
+.rmsg{display:flex;gap:12px;align-items:center;justify-content:center;background:#0f1530;color:#9ff3ff;border-radius:22px;padding:16px 20px;margin:6px 0 14px;font:700 clamp(26px,4.4vw,40px)/1.25 Andika,sans-serif;box-shadow:inset 0 0 0 3px #2a3f7a,0 0 24px rgba(56,217,245,.25);text-align:left}
+.rmsg span{flex:1;text-align:center}
+.ropts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ropt{min-height:clamp(86px,13vw,118px);border-radius:24px;background:#e6f9ff;font:400 clamp(38px,6.5vw,58px)/1.1 sans-serif;box-shadow:0 7px 0 #9fd9ea;animation:pop .35s cubic-bezier(.2,1.6,.4,1) backwards;padding:6px}
+.ropts.txt{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ropts.txt .ropt{min-height:72px;font:700 clamp(17px,2.3vw,21px)/1.25 Andika,sans-serif;color:#0b4f66}
+.ropt:active{transform:translateY(5px);box-shadow:0 2px 0 #9fd9ea}
+.ropt.no{animation:shake .45s;opacity:.35;filter:grayscale(1);pointer-events:none}
+.ropt.yes{background:#7dff9a;box-shadow:0 7px 0 #3ec463}
+.ropt.glow{animation:pulse .9s infinite;background:#c9ffd6}
+.pl.go{cursor:pointer;background:#fff7d6;border-radius:20px;padding:8px;box-shadow:0 4px 0 #ecd9a2;animation:pulse 1.4s infinite}
+.pl.go small{background:var(--pink);color:#fff}
+@media (max-width:620px){.ropts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #pw{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .pwp{background:linear-gradient(#fff4c2,#ffc23d);color:#5a3200;border-radius:16px;padding:4px 12px;font:700 19px Andika,Fredoka,sans-serif;box-shadow:0 4px 0 #c98a14;animation:pop .4s;white-space:nowrap}
 .pwp.end{animation:pulse .5s infinite}
@@ -472,6 +486,57 @@ const PLANETS=[
  {n:'Mercure',c:'#b9a99a',s:30},{n:'Vénus',c:'#e8c27a',s:40},{n:'Terre',c:'#4f9be0',s:42,home:1},{n:'Lune',c:'#d9d9d9',s:24},
  {n:'Mars',c:'#d2622f',s:36,play:1},{n:'Jupiter',c:'#d8a77a',s:70},{n:'Saturne',c:'#e6cf8e',s:60,ring:1},{n:'Uranus',c:'#9fe0e6',s:48},{n:'Neptune',c:'#4b6fe0',s:46}
 ];
+
+/* ---------- Faits sur la Lune ---------- */
+const FACTS_LUNE=[
+ {t:'Le silence de la Lune',e:'🤫',s:'Sur la Lune, il n’y a presque pas d’air. Sans air, les sons ne voyagent pas : dehors, tout est silencieux.',m:'C’est pour cela que les astronautes se parlent par radio, même quand ils sont l’un à côté de l’autre.'},
+ {t:'Des sauts de kangourou',e:'🦘',s:'Sur la Lune, la gravité est six fois plus faible que sur la Terre : tu sautes six fois plus haut !',m:'Un astronaute qui pèse 60 kilos sur la Terre ne pèse là-bas qu’environ 10 kilos.'},
+ {t:'Les premiers pas',e:'👣',s:'En juillet 1969, deux astronautes ont marché sur la Lune pour la première fois : Neil Armstrong et Buzz Aldrin.',m:'C’était la mission Apollo 11. Au total, douze personnes ont marché sur la Lune.'},
+ {t:'Des empreintes pour toujours',e:'🥾',s:'Sur la Lune, il n’y a pas de vent. Les traces de pas des astronautes sont toujours là !',m:'Regarde derrière toi : tes empreintes restent dans la poussière, elles aussi.'},
+ {t:'Une lumière empruntée',e:'🔦',s:'La Lune ne fabrique pas sa lumière : elle renvoie la lumière du Soleil, comme un miroir un peu gris.',m:'Son sol est en fait assez sombre, à peu près comme du vieux goudron.'},
+ {t:'Les phases de la Lune',e:'🌗',s:'Vue de la Terre, la Lune semble changer de forme : croissant, demi-lune, pleine lune…',m:'Elle fait tout le cycle en un peu plus de 29 jours, selon la partie éclairée par le Soleil que nous voyons.'},
+ {t:'Toujours la même face',e:'🙂',s:'Depuis la Terre, on voit toujours la même face de la Lune.',m:'La Lune met le même temps pour tourner sur elle-même que pour faire le tour de la Terre.'},
+ {t:'Loin, très loin',e:'📏',s:'La Lune est à environ 384 000 kilomètres de la Terre.',m:'La lumière met un peu plus d’une seconde pour faire le trajet. Les fusées Apollo mettaient environ trois jours.'}
+];
+
+/* ---------- Messages radio : lire et comprendre ----------
+   Chaque message : txt (à lire), opts (images ou courtes phrases), a (index de la bonne réponse). */
+const RADIO_LV=[
+ {name:'Mots',lv:'Grande section · CP',items:[
+  {txt:'lune',opts:['🌙','☀️','⭐','🚀'],a:0},{txt:'robot',opts:['🐱','🤖','🚗','🏠'],a:1},{txt:'fusée',opts:['🚲','🚂','🚀','⛵'],a:2},
+  {txt:'étoile',opts:['🌸','🍎','💧','⭐'],a:3},{txt:'soleil',opts:['☀️','🌙','☁️','❄️'],a:0},{txt:'chat',opts:['🐶','🐱','🐭','🐰'],a:1},
+  {txt:'pomme',opts:['🍌','🍇','🍎','🥕'],a:2},{txt:'vélo',opts:['🚗','🛴','✈️','🚲'],a:3},{txt:'ballon',opts:['🎈','🎁','📦','🧸'],a:0},
+  {txt:'maison',opts:['🌳','🏠','🏰','⛺'],a:1},{txt:'poisson',opts:['🐦','🐢','🐟','🐸'],a:2},{txt:'fleur',opts:['🍃','🌵','🍄','🌸'],a:3}]},
+ {name:'Petites phrases',lv:'CP',items:[
+  {txt:'Le chat dort.',opts:['🐱💤','🐱🍽️','🐶💤','🐱⚽'],a:0},{txt:'Une fusée vole dans le ciel.',opts:['🚀🌊','🚀☁️','🚗☁️','🚀🏠'],a:1},
+  {txt:'Le poisson nage dans l’eau.',opts:['🐟🌳','🐦🌊','🐟🌊','🐟🔥'],a:2},{txt:'La pomme est verte.',opts:['🍎','🍌','🍊','🍏'],a:3},
+  {txt:'Il pleut sur la maison.',opts:['🌧️🏠','☀️🏠','🌧️🌳','❄️🏠'],a:0},{txt:'Le chien mange un os.',opts:['🐱🦴','🐶🦴','🐶⚽','🐭🧀'],a:1},
+  {txt:'Deux étoiles brillent.',opts:['⭐','⭐⭐⭐','⭐⭐','🌙🌙'],a:2},{txt:'Le bébé boit son biberon.',opts:['👶🧸','🧓🍼','🐱🥛','👶🍼'],a:3},
+  {txt:'Le lapin mange une carotte.',opts:['🐰🥕','🐰🍎','🐻🥕','🐰🌸'],a:0},{txt:'La lune est dans le ciel noir.',opts:['☀️🌌','🌙🌌','🌙🌊','⭐🏠'],a:1},
+  {txt:'Le garçon joue au ballon.',opts:['👧⚽','👦📚','👦⚽','👦🛏️'],a:2},{txt:'Il neige sur le sapin.',opts:['☀️🎄','🌧️🌳','❄️🏠','❄️🎄'],a:3}]},
+ {name:'Consignes',lv:'CE1',items:[
+  {txt:'Mets trois étoiles dans la boîte.',opts:['📦⭐⭐⭐','📦⭐⭐','📦🌙🌙🌙','⭐⭐⭐'],a:0},{txt:'Dessine un soleil à côté de la maison.',opts:['🏠🌙','🏠☀️','🌳☀️','🏠🌧️'],a:1},
+  {txt:'Prends le rond rouge, pas le bleu.',opts:['🔵','🟢','🔴','🟡'],a:2},{txt:'Donne une carotte au lapin.',opts:['🥕➡️🐶','🍎➡️🐰','🐰➡️🥕','🥕➡️🐰'],a:3},
+  {txt:'Arrose la fleur avec de l’eau.',opts:['💧🌸','🔥🌸','💧🌵','☀️🌸'],a:0},{txt:'Allume la lampe quand il fait nuit.',opts:['☀️💡','🌙💡','🌙🕯️❌','☀️🕶️'],a:1},
+  {txt:'Monte dans la fusée, puis décolle.',opts:['🚀⬇️','🚗⬆️','🚀⬆️','🚀🏠'],a:2},{txt:'Ferme la porte à clé en partant.',opts:['🚪🔓','🪟🔒','🚪🚶','🚪🔒'],a:3},
+  {txt:'Mets ton casque avant de sortir sur la Lune.',opts:['🧑‍🚀','🧑','👒','🧢'],a:0},{txt:'Range les crayons dans la trousse.',opts:['✏️📚','✏️👝','🍴👝','✏️🗑️'],a:1}]},
+ {name:'Pièges et devinettes',lv:'CE2',items:[
+  {txt:'Trouve le seul animal qui ne vit pas dans l’eau.',opts:['🐟','🐙','🐄','🐬'],a:2},{txt:'D’abord tu manges, ensuite tu dors. Que fais-tu en premier ?',opts:['🍽️','🛏️','🚿','📺'],a:0},
+  {txt:'La fusée part après la voiture et avant le vélo. Qui part en deuxième ?',opts:['🚗','🚲','🚌','🚀'],a:3},{txt:'Je suis ronde, je brille la nuit et je ne suis pas une étoile. Qui suis-je ?',opts:['⭐','🌕','☀️','💡'],a:1},
+  {txt:'J’ai des plumes et je ne chante pas : je hulule la nuit. Qui suis-je ?',opts:['🐦','🦋','✈️','🦉'],a:3},{txt:'Il y a trois pommes. Tu en manges une. Combien en reste-t-il ?',opts:['🍎','🍎🍎','🍎🍎🍎','🍎🍎🍎🍎'],a:1},
+  {txt:'Prends seulement ce qui est froid.',opts:['🔥','☕','🧊','☀️'],a:2},{txt:'Quel objet ne sert pas à écrire ?',opts:['🥄','✏️','🖊️','🖍️'],a:0},
+  {txt:'Tous les fruits sauf un sont jaunes. Lequel n’est pas jaune ?',opts:['🍌','🍋','🍐','🍇'],a:3},{txt:'Le robot est plus petit que la fusée mais plus grand que la souris. Qui est le plus petit ?',opts:['🤖','🐭','🚀','🏠'],a:1}]},
+ {name:'Petits textes',lv:'CM1 · CM2',text:true,items:[
+  {txt:'Sur la Lune, il n’y a pas d’air. Le son ne peut donc pas voyager. Que se passe-t-il si un astronaute crie dehors ?',opts:['Personne ne l’entend','L’écho dure longtemps','Le son va très vite','Le sol se met à trembler'],a:0},
+  {txt:'Léa a mis son scaphandre, a vérifié son oxygène, puis a ouvert le sas. Qu’a-t-elle fait en dernier ?',opts:['Mettre son scaphandre','Ouvrir le sas','Vérifier l’oxygène','Fermer le sas'],a:1},
+  {txt:'La Terre met un jour pour tourner sur elle-même et un an pour faire le tour du Soleil. Combien de temps dure un tour du Soleil ?',opts:['Un jour','Un mois','Un an','Une heure'],a:2},
+  {txt:'Tom pensait que la Lune brillait toute seule. En fait, elle renvoie la lumière du Soleil. Qu’a appris Tom ?',opts:['La Lune fabrique sa lumière','Le Soleil tourne autour de la Lune','La Lune brille seulement le jour','La Lune renvoie la lumière du Soleil'],a:3},
+  {txt:'Le robot Pixel avance de 3 cases, tourne à droite, puis avance de 2 cases. Combien de cases a-t-il parcourues ?',opts:['5 cases','3 cases','2 cases','6 cases'],a:0},
+  {txt:'Malgré la nuit, Sam voyait très bien le sentier, car la pleine lune l’éclairait. Pourquoi Sam voyait-il le sentier ?',opts:['Il avait une lampe','La pleine lune l’éclairait','Il faisait jour','Le sentier brillait'],a:1},
+  {txt:'Les empreintes laissées sur la Lune en 1969 sont toujours là, car aucun vent ne les efface. Pourquoi restent-elles ?',opts:['Elles sont gelées','Quelqu’un les protège','Il n’y a pas de vent','Le sol est en béton'],a:2},
+  {txt:'Nina range ses jouets avant de goûter, mais après avoir fini ses devoirs. Que fait-elle en premier ?',opts:['Ranger ses jouets','Goûter','Jouer dehors','Ses devoirs'],a:3}]}
+];
+const RADIO_START={5:0,6:1,7:2,8:2,9:3,10:4,11:4};
 /* ================= MOTEUR, MONDE ET MODÈLES ================= */
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -479,6 +544,10 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const angDiff=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
 let seed=11;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const store={get(k,d){try{const v=localStorage.getItem('etoiles.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('etoiles.'+k,JSON.stringify(v))}catch(e){}}};
+// Le monde à construire (Mars ou la Lune) est choisi au chargement d'après la sauvegarde : un seul monde en mémoire à la fois.
+const WORLD=(((store.get('save',{})||{}).world)==='lune')?'lune':'mars';
+const IS_MOON=WORLD==='lune';
+{const l=document.getElementById('loading');if(l&&IS_MOON){l.textContent='Atterrissage sur la Lune…';l.style.background='linear-gradient(#0d0e1c,#4a4b58)'}}
 
 /* ---------- Rendu ---------- */
 const canvas=$('c');
@@ -487,14 +556,14 @@ const isTouch=matchMedia('(pointer:coarse)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
-const SKY_H=new THREE.Color('#f2c9a0'),SKY_T=new THREE.Color('#c98a5a');
-scene.fog=new THREE.Fog(SKY_H,140,620);
+const SKY_H=new THREE.Color(IS_MOON?'#0d0e1c':'#f2c9a0'),SKY_T=new THREE.Color(IS_MOON?'#000004':'#c98a5a');
+scene.fog=IS_MOON?new THREE.Fog(0x07070f,260,1300):new THREE.Fog(SKY_H,140,620);
 const camera=new THREE.PerspectiveCamera(60,1,.1,2000);
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1.3?70:60;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
-const hemi=new THREE.HemisphereLight(0xffe6c8,0x8a3b1e,1.7);scene.add(hemi);
-const sun=new THREE.DirectionalLight(0xfff0dc,2.4);sun.position.set(60,90,40);sun.castShadow=true;
+const hemi=IS_MOON?new THREE.HemisphereLight(0xa8b2c8,0x2c2c30,.55):new THREE.HemisphereLight(0xffe6c8,0x8a3b1e,1.7);scene.add(hemi);
+const sun=new THREE.DirectionalLight(IS_MOON?0xffffff:0xfff0dc,IS_MOON?2.7:2.4);sun.position.set(60,90,40);sun.castShadow=true;
 sun.shadow.mapSize.set(isTouch?1024:2048,isTouch?1024:2048);
 Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:260});sun.shadow.bias=-.0006;
 scene.add(sun);scene.add(sun.target);
@@ -506,22 +575,40 @@ scene.add(sun);scene.add(sun.target);
  const sky=new THREE.Mesh(g,m);sky.renderOrder=-1;scene.add(sky);window.__sky=sky;}
 // Soleil (petit, pâle), Phobos et Deimos
 const skyGroup=new THREE.Group();scene.add(skyGroup);
-{const s=new THREE.Mesh(new THREE.CircleGeometry(18,32),new THREE.MeshBasicMaterial({color:0xfff8ea,fog:false}));s.position.set(480,700,320);s.lookAt(0,0,0);skyGroup.add(s);
- const mk=(r,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),new THREE.MeshLambertMaterial({color:c,fog:false,flatShading:true}));m.scale.set(1.3,.9,1);m.position.set(x,y,z);skyGroup.add(m);return m};
- mk(26,-380,420,-600,0x9c8b7e);mk(13,250,520,-700,0xb3a598);}
+{const s=new THREE.Mesh(new THREE.CircleGeometry(IS_MOON?22:18,32),new THREE.MeshBasicMaterial({color:IS_MOON?0xffffff:0xfff8ea,fog:false}));s.position.set(480,700,320);s.lookAt(0,0,0);skyGroup.add(s);
+ if(!IS_MOON){const mk=(r,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),new THREE.MeshLambertMaterial({color:c,fog:false,flatShading:true}));m.scale.set(1.3,.9,1);m.position.set(x,y,z);skyGroup.add(m);return m};
+  mk(26,-380,420,-600,0x9c8b7e);mk(13,250,520,-700,0xb3a598);}
+ else{
+  // la Terre dans le ciel noir, avec des continents et des nuages inventés (pas une vraie carte)
+  const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.fillStyle='#2f6fd6';x.fillRect(0,0,512,256);
+  let sd=7;const r=()=>(sd=(sd*9301+49297)%233280)/233280;
+  x.fillStyle='#4caa5a';for(let i=0;i<9;i++){const cx=r()*512,cy=40+r()*176;for(let k=0;k<14;k++){x.beginPath();x.ellipse(cx+(r()-.5)*90,cy+(r()-.5)*50,10+r()*28,8+r()*18,r()*3,0,7);x.fill()}}
+  x.fillStyle='#f4f6fb';x.fillRect(0,0,512,14);x.fillRect(0,242,512,14);
+  x.fillStyle='rgba(255,255,255,.75)';for(let i=0;i<60;i++){x.beginPath();x.ellipse(r()*512,r()*256,14+r()*40,3+r()*7,r()*.6,0,7);x.fill()}
+  const earth=new THREE.Mesh(new THREE.SphereGeometry(60,32,20),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),fog:false}));earth.position.set(-420,230,-760);earth.rotation.z=.4;skyGroup.add(earth);
+  const halo=new THREE.Mesh(new THREE.SphereGeometry(64,32,20),new THREE.MeshBasicMaterial({color:0x6fb6ff,transparent:true,opacity:.18,fog:false,blending:THREE.AdditiveBlending,depthWrite:false}));halo.position.copy(earth.position);skyGroup.add(halo);
+  window.__earth=earth;
+  const n=1600,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,y=Math.abs(u)*.98+.02,q=Math.sqrt(1-y*y);pos.set([Math.cos(a)*q*1100,y*1100-60,Math.sin(a)*q*1100],i*3)}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  skyGroup.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,fog:false})));
+ }}
 
 /* ---------- Terrain ---------- */
 const S=560,N=210,CELL=S/N;
 const HG=new Float32Array((N+1)*(N+1));
-const CRATERS=[[120,40,22],[-60,110,16],[-140,-120,28],[150,-150,18],[40,-140,14],[-170,60,20],[90,170,15]];
-// Points importants
-const P={ship:[0,0],speeder:[11,14],camp:[78,-62],door:[-92,-38],start:[22,38],boss:[-18,22]};
-const RACE_PTS=[[22,44],[26,80],[46,112],[78,130],[104,158],[100,196],[70,218],[38,232],[10,250]];
-const FLAT=[[0,0,24],[78,-62,26],[-92,-38,20],[22,38,10],[11,14,6],[10,250,10]];
+const CRATERS=IS_MOON?[[62,-74,26],[-130,-20,30],[130,20,26],[-20,140,22],[20,-150,18],[-150,120,16],[150,-120,20],[100,140,14],[-100,-140,18],[0,90,9],[-40,-110,10],[95,-5,8],[-30,40,7],[40,30,6],[-70,95,8]]
+ :[[120,40,22],[-60,110,16],[-140,-120,28],[150,-150,18],[40,-140,14],[-170,60,20],[90,170,15]];
+// Points importants (sur la Lune : radio = antenne des messages, plat = cratère aux rochers flottants, boss = base du Capitaine Grisaille)
+const P=IS_MOON?{ship:[0,0],speeder:[300,300],camp:[74,58],door:[-300,-300],start:[300,300],boss:[-62,-56],radio:[-78,30],plat:[62,-74]}
+ :{ship:[0,0],speeder:[11,14],camp:[78,-62],door:[-92,-38],start:[22,38],boss:[-18,22]};
+const HAS_RACE=!IS_MOON;
+const RACE_PTS=HAS_RACE?[[22,44],[26,80],[46,112],[78,130],[104,158],[100,196],[70,218],[38,232],[10,250]]:[[300,300],[310,310]];
+const FLAT=IS_MOON?[[0,0,24],[74,58,26],[-78,30,14],[-62,-56,22]]:[[0,0,24],[78,-62,26],[-92,-38,20],[22,38,10],[11,14,6],[10,250,10]];
+const NO_ROCKS=IS_MOON?[[62,-74,30]]:[];
 function baseH(x,z){
- let h=3.2*Math.sin(x*.021)*Math.cos(z*.017)+1.8*Math.sin(x*.052+1.3)*Math.sin(z*.046+.7)+.7*Math.sin(x*.13+z*.11)+.35*Math.sin(x*.31-z*.27);
- for(const[cx,cz,r]of CRATERS){const d=Math.hypot(x-cx,z-cz)/r;if(d<1.6){h+=d<1?-(1-d*d)*r*.28:0;h+=Math.exp(-((d-1)*(d-1))/.04)*r*.12}}
- const R=Math.hypot(x,z);h+=Math.pow(clamp((R-170)/90,0,1),1.6)*55;
+ let h=(IS_MOON?.55:1)*(3.2*Math.sin(x*.021)*Math.cos(z*.017)+1.8*Math.sin(x*.052+1.3)*Math.sin(z*.046+.7))+.7*Math.sin(x*.13+z*.11)+.35*Math.sin(x*.31-z*.27);
+ for(const[cx,cz,r]of CRATERS){const d=Math.hypot(x-cx,z-cz)/r;if(d<1.6){h+=d<1?-(1-d*d)*r*(IS_MOON?.24:.28):0;h+=Math.exp(-((d-1)*(d-1))/(IS_MOON?.025:.04))*r*(IS_MOON?.16:.12)}}
+ const R=Math.hypot(x,z);h+=Math.pow(clamp((R-170)/90,0,1),1.6)*(IS_MOON?24:55);
  return h;
 }
 // Chemin de course lissé
@@ -535,7 +622,7 @@ for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
  for(const[fx,fz,r]of FLAT){const d=Math.hypot(x-fx,z-fz);if(d<r*1.6){const t=smooth((d-r)/(r*.6));h=lerp(baseH(fx,fz)*.4,h,t)}}
  // couloir de course
  let best=1e9,by=0;for(let k=0;k<RACE_SAMPLES.length;k+=2){const p=RACE_SAMPLES[k];const d=(x-p.x)**2+(z-p.z)**2;if(d<best){best=d;by=p.y}}
- best=Math.sqrt(best);if(best<22){h=lerp(by,h,smooth((best-9)/13))}
+ best=Math.sqrt(best);if(HAS_RACE&&best<22){h=lerp(by,h,smooth((best-9)/13))}
  HG[j*(N+1)+i]=h;
 }
 function H(x,z){
@@ -547,19 +634,21 @@ for(const p of RACE_SAMPLES)p.y=H(p.x,p.z);
 {
  const g=new THREE.PlaneGeometry(S,S,N,N);g.rotateX(-Math.PI/2);
  const pos=g.attributes.position;const col=new Float32Array(pos.count*3);const c=new THREE.Color();
- const c1=new THREE.Color('#c8552b'),c2=new THREE.Color('#e08a57'),c3=new THREE.Color('#9a3d1e'),c4=new THREE.Color('#f0b07c');
+ const c1=new THREE.Color(IS_MOON?'#8e8f96':'#c8552b'),c2=new THREE.Color(IS_MOON?'#b9bac0':'#e08a57'),c3=new THREE.Color(IS_MOON?'#5c5e68':'#9a3d1e'),c4=new THREE.Color(IS_MOON?'#c9cad0':'#f0b07c');
  for(let k=0;k<pos.count;k++){
   const x=pos.getX(k),z=pos.getZ(k);const i=Math.round((x+S/2)/CELL),j=Math.round((z+S/2)/CELL);const h=HG[j*(N+1)+i];pos.setY(k,h);
   const n=.5+.5*Math.sin(x*.09+Math.sin(z*.07)*2)*Math.cos(z*.08);
-  c.copy(c1).lerp(c2,n*.8);if(h>12)c.lerp(c3,clamp((h-12)/30,0,.7));if(h<-1.5)c.lerp(c3,.35);
-  let near=1e9;for(let q=0;q<RACE_SAMPLES.length;q+=4){const p=RACE_SAMPLES[q];near=Math.min(near,(x-p.x)**2+(z-p.z)**2)}if(near<36)c.lerp(c4,.35);
+  c.copy(c1).lerp(c2,n*.8);
+  if(IS_MOON){const mare=.5+.5*Math.sin(x*.011+1.7)*Math.cos(z*.013-.4);if(mare>.62)c.lerp(c3,clamp((mare-.62)*2.4,0,.75));if(h>14)c.lerp(c4,clamp((h-14)/30,0,.6))}
+  else{if(h>12)c.lerp(c3,clamp((h-12)/30,0,.7));if(h<-1.5)c.lerp(c3,.35);
+   let near=1e9;for(let q=0;q<RACE_SAMPLES.length;q+=4){const p=RACE_SAMPLES[q];near=Math.min(near,(x-p.x)**2+(z-p.z)**2)}if(near<36)c.lerp(c4,.35)}
   col[k*3]=c.r;col[k*3+1]=c.g;col[k*3+2]=c.b;
  }
  g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();
  const t=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));t.receiveShadow=true;scene.add(t);
 }
 // Olympus Mons au loin
-{const g=new THREE.ConeGeometry(220,70,40,4,true);const p=g.attributes.position;for(let k=0;k<p.count;k++){const y=p.getY(k);if(y>30)p.setY(k,30+(y-30)*.15)}g.computeVertexNormals();
+if(!IS_MOON){const g=new THREE.ConeGeometry(220,70,40,4,true);const p=g.attributes.position;for(let k=0;k<p.count;k++){const y=p.getY(k);if(y>30)p.setY(k,30+(y-30)*.15)}g.computeVertexNormals();
  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xb2603a,flatShading:true}));m.position.set(-360,30,-460);scene.add(m);}
 
 /* ---------- Collisions ---------- */
@@ -578,16 +667,16 @@ function mesh(g,m,x=0,y=0,z=0,par){const o=new THREE.Mesh(g,m);o.position.set(x,
 
 /* ---------- Rochers ---------- */
 {
- const g=new THREE.DodecahedronGeometry(1,0);const im=new THREE.InstancedMesh(g,lam(0x8e3a1c,{flatShading:true}),340);im.castShadow=true;im.receiveShadow=true;
+ const g=new THREE.DodecahedronGeometry(1,0);const im=new THREE.InstancedMesh(g,lam(IS_MOON?0x75767e:0x8e3a1c,{flatShading:true}),340);im.castShadow=true;im.receiveShadow=true;
  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=new THREE.Vector3(),v=new THREE.Vector3();let n=0;
- const avoid=(x,z)=>{for(const[fx,fz,r]of FLAT)if(Math.hypot(x-fx,z-fz)<r+4)return true;for(let k=0;k<RACE_SAMPLES.length;k+=3){const p=RACE_SAMPLES[k];if(Math.hypot(x-p.x,z-p.z)<11)return true}return false};
+ const avoid=(x,z)=>{for(const[fx,fz,r]of FLAT.concat(NO_ROCKS))if(Math.hypot(x-fx,z-fz)<r+4)return true;for(let k=0;k<RACE_SAMPLES.length;k+=3){const p=RACE_SAMPLES[k];if(Math.hypot(x-p.x,z-p.z)<11)return true}return false};
  while(n<340){const x=(rnd()-.5)*400,z=(rnd()-.5)*400;if(Math.hypot(x,z)>200||avoid(x,z))continue;
   const sc=rnd()<.12?2+rnd()*2.6:.3+rnd()*1.1;e.set(rnd()*3,rnd()*3,rnd()*3);q.setFromEuler(e);s.set(sc*(1+rnd()*.5),sc*(.6+rnd()*.5),sc);v.set(x,H(x,z)+sc*.25,z);
   m.compose(v,q,s);im.setMatrixAt(n++,m);if(sc>1.6)addCol(x,z,sc*1.05)}
  scene.add(im);
 }
 // Mesas le long du canyon
-for(let k=6;k<RACE_SAMPLES.length-4;k+=7){const p=RACE_SAMPLES[k],q2=RACE_SAMPLES[k+2];const dx=q2.x-p.x,dz=q2.z-p.z,L=Math.hypot(dx,dz)||1;
+if(HAS_RACE)for(let k=6;k<RACE_SAMPLES.length-4;k+=7){const p=RACE_SAMPLES[k],q2=RACE_SAMPLES[k+2];const dx=q2.x-p.x,dz=q2.z-p.z,L=Math.hypot(dx,dz)||1;
  for(const side of[-1,1]){const off=15+rnd()*6;const x=p.x-dz/L*off*side,z=p.z+dx/L*off*side;const h=8+rnd()*14,r=3.5+rnd()*3;
   // jamais dans la piste, même dans les virages : on garde 12 m libres autour de toute la course
   let near=1e9;for(const q of RACE_SAMPLES)near=Math.min(near,Math.hypot(q.x-x,q.z-z));if(near<r*1.15+12)continue;
@@ -659,7 +748,12 @@ function makeRobot(){
  const brow=mesh(ROBO_G.brow,lam(0x3b2f7a),0,.42,.52,b);brow.rotation.z=.25;
  const ant=mesh(ROBO_G.ant,lam(0x3b2f7a),.15,.72,0,b);const ball=mesh(ROBO_G.ball,glowM(0xff6f61),.15,.92,0,b);
  const fL=mesh(ROBO_G.foot,lam(0x3b2f7a),-.24,.07,.04,g),fR=mesh(ROBO_G.foot,lam(0x3b2f7a),.24,.07,.04,g);
- return{g,b,eyeM,pu,brow,ball,fL,fR};
+ let spring=null;
+ if(IS_MOON){// Rebondobot : un gros ressort sous le corps, des pieds-ventouses
+  body.material=lam(0xe6f2ff);fL.visible=fR.visible=false;spring=new THREE.Group();g.add(spring);
+  for(let i=0;i<4;i++)mesh(ROBO_G.band,lam(0xbfc6d6),0,.08+i*.14,0,spring).scale.set(.42,.42,.42),spring.children[i].rotation.x=Math.PI/2;
+  mesh(new THREE.CylinderGeometry(.3,.34,.1,16),lam(0x38d9f5),0,.03,0,g);}
+ return{g,b,eyeM,pu,brow,ball,fL,fR,spring};
 }
 /* ---------- Capitaine Grisaille (boss original) ---------- */
 function makeBoss(){
@@ -677,6 +771,9 @@ function makeBoss(){
  // chapeau haut-de-forme
  mesh(new THREE.CylinderGeometry(.95,.95,.12,20),lam(0x26214d),0,1.35,0,b);mesh(new THREE.CylinderGeometry(.6,.65,1,20),lam(0x26214d),0,1.9,0,b);mesh(new THREE.CylinderGeometry(.66,.66,.18,20),lam(0xff6f61),0,1.5,0,b);
  const shield=new THREE.Mesh(new THREE.SphereGeometry(3.2,24,16),new THREE.MeshBasicMaterial({color:0x7fe3ff,transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending}));shield.position.y=2.4;g.add(shield);
+ if(IS_MOON){const helm=new THREE.Mesh(new THREE.SphereGeometry(2.3,24,16),new THREE.MeshLambertMaterial({color:0xcfefff,transparent:true,opacity:.28,depthWrite:false}));helm.position.y=2.9;g.add(helm);
+  mesh(new THREE.TorusGeometry(2.05,.22,8,28),lam(0xf5efe3),0,1.25,0,b).rotation.x=Math.PI/2;
+  mesh(new THREE.BoxGeometry(1.4,1.5,.7),lam(0xf5efe3),0,-.2,-1.6,b);}
  const dizzy=new THREE.Group();dizzy.position.y=4.8;g.add(dizzy);
  for(let i=0;i<5;i++){const s=new THREE.Mesh(new THREE.OctahedronGeometry(.22),glowM(0xffe14d));const a=i*Math.PI*2/5;s.position.set(Math.sin(a)*1.1,0,Math.cos(a)*1.1);dizzy.add(s)}
  return{g,b,saucer,shield,dizzy,eyeM};
@@ -731,6 +828,11 @@ function updFX(dt){
 const SAVE_DEF={name:'',age:0,color:0,stars:0,crys:[false,false,false],camp:false,door:false,race:false,boss:false,facts:[],starsTaken:[],
  sp:{lv:-1,ok:{},err:{}},m:{idx:-1,streak:{},ok:{},err:{}},p:{lv:-1,wins:0},music:true,hurt:null,intro:false};
 let SAVE=Object.assign(JSON.parse(JSON.stringify(SAVE_DEF)),store.get('save',{}));
+// Progression propre à chaque monde : Mars garde ses champs à la racine (sauvegardes existantes), la Lune a les siens.
+if(!SAVE.lune||typeof SAVE.lune!=='object')SAVE.lune={};
+SAVE.lune=Object.assign({crys:[false,false,false],camp:false,radio:0,plat:false,boss:false,facts:[],intro:false},SAVE.lune);
+const WS=IS_MOON?SAVE.lune:SAVE;
+const WFACTS=IS_MOON?FACTS_LUNE:FACTS;
 function save(){store.set('save',SAVE);publishShared()}
 const AGE=()=>SAVE.age||6;
 const hurtOn=()=>SAVE.hurt==null?AGE()>=7:SAVE.hurt;
@@ -782,9 +884,10 @@ const crystals=[0,1,2].map(i=>{const g=new THREE.Group();const m=new THREE.Mesh(
  const h=new THREE.Mesh(new THREE.SphereGeometry(1.2,16,12),glowM(CRYS_C[i],.25));g.add(h);scene.add(g);return{g,m}});
 function placeCrystals(){
  crystals[0].g.position.set(P.camp[0],CY+1.6,P.camp[1]);
- crystals[1].g.position.set(door.crys[0],DY+1.6,door.crys[1]);
- const e=RACE_SAMPLES[RACE_SAMPLES.length-1];crystals[2].g.position.set(e.x,e.y+1.8,e.z);
- crystals.forEach((c,i)=>c.g.visible=!SAVE.crys[i]);
+ if(IS_MOON){moonCrystalPos(crystals)}
+ else{crystals[1].g.position.set(door.crys[0],DY+1.6,door.crys[1]);
+  const e=RACE_SAMPLES[RACE_SAMPLES.length-1];crystals[2].g.position.set(e.x,e.y+1.8,e.z)}
+ crystals.forEach((c,i)=>c.g.visible=!WS.crys[i]);
 }
 // socle de fin de course
 {const e=RACE_SAMPLES[RACE_SAMPLES.length-1];mesh(new THREE.CylinderGeometry(1.4,1.8,.8,12),lam(0x5b4a8f),e.x,e.y+.2,e.z,scene)}
@@ -803,7 +906,7 @@ const rings=[];const RING_N=11;
  const lab2=lab.clone();lab2.rotation.y=Math.PI;lab2.position.z=-.32;a.add(lab2);
 }
 /* ---------- Balises (faits sur Mars) ---------- */
-const BEACON_POS=[[-24,-30],[40,-22],[-60,40],[60,60],[-120,-90],[130,-90],[-30,130],[118,215]];
+const BEACON_POS=IS_MOON?[[-26,-22],[30,-30],[-40,70],[110,70],[-120,-80],[120,-120],[10,135],[-140,40]]:[[-24,-30],[40,-22],[-60,40],[60,60],[-120,-90],[130,-90],[-30,130],[118,215]];
 const beacons=BEACON_POS.map(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,H(x,z),z);scene.add(g);
  mesh(new THREE.CylinderGeometry(.18,.25,2.6),lam(0x3b2f7a),0,1.3,0,g);const top=new THREE.Mesh(new THREE.SphereGeometry(.45,14,10),glowM(0x38d9f5));top.position.y=2.9;g.add(top);
  const h=new THREE.Mesh(new THREE.SphereGeometry(.85,14,10),glowM(0x38d9f5,.25));h.position.y=2.9;g.add(h);addCol(x,z,.5);return{g,top,h,i}});
@@ -817,7 +920,7 @@ const pickups=[];
  for(let k=8;k<RACE_SAMPLES.length-6;k+=5){const p=RACE_SAMPLES[k];const m=new THREE.Mesh(starGeo,starMat);m.position.set(p.x,p.y+1.6,p.z);scene.add(m);pickups.push({m,id:pickups.length,race:1})}}
 /* ---------- Colonne de lumière d'objectif ---------- */
 const beam=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,90,20,1,true),new THREE.MeshBasicMaterial({color:0x9ff3ff,transparent:true,opacity:.28,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide,fog:false}));scene.add(beam);
-const arrow=new THREE.Mesh(new THREE.ConeGeometry(.35,.9,12),new THREE.MeshBasicMaterial({color:0x9ff3ff,transparent:true,opacity:.85,depthTest:false}));arrow.renderOrder=9;scene.add(arrow);
+const arrow=new THREE.Mesh(new THREE.ConeGeometry(.35,.9,12),new THREE.MeshBasicMaterial({color:0x9ff3ff,transparent:true,opacity:.85}));arrow.renderOrder=9;scene.add(arrow);
 
 /* ---------- Héros, Bip, glisseur ---------- */
 const hero=makeHero();scene.add(hero.g);
@@ -825,7 +928,7 @@ const H0=new THREE.Vector3(P.ship[0]+13,0,P.ship[1]-10);const YAW0=Math.atan2(P.
 const me={p:H0.clone(),v:new THREE.Vector3(),yaw:0,ground:true,atk:0,atkDur:1,mv:'',chain:0,lastEnd:-9,queued:false,hitSet:new Set(),bossHit:false,diveT:0,force:0,hearts:3,inv:0,walk:0,car:false,land:0};
 me.p.y=H(me.p.x,me.p.z);
 const bip=makeBip();scene.add(bip);
-const sp=makeSpeeder();scene.add(sp.g);
+const sp=makeSpeeder();scene.add(sp.g);if(IS_MOON)sp.g.visible=false;// pas de glisseur sur la Lune (le buggy lunaire viendra plus tard)
 const car={p:new THREE.Vector3(P.speeder[0],0,P.speeder[1]),yaw:0,spd:0,turbo:0,turboCd:0,tilt:0};car.p.y=H(car.p.x,car.p.z);
 car.col=addCol(car.p.x,car.p.z,1.7,'car');// on ne traverse plus le glisseur ; désactivé quand on le pilote
 function setSaberColor(i){hero.glowMat.color.setHex(SABER_COLORS[i].c)}
@@ -836,10 +939,10 @@ function spawnRobot(x,z,home,camp){
  const r=makeRobot();scene.add(r.g);const o={...r,p:new THREE.Vector3(x,H(x,z),z),yaw:rnd()*6,state:'patrol',home:home||[x,z],camp,t:rnd()*5,wp:null,cd:0,hop:0,alive:true,dieT:0,spot:0};
  o.g.position.copy(o.p);robots.push(o);return o;
 }
-const ROBO_SPOTS=[[-40,-70],[50,30],[-80,60],[110,-20],[-20,80]];
+const ROBO_SPOTS=IS_MOON?[[20,-60],[-30,90],[110,10],[-110,-10],[30,110]]:[[-40,-70],[50,30],[-80,60],[110,-20],[-20,80]];
 function resetRobots(){
  for(const r of robots)scene.remove(r.g);robots.length=0;
- if(!SAVE.camp){const n=[3,3,4,5,5,5,5][clamp(AGE()-5,0,6)];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;spawnRobot(P.camp[0]+Math.sin(a)*9,P.camp[1]+Math.cos(a)*9,P.camp,true)}}
+ if(!WS.camp){const n=[3,3,4,5,5,5,5][clamp(AGE()-5,0,6)];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;spawnRobot(P.camp[0]+Math.sin(a)*9,P.camp[1]+Math.cos(a)*9,P.camp,true)}}
  for(const[x,z]of ROBO_SPOTS)spawnRobot(x,z);
 }
 const roboSpeed=()=>[2.6,3,3.6,4,4.4,4.6,4.8][clamp(AGE()-5,0,6)];
@@ -868,7 +971,8 @@ function updRobots(dt){
   if(r.spot>0){r.spot-=dt;spd=0}
   if(goal){const dx=goal[0]-r.p.x,dz=goal[1]-r.p.z,d=Math.hypot(dx,dz);if(d>.2){const ty=Math.atan2(dx,dz);r.yaw+=angDiff(r.yaw,ty)*Math.min(1,dt*6);r.p.x+=Math.sin(r.yaw)*spd*dt;r.p.z+=Math.cos(r.yaw)*spd*dt}}
   pushOut(r.p,.6);r.p.y=H(r.p.x,r.p.z);
-  const hop=Math.abs(Math.sin(r.t*(spd>2?11:7)))*(spd>.1?.25:.04);
+  const hop=IS_MOON?Math.abs(Math.sin(r.t*(spd>2?4.2:2.6)))*(spd>.1?1.6:.5):Math.abs(Math.sin(r.t*(spd>2?11:7)))*(spd>.1?.25:.04);
+  if(r.spring){const k=1-hop/1.6*.45;r.spring.scale.set(1,1.3-k*.6,1)}
   r.g.position.set(r.p.x,r.p.y+hop,r.p.z);r.g.rotation.y=r.yaw;r.b.rotation.z=Math.sin(r.t*7)*.08;
   r.fL.position.z=.04+Math.sin(r.t*9)*.15*(spd>.1?1:0);r.fR.position.z=.04-Math.sin(r.t*9)*.15*(spd>.1?1:0);
   r.eyeM.color.setHex(r.state==='chase'?0xffb35c:0xfff2b0);r.brow.rotation.z=r.state==='chase'?.45:.2;
@@ -891,12 +995,12 @@ const maxHearts=()=>AGE()<=6?5:3;
 const boss={on:false,hp:3,phase:'off',t:0,dz:0,p:new THREE.Vector3(),yaw:0,qBusy:false,sum:0};
 let bossM=null;
 function startBoss(){
- if(boss.on||SAVE.boss)return;boss.on=true;boss.hp=3;boss.phase='arrive';boss.t=0;
+ if(boss.on||WS.boss)return;boss.on=true;boss.hp=3;boss.phase='arrive';boss.t=0;
  if(!bossM){bossM=makeBoss();scene.add(bossM.g)}
  boss.p.set(P.boss[0],H(...P.boss)+30,P.boss[1]);bossM.g.visible=true;bossM.dizzy.visible=false;bossM.shield.visible=true;
  $('bossbar').classList.remove('hide');updBossBar();cut=true;SFX.boss();Music.boss(true);
- say('Oh non ! Voici le Capitaine Grisaille, le chef des Ronchonbots !');
- setTimeout(()=>{say('« Ho ho ho ! Ces cristaux sont à moi ! »',true);},4200);
+ say(IS_MOON?'Le voilà ! Le Capitaine Grisaille sort de sa base, dans un scaphandre bien trop grand !':'Oh non ! Voici le Capitaine Grisaille, le chef des Ronchonbots !');
+ setTimeout(()=>{say(IS_MOON?'« Encore toi ?! Ici, il n’y a même pas de vent pour me décoiffer… Tu ne m’attraperas jamais ! »':'« Ho ho ho ! Ces cristaux sont à moi ! »',true);},4200);
  setTimeout(()=>{cut=false;say(AGE()<=6?'Touche son bouclier avec ton épée, puis réponds à la question pour le casser !':'Frappe son bouclier avec ton épée : une bonne réponse le fera éclater !');setObjective()},8600);
 }
 function updBossBar(){$('bossHp').textContent='💜'.repeat(boss.hp)+'🤍'.repeat(3-boss.hp)}
@@ -908,7 +1012,7 @@ function updBoss(dt){
   if(boss.phase==='shield'){const a=boss.t*.35;const tx=P.boss[0]+Math.sin(a)*7,tz=P.boss[1]+Math.cos(a*1.3)*6;boss.p.x=lerp(boss.p.x,tx,dt);boss.p.z=lerp(boss.p.z,tz,dt);
    boss.sum-=dt;if(boss.sum<=0&&!cut){boss.sum=AGE()<=6?20:13;if(robots.filter(r=>r.alive&&r.boss).length<(AGE()<=6?1:2)){const r=spawnRobot(boss.p.x+3,boss.p.z+3,[boss.p.x,boss.p.z]);r.boss=true;r.state='chase';burst(r.p.clone().add(new THREE.Vector3(0,1,0)),0xc77dff,20)}}}
   else{boss.dz-=dt;if(boss.dz<=0){boss.phase='shield';b.shield.visible=true;b.dizzy.visible=false;SFX.shield();say('Il a remis son bouclier ! Encore une fois !')}}
-  boss.p.y=gy+Math.sin(boss.t*2)*.2;
+  boss.p.y=gy+(IS_MOON&&boss.phase==='shield'?Math.abs(Math.sin(boss.t*1.3))*3.2:Math.sin(boss.t*2)*.2);
   const ty=Math.atan2(me.p.x-boss.p.x,me.p.z-boss.p.z);boss.yaw+=angDiff(boss.yaw,ty)*dt*2;
   b.dizzy.rotation.y+=dt*4;b.shield.material.opacity=.18+Math.sin(boss.t*4)*.06;
   const d=Math.hypot(me.p.x-boss.p.x,me.p.z-boss.p.z);if(d<3.6&&!me.car){const k=3.6/d;me.p.x=boss.p.x+(me.p.x-boss.p.x)*k;me.p.z=boss.p.z+(me.p.z-boss.p.z)*k}
@@ -926,9 +1030,9 @@ function bossSaberHit(){
   if(boss.hp<=0)bossWin();else{boss.phase='shield';bossM.shield.visible=true;bossM.dizzy.visible=false;say(boss.hp===2?'Bravo ! Encore deux fois !':'Plus qu’une fois !')}}
 }
 function bossWin(){
- boss.phase='flee';boss.t=0;bossM.dizzy.visible=false;SAVE.boss=true;SAVE.stars+=20;save();$('bossbar').classList.add('hide');Music.boss(false);
+ boss.phase='flee';boss.t=0;bossM.dizzy.visible=false;WS.boss=true;SAVE.stars+=20;save();$('bossbar').classList.add('hide');Music.boss(false);
  for(const r of robots)if(r.alive){r.state='poof';r.dieT=0}
- say('« Je reviendrai… peut-être ! » Le Capitaine Grisaille s’enfuit dans sa soucoupe !',true);bigText('Victoire !');SFX.win();
+ say(IS_MOON?'« Pfff… Je file sur Saturne ! Là-bas, j’ai des anneaux pour faire du toboggan ! » Le Capitaine Grisaille s’enfuit encore !':'« Je reviendrai… peut-être ! » Le Capitaine Grisaille s’enfuit dans sa soucoupe !',true);bigText('Victoire !');SFX.win();
  setTimeout(()=>{showVictory()},4500);
 }
 
@@ -960,7 +1064,8 @@ function act(a){
  if(state!=='play'||cut)return;
  if(a==='use'){const it=nearest();if(it)it.act();return}
  if(me.car){if(a==='jump'&&car.turboCd<=0){car.turbo=1.2;car.turboCd=3;SFX.turbo();bigText('Turbo !')}return}
- if(a==='jump'&&me.ground){me.v.y=8.6*(pw('speed')?1.3:1);me.ground=false;SFX.jump()}
+ if(a==='jump'&&me.ground){me.v.y=8.6*(pw('speed')?1.3:1);me.ground=false;me.dj=false;SFX.jump()}
+ else if(a==='jump'&&!me.ground&&hasMove('comet')&&!me.dj){me.dj=true;me.v.y=Math.max(me.v.y,7.5);SFX.dive();burst(me.p.clone().add(new THREE.Vector3(0,.6,0)),0xffe14d,22,4);floatText('Saut comète !',me.p.clone().add(new THREE.Vector3(0,2.4,0)),'#ffe14d')}
  if(a==='saber')startSaber();
  if(a==='force'&&me.force<=0){me.force=forceCd();SFX.force();wave(me.p,0xc77dff);const tmp=me.p.clone();const FR=hasMove('star')?10.5:8.5;if(hasMove('star'))starRain();
   for(const r of robots)if(r.alive&&r.state!=='poof'&&r.p.distanceTo(tmp)<FR)hitRobot(r,'force');
@@ -970,16 +1075,17 @@ function act(a){
 
 /* ---------- Interactions ---------- */
 const ITEMS=[
- {pos:()=>car.p,r:4,icon:'🛵',label:'Monter',cond:()=>!me.car,act:()=>mount(true)},
+ {pos:()=>car.p,r:4,icon:'🛵',label:'Monter',cond:()=>!IS_MOON&&!me.car,act:()=>mount(true)},
  {pos:()=>car.p,r:99,icon:'⬇️',label:'Descendre',cond:()=>me.car&&car.spd<4&&!race.on,act:()=>mount(false)},
- {pos:()=>new THREE.Vector3(P.camp[0],CY,P.camp[1]),r:4.4,icon:'🔒',label:'Cadenas',cond:()=>!SAVE.crys[0]&&!me.car,act:()=>{
-  if(!SAVE.camp){say('Le cadenas est gardé ! Fais d’abord disparaître tous les Ronchonbots du camp.');return}
+ {pos:()=>new THREE.Vector3(P.camp[0],CY,P.camp[1]),r:4.4,icon:'🔒',label:'Cadenas',cond:()=>!WS.crys[0]&&!me.car,act:()=>{
+  if(!WS.camp){say('Le cadenas est gardé ! Fais d’abord disparaître tous les Ronchonbots du camp.');return}
   openSpell(spellCount(),'Le cadenas magique','Écris le mot magique pour ouvrir la cage !',()=>{SAVE.stars+=5;openCage()})}},
- {pos:()=>new THREE.Vector3(door.console[0],DY,door.console[1]),r:3.4,icon:'🤖',label:'Programmer',cond:()=>!SAVE.door&&!me.car,act:()=>openDroid(()=>{openDoor()})},
+ {pos:()=>new THREE.Vector3(door.console[0],DY,door.console[1]),r:3.4,icon:'🤖',label:'Programmer',cond:()=>!IS_MOON&&!SAVE.door&&!me.car,act:()=>openDroid(()=>{openDoor()})},
  ...beacons.map(b=>({pos:()=>b.g.position,r:3.2,icon:'💬',label:'Lire',cond:()=>!me.car,act:()=>openFact(b.i)})),
  {pos:()=>shipG.position,r:9,icon:'🚀',label:'Vaisseau',cond:()=>!me.car&&!boss.on,act:()=>{
-  if(SAVE.boss){showGalaxy(true);return}
-  const n=SAVE.crys.filter(Boolean).length;if(n<3){say(`Il nous manque encore ${3-n} cristal${3-n>1?'x':''} pour faire décoller la Comète !`);return}startBoss()}}
+  if(WS.boss||IS_MOON&&!boss.on&&WS.crys.filter(Boolean).length<3){showGalaxy(true);return}
+  if(IS_MOON){say('Les trois cristaux de lune ! Va à la base du Capitaine Grisaille, son bouclier est éteint.');return}
+  const n=WS.crys.filter(Boolean).length;if(n<3){say(`Il nous manque encore ${3-n} cristal${3-n>1?'x':''} pour faire décoller la Comète !`);return}startBoss()}}
 ];
 let curItem=null;
 function nearest(){
@@ -1015,7 +1121,7 @@ function updRace(dt){
 }
 
 /* ---------- Mise à jour du héros ---------- */
-const GRAV=15;
+const GRAV=IS_MOON?6.5:15;// gravité lunaire bien plus faible : on saute beaucoup plus haut
 function updHero(dt){
  const iv=inputVec();me.inv-=dt;me.force=Math.max(0,me.force-dt);
  $('forceCd').style.transform=`scaleY(${Math.min(1,me.force/forceCd())})`;
@@ -1026,19 +1132,19 @@ function updHero(dt){
  if(cut){mx=mz=0}
  const ml=Math.hypot(mx,mz);
  if(ml>.05){mx/=ml;mz/=ml;me.yaw+=angDiff(me.yaw,Math.atan2(mx,mz))*Math.min(1,dt*12)}
- const ctl=me.ground?1:.35;
+ const ctl=me.ground?1:(IS_MOON?.75:.35);// sur la Lune, on se dirige mieux en l'air pour viser les rochers flottants
  me.v.x=lerp(me.v.x,mx*spd,Math.min(1,dt*(me.ground?10:3)*ctl+ (me.inv>0.8?0:0)));me.v.z=lerp(me.v.z,mz*spd,Math.min(1,dt*(me.ground?10:3)*ctl));
  me.v.y-=GRAV*dt;me.p.addScaledVector(me.v,dt);
  pushOut(me.p,.45);
- const gy=H(me.p.x,me.p.z);
- if(me.p.y<=gy){if(!me.ground&&me.v.y<-6){burst(me.p.clone(),0xe08a57,10,2);SFX.land()}me.p.y=gy;me.v.y=0;me.ground=true}else if(me.p.y>gy+.3)me.ground=false;
+ const gy=groundAt(me.p.x,me.p.z,me.p.y);
+ if(me.p.y<=gy){if(!me.ground&&me.v.y<-6){burst(me.p.clone(),0xe08a57,10,2);SFX.land()}me.p.y=gy;me.v.y=0;me.ground=true;me.dj=false}else if(me.p.y>gy+.3)me.ground=false;
  // attaque
  updAttack(dt);
  // étoiles
  for(const s of pickups){if(!s.m.visible)continue;if(Math.abs(s.m.position.x-me.p.x)<1.5&&Math.abs(s.m.position.z-me.p.z)<1.5&&Math.abs(s.m.position.y-1.2-me.p.y)<2){takeStar(s)}}
  // cristaux à ramasser
- if(SAVE.door&&!SAVE.crys[1]&&Math.hypot(me.p.x-door.crys[0],me.p.z-door.crys[1])<3)getCrystal(1);
- if(cage.open&&!SAVE.crys[0]&&Math.hypot(me.p.x-P.camp[0],me.p.z-P.camp[1])<3.2)getCrystal(0);
+ if(!IS_MOON&&SAVE.door&&!WS.crys[1]&&Math.hypot(me.p.x-door.crys[0],me.p.z-door.crys[1])<3)getCrystal(1);
+ if(cage.open&&!WS.crys[0]&&Math.hypot(me.p.x-P.camp[0],me.p.z-P.camp[1])<3.2)getCrystal(0);
  animHero(dt,ml>.05?spd:0);
 }
 function takeStar(s){s.m.visible=false;SAVE.stars++;SFX.star();burst(s.m.position,0xffd23d,10,3);updHUD()}
@@ -1096,23 +1202,23 @@ function updCar(dt,iv){
  const h=hero;h.g.position.copy(car.p).add(new THREE.Vector3(Math.sin(car.yaw)*-.35,1.05,Math.cos(car.yaw)*-.35));h.g.rotation.set(sp.body.rotation.x,car.yaw,car.tilt);
  h.hips.rotation.x=0;h.armL.rotation.z=0;h.legL.rotation.x=h.legR.rotation.x=-1.4;h.armL.rotation.x=h.armR.rotation.x=-1.2;h.armR.rotation.z=0;h.hips.position.y=.55;h.torso.rotation.y=0;h.g.visible=true;
  for(const s of pickups){if(s.m.visible&&s.m.position.distanceTo(car.p)<2.6)takeStar(s)}
- if(!SAVE.crys[2]){const e=RACE_SAMPLES[RACE_SAMPLES.length-1];if(Math.hypot(car.p.x-e.x,car.p.z-e.z)<5){race.on=false;race.slow=0;SAVE.race=true;getCrystal(2)}}
+ if(!WS.crys[2]){const e=RACE_SAMPLES[RACE_SAMPLES.length-1];if(Math.hypot(car.p.x-e.x,car.p.z-e.z)<5){race.on=false;race.slow=0;SAVE.race=true;getCrystal(2)}}
  SFX.engine(Math.abs(car.spd)/30);
 }
 
 /* ---------- Événements de mission ---------- */
-function campCleared(){if(SAVE.camp)return;SAVE.camp=true;save();checkUnlocks();bigText('Camp libéré !');SFX.win();say('Bravo ! Le camp est libéré ! Approche-toi de la cage et ouvre le cadenas magique.');setObjective()}
+function campCleared(){if(WS.camp)return;WS.camp=true;save();checkUnlocks();bigText('Camp libéré !');SFX.win();say('Bravo ! Le camp est libéré ! Approche-toi de la cage et ouvre le cadenas magique.');setObjective()}
 function openCage(){cage.open=true;cage.col.off=true;SFX.open();const t0=performance.now();const anim=()=>{const k=Math.min(1,(performance.now()-t0)/1200);cage.bars.position.y=k*4.2;cage.bars.rotation.y=k*2;if(k<1)requestAnimationFrame(anim)};anim();say('La cage est ouverte ! Prends le cristal bleu.')}
 function openDoor(){SAVE.door=true;save();door.col.off=true;SFX.open();door.scr.material.color.setHex(0x52f06b);const t0=performance.now();const anim=()=>{const k=Math.min(1,(performance.now()-t0)/1500);door.g.position.y=-k*5.4;if(k<1)requestAnimationFrame(anim)};anim();say('La porte s’ouvre ! Va chercher le cristal rose.');setObjective()}
 function getCrystal(i){
- if(SAVE.crys[i])return;SAVE.crys[i]=true;SAVE.stars+=10;save();crystals[i].g.visible=false;burst(crystals[i].g.position,CRYS_C[i],50,8);SFX.crystal();bigText('Cristal !');updHUD();
- const n=SAVE.crys.filter(Boolean).length;checkUnlocks();
- say(n<3?`Super ! Encore ${3-n} cristal${3-n>1?'x':''} à retrouver.`:'Les trois cristaux ! Retourne au vaisseau pour décoller !');setObjective();
- if(n===3)setTimeout(shortcutHome,3500);
+ if(WS.crys[i])return;WS.crys[i]=true;SAVE.stars+=10;save();crystals[i].g.visible=false;burst(crystals[i].g.position,CRYS_C[i],50,8);SFX.crystal();bigText('Cristal !');updHUD();
+ const n=WS.crys.filter(Boolean).length;checkUnlocks();
+ say(n<3?`Super ! Encore ${3-n} cristal${3-n>1?'x':''} à retrouver.`:IS_MOON?'Les trois cristaux de lune ! Le bouclier de la base de Grisaille s’éteint. Vas-y !':'Les trois cristaux ! Retourne au vaisseau pour décoller !');setObjective();
+ if(n===3&&!IS_MOON)setTimeout(shortcutHome,3500);
 }
 // Raccourci : avec les trois cristaux, loin du vaisseau, Bip ramène le héros (et le glisseur) au vaisseau
 function shortcutHome(tries=0){
- if(SAVE.boss||boss.on)return;
+ if(WS.boss||boss.on)return;
  const p=me.car?car.p:me.p;if(Math.hypot(p.x-P.ship[0],p.z-P.ship[1])<60)return;
  if(state!=='play'||cut||!$('quiz').classList.contains('hide')){if(tries<40)setTimeout(()=>shortcutHome(tries+1),500);return}
  fadeTo(()=>{if(me.car)mount(false);car.p.set(P.speeder[0],H(...P.speeder)+.6,P.speeder[1]);car.yaw=-.6;car.spd=0;car.col.x=car.p.x;car.col.z=car.p.z;
@@ -1121,17 +1227,19 @@ function shortcutHome(tries=0){
   ()=>say('Bip ! Je t’ai ramené au vaisseau avec les trois cristaux. Touche le vaisseau pour décoller !'));
 }
 function objTarget(){
+ if(IS_MOON)return moonTarget();
  if(race.on&&me.car){const r=rings[race.next]||rings[RING_N-1];const e=RACE_SAMPLES[RACE_SAMPLES.length-1];return race.next>=RING_N?[e.x,e.z,'Fonce vers le cristal doré !']:[r.m.position.x,r.m.position.z,'Passe dans les anneaux d\u2019or']}
  if(boss.on)return[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille'];
- if(!SAVE.crys[0]){if(SAVE.camp)return[P.camp[0],P.camp[1],'Ouvre le cadenas de la cage avec le mot magique'];
+ if(!WS.crys[0]){if(WS.camp)return[P.camp[0],P.camp[1],'Ouvre le cadenas de la cage avec le mot magique'];
   // le rayon montre le robot du camp le plus proche, pour ne jamais chercher le dernier
   const left=robots.filter(r=>r.camp&&r.alive&&r.state!=='poof');let near=null,nd=1e9;for(const r of left){const d=Math.hypot(r.p.x-me.p.x,r.p.z-me.p.z);if(d<nd){nd=d;near=r}}
   if(near&&Math.hypot(me.p.x-P.camp[0],me.p.z-P.camp[1])<45)return[near.p.x,near.p.z,left.length>1?`Libère le camp : encore ${left.length} Ronchonbots`:'Plus qu’un Ronchonbot ! Suis le rayon de lumière'];
   return[P.camp[0],P.camp[1],'Libère le camp des Ronchonbots avec ton épée et ton Élan']}
- if(!SAVE.crys[1])return SAVE.door?[door.crys[0],door.crys[1],'Prends le cristal rose derrière la porte']:[door.console[0],door.console[1],'Programme le droïde pour ouvrir la porte de la falaise'];
- if(!SAVE.crys[2])return me.car?(race.on?[...(()=>{const r=rings[race.next]||rings[RING_N-1];return[r.m.position.x,r.m.position.z]})(),'Passe dans les anneaux d’or']:[RACE_SAMPLES[2].x,RACE_SAMPLES[2].z,'Fonce jusqu’à l’arche de la course du canyon']):[car.p.x,car.p.z,'Monte sur le glisseur orange'];
- if(!SAVE.boss)return boss.on?[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille']:[P.ship[0],P.ship[1],'Retourne au vaisseau avec les trois cristaux'];
- const left=FACTS.length-SAVE.facts.length;if(left>0){for(const b of beacons)if(!SAVE.facts.includes(b.i))return[b.g.position.x,b.g.position.z,`Mars est libre ! Trouve les balises bleues (${SAVE.facts.length}/${FACTS.length})`]}
+ if(!WS.crys[1])return SAVE.door?[door.crys[0],door.crys[1],'Prends le cristal rose derrière la porte']:[door.console[0],door.console[1],'Programme le droïde pour ouvrir la porte de la falaise'];
+ if(!WS.crys[2])return me.car?(race.on?[...(()=>{const r=rings[race.next]||rings[RING_N-1];return[r.m.position.x,r.m.position.z]})(),'Passe dans les anneaux d’or']:[RACE_SAMPLES[2].x,RACE_SAMPLES[2].z,'Fonce jusqu’à l’arche de la course du canyon']):[car.p.x,car.p.z,'Monte sur le glisseur orange'];
+ if(!WS.boss)return boss.on?[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille']:[P.ship[0],P.ship[1],'Retourne au vaisseau avec les trois cristaux'];
+ if(!SAVE.lune.intro)return[P.ship[0],P.ship[1],'Mars est libre ! Monte dans la Comète pour aller sur la Lune'];
+ const left=WFACTS.length-WS.facts.length;if(left>0){for(const b of beacons)if(!WS.facts.includes(b.i))return[b.g.position.x,b.g.position.z,`Mars est libre ! Trouve les balises bleues (${WS.facts.length}/${WFACTS.length})`]}
  return[P.ship[0],P.ship[1],'Mars est libre ! Monte dans le vaisseau pour voir ta galaxie'];
 }
 let lastObj='';
@@ -1144,7 +1252,8 @@ const MOVES=[
  {id:'dive',n:'Frappe-éclair',e:'⚡',how:'Trouve un premier cristal',d:'Saute, puis touche Épée en l’air : tu fais un salto et le sol tremble en faisant une onde de choc !'},
  {id:'boom',n:'Épée boomerang',e:'🪃',how:'Trouve deux cristaux',d:'Touche Épée quatre fois de suite : ton épée s’envole, fait une boucle et revient dans ta main !'},
  {id:'star',n:'Pluie d’étoiles',e:'🌠',how:'Fais fuir le Capitaine Grisaille',d:'Ton Élan devient plus grand et fait tomber une pluie d’étoiles tout autour de toi !'},
- {id:'twin',n:'Double lame',e:'✨',how:'Gagne 150 étoiles',d:'Ton épée s’allume des deux côtés : tous tes coups touchent plus loin !'}
+ {id:'twin',n:'Double lame',e:'✨',how:'Gagne 150 étoiles',d:'Ton épée s’allume des deux côtés : tous tes coups touchent plus loin !'},
+ {id:'comet',n:'Saut comète',e:'☄️',how:'Libère la Lune',d:'Saute, puis saute encore en l’air : un double saut avec une traînée d’étoiles !'}
 ];
 const hasMove=id=>id==='combo'||SAVE.moves.includes(id);
 const unlockQ=[];
@@ -1152,7 +1261,8 @@ function unlockMove(id,silent){if(hasMove(id))return;SAVE.moves.push(id);save();
 function checkUnlocks(silent,withStar){
  if(SAVE.camp)unlockMove('spin',silent);
  const n=SAVE.crys.filter(Boolean).length;if(n>=1)unlockMove('dive',silent);if(n>=2)unlockMove('boom',silent);
- if(SAVE.boss&&(withStar||silent))unlockMove('star',silent);if(SAVE.stars>=150)unlockMove('twin',silent);
+ if(SAVE.boss&&(withStar||silent))unlockMove('star',silent);
+ if(SAVE.lune&&SAVE.lune.boss&&(withStar||silent))unlockMove('comet',silent);if(SAVE.stars>=150)unlockMove('twin',silent);
 }
 function updUnlockQueue(){
  if(!unlockQ.length||state!=='play'||cut||!$('quiz').classList.contains('hide')||!$('modal').classList.contains('hide')||boss.phase==='flee')return;
@@ -1370,8 +1480,155 @@ function sharedParentsHTML(){
   ${ws.length?`<p>Mots à revoir venant des autres jeux :</p><div class="chips">${ws.slice(0,14).map(e=>`<b>${esc(e.w)}</b>`).join('')}</div>`:''}
   ${fs.length?`<p>Calculs à revoir venant des autres jeux :</p><div class="chips">${fs.slice(0,14).map(e=>`<b>${esc(e.txt.replace(/ = \?$/,''))}</b>`).join('')}</div>`:''}`;
 }
+/* ================= LA LUNE : ANTENNE RADIO, ROCHERS FLOTTANTS, BASE DE GRISAILLE =================
+   Sur Mars, ce fichier ne construit aucun décor : il fournit le sol (groundAt) et les cinématiques de voyage. */
+const PLATS=[];// rochers flottants : {x,z,r,top}
+// Le sol sous les pieds : le terrain, ou le dessus d'un rocher flottant quand on arrive par au-dessus
+function groundAt(x,z,y){let g=H(x,z);for(const p of PLATS){if(p.top>g&&y>=p.top-.7&&Math.hypot(x-p.x,z-p.z)<p.r+.55)g=p.top}return g}
+const moon={};
+const radioNeed=()=>AGE()<=5?2:3;
+function moonCrystalPos(cr){
+ cr[1].g.position.set(moon.drop.x,moon.drop.y,moon.drop.z);
+ cr[2].g.position.set(moon.spire.x,moon.spire.top+1.7,moon.spire.z);
+}
+if(IS_MOON){
+ /* --- Antenne radio --- */
+ const RY=H(...P.radio);const rg=new THREE.Group();rg.position.set(P.radio[0],RY,P.radio[1]);scene.add(rg);
+ mesh(new THREE.BoxGeometry(3,1,3),lam(0x5b4a8f),0,.5,0,rg);
+ mesh(new THREE.CylinderGeometry(.18,.3,11,8),lam(0xbfc6d6),0,6,0,rg);
+ for(let i=0;i<4;i++){const a=i*Math.PI/2;const st=mesh(new THREE.CylinderGeometry(.06,.06,7.2),lam(0x8f86b3),Math.sin(a)*1.1,3.6,Math.cos(a)*1.1,rg);st.rotation.set(Math.cos(a)*.16,0,-Math.sin(a)*.16)}
+ const dish=mesh(new THREE.SphereGeometry(1.8,20,10,0,Math.PI*2,0,Math.PI/2.6),new THREE.MeshLambertMaterial({color:0xf5efe3,side:THREE.DoubleSide}),0,11.2,0,rg);dish.rotation.x=Math.PI*.75;moon.dish=dish;
+ moon.lights=[0,1,2].map(i=>{const l=new THREE.Mesh(new THREE.SphereGeometry(.42,12,8),new THREE.MeshBasicMaterial({color:0x444455}));l.position.set(.45,3+i*2.6,0);rg.add(l);return l});
+ const con=new THREE.Group();con.position.set(3.4,0,1.2);rg.add(con);mesh(new THREE.BoxGeometry(1.2,1.3,.9),lam(0x3b2f7a),0,.65,0,con);
+ const scr=new THREE.Mesh(new THREE.PlaneGeometry(.95,.55),new THREE.MeshBasicMaterial({color:0x38d9f5}));scr.position.set(0,1.25,.46);scr.rotation.x=-.5;con.add(scr);moon.scr=scr;
+ moon.console=[P.radio[0]+3.4,P.radio[1]+2.6];addCol(P.radio[0],P.radio[1],1.9);addCol(P.radio[0]+3.4,P.radio[1]+1.2,.8);
+ moon.drop=new THREE.Vector3(P.radio[0]-3,RY+1.6,P.radio[1]+2);
+ /* --- Cratère aux rochers flottants --- */
+ const cx=P.plat[0],cz=P.plat[1],GY=H(cx,cz);const top=GY+(AGE()<=6?11:14);
+ const spire=mesh(new THREE.CylinderGeometry(2,2.8,top-GY+1,9),lam(0x6e6f78,{flatShading:true}),cx,(top+GY-1)/2,cz,scene);
+ moon.spire={x:cx,z:cz,top,r:2.4};PLATS.push({x:cx,z:cz,r:2.3,top});
+ const n=AGE()<=6?6:5,rockM=lam(0x8e8f96,{flatShading:true}),glowRing=glowM(0x9ff3ff,.45);moon.plats=[];
+ for(let i=0;i<n;i++){const a=-1+i*.95,rad=8.5-i*.4;const x=cx+Math.sin(a)*rad,z=cz+Math.cos(a)*rad;const t=GY+2.1+(top-GY-2.1)*i/n;
+  const g=new THREE.Group();g.position.set(x,t,z);scene.add(g);const rk=mesh(new THREE.DodecahedronGeometry(3,0),rockM,0,-1.1,0,g);rk.scale.set(1,.42,1);rk.rotation.y=i;
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.6,.08,6,24),glowRing);ring.rotation.x=Math.PI/2;ring.position.y=-1.5;g.add(ring);
+  PLATS.push({x,z,r:2.8,top:t});moon.plats.push(g)}
+ /* --- Base du Capitaine Grisaille, protégée par un bouclier --- */
+ const bx=P.boss[0]-14,bz=P.boss[1]-10,BY=H(bx,bz);const bg=new THREE.Group();bg.position.set(bx,BY,bz);scene.add(bg);
+ mesh(new THREE.SphereGeometry(6.5,24,12,0,Math.PI*2,0,Math.PI/2),lam(0x7b4bb3),0,0,0,bg);
+ mesh(new THREE.TorusGeometry(6.5,.3,8,32),lam(0xffc23d),0,.3,0,bg).rotation.x=Math.PI/2;
+ mesh(new THREE.CylinderGeometry(.1,.1,4),lam(0x26214d),0,8,0,bg);mesh(new THREE.SphereGeometry(.4,10,8),glowM(0xff6f61),0,10.2,0,bg);
+ const door=mesh(new THREE.BoxGeometry(2.6,3.4,.6),lam(0x26214d),0,1.7,6.2,bg);
+ const field=new THREE.Mesh(new THREE.SphereGeometry(10,32,20),new THREE.MeshBasicMaterial({color:0xb48cff,transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));
+ field.position.set(bx,BY+1,bz);scene.add(field);moon.field=field;moon.fieldCol=addCol(bx,bz,10.2);addCol(bx,bz,6.6);
+ moon.base=[bx,bz+12];
+ /* --- Empreintes qui restent (pas de vent sur la Lune) --- */
+ const fpM=new THREE.MeshBasicMaterial({color:0x3c3d44,transparent:true,opacity:.55,depthWrite:false});
+ const fp=new THREE.InstancedMesh(new THREE.CircleGeometry(.14,10),fpM,500);fp.count=0;fp.frustumCulled=false;scene.add(fp);moon.fp=fp;moon.fpN=0;moon.fpLast=null;moon.fpSide=1;
+}
+const _fm=new THREE.Matrix4(),_fq=new THREE.Quaternion(),_fs=new THREE.Vector3(1,1.6,1),_fe=new THREE.Euler();
+function updMoon(dt,t){
+ if(!IS_MOON)return;
+ // bouclier : éteint avec les trois cristaux
+ const all=WS.crys.every(Boolean);moon.fieldCol.off=all;moon.field.visible=!all||moon.field.material.opacity>.01;
+ moon.field.material.opacity=all?Math.max(0,moon.field.material.opacity-dt*.3):.18+Math.sin(t*3)*.05;moon.field.rotation.y+=dt*.3;
+ // antenne : une lumière par message lu
+ moon.lights.forEach((l,i)=>l.material.color.setHex(i<WS.radio?0x52f06b:(i<radioNeed()?0x444455:0x222228)));
+ moon.dish.rotation.z=Math.sin(t*.5)*.4;moon.scr.material.color.setHex(WS.radio>=radioNeed()?0x52f06b:(Math.sin(t*4)>0?0x38d9f5:0x1a6f8a));
+ crystals[1].g.visible=!WS.crys[1]&&WS.radio>=radioNeed();
+ moon.plats.forEach((g,i)=>{g.children[1].scale.setScalar(1+Math.sin(t*3+i)*.08)});
+ if(state!=='play')return;
+ // cristaux : près de l'antenne (après la réparation) et en haut de l'aiguille
+ if(!WS.crys[1]&&WS.radio>=radioNeed()&&Math.hypot(me.p.x-moon.drop.x,me.p.z-moon.drop.z)<2.4)getCrystal(1);
+ if(!WS.crys[2]&&me.p.y>moon.spire.top-.6&&Math.hypot(me.p.x-moon.spire.x,me.p.z-moon.spire.z)<2.2)getCrystal(2);
+ if(cage.open&&!WS.crys[0]&&Math.hypot(me.p.x-P.camp[0],me.p.z-P.camp[1])<3.2)getCrystal(0);
+ // l'aiguille de roche est un obstacle tant qu'on n'est pas dessus
+ const sp2=moon.spire,dx=me.p.x-sp2.x,dz=me.p.z-sp2.z,d=Math.hypot(dx,dz);if(me.p.y<sp2.top-.6&&d<sp2.r+.45&&d>.01){me.p.x=sp2.x+dx/d*(sp2.r+.45);me.p.z=sp2.z+dz/d*(sp2.r+.45)}
+ // empreintes
+ if(!me.car&&me.ground&&Math.abs(me.p.y-H(me.p.x,me.p.z))<.15){
+  if(!moon.fpLast)moon.fpLast=me.p.clone();
+  if(Math.hypot(me.p.x-moon.fpLast.x,me.p.z-moon.fpLast.z)>.75){moon.fpLast.copy(me.p);moon.fpSide*=-1;
+   const ox=Math.cos(me.yaw)*.17*moon.fpSide,oz=-Math.sin(me.yaw)*.17*moon.fpSide;const x=me.p.x+ox,z=me.p.z+oz;
+   _fq.setFromEuler(_fe.set(-Math.PI/2,me.yaw,0,'YXZ'));_fm.compose(new THREE.Vector3(x,H(x,z)+.04,z),_fq,_fs);
+   moon.fp.setMatrixAt(moon.fpN%500,_fm);moon.fpN++;moon.fp.count=Math.min(500,moon.fpN);moon.fp.instanceMatrix.needsUpdate=true}}
+}
+if(IS_MOON){
+ ITEMS.push(
+  {pos:()=>new THREE.Vector3(moon.console[0],0,moon.console[1]),r:3.6,icon:'📻',label:'Radio',cond:()=>!WS.crys[1]&&WS.radio<radioNeed(),act:()=>openRadio(radioNeed()-WS.radio)},
+  {pos:()=>new THREE.Vector3(moon.base[0],0,moon.base[1]),r:5,icon:'🛡️',label:'Base',cond:()=>!WS.boss&&!boss.on,act:()=>{
+   const n=WS.crys.filter(Boolean).length;
+   if(n<3){say(`Un bouclier protège la base du Capitaine Grisaille. Il marche avec trois cristaux de lune : il en reste ${3-n} à trouver !`);return}
+   startBoss()}}
+ );
+}
+function moonTarget(){
+ if(boss.on)return[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille'];
+ if(!WS.crys[0]){if(WS.camp)return[P.camp[0],P.camp[1],'Ouvre le cadenas de la cage avec le mot magique'];
+  const left=robots.filter(r=>r.camp&&r.alive&&r.state!=='poof');let near=null,nd=1e9;for(const r of left){const d=Math.hypot(r.p.x-me.p.x,r.p.z-me.p.z);if(d<nd){nd=d;near=r}}
+  if(near&&Math.hypot(me.p.x-P.camp[0],me.p.z-P.camp[1])<45)return[near.p.x,near.p.z,left.length>1?`Libère le camp : encore ${left.length} Rebondobots`:'Plus qu’un Rebondobot ! Suis le rayon de lumière'];
+  return[P.camp[0],P.camp[1],'Libère le camp des Rebondobots avec ton épée et ton Élan']}
+ if(!WS.crys[1])return WS.radio<radioNeed()?[moon.console[0],moon.console[1],'Répare l’antenne : lis les messages radio de Bip']:[moon.drop.x,moon.drop.z,'Prends le cristal près de l’antenne'];
+ if(!WS.crys[2])return[P.plat[0],P.plat[1],'Saute de rocher en rocher jusqu’au cristal, en haut de l’aiguille'];
+ if(!WS.boss)return[moon.base[0],moon.base[1],'Le bouclier est éteint : va à la base du Capitaine Grisaille'];
+ for(const b of beacons)if(!WS.facts.includes(b.i))return[b.g.position.x,b.g.position.z,`La Lune est libre ! Trouve les balises bleues (${WS.facts.length}/${WFACTS.length})`];
+ return[P.ship[0],P.ship[1],'La Lune est libre ! Monte dans la Comète pour voir ta galaxie'];
+}
+
+/* ---------- Messages radio : lire une consigne et choisir la bonne réponse ---------- */
+function rLv(){if(!SAVE.r||typeof SAVE.r!=='object')SAVE.r={lv:-1,ok:{},err:{}};if(SAVE.r.lv<0)SAVE.r.lv=RADIO_START[AGE()]??1;return SAVE.r.lv}
+const rRecent=[];
+function rNext(){const L=RADIO_LV[rLv()];const c=L.items.filter(it=>!rRecent.includes(it.txt));const weak=c.filter(it=>(SAVE.r.err[it.txt]||0)>(SAVE.r.ok[it.txt]||0));const fresh=c.filter(it=>!SAVE.r.ok[it.txt]);
+ const it=(weak.length&&Math.random()<.4)?pick(weak):fresh.length?pick(fresh):pick(c.length?c:L.items);rRecent.push(it.txt);if(rRecent.length>5)rRecent.shift();return it}
+function rResult(it,first){const k=it.txt;if(first)SAVE.r.ok[k]=(SAVE.r.ok[k]||0)+1;else SAVE.r.err[k]=(SAVE.r.err[k]||0)+1;
+ const L=RADIO_LV[rLv()];const got=L.items.filter(x=>SAVE.r.ok[x.txt]).length;
+ if(got>=Math.ceil(L.items.length*.8)&&SAVE.r.lv<RADIO_LV.length-1){SAVE.r.lv++;setTimeout(()=>toast('🎉 Nouveau niveau de lecture : '+RADIO_LV[SAVE.r.lv].name),900)}save()}
+function openRadio(count,done){
+ let n=0,perfect=true;
+ const one=()=>{
+  const lv=rLv(),L=RADIO_LV[lv],it=rNext();const order=shuffle(it.opts.map((o,i)=>i));let first=true,errs=0;
+  const m=openModal(`<div class="card radio"><div class="ctop"><span class="tag">Message radio · ${L.name}</span><button class="say" id="rSay" aria-label="Écouter">🔊</button></div>
+   <p class="instr">${AGE()<=6?'Lis le message de Bip, puis touche la bonne image.':'Lis le message, puis choisis la bonne réponse.'}</p>
+   <div class="rmsg">📻 <span>${esc(it.txt)}</span></div>
+   <div class="ropts${L.text?' txt':''}">${order.map(i=>`<button class="ropt" data-i="${i}">${esc(it.opts[i])}</button>`).join('')}</div>
+   <div class="prog">${Array.from({length:count},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div></div>`,'radio');
+  speak(AGE()<=6?'Lis le message, puis touche la bonne image.':'Lis le message.');
+  m.querySelector('#rSay').onclick=()=>{SFX.tap();speak(it.txt)};
+  m.querySelector('.ropts').onclick=e=>{const b=e.target.closest('.ropt');if(!b||b.disabled)return;const i=+b.dataset.i;
+   if(i===it.a){b.classList.add('yes');SFX.ok();m.querySelectorAll('.ropt').forEach(x=>x.disabled=true);rResult(it,first);if(!first)perfect=false;n++;WS.radio=Math.min(radioNeed(),WS.radio+1);save();
+    speak(first?['Message reçu !','Bien lu !','Bravo !'][Math.floor(Math.random()*3)]:'Oui, c’est ça !');
+    setTimeout(()=>{if(n<count)one();else{closeModal();radioDone();done&&done();setTimeout(()=>grantPower(perfect?40:20),600)}},1300)}
+   else{b.classList.add('no');SFX.no();errs++;if(first){first=false}
+    if(errs===1)speak('Relis bien le message.');
+    if(errs>=2){speak(it.txt);m.querySelectorAll('.ropt').forEach(x=>{if(+x.dataset.i===it.a)x.classList.add('glow')})}}};
+ };
+ one();
+}
+function radioDone(){if(WS.radio<radioNeed())return;SFX.open();burst(moon.drop,0x9ff3ff,30,6);say('L’antenne marche ! Le message de la base est clair : un cristal de lune est caché près de l’antenne. Prends-le !');setObjective()}
+
+/* ---------- Cinématiques : décollage et atterrissage de la Comète ---------- */
+const cine={on:false,t:0,kind:'',done:null,y0:0};
+const flame=new THREE.Mesh(new THREE.ConeGeometry(2.3,8,16,1,true),new THREE.MeshBasicMaterial({color:0xffa040,transparent:true,opacity:.85,blending:THREE.AdditiveBlending,depthWrite:false}));
+flame.rotation.x=Math.PI;flame.position.y=-2;flame.visible=false;shipG.add(flame);
+function startCine(kind,done){
+ cine.on=true;cine.t=0;cine.kind=kind;cine.done=done;cine.y0=H(...P.ship);cut=true;document.body.classList.add('cine');flame.visible=true;
+ if(kind==='land')shipG.position.y=cine.y0+70;SFX.rumble&&SFX.rumble(1);
+}
+function updCine(dt){
+ cine.t+=dt;const t=cine.t;hero.g.visible=false;bip.visible=false;
+ flame.scale.set(1+Math.sin(t*40)*.08,1+Math.sin(t*33)*.15,1+Math.sin(t*40)*.08);
+ const sx=P.ship[0],sz=P.ship[1];let end=false;
+ if(cine.kind==='takeoff'){const k=Math.max(0,t-.6);shipG.position.y=cine.y0+k*k*5;if(t<1.4&&Math.random()<.5)burst(new THREE.Vector3(sx+(Math.random()-.5)*8,cine.y0+.5,sz+(Math.random()-.5)*8),IS_MOON?0xb9bac0:0xe08a57,6,4);end=t>4.2}
+ else{const k=Math.min(1,t/4.2),e=1-Math.pow(1-k,3);shipG.position.y=cine.y0+70*(1-e);if(k>.85&&Math.random()<.5)burst(new THREE.Vector3(sx+(Math.random()-.5)*8,cine.y0+.5,sz+(Math.random()-.5)*8),IS_MOON?0xb9bac0:0xe08a57,6,4);end=t>4.8}
+ const look=new THREE.Vector3(sx,shipG.position.y+8,sz);camera.position.set(sx+26+Math.sin(t*.2)*3,cine.y0+9+(cine.kind==='takeoff'?Math.min(30,t*6):0),sz+24);
+ camera.position.x+=(Math.random()-.5)*.25;camera.lookAt(look);
+ if(end){cine.on=false;flame.visible=false;shipG.position.y=cine.y0;document.body.classList.remove('cine');cut=false;hero.g.visible=true;bip.visible=true;SFX.rumble&&SFX.rumble(0);const d=cine.done;cine.done=null;d&&d()}
+}
+function travel(to){
+ closeModal();state='play';if(me.car)mount(false);
+ say(to==='lune'?'Cap sur la Lune ! Attache bien ta ceinture.':'On rentre sur Mars !');
+ startCine('takeoff',()=>{SAVE.world=to;SAVE.justTraveled=true;save();fadeTo(()=>{try{location.reload()}catch(e){}})});
+}
 /* ================= SONS, VOIX, INTERFACE, ÉPREUVES ================= */
-let AC=null,master=null,eng=null,humN=null;
+let AC=null,master=null,eng=null,humN=null,rumN=null;
 function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);Music.start()}catch(e){}}
 function tone(f,d=.12,type='sine',v=.25,slide=0,delay=0){if(!AC)return;const t=AC.currentTime+delay;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
 function noise(d=.2,v=.2,f=1200,delay=0){if(!AC)return;const t=AC.currentTime+delay;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate);const a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource();s.buffer=b;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;const g=AC.createGain();g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(master);s.start(t)}
@@ -1402,6 +1659,9 @@ const SFX={
  mount:()=>tone(400,.15,'sine',.12,1.5),go:()=>{tone(440,.15,'square',.1);tone(440,.15,'square',.1,1,.3);tone(880,.3,'square',.12,1,.6)},
  boss:()=>{[196,185,175,165].forEach((f,i)=>tone(f,.3,'sawtooth',.1,1,i*.25))},shield:()=>tone(520,.25,'sine',.15,1.6),crack:()=>{noise(.35,.3,3000);tone(1200,.3,'triangle',.12,.5)},
  step:()=>{},
+ rumble:on=>{if(!AC)return;if(!rumN){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+   const src=AC.createBufferSource();src.buffer=b;src.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=160;const g=AC.createGain();g.gain.value=0;src.connect(f);f.connect(g);g.connect(master);src.start();rumN={g}}
+  rumN.g.gain.setTargetAtTime(on?.5:0,AC.currentTime,.3)},
  engine:v=>{if(!AC)return;if(!eng){const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.value=60;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=500;o.connect(f);f.connect(g);g.connect(master);g.gain.value=0;o.start();eng={o,g}}
   eng.o.frequency.setTargetAtTime(55+v*120,AC.currentTime,.1);eng.g.gain.setTargetAtTime(me.car?.05+v*.05:0,AC.currentTime,.1)}
 };
@@ -1432,7 +1692,7 @@ let toastT=null;function toast(t){const e=$('toast');e.textContent=t;e.classList
 function bigText(t){const e=$('big');e.textContent=t;e.classList.remove('go');e.offsetWidth;e.classList.add('go')}
 function fadeTo(mid,after){const f=$('fade');f.classList.add('on');setTimeout(()=>{mid&&mid();setTimeout(()=>{f.classList.remove('on');after&&after()},150)},480)}
 function updHUD(){$('starsN').textContent=SAVE.stars;if(SAVE.stars>=150&&!hasMove('twin'))unlockMove('twin');$('hearts').textContent=hurtOn()?'❤️'.repeat(Math.max(0,me.hearts))+'🤍'.repeat(Math.max(0,maxHearts()-me.hearts)):'🛡️';
- [...$('crys').children].forEach((e,i)=>{e.classList.toggle('on',SAVE.crys[i]);e.textContent=['💎','💗','💛'][i]})}
+ [...$('crys').children].forEach((e,i)=>{e.classList.toggle('on',WS.crys[i]);e.textContent=['💎','💗','💛'][i]})}
 $('objSay').addEventListener('click',()=>speak($('objT').textContent));
 
 /* ---------- Modale générique ---------- */
@@ -1590,30 +1850,35 @@ function openDroid(done){
 
 /* ---------- Faits ---------- */
 function openFact(i){
- const F=FACTS[i];const isNew=!SAVE.facts.includes(i);if(isNew){SAVE.facts.push(i);SAVE.stars+=3;save();updHUD();SFX.crystal()}
+ const F=WFACTS[i];const isNew=!WS.facts.includes(i);if(isNew){WS.facts.push(i);SAVE.stars+=3;save();updHUD();SFX.crystal()}
  const txt=F.s+(AGE()>=8?' '+F.m:'');
- const m=openModal(`<div class="card fact"><div class="ctop"><span class="tag">Balise ${SAVE.facts.length} / ${FACTS.length}</span><button class="say" id="fSay">🔊</button></div>
+ const m=openModal(`<div class="card fact"><div class="ctop"><span class="tag">Balise ${WS.facts.length} / ${WFACTS.length}</span><button class="say" id="fSay">🔊</button></div>
   <div class="emo">${F.e}</div><h2>${F.t}</h2><p>${F.s}</p>${AGE()>=8?`<p class="more">${F.m}</p>`:''}
   <div class="btns"><button class="btn main" id="fOk">${isNew?'Super ! +3 ⭐':'OK'}</button></div></div>`,'fact');
  speak(txt);m.querySelector('#fSay').onclick=()=>speak(txt);m.querySelector('#fOk').onclick=()=>{SFX.tap();closeModal();setObjective()};
 }
-function albumHTML(){return`<div class="album">${FACTS.map((F,i)=>SAVE.facts.includes(i)?`<div><em>${F.e}</em><b>${F.t}</b>${F.s}</div>`:`<div class="lock"><em>❔</em><b>Balise cachée</b>Trouve-la sur Mars !</div>`).join('')}</div>`}
-function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album de Mars · ${SAVE.facts.length}/${FACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
+function albumHTML(){return`<div class="album">${WFACTS.map((F,i)=>WS.facts.includes(i)?`<div><em>${F.e}</em><b>${F.t}</b>${F.s}</div>`:`<div class="lock"><em>❔</em><b>Balise cachée</b>Trouve-la sur Mars !</div>`).join('')}</div>`}
+function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album ${IS_MOON?'de la Lune':'de Mars'} · ${WS.facts.length}/${WFACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
 
 /* ---------- Galaxie ---------- */
 function showGalaxy(fromShip){
+ const here=IS_MOON?'Lune':'Mars';
+ const st={Mars:{open:true,done:!!SAVE.boss},Lune:{open:!!SAVE.boss,done:!!SAVE.lune.boss}};
+ const lab=p=>{const w=st[p.n];if(p.home)return'Maison';if(!w)return'Bientôt';if(p.n===here)return'Tu es ici';if(!w.open)return'🔒 Libère Mars';return w.done?'Libérée ✓':'À explorer'};
+ const can=p=>fromShip&&st[p.n]&&st[p.n].open&&p.n!==here;
  const m=openModal(`<div class="card" style="width:min(980px,100%)"><div class="ctop"><span class="tag">Ma galaxie</span><button class="x" id="gX">✕</button></div>
-  <h2>Le système solaire</h2><p class="instr">${SAVE.boss?'Mars est libérée ! Les autres planètes arrivent bientôt.':'Libère Mars pour commencer ton voyage !'}</p>
-  <div class="gal">${PLANETS.map(p=>`<div class="pl${p.play?(SAVE.boss?' done':' play'):''}${p.ring?' ring':''}"><i style="width:${p.s*1.3}px;height:${p.s*1.3}px;background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${p.home?'Maison':p.play?(SAVE.boss?'Libérée ✓':'En cours'):'Bientôt'}</small></div>`).join('')}</div>
-  <div class="btns"><button class="btn main" id="gOk">${fromShip?'Rester sur Mars':'OK'}</button></div></div>`,'gal');
+  <h2>Le système solaire</h2><p class="instr">${fromShip&&SAVE.boss?'Touche une planète pour y voyager avec la Comète.':SAVE.lune.boss?'Mars et la Lune sont libérées ! Saturne arrive bientôt.':SAVE.boss?'Mars est libérée ! Monte dans la Comète pour aller sur la Lune.':'Libère Mars pour commencer ton voyage !'}</p>
+  <div class="gal">${PLANETS.map(p=>{const w=st[p.n];return`<${can(p)?'button':'div'} class="pl${w?(w.done?' done':' play'):''}${p.ring?' ring':''}${can(p)?' go':''}"${can(p)?` data-go="${p.n==='Lune'?'lune':'mars'}"`:''}><i style="width:${p.s*1.3}px;height:${p.s*1.3}px;background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${lab(p)}</small></${can(p)?'button':'div'}>`}).join('')}</div>
+  <div class="btns"><button class="btn main" id="gOk">${fromShip?(IS_MOON?'Rester sur la Lune':'Rester sur Mars'):'OK'}</button></div></div>`,'gal');
  const c=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()};m.querySelector('#gX').onclick=c;m.querySelector('#gOk').onclick=c;
+ m.querySelector('.gal').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.ok();travel(b.dataset.go)};
 }
 function showVictory(){
- const m=openModal(`<div class="card" style="overflow:hidden"><div class="emo">🏆</div><h2>Mars est libérée !</h2>
-  <p class="instr">${SAVE.name?SAVE.name+', tu':'Tu'} as retrouvé les 3 cristaux et fait fuir le Capitaine Grisaille !</p>
-  <p class="instr">⭐ ${SAVE.stars} étoiles · 📖 ${SAVE.facts.length}/${FACTS.length} balises</p>
-  <div class="btns"><button class="btn" id="vG">🪐 Ma galaxie</button><button class="btn main" id="vOk">Explorer Mars</button></div></div>`,'vic');
- speak('Mars est libérée ! Bravo, chevalier des étoiles !');
+ const m=openModal(`<div class="card" style="overflow:hidden"><div class="emo">🏆</div><h2>${IS_MOON?'La Lune est libérée !':'Mars est libérée !'}</h2>
+  <p class="instr">${SAVE.name?SAVE.name+', tu':'Tu'} as retrouvé les 3 cristaux${IS_MOON?' de lune':''} et fait fuir le Capitaine Grisaille${IS_MOON?' : il file vers Saturne… Prochaine aventure bientôt !':' !'}</p>
+  <p class="instr">⭐ ${SAVE.stars} étoiles · 📖 ${WS.facts.length}/${WFACTS.length} balises</p>
+  <div class="btns"><button class="btn" id="vG">🪐 Ma galaxie</button><button class="btn main" id="vOk">${IS_MOON?'Explorer la Lune':'Explorer Mars'}</button></div></div>`,'vic');
+ speak(IS_MOON?'La Lune est libérée ! Bravo, chevalier des étoiles !':'Mars est libérée ! Bravo, chevalier des étoiles ! La Lune t’attend.');
  m.querySelector('#vOk').onclick=()=>{SFX.tap();closeModal();setObjective();checkUnlocks(false,true)};m.querySelector('#vG').onclick=()=>{SFX.tap();closeModal();checkUnlocks(false,true);showGalaxy(true)};
 }
 
@@ -1632,7 +1897,9 @@ $('bMenu').addEventListener('click',()=>{audioInit();pause()});
 function showMenu(){
  state='menu';$('menu').classList.remove('hide');$('bParents').classList.remove('hide');$('hud').classList.add('hide');$('acts').classList.add('hide');$('stickHint').classList.add('hide');$('bubble').classList.add('hide');$('quiz').classList.add('hide');
  const w=$('who');if(SAVE.age){w.classList.remove('hide');w.textContent=`${SAVE.name||'Chevalier'} · ${SAVE.age} ans · ⭐ ${SAVE.stars}`}else w.classList.add('hide');
- $('play').textContent=SAVE.intro?'Continuer':'C’est parti !';
+ $('play').textContent=WS.intro?'Continuer':'C’est parti !';
+ document.querySelector('#menu .title p').textContent=IS_MOON?'Mission Lune : rattrape le Capitaine Grisaille !':'Mission Mars : libère la planète rouge !';
+ document.title=IS_MOON?'Chevaliers des Étoiles : Mission Lune':'Chevaliers des Étoiles : Mission Mars';
 }
 $('play').addEventListener('click',()=>{audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()});
 $('mGal').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showGalaxy()});
@@ -1680,20 +1947,26 @@ function parents(){
   <h3>🔢 Calcul : course du canyon et boss</h3><p>Étape en cours : <b>${M_CONCEPTS[mi].name}</b> (${M_LV[M_CONCEPTS[mi].lv]}). Plafond pour ${age} ans : ${M_LV[Math.min(5,M_CEIL[age]+1)]}.</p>
   <div class="row" id="pM">${M_LV.map((l,i)=>`<button class="seg${M_CONCEPTS[mi].lv===i?' sel':''}" data-m="${i}">${l}</button>`).join('')}</div>
   ${mWeak.length?`<p>Calculs ratés au premier essai :</p><div class="chips">${mWeak.map(w=>`<b>${w}</b>`).join('')}</div>`:''}
+  <h3>📻 Lecture : messages radio (sur la Lune)</h3><div class="lvls" id="pR">${RADIO_LV.map((L,i)=>{const got=L.items.filter(x=>SAVE.r&&SAVE.r.ok[x.txt]).length;return`<button class="lvl${i===rLv()?' cur':''}${i<rLv()?' done':''}" data-l="${i}"><span><b>${L.name}</b> · ${L.lv}</span><em>${got}/${L.items.length} messages réussis</em></button>`}).join('')}</div>
   <h3>🤖 Programmation : porte du droïde</h3><div class="row" id="pP">${P_LV.map((L,i)=>`<button class="seg${i===pl?' sel':''}" data-p="${i}" title="${L.desc}">${L.name}</button>`).join('')}</div><p style="font-size:14px;color:#7a6a9e">${P_LV[pl].desc}.</p>
   ${sharedParentsHTML()}
   <h3>Réglages</h3>
   <label class="tog"><input type="checkbox" id="pHurt" ${hurtOn()?'checked':''}> Les robots font perdre des cœurs (sinon ils ne font que repousser). Par défaut : à partir de 7 ans.</label>
   <label class="tog"><input type="checkbox" id="pMus" ${SAVE.music?'checked':''}> Musique</label>
-  <h3>Progression</h3><p>⭐ ${SAVE.stars} étoiles · cristaux ${SAVE.crys.filter(Boolean).length}/3 · boss ${SAVE.boss?'vaincu':'pas encore'} · balises ${SAVE.facts.length}/${FACTS.length}</p>
-  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission</button><button class="btn" id="pRes">Tout effacer</button><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
+  <h3>Progression</h3><p>⭐ ${SAVE.stars} étoiles.</p>
+  <p>Mars : cristaux ${SAVE.crys.filter(Boolean).length}/3 · boss ${SAVE.boss?'vaincu':'pas encore'} · balises ${SAVE.facts.length}/${FACTS.length}</p>
+  <p>Lune : ${SAVE.boss?`cristaux ${SAVE.lune.crys.filter(Boolean).length}/3 · boss ${SAVE.lune.boss?'vaincu':'pas encore'} · balises ${SAVE.lune.facts.length}/${FACTS_LUNE.length}`:'s’ouvre quand Mars est libérée'}</p>
+  <p>Monde actuel : <b>${IS_MOON?'la Lune':'Mars'}</b>.${SAVE.boss?` <button class="seg" id="pW">Aller ${IS_MOON?'sur Mars':'sur la Lune'}</button>`:''}</p>
+  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${IS_MOON?'de la Lune':'de Mars'}</button><button class="btn" id="pRes">Tout effacer</button><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
  m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.m.idx=-1;SAVE.p.lv=-1;save();parents()};
  m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;SAVE.sp.lv=+b.dataset.l;save();parents()};
  m.querySelector('#pM').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.m.idx=M_CONCEPTS.findIndex(c=>c.lv>=+b.dataset.m);save();parents()};
  m.querySelector('#pP').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.p.lv=+b.dataset.p;SAVE.p.wins=0;save();parents()};
  m.querySelector('#pHurt').onchange=e=>{SAVE.hurt=e.target.checked;save()};
  m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
- m.querySelector('#pMis').onclick=()=>{Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});save();location.reload()};
+ m.querySelector('#pMis').onclick=()=>{if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});save();location.reload()};
+ m.querySelector('#pR').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;rLv();SAVE.r.lv=+b.dataset.l;save();parents()};
+ const pw2=m.querySelector('#pW');if(pw2)pw2.onclick=()=>{SAVE.world=IS_MOON?'mars':'lune';save();location.reload()};
  m.querySelector('#pRes').onclick=e=>{if(e.target.dataset.c){store.set('save',{});location.reload()}else{e.target.dataset.c=1;e.target.textContent='Touchez encore pour confirmer'}};
  m.querySelector('#pB').onclick=()=>{closeModal();showMenu()};
 }
@@ -1718,14 +1991,14 @@ function updCam(dt,snap){
 const mapC=$('map').getContext('2d');
 function drawMap(){
  const c=mapC,W=264,R=W/2,sc=R/110;const o=me.car?car.p:me.p;
- c.clearRect(0,0,W,W);c.save();c.beginPath();c.arc(R,R,R,0,Math.PI*2);c.clip();c.fillStyle='#e9a777';c.fillRect(0,0,W,W);
+ c.clearRect(0,0,W,W);c.save();c.beginPath();c.arc(R,R,R,0,Math.PI*2);c.clip();c.fillStyle=IS_MOON?'#a9aab2':'#e9a777';c.fillRect(0,0,W,W);
  const tx=x=>R+(x-o.x)*sc,tz=z=>R+(z-o.z)*sc;
- c.strokeStyle='rgba(255,236,200,.9)';c.lineWidth=10;c.beginPath();RACE_SAMPLES.forEach((p,i)=>i?c.lineTo(tx(p.x),tz(p.z)):c.moveTo(tx(p.x),tz(p.z)));c.stroke();
+ if(HAS_RACE){c.strokeStyle='rgba(255,236,200,.9)';c.lineWidth=10;c.beginPath();RACE_SAMPLES.forEach((p,i)=>i?c.lineTo(tx(p.x),tz(p.z)):c.moveTo(tx(p.x),tz(p.z)));c.stroke()}
  c.fillStyle='#6c5a8e';c.beginPath();c.arc(tx(P.ship[0]),tz(P.ship[1]),14,0,7);c.fill();c.font='22px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('🚀',tx(P.ship[0]),tz(P.ship[1]));
  c.strokeStyle='#5b4a8f';c.lineWidth=4;c.beginPath();c.arc(tx(P.camp[0]),tz(P.camp[1]),20*sc,0,7);c.stroke();
- for(const b of beacons)if(!SAVE.facts.includes(b.i)){c.fillStyle='#38d9f5';c.beginPath();c.arc(tx(b.g.position.x),tz(b.g.position.z),6,0,7);c.fill()}
+ for(const b of beacons)if(!WS.facts.includes(b.i)){c.fillStyle='#38d9f5';c.beginPath();c.arc(tx(b.g.position.x),tz(b.g.position.z),6,0,7);c.fill()}
  for(const r of robots)if(r.alive){c.fillStyle='#fff';c.beginPath();c.arc(tx(r.p.x),tz(r.p.z),5,0,7);c.fill();c.strokeStyle='#3b2f7a';c.lineWidth=2;c.stroke()}
- if(!me.car){c.fillText('🛵',tx(car.p.x),tz(car.p.z))}
+ if(!me.car&&!IS_MOON){c.fillText('🛵',tx(car.p.x),tz(car.p.z))}
  const ob=objTarget();const ox=tx(ob[0]),oz=tz(ob[1]);const t=performance.now()/300;
  const inside=Math.hypot(ox-R,oz-R)<R-14;const px=inside?ox:R+(ox-R)/Math.hypot(ox-R,oz-R)*(R-14),pz=inside?oz:R+(oz-R)/Math.hypot(ox-R,oz-R)*(R-14);
  c.fillStyle='#ff6f9f';c.beginPath();c.arc(px,pz,9+Math.sin(t)*2,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();
@@ -1736,7 +2009,7 @@ let mapT=0,objT=0;
 function updWorld(dt,t){
  for(const c of crystals){c.m.rotation.y+=dt*1.5;c.g.position.y+=Math.sin(t*2)*.004}
  for(const s of pickups)if(s.m.visible)s.m.rotation.y+=dt*2.4;
- for(const b of beacons){const n=!SAVE.facts.includes(b.i);b.top.material.color.setHex(n?0x38d9f5:0x9a8fbf);b.h.visible=n;b.h.scale.setScalar(1+Math.sin(t*3+b.i)*.15)}
+ for(const b of beacons){const n=!WS.facts.includes(b.i);b.top.material.color.setHex(n?0x38d9f5:0x9a8fbf);b.h.visible=n;b.h.scale.setScalar(1+Math.sin(t*3+b.i)*.15)}
  // Bip suit le héros
  const base=(me.car?car.p:me.p);const bt=new THREE.Vector3(base.x+Math.cos(me.yaw)*-.9,base.y+(me.car?3.1:2.3)+Math.sin(t*3)*.12,base.z-Math.sin(me.yaw)*-.9);
  bip.position.lerp(bt,Math.min(1,dt*5));bip.lookAt(camera.position.x,bip.position.y,camera.position.z);
@@ -1753,13 +2026,13 @@ function loop(now){
  if(state==='play'||state==='modal'&&!$('quiz').classList.contains('hide')&&race.on){
   if(state==='play'||race.on){updHero(dt);updRobots(dt);updBoss(dt);updRace(dt)}
  }
- if(state!=='menu'){updWorld(dt,t);updFX(dt);updMoves(state==='play'?dt:0);updUnlockQueue();mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}objT-=dt;if(objT<=0){objT=.5;setObjective()}}
+ if(state!=='menu'){updWorld(dt,t);updFX(dt);updMoon(dt,t);updMoves(state==='play'?dt:0);updUnlockQueue();mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}objT-=dt;if(objT<=0){objT=.5;setObjective()}}
  else{ // menu : caméra qui tourne autour du vaisseau
   camYaw+=dt*.08;const d=34;camera.position.set(Math.sin(camYaw)*d,H(0,0)+12,Math.cos(camYaw)*d);camera.lookAt(0,H(0,0)+8,0);
   animHero(dt,0);updFX(dt);for(const c of crystals)c.m.rotation.y+=dt*1.5;
   skyGroup.position.set(camera.position.x,0,camera.position.z);window.__sky.position.copy(camera.position);sun.position.set(60,90,40);sun.target.position.set(0,0,0);
  }
- if(state!=='menu')updCam(dt,false);
+ if(state!=='menu'){if(cine.on)updCine(dt);else updCam(dt,false)}
  if(!me.car&&eng&&AC)eng.g.gain.setTargetAtTime(0,AC.currentTime,.1);
  renderer.render(scene,camera);
 }
@@ -1770,15 +2043,25 @@ function startGame(){
  fadeTo(()=>{
   state='play';$('hud').classList.remove('hide');$('acts').classList.remove('hide');if(isTouch)$('stickHint').classList.remove('hide');
   me.hearts=maxHearts();setSaberColor(SAVE.color||0);checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
-  if(SAVE.door){door.g.position.y=-5.4;door.col.off=true;door.scr.material.color.setHex(0x52f06b)}
-  if(SAVE.crys[0]){cage.open=true;cage.bars.position.y=4.2;cage.col.off=true}
-  me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.yaw=YAW0;camYaw=YAW0+Math.PI;camPitch=.32;me.car=false;car.col.off=false;car.col.x=car.p.x;car.col.z=car.p.z;document.body.classList.remove('car');updCam(0,true);updHUD();setObjective();
+  if(!IS_MOON&&SAVE.door){door.g.position.y=-5.4;door.col.off=true;door.scr.material.color.setHex(0x52f06b)}
+  if(WS.crys[0]){cage.open=true;cage.bars.position.y=4.2;cage.col.off=true}
+  me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.yaw=YAW0;camYaw=YAW0+Math.PI;camPitch=.32;me.car=false;car.col.off=IS_MOON;car.col.x=car.p.x;car.col.z=car.p.z;document.body.classList.remove('car');updCam(0,true);updHUD();setObjective();
  },()=>{
   SFX.ignite();
-  if(!SAVE.intro){SAVE.intro=true;save();cut=true;
+  const arrived=SAVE.justTraveled;if(arrived){SAVE.justTraveled=false;save()}
+  if(IS_MOON){
+   const talk=()=>{if(!WS.intro){WS.intro=true;save();cut=true;
+     say(`Bip bip ! Bienvenue sur la Lune${SAVE.name?', '+SAVE.name:''} ! Ici, tu sautes six fois plus haut que sur la Terre. Essaie !`);
+     setTimeout(()=>{cut=false;say('Le Capitaine Grisaille s’est caché dans sa base, derrière un bouclier. Trouve les trois cristaux de lune qui l’alimentent !')},5500);
+    }else say(WS.boss?'La Lune est libre ! Explore et trouve les balises bleues.':'On continue sur la Lune ! Suis le rayon de lumière.')};
+   if(arrived||!WS.intro)startCine('land',talk);else talk();
+   return;
+  }
+  if(arrived){startCine('land',()=>say('Bip ! De retour sur Mars.'));return}
+  if(!WS.intro){WS.intro=true;save();cut=true;
    say(`Bip bip ! Bienvenue sur Mars${SAVE.name?', '+SAVE.name:''} ! Les Ronchonbots ont volé les trois cristaux de notre vaisseau.`);
    setTimeout(()=>{say(isTouch?'Pose ton doigt à gauche pour marcher. Suis le rayon de lumière !':'Avance avec Z Q S D ou W A S D. Suis le rayon de lumière !');cut=false},6500);
-  }else say(SAVE.boss?'Mars est libre ! Explore et trouve les balises bleues.':'On continue la mission ! Suis le rayon de lumière.');
+  }else say(WS.boss?'Mars est libre ! Explore et trouve les balises bleues.':'On continue la mission ! Suis le rayon de lumière.');
  });
 }
 // Les clés de l'ancienne version restent compatibles
@@ -1789,6 +2072,8 @@ placeCrystals();
 sp.g.position.copy(car.p);sp.g.position.y+=.6;sp.g.rotation.y=-.6;car.yaw=-.6;
 publishShared(true);
 $('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
-window.__game={COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
+// après un voyage, on reprend directement la partie sur le nouveau monde
+if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
+window.__game={get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
 }
 </script></body></html>
