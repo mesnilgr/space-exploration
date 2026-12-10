@@ -229,6 +229,20 @@ body.car #bSaber,body.car #bForce{display:none}
 #loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:linear-gradient(#e7b98c,#c8552b);color:#fff;font:700 28px Fredoka,sans-serif}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 @media (pointer:coarse){.ab kbd{display:none}}
+body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:none!important}
+.rmsg{display:flex;gap:12px;align-items:center;justify-content:center;background:#0f1530;color:#9ff3ff;border-radius:22px;padding:16px 20px;margin:6px 0 14px;font:700 clamp(26px,4.4vw,40px)/1.25 Andika,sans-serif;box-shadow:inset 0 0 0 3px #2a3f7a,0 0 24px rgba(56,217,245,.25);text-align:left}
+.rmsg span{flex:1;text-align:center}
+.ropts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ropt{min-height:clamp(86px,13vw,118px);border-radius:24px;background:#e6f9ff;font:400 clamp(38px,6.5vw,58px)/1.1 sans-serif;box-shadow:0 7px 0 #9fd9ea;animation:pop .35s cubic-bezier(.2,1.6,.4,1) backwards;padding:6px}
+.ropts.txt{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ropts.txt .ropt{min-height:72px;font:700 clamp(17px,2.3vw,21px)/1.25 Andika,sans-serif;color:#0b4f66}
+.ropt:active{transform:translateY(5px);box-shadow:0 2px 0 #9fd9ea}
+.ropt.no{animation:shake .45s;opacity:.35;filter:grayscale(1);pointer-events:none}
+.ropt.yes{background:#7dff9a;box-shadow:0 7px 0 #3ec463}
+.ropt.glow{animation:pulse .9s infinite;background:#c9ffd6}
+.pl.go{cursor:pointer;background:#fff7d6;border-radius:20px;padding:8px;box-shadow:0 4px 0 #ecd9a2;animation:pulse 1.4s infinite}
+.pl.go small{background:var(--pink);color:#fff}
+@media (max-width:620px){.ropts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #pw{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .pwp{background:linear-gradient(#fff4c2,#ffc23d);color:#5a3200;border-radius:16px;padding:4px 12px;font:700 19px Andika,Fredoka,sans-serif;box-shadow:0 4px 0 #c98a14;animation:pop .4s;white-space:nowrap}
 .pwp.end{animation:pulse .5s infinite}
