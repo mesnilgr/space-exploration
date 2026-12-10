@@ -102,4 +102,4 @@ publishShared(true);
 $('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
 // après un voyage, on reprend directement la partie sur le nouveau monde
 if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
-window.__game={get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
+window.__game={Music,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};

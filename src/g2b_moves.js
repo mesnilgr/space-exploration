@@ -183,5 +183,5 @@ function updFallers(dt){
 }
 function updMoves(dt){updPowers(dt);updBoom(dt);updWaves(dt);updFallers(dt);updTrail(dt);camShake=Math.max(0,camShake-dt*1.6);
  const hum=state==='play'&&!me.car&&!cut;const int=boomr.on?.6:me.atk>0&&me.mv?(me.mv==='spin'?1:me.mv==='dive'?.8:Math.sin(Math.PI*(1-me.atk/me.atkDur))*.9):0;
- SFX.hum(hum,int);
+ SFX.hum(hum&&int>.05,int);// l'épée ne bourdonne que quand elle bouge
 }
