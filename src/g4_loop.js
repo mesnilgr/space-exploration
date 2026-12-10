@@ -73,7 +73,7 @@ function startGame(){
   me.hearts=maxHearts();setSaberColor(SAVE.color||0);checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
   if(SAVE.door){door.g.position.y=-5.4;door.col.off=true;door.scr.material.color.setHex(0x52f06b)}
   if(SAVE.crys[0]){cage.open=true;cage.bars.position.y=4.2;cage.col.off=true}
-  me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.yaw=YAW0;camYaw=YAW0+Math.PI;camPitch=.32;me.car=false;document.body.classList.remove('car');updCam(0,true);updHUD();setObjective();
+  me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.yaw=YAW0;camYaw=YAW0+Math.PI;camPitch=.32;me.car=false;car.col.off=false;car.col.x=car.p.x;car.col.z=car.p.z;document.body.classList.remove('car');updCam(0,true);updHUD();setObjective();
  },()=>{
   SFX.ignite();
   if(!SAVE.intro){SAVE.intro=true;save();cut=true;
@@ -90,4 +90,4 @@ placeCrystals();
 sp.g.position.copy(car.p);sp.g.position.y+=.6;sp.g.rotation.y=-.6;car.yaw=-.6;
 publishShared(true);
 $('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
-window.__game={grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
+window.__game={setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
