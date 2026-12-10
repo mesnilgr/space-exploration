@@ -567,7 +567,7 @@ const COL=[];// {x,z,r,id}
 function addCol(x,z,r,id){const c={x,z,r,id};COL.push(c);return c}
 function pushOut(p,rad){
  for(const c of COL){if(c.off)continue;const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+rad;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;p.hit=true}}
- const R=Math.hypot(p.x,p.z);if(R>205){p.x*=205/R;p.z*=205/R}
+ const R=Math.hypot(p.x,p.z);if(R>258){p.x*=258/R;p.z*=258/R}// assez large pour toute la piste du canyon (jusqu’à 250 m)
 }
 
 /* ---------- Matériaux et aides ---------- */
@@ -589,6 +589,8 @@ function mesh(g,m,x=0,y=0,z=0,par){const o=new THREE.Mesh(g,m);o.position.set(x,
 // Mesas le long du canyon
 for(let k=6;k<RACE_SAMPLES.length-4;k+=7){const p=RACE_SAMPLES[k],q2=RACE_SAMPLES[k+2];const dx=q2.x-p.x,dz=q2.z-p.z,L=Math.hypot(dx,dz)||1;
  for(const side of[-1,1]){const off=15+rnd()*6;const x=p.x-dz/L*off*side,z=p.z+dx/L*off*side;const h=8+rnd()*14,r=3.5+rnd()*3;
+  // jamais dans la piste, même dans les virages : on garde 12 m libres autour de toute la course
+  let near=1e9;for(const q of RACE_SAMPLES)near=Math.min(near,Math.hypot(q.x-x,q.z-z));if(near<r*1.15+12)continue;
   const m=mesh(new THREE.CylinderGeometry(r*.8,r*1.15,h,7),lam(rnd()<.5?0xa8471f:0xb9562a,{flatShading:true}),x,H(x,z)+h/2-1,z,scene);m.rotation.y=rnd()*3;addCol(x,z,r*1.05)}}
 
 /* ---------- Vaisseau « La Comète » ---------- */
@@ -880,7 +882,7 @@ function bumpHero(r){
  if(hurtOn()){me.hearts--;updHUD();if(me.hearts<=0){me.hearts=0;setTimeout(()=>{if(state==='play')rescue()},500)}}
 }
 function rescue(){
- fadeTo(()=>{me.car=false;car.col.off=false;car.col.x=car.p.x;car.col.z=car.p.z;document.body.classList.remove('car');me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);me.hearts=maxHearts();updHUD();me.yaw=YAW0;camYaw=YAW0+Math.PI;
+ fadeTo(()=>{if(me.car)mount(false);if(race.on){race.on=false;race.slow=0;const qz=$('quiz');qz.classList.add('hide');qz.innerHTML=''}me.atk=0;me.mv='';hero.hips.rotation.x=0;me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);me.hearts=maxHearts();updHUD();me.yaw=YAW0;camYaw=YAW0+Math.PI;
   for(const r of robots)if(r.state==='chase')r.state='back';},()=>say('Bip ! Je t’ai ramené au vaisseau. On réessaie ensemble !'));
 }
 const maxHearts=()=>AGE()<=6?5:3;
@@ -989,7 +991,7 @@ function mount(on){
  me.atk=0;me.mv='';
  car.col.off=on;
  if(on){me.car=true;document.body.classList.add('car');car.spd=0;car.yaw=Math.atan2(Math.sin(me.yaw),Math.cos(me.yaw));SFX.mount();
-  if(!SAVE.race&&!race.on)say('Vroum ! Va jusqu’à l’arche orange pour commencer la course du canyon !');}
+  if(!SAVE.race&&!race.on)say('Vroum ! Pousse vers où tu veux aller, lâche pour t’arrêter. Va jusqu’à l’arche orange pour la course !');}
  else{me.car=false;document.body.classList.remove('car');me.p.set(car.p.x+Math.cos(car.yaw)*2.6,0,car.p.z-Math.sin(car.yaw)*2.6);me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);SFX.mount()}
  $('jumpI').textContent=on?'🔥':'⤒';$('jumpL').textContent=on?'Turbo':'Sauter';
 }
@@ -1006,7 +1008,7 @@ function updRace(dt){
  const s=RACE_SAMPLES[2];if(!race.on&&Math.hypot(car.p.x-s.x,car.p.z-s.z)<7&&!SAVE.race)startRace();
  if(!race.on)return;
  const r=rings[race.next];if(!r)return;
- if(car.p.distanceTo(r.m.position)<5.2){r.done=true;r.m.visible=false;burst(r.m.position,0xffc23d,24);SFX.ring();SAVE.stars++;updHUD();race.next++;
+ if(Math.hypot(car.p.x-r.m.position.x,car.p.z-r.m.position.z)<6){r.done=true;r.m.visible=false;burst(r.m.position,0xffc23d,24);SFX.ring();SAVE.stars++;updHUD();race.next++;
   if(r.q){race.slow=1;openQuiz('Course du canyon',()=>{race.slow=0;car.turbo=1.6;SFX.turbo();bigText('Turbo !')},true)}}
  else{// anneau manqué : passer au suivant si on l'a dépassé
   const n=rings[race.next+1];if(n&&car.p.distanceTo(n.m.position)<car.p.distanceTo(r.m.position)-6){r.m.visible=false;race.next++;if(r.q){race.slow=1;openQuiz('Course du canyon',()=>{race.slow=0;car.turbo=1.6;SFX.turbo()},true)}}}
@@ -1042,7 +1044,7 @@ function updHero(dt){
 function takeStar(s){s.m.visible=false;SAVE.stars++;SFX.star();burst(s.m.position,0xffd23d,10,3);updHUD()}
 function animHero(dt,spd){
  const h=hero;me.walk+=dt*spd*1.7;const sw=Math.sin(me.walk)*(spd>0?Math.min(1,spd/5):0);
- h.g.position.copy(me.p);h.g.rotation.y=me.yaw;
+ h.g.position.copy(me.p);h.g.rotation.set(0,me.yaw,0);
  h.legL.rotation.x=sw*.8;h.legR.rotation.x=-sw*.8;h.armL.rotation.x=-sw*.7;
  h.hips.position.y=.95+Math.abs(Math.cos(me.walk))*.06*(spd>0?1:0);
  if(!me.ground){h.legL.rotation.x=-.6;h.legR.rotation.x=.3;h.armL.rotation.x=-2.4}
@@ -1051,22 +1053,39 @@ function animHero(dt,spd){
  h.tail.rotation.x=-.2-Math.min(.9,spd*.1)+Math.sin(performance.now()/120)*.1;
  h.g.visible=!(me.inv>0&&Math.floor(me.inv*12)%2&&hurtOn());
 }
+// Pilotage simple : on pousse le joystick (ou les flèches) vers où l'on veut aller, le glisseur tourne vers
+// cette direction et avance ; on lâche, il s'arrête. Vers le bas = demi-tour.
+let carRef=null;
+function raceAhead(){let bi=0,bd=1e9;for(let k=0;k<RACE_SAMPLES.length;k++){const p=RACE_SAMPLES[k];const d=(p.x-car.p.x)**2+(p.z-car.p.z)**2;if(d<bd){bd=d;bi=k}}
+ const la=RACE_SAMPLES[Math.min(RACE_SAMPLES.length-1,bi+(Math.sqrt(bd)>8?3:7))];return{bi,yaw:Math.atan2(la.x-car.p.x,la.z-car.p.z)}}
 function updCar(dt,iv){
  car.turboCd-=dt;car.turbo=Math.max(0,car.turbo-dt);
- let thr=iv.y;let steer=iv.x;
- const max=(car.turbo>0?32:22)*(race.slow?.3:1);
- if(race.on&&AGE()<=6&&thr<.3)thr=race.slow?thr:.65;
- if(car.turbo>0)thr=1;
- if(thr>0)car.spd=lerp(car.spd,max*thr,dt*1.6);else if(thr<0)car.spd=lerp(car.spd,-6,dt*2);else car.spd=lerp(car.spd,0,dt*1.2);
- if(race.slow)car.spd=Math.min(car.spd,max);
- car.yaw-=steer*dt*(1.2+Math.min(1.4,Math.abs(car.spd)*.06))*(car.spd<-.5?-1:1);
- // aide au pilotage pendant la course
- if(race.on){let bi=0,bd=1e9;for(let k=0;k<RACE_SAMPLES.length;k++){const p=RACE_SAMPLES[k];const d=(p.x-car.p.x)**2+(p.z-car.p.z)**2;if(d<bd){bd=d;bi=k}}
-  const la=RACE_SAMPLES[Math.min(RACE_SAMPLES.length-1,bi+7)];const back=Math.sqrt(bd)>8;// hors du chemin : on revient vers lui
-  const tx=back?RACE_SAMPLES[Math.min(RACE_SAMPLES.length-1,bi+3)].x:la.x,tz=back?RACE_SAMPLES[Math.min(RACE_SAMPLES.length-1,bi+3)].z:la.z;
-  const ty=Math.atan2(tx-car.p.x,tz-car.p.z);const assist=[4,3.4,2.6,2,1.6,1.4,1.2][clamp(AGE()-5,0,6)];car.yaw+=angDiff(car.yaw,ty)*Math.min(1,dt*assist)*(Math.abs(steer)>.3?.3:1)}
+ const hasIn=iv.m>.15;
+ if(!hasIn)carRef=null;else if(carRef===null)carRef=camYaw;
+ // direction à peu près vers l'avant : le repère suit la caméra (on « braque ») ; sur le côté ou vers l'arrière : il reste figé (virage net, demi-tour)
+ if(hasIn&&Math.abs(Math.atan2(iv.x,iv.y))<1)carRef+=angDiff(carRef,camYaw)*Math.min(1,dt*2.2);
+ let want=car.yaw,thr=0;
+ if(hasIn){const r=carRef;const mx=-Math.sin(r)*iv.y+Math.cos(r)*iv.x,mz=-Math.cos(r)*iv.y-Math.sin(r)*iv.x;want=Math.atan2(mx,mz);thr=Math.min(1,iv.m*1.15)}
+ // pendant la course : si l'on va à peu près dans le bon sens, la piste guide le glisseur (plus fort pour les petits)
+ let ra=null;if(race.on){ra=raceAhead();const d=angDiff(want,ra.yaw);if(hasIn&&Math.abs(d)<1.2)want+=d*[.85,.75,.6,.45,.35,.3,.25][clamp(AGE()-5,0,6)]}
+ if(car.turbo>0){thr=1;if(!hasIn&&ra)want=ra.yaw}
+ const diff=angDiff(car.yaw,want);
+ car.yaw+=clamp(diff,-3.4*dt,3.4*dt);
+ const align=Math.max(0,Math.cos(diff));// on ralentit pour tourner serré ou faire demi-tour
+ const max=(car.turbo>0?30:20)*(race.slow?.3:1);
+ const target=max*thr*(.25+.75*align);
+ car.spd=lerp(car.spd,target,Math.min(1,dt*(target>car.spd?1.8:3.4)));
+ const steer=clamp(-diff,-1,1);
  car.p.x+=Math.sin(car.yaw)*car.spd*dt;car.p.z+=Math.cos(car.yaw)*car.spd*dt;
  car.p.hit=false;pushOut(car.p,1.6);if(car.p.hit){car.spd*=.6;if(Math.abs(car.spd)>8){SFX.boing();burst(car.p.clone(),0xe08a57,8,3)}}
+ // coincé contre un obstacle : on remet le glisseur sur la piste (pendant la course) ou on le recule
+ // on regarde si le glisseur avance vraiment : poussé contre un rocher, il peut garder de la vitesse sans bouger
+ car.chk=(car.chk||0)+dt;if(!car.lastP)car.lastP=car.p.clone();
+ if(car.chk>=.5){const moved=Math.hypot(car.p.x-car.lastP.x,car.p.z-car.lastP.z);car.stuck=(hasIn&&thr>.3&&moved<1.2)?(car.stuck||0)+car.chk:0;car.chk=0;car.lastP.copy(car.p)}
+ if(car.stuck>=1.5){car.stuck=0;
+  if(race.on&&ra){const p=RACE_SAMPLES[ra.bi],n=RACE_SAMPLES[Math.min(RACE_SAMPLES.length-1,ra.bi+3)];car.p.set(p.x,H(p.x,p.z)+.6,p.z);car.yaw=Math.atan2(n.x-p.x,n.z-p.z);say('Hop ! Je te remets sur la piste.')}
+  else{car.p.x-=Math.sin(car.yaw)*3;car.p.z-=Math.cos(car.yaw)*3;car.yaw+=Math.PI;say('Hop ! On fait demi-tour.')}
+  car.spd=0;carRef=null;burst(car.p.clone(),0x9ff3ff,20,4);SFX.mount()}
  const gy=H(car.p.x,car.p.z);car.p.y=lerp(car.p.y,gy+.6+Math.sin(performance.now()/300)*.08,Math.min(1,dt*10));if(car.p.y<gy+.4)car.p.y=gy+.4;
  const ahead=H(car.p.x+Math.sin(car.yaw)*2,car.p.z+Math.cos(car.yaw)*2);
  car.tilt=lerp(car.tilt,-steer*.3*Math.min(1,Math.abs(car.spd)/10),dt*5);
@@ -1472,9 +1491,10 @@ function mNext(){
  // Un calcul raté dans un autre jeu revient de temps en temps.
  if(Math.random()<.3){const ex=extFacts().filter(e=>!mRecent.includes(e.txt));
   if(ex.length){const e=pick(ex.slice(0,8));const Q={txt:e.txt,say:e.say,ans:e.ans,cid:'ext',from:e.from,dec:!Number.isInteger(e.ans)};mRecent.push(Q.txt);if(mRecent.length>6)mRecent.shift();Q.opts=mOptions(Q);return Q}}
- if(mRelearn.length&&Math.random()<.5)c=M_CONCEPTS.find(x=>x.id===mRelearn.shift());
+ if(mRelearn.length&&Math.random()<.5){const id=mRelearn.shift();c=M_CONCEPTS.find(x=>x.id===id)}
  else if(idx>0&&Math.random()<.3)c=M_CONCEPTS[Math.floor(Math.random()*idx)];
  else c=M_CONCEPTS[idx];
+ if(!c)c=M_CONCEPTS[idx]||M_CONCEPTS[0];
  let Q;for(let k=0;k<8;k++){Q=c.gen();if(!mRecent.includes(Q.txt))break}
  mRecent.push(Q.txt);if(mRecent.length>6)mRecent.shift();Q.cid=c.id;Q.opts=mOptions(Q);return Q;
 }
@@ -1754,6 +1774,6 @@ placeCrystals();
 sp.g.position.copy(car.p);sp.g.position.y+=.6;sp.g.rotation.y=-.6;car.yaw=-.6;
 publishShared(true);
 $('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
-window.__game={setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
+window.__game={COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
 }
 </script></body></html>

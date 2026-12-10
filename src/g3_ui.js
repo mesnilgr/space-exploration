@@ -134,9 +134,10 @@ function mNext(){
  // Un calcul raté dans un autre jeu revient de temps en temps.
  if(Math.random()<.3){const ex=extFacts().filter(e=>!mRecent.includes(e.txt));
   if(ex.length){const e=pick(ex.slice(0,8));const Q={txt:e.txt,say:e.say,ans:e.ans,cid:'ext',from:e.from,dec:!Number.isInteger(e.ans)};mRecent.push(Q.txt);if(mRecent.length>6)mRecent.shift();Q.opts=mOptions(Q);return Q}}
- if(mRelearn.length&&Math.random()<.5)c=M_CONCEPTS.find(x=>x.id===mRelearn.shift());
+ if(mRelearn.length&&Math.random()<.5){const id=mRelearn.shift();c=M_CONCEPTS.find(x=>x.id===id)}
  else if(idx>0&&Math.random()<.3)c=M_CONCEPTS[Math.floor(Math.random()*idx)];
  else c=M_CONCEPTS[idx];
+ if(!c)c=M_CONCEPTS[idx]||M_CONCEPTS[0];
  let Q;for(let k=0;k<8;k++){Q=c.gen();if(!mRecent.includes(Q.txt))break}
  mRecent.push(Q.txt);if(mRecent.length>6)mRecent.shift();Q.cid=c.id;Q.opts=mOptions(Q);return Q;
 }
