@@ -36,18 +36,53 @@ const SFX={
  engine:v=>{if(!AC)return;if(!eng){const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.value=60;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=500;o.connect(f);f.connect(g);g.connect(master);g.gain.value=0;o.start();eng={o,g}}
   eng.o.frequency.setTargetAtTime(55+v*120,AC.currentTime,.1);eng.g.gain.setTargetAtTime(me.car?.05+v*.05:0,AC.currentTime,.1)}
 };
-// Musique d'aventure originale (petit séquenceur)
-const Music=(()=>{let timer=null,step=0,bossMode=false,g=null;
- const mel=[0,4,7,9,7,4,2,4, 0,4,7,12,9,7,4,7, 5,9,12,9,7,4,2,0, 2,4,7,4,2,-1,0,null];
- const bassA=[-12,-12,-5,-5,-7,-7,-5,-5],bassB=[-12,-12,-15,-15,-17,-17,-10,-10];
- function n2f(n){return 392*Math.pow(2,n/12)}
- function tick(){if(!AC||!SAVE.music||state==='menu')return;const t=AC.currentTime;const i=step%32;const n=mel[i];
-  if(n!==null&&step%2===0||bossMode&&n!==null)note(n2f(bossMode?n-5:n),.22,'triangle',.05);
-  if(step%4===0){const b=(bossMode?bassB:bassA)[(step/4)%8];note(n2f(b-12),.4,'sine',.09)}
-  if(bossMode&&step%2===1)noise(.05,.05,5000);
-  step++}
- function note(f,d,type,v){const t=AC.currentTime;const o=AC.createOscillator(),gg=AC.createGain();o.type=type;o.frequency.value=f;gg.gain.setValueAtTime(v,t);gg.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gg);gg.connect(master);o.start(t);o.stop(t+d+.02)}
- return{start(){if(!timer)timer=setInterval(tick,170)},boss(b){bossMode=b}}})();
+// Musique classique jouée par le jeu lui-même (œuvres du domaine public, arrangement simple ; aucun enregistrement)
+// Notation : NOTE:durée, la durée en unités (une croche pour la plupart, une double croche pour Bach) ; r = silence.
+const TRACKS={
+ printemps:{t:'Le Printemps',c:'Antonio Vivaldi',w:'Les Quatre Saisons',bpm:220,wave:'triangle',
+  mel:'E4:2 G#4:2 G#4:2 G#4:2 F#4:1 E4:1 B4:6 B4:1 A4:1 G#4:2 G#4:2 G#4:2 F#4:1 E4:1 B4:6 B4:1 A4:1 G#4:2 A4:1 B4:1 A4:2 G#4:2 F#4:4 D#4:2 B3:2 E4:2 G#4:2 G#4:2 G#4:2 F#4:1 E4:1 B4:6 B4:1 A4:1 G#4:2 A4:2 B4:2 G#4:2 E4:8',
+  bass:'E2:8 E2:8 E2:8 E2:8 E2:8 B1:8 E2:8 B1:8 E2:8 E2:8 E2:8 E2:8'},
+ matin:{t:'Au matin',c:'Edvard Grieg',w:'Peer Gynt',bpm:170,wave:'sine',
+  mel:'B4:2 G#4:1 F#4:1 E4:1 F#4:1 G#4:2 B4:1 G#4:1 F#4:1 E4:1 F#4:1 G#4:1 F#4:1 G#4:1 B4:2 G#4:1 B4:1 C#5:1 G#4:1 C#5:1 B4:1 G#4:1 F#4:1 E4:6 r:2 D#5:2 B4:1 A#4:1 G#4:1 A#4:1 B4:2 D#5:1 B4:1 A#4:1 G#4:1 A#4:1 B4:1 A#4:1 B4:1 D#5:2 B4:1 D#5:1 E5:1 B4:1 E5:1 D#5:1 B4:1 A#4:1 G#4:6 r:2',
+  bass:'E2:6 E2:6 E2:6 A1:6 E2:6 E2:6 G#2:6 G#2:6 G#2:6 C#2:6 G#2:6 G#2:4'},
+ nuit:{t:'Une petite musique de nuit',c:'Wolfgang Amadeus Mozart',w:'Sérénade n° 13',bpm:240,wave:'triangle',stac:.7,
+  mel:'G4:2 r:1 D4:1 G4:2 r:1 D4:1 G4:1 D4:1 G4:1 B4:1 D5:4 C5:2 r:1 A4:1 C5:2 r:1 A4:1 C5:1 A4:1 F#4:1 A4:1 D4:4 G4:2 G4:1 B4:1 A4:1 G4:1 G4:1 F#4:1 F#4:2 A4:1 C5:1 F#4:1 A4:1 G4:2 G4:1 B4:1 A4:1 G4:1 G4:1 F#4:1 F#4:2 A4:1 C5:1 F#4:1 A4:1 G4:4 r:4',
+  bass:'G2:8 G2:8 D2:8 D2:8 G2:4 D2:4 D2:4 G2:4 G2:4 D2:4 D2:4 G2:4'},
+ bach:{t:'Prélude en do majeur',c:'Jean-Sébastien Bach',w:'Le Clavier bien tempéré',bpm:300,wave:'sine',stac:1.6,arp:[
+  'C4 E4 G4 C5 E5','C4 D4 A4 D5 F5','B3 D4 G4 D5 F5','C4 E4 G4 C5 E5','C4 E4 A4 E5 A5','C4 D4 F#4 A4 D5','B3 D4 G4 D5 G5','B3 C4 E4 G4 C5',
+  'A3 C4 E4 G4 C5','D3 A3 D4 F#4 C5','G3 B3 D4 G4 B4','G3 A#3 E4 G4 C#5','F3 A3 D4 A4 D5','F3 G#3 D4 F4 B4','E3 G3 C4 G4 C5','E3 F3 A3 C4 F4']},
+ roi:{t:'Dans l’antre du roi de la montagne',c:'Edvard Grieg',w:'Peer Gynt',bpm:280,wave:'square',stac:.55,vol:.045,boss:1,
+  mel:'B3:1 C#4:1 D4:1 E4:1 F#4:1 D4:1 F#4:2 F4:1 C#4:1 F4:2 E4:1 C4:1 E4:2 B3:1 C#4:1 D4:1 E4:1 F#4:1 D4:1 F#4:1 B4:1 A4:1 F#4:1 D4:1 F#4:1 A4:4 F#4:1 G#4:1 A#4:1 B4:1 C#5:1 A#4:1 C#5:2 D5:1 A#4:1 D5:2 C#5:1 A#4:1 C#5:2 F#4:1 G#4:1 A#4:1 B4:1 C#5:1 A#4:1 C#5:1 F#5:1 E5:1 C#5:1 A#4:1 C#5:1 E5:4',
+  bass:'B1:4 B1:4 B1:4 B1:4 B1:4 B1:4 B1:4 B1:4 F#1:4 F#1:4 F#1:4 F#1:4 F#1:4 F#1:4 F#1:4 F#1:4'}
+};
+const NOTE_I={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function noteF(n){const m=/^([A-G])(#|b)?(-?\d)$/.exec(n);if(!m)return 0;const midi=12*(+m[3]+1)+NOTE_I[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);return 440*Math.pow(2,(midi-69)/12)}
+function parseScore(str){return str.trim().split(/\s+/).map(tok=>{const[n,d]=tok.split(':');return[n==='r'?0:noteF(n),+d||1]})}
+for(const tr of Object.values(TRACKS)){
+ if(tr.arp){tr.melP=[];for(const ch of tr.arp){const f=ch.split(' ').map(noteF);for(let r=0;r<2;r++)for(const i of[0,1,2,3,4,2,3,4])tr.melP.push([f[i],1])}}
+ else tr.melP=parseScore(tr.mel);
+ tr.bassP=tr.bass?parseScore(tr.bass):null;
+}
+const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,mode='explore',speed=1,lastAnn='';
+ const playlist=()=>mode==='boss'?['roi']:state==='menu'?['printemps']:IS_MOON?['bach','nuit']:['matin','nuit','printemps'];
+ function voice(dest,f,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(v*.55,t+Math.min(.2,d*.5));g.gain.exponentialRampToValueAtTime(.0001,t+d+.05);
+  o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.08)}
+ function schedulePass(){const tr=TRACKS[cur];const t0=Math.max(AC.currentTime+.06,passEnd);const g=AC.createGain();g.connect(bus);const u=60/(tr.bpm*speed);let t=t0;
+  for(const[f,d]of tr.melP){if(f)voice(g,f,t,d*u*(tr.stac||.9),tr.wave,tr.vol||.07);t+=d*u}
+  if(tr.bassP){let tb=t0;while(tb<t-.01)for(const[f,d]of tr.bassP){if(tb>=t-.01)break;if(f)voice(g,f,tb,d*u*.9,'sine',.09);tb+=d*u}}
+  if(pass){const old=pass;setTimeout(()=>{try{old.disconnect()}catch(e){}},Math.max(0,(t0-AC.currentTime)*1000+400))}
+  pass=g;passEnd=t;plays++}
+ function switchTo(id){if(pass){const old=pass;old.gain.setTargetAtTime(0,AC.currentTime,.12);setTimeout(()=>{try{old.disconnect()}catch(e){}},900);pass=null}
+  cur=id;plays=0;speed=1;passEnd=AC.currentTime+.25;schedulePass()}
+ function tick(){if(!AC||!bus)return;bus.gain.setTargetAtTime(SAVE.music?(state==='menu'?.32:.5):0,AC.currentTime,.25);
+  const list=playlist();if(!list.includes(cur)){switchTo(list[0]);return}
+  // on annonce le morceau (compositeur et titre) dès qu'on est en jeu
+  if(state==='play'&&SAVE.music&&cur!==lastAnn){lastAnn=cur;const tr=TRACKS[cur];toast(`🎵 ${tr.c} : ${tr.t}`)}
+  if(AC.currentTime>passEnd-.5){if(TRACKS[cur].boss)speed=Math.min(1.6,speed*1.1);
+   if(plays>=2&&list.length>1)switchTo(list[(list.indexOf(cur)+1)%list.length]);else schedulePass()}}
+ return{start(){if(timer||!AC)return;bus=AC.createGain();bus.gain.value=0;bus.connect(master);timer=setInterval(tick,200)},
+  boss(b){mode=b?'boss':'explore'},now(){return cur?TRACKS[cur]:null}}})();
 
 // Voix
 let frVoice=null;
@@ -256,6 +291,7 @@ function showVictory(){
 /* ---------- Pause ---------- */
 function pause(){if(state!=='play')return;const m=openModal(`<div class="card"><div class="emo">⏸</div><h2>Pause</h2>
  <div class="btns"><button class="btn main" id="pR">Reprendre</button><button class="btn" id="pS">🚀 Retour au vaisseau</button></div>
+ ${Music.now()&&SAVE.music?`<p class="instr">🎵 En ce moment : ${Music.now().t}, ${/^[AEIOUÉ]/.test(Music.now().c)?'d’':'de '}${Music.now().c}${Music.now().w?` (${Music.now().w})`:''}</p>`:''}
  <div class="btns"><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
  m.querySelector('#pR').onclick=resume;m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};
  m.querySelector('#pS').onclick=()=>{resume();if(!boss.on)rescue()};
