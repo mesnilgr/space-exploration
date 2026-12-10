@@ -29,7 +29,22 @@ Le jeu est écrit en plusieurs fichiers dans `src/`, assemblés en un seul `inde
 | `src/g1_world.js` | Rendu, terrain, modèles 3D, effets |
 | `src/g2_play.js` | Lieux, robots, boss, course, héros, mission |
 | `src/g2b_moves.js` | Coups d'épée, pouvoirs, boomerang, traînée |
+| `src/g2c_shared.js` | Progrès partagés avec les autres jeux (`mesnil.progres`) |
 | `src/g3_ui.js` | Sons, voix, épreuves, menus, espace parents |
 | `src/g4_loop.js` | Caméra, mini-carte, boucle de jeu, démarrage |
 
 La progression est sauvegardée dans le `localStorage` du navigateur (clé `etoiles.save`).
+
+## Progrès partagés avec les autres jeux
+
+Les jeux publiés sur `mesnilgr.github.io` partagent la mémoire du navigateur. Chacun écrit sa partie d'un résumé commun sous la clé `mesnil.progres`, et peut lire celle des autres. Rien ne quitte l'appareil.
+
+```json
+{ "v": 1, "age": 7, "maj": 1796856792375,
+  "jeux": {
+    "spelling-empires":       { "nom": "Spelling Empires",   "maj": 0, "mots":    { "fr:grenouille": { "mot": "grenouille", "lang": "fr", "ok": 1, "rate": 3 } } },
+    "course-des-dragons":     { "nom": "Course des Dragons", "maj": 0, "calculs": { "7×8": { "txt": "7 × 8 = ?", "say": "7 fois 8 ?", "ans": 56, "ok": 1, "rate": 4 } } },
+    "chevaliers-des-etoiles": { "nom": "Chevaliers des Étoiles", "maj": 0, "mots": {}, "calculs": {} } } }
+```
+
+Chevaliers des Étoiles reprend un mot ou un calcul quand il a été raté au moins une fois ailleurs et pas encore réussi deux fois ici : environ un cadenas sur trois et une question de calcul sur trois. Il propose aussi l'âge déjà connu, et l'espace parents affiche ce qui vient des autres jeux.

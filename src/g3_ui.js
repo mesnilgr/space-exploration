@@ -73,6 +73,9 @@ function spLv(){if(SAVE.sp.lv<0)SAVE.sp.lv=SPELL_START[AGE()]??1;return SAVE.sp.
 const spRecent=[];
 function spNext(){
  const L=SPELL_LV[spLv()];const ws=L.words;
+ // Un mot raté dans un autre jeu revient de temps en temps (seulement quand on écrit lettre par lettre).
+ if(L.mode==='letters'&&Math.random()<.35){const ex=extWords().filter(e=>!spRecent.includes(e.w));
+  if(ex.length){const e=pick(ex.slice(0,8));spRecent.push(e.w);if(spRecent.length>5)spRecent.shift();return[e.w,'📝',`Un mot à revoir de ${e.from}`,null,e.from]}}
  const cand=ws.filter(w=>!spRecent.includes(w[0]));
  const weak=cand.filter(w=>(SAVE.sp.err[w[0]]||0)>(SAVE.sp.ok[w[0]]||0));
  const fresh=cand.filter(w=>!SAVE.sp.ok[w[0]]);
@@ -128,6 +131,9 @@ function mIdx(){
 const mRecent=[];let mRelearn=[];
 function mNext(){
  const idx=mIdx();let c;
+ // Un calcul raté dans un autre jeu revient de temps en temps.
+ if(Math.random()<.3){const ex=extFacts().filter(e=>!mRecent.includes(e.txt));
+  if(ex.length){const e=pick(ex.slice(0,8));const Q={txt:e.txt,say:e.say,ans:e.ans,cid:'ext',from:e.from,dec:!Number.isInteger(e.ans)};mRecent.push(Q.txt);if(mRecent.length>6)mRecent.shift();Q.opts=mOptions(Q);return Q}}
  if(mRelearn.length&&Math.random()<.5)c=M_CONCEPTS.find(x=>x.id===mRelearn.shift());
  else if(idx>0&&Math.random()<.3)c=M_CONCEPTS[Math.floor(Math.random()*idx)];
  else c=M_CONCEPTS[idx];
@@ -135,7 +141,7 @@ function mNext(){
  mRecent.push(Q.txt);if(mRecent.length>6)mRecent.shift();Q.cid=c.id;Q.opts=mOptions(Q);return Q;
 }
 function mResult(Q,first){
- const key=Q.txt;if(first)SAVE.m.ok[key]=(SAVE.m.ok[key]||0)+1;else{SAVE.m.err[key]=(SAVE.m.err[key]||0)+1;mRelearn.push(Q.cid)}
+ const key=Q.txt;if(first)SAVE.m.ok[key]=(SAVE.m.ok[key]||0)+1;else{SAVE.m.err[key]=(SAVE.m.err[key]||0)+1;if(Q.cid!=='ext')mRelearn.push(Q.cid)}
  const idx=mIdx(),c=M_CONCEPTS[idx];
  if(Q.cid===c.id){SAVE.m.streak[c.id]=first?(SAVE.m.streak[c.id]||0)+1:0;
   const ceil=M_CEIL[AGE()];const need=c.lv<ceil?3:5;const top=M_CONCEPTS.findLastIndex(x=>x.lv<=Math.min(5,ceil+1));
@@ -146,8 +152,8 @@ function openQuiz(title,done,inRace){
  const Q=mNext();let first=true;
  const qz=$('quiz');qz.classList.remove('hide','out');
  const dots=Q.dots?`<div class="dots">${Q.dots.map(n=>`<span>${'<i></i>'.repeat(n)}</span>`).join('<b>+</b>')}</div>`:'';
- qz.innerHTML=`<div class="card"><div class="ctop"><span class="tag">${title} · ${M_CONCEPTS.find(c=>c.id===Q.cid).name}</span><button class="say" id="qSay" aria-label="Écouter">🔊</button></div>
-  <div class="qq">${Q.dots&&Q.txt==='Combien ?'?'':Q.txt.replace('?','<span style="color:var(--pink)">?</span>')+(Q.txt.includes('?')?'':' = <span style="color:var(--pink)">?</span>')}</div>${dots}
+ qz.innerHTML=`<div class="card"><div class="ctop"><span class="tag">${title} · ${Q.cid==='ext'?'À revoir ('+esc(Q.from)+')':M_CONCEPTS.find(c=>c.id===Q.cid).name}</span><button class="say" id="qSay" aria-label="Écouter">🔊</button></div>
+  <div class="qq${Q.txt.length>12?' long':''}">${Q.dots&&Q.txt==='Combien ?'?'':esc(Q.txt).replace('?','<span style="color:var(--pink)">?</span>')+(Q.txt.includes('?')?'':' = <span style="color:var(--pink)">?</span>')}</div>${dots}
   <div class="opts">${Q.opts.map(o=>`<button class="opt" data-v="${o}">${fr(o)}</button>`).join('')}</div></div>`;
  if(!inRace&&state==='play')state='modal';
  speak(Q.say);qz.querySelector('#qSay').onclick=()=>{SFX.tap();speak(Q.say)};
@@ -262,7 +268,7 @@ $('mMov').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classLis
 $('bMoves').addEventListener('click',()=>{audioInit();if(state==='play'){SFX.tap();showMoves()}});
 $('mSet').addEventListener('click',()=>{audioInit();SFX.tap();setup(false)});
 function setup(thenPlay){
- $('menu').classList.add('hide');let age=SAVE.age||0,col=SAVE.color||0;
+ $('menu').classList.add('hide');const shAge=+readShared().age;let age=SAVE.age||(shAge>=5&&shAge<=11?shAge:0),col=SAVE.color||0;
  const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon chevalier</span><button class="x" id="sX">✕</button></div>
   <h2>Quel âge as-tu ?</h2><div class="ages">${[5,6,7,8,9,10,11].map(a=>`<button class="seg${a===age?' sel':''}" data-a="${a}">${a}${a===11?'+':''}<small>ans</small></button>`).join('')}</div>
   <h2 style="margin-top:12px">Comment tu t'appelles ?</h2><input id="nameIn" maxlength="14" placeholder="Ton prénom" value="${(SAVE.name||'').replace(/"/g,'')}">
@@ -302,6 +308,7 @@ function parents(){
   <div class="row" id="pM">${M_LV.map((l,i)=>`<button class="seg${M_CONCEPTS[mi].lv===i?' sel':''}" data-m="${i}">${l}</button>`).join('')}</div>
   ${mWeak.length?`<p>Calculs ratés au premier essai :</p><div class="chips">${mWeak.map(w=>`<b>${w}</b>`).join('')}</div>`:''}
   <h3>🤖 Programmation : porte du droïde</h3><div class="row" id="pP">${P_LV.map((L,i)=>`<button class="seg${i===pl?' sel':''}" data-p="${i}" title="${L.desc}">${L.name}</button>`).join('')}</div><p style="font-size:14px;color:#7a6a9e">${P_LV[pl].desc}.</p>
+  ${sharedParentsHTML()}
   <h3>Réglages</h3>
   <label class="tog"><input type="checkbox" id="pHurt" ${hurtOn()?'checked':''}> Les robots font perdre des cœurs (sinon ils ne font que repousser). Par défaut : à partir de 7 ans.</label>
   <label class="tog"><input type="checkbox" id="pMus" ${SAVE.music?'checked':''}> Musique</label>
