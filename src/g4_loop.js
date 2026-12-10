@@ -90,4 +90,4 @@ placeCrystals();
 sp.g.position.copy(car.p);sp.g.position.y+=.6;sp.g.rotation.y=-.6;car.yaw=-.6;
 publishShared(true);
 $('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
-window.__game={setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
+window.__game={COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
