@@ -6,7 +6,8 @@ const MOVES=[
  {id:'dive',n:'Frappe-éclair',e:'⚡',how:'Trouve un premier cristal',d:'Saute, puis touche Épée en l’air : tu fais un salto et le sol tremble en faisant une onde de choc !'},
  {id:'boom',n:'Épée boomerang',e:'🪃',how:'Trouve deux cristaux',d:'Touche Épée quatre fois de suite : ton épée s’envole, fait une boucle et revient dans ta main !'},
  {id:'star',n:'Pluie d’étoiles',e:'🌠',how:'Fais fuir le Capitaine Grisaille',d:'Ton Élan devient plus grand et fait tomber une pluie d’étoiles tout autour de toi !'},
- {id:'twin',n:'Double lame',e:'✨',how:'Gagne 150 étoiles',d:'Ton épée s’allume des deux côtés : tous tes coups touchent plus loin !'}
+ {id:'twin',n:'Double lame',e:'✨',how:'Gagne 150 étoiles',d:'Ton épée s’allume des deux côtés : tous tes coups touchent plus loin !'},
+ {id:'comet',n:'Saut comète',e:'☄️',how:'Libère la Lune',d:'Saute, puis saute encore en l’air : un double saut avec une traînée d’étoiles !'}
 ];
 const hasMove=id=>id==='combo'||SAVE.moves.includes(id);
 const unlockQ=[];
@@ -14,7 +15,8 @@ function unlockMove(id,silent){if(hasMove(id))return;SAVE.moves.push(id);save();
 function checkUnlocks(silent,withStar){
  if(SAVE.camp)unlockMove('spin',silent);
  const n=SAVE.crys.filter(Boolean).length;if(n>=1)unlockMove('dive',silent);if(n>=2)unlockMove('boom',silent);
- if(SAVE.boss&&(withStar||silent))unlockMove('star',silent);if(SAVE.stars>=150)unlockMove('twin',silent);
+ if(SAVE.boss&&(withStar||silent))unlockMove('star',silent);
+ if(SAVE.lune&&SAVE.lune.boss&&(withStar||silent))unlockMove('comet',silent);if(SAVE.stars>=150)unlockMove('twin',silent);
 }
 function updUnlockQueue(){
  if(!unlockQ.length||state!=='play'||cut||!$('quiz').classList.contains('hide')||!$('modal').classList.contains('hide')||boss.phase==='flee')return;

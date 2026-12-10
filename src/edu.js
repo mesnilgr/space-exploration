@@ -164,3 +164,54 @@ const PLANETS=[
  {n:'Mercure',c:'#b9a99a',s:30},{n:'Vénus',c:'#e8c27a',s:40},{n:'Terre',c:'#4f9be0',s:42,home:1},{n:'Lune',c:'#d9d9d9',s:24},
  {n:'Mars',c:'#d2622f',s:36,play:1},{n:'Jupiter',c:'#d8a77a',s:70},{n:'Saturne',c:'#e6cf8e',s:60,ring:1},{n:'Uranus',c:'#9fe0e6',s:48},{n:'Neptune',c:'#4b6fe0',s:46}
 ];
+
+/* ---------- Faits sur la Lune ---------- */
+const FACTS_LUNE=[
+ {t:'Le silence de la Lune',e:'🤫',s:'Sur la Lune, il n’y a presque pas d’air. Sans air, les sons ne voyagent pas : dehors, tout est silencieux.',m:'C’est pour cela que les astronautes se parlent par radio, même quand ils sont l’un à côté de l’autre.'},
+ {t:'Des sauts de kangourou',e:'🦘',s:'Sur la Lune, la gravité est six fois plus faible que sur la Terre : tu sautes six fois plus haut !',m:'Un astronaute qui pèse 60 kilos sur la Terre ne pèse là-bas qu’environ 10 kilos.'},
+ {t:'Les premiers pas',e:'👣',s:'En juillet 1969, deux astronautes ont marché sur la Lune pour la première fois : Neil Armstrong et Buzz Aldrin.',m:'C’était la mission Apollo 11. Au total, douze personnes ont marché sur la Lune.'},
+ {t:'Des empreintes pour toujours',e:'🥾',s:'Sur la Lune, il n’y a pas de vent. Les traces de pas des astronautes sont toujours là !',m:'Regarde derrière toi : tes empreintes restent dans la poussière, elles aussi.'},
+ {t:'Une lumière empruntée',e:'🔦',s:'La Lune ne fabrique pas sa lumière : elle renvoie la lumière du Soleil, comme un miroir un peu gris.',m:'Son sol est en fait assez sombre, à peu près comme du vieux goudron.'},
+ {t:'Les phases de la Lune',e:'🌗',s:'Vue de la Terre, la Lune semble changer de forme : croissant, demi-lune, pleine lune…',m:'Elle fait tout le cycle en un peu plus de 29 jours, selon la partie éclairée par le Soleil que nous voyons.'},
+ {t:'Toujours la même face',e:'🙂',s:'Depuis la Terre, on voit toujours la même face de la Lune.',m:'La Lune met le même temps pour tourner sur elle-même que pour faire le tour de la Terre.'},
+ {t:'Loin, très loin',e:'📏',s:'La Lune est à environ 384 000 kilomètres de la Terre.',m:'La lumière met un peu plus d’une seconde pour faire le trajet. Les fusées Apollo mettaient environ trois jours.'}
+];
+
+/* ---------- Messages radio : lire et comprendre ----------
+   Chaque message : txt (à lire), opts (images ou courtes phrases), a (index de la bonne réponse). */
+const RADIO_LV=[
+ {name:'Mots',lv:'Grande section · CP',items:[
+  {txt:'lune',opts:['🌙','☀️','⭐','🚀'],a:0},{txt:'robot',opts:['🐱','🤖','🚗','🏠'],a:1},{txt:'fusée',opts:['🚲','🚂','🚀','⛵'],a:2},
+  {txt:'étoile',opts:['🌸','🍎','💧','⭐'],a:3},{txt:'soleil',opts:['☀️','🌙','☁️','❄️'],a:0},{txt:'chat',opts:['🐶','🐱','🐭','🐰'],a:1},
+  {txt:'pomme',opts:['🍌','🍇','🍎','🥕'],a:2},{txt:'vélo',opts:['🚗','🛴','✈️','🚲'],a:3},{txt:'ballon',opts:['🎈','🎁','📦','🧸'],a:0},
+  {txt:'maison',opts:['🌳','🏠','🏰','⛺'],a:1},{txt:'poisson',opts:['🐦','🐢','🐟','🐸'],a:2},{txt:'fleur',opts:['🍃','🌵','🍄','🌸'],a:3}]},
+ {name:'Petites phrases',lv:'CP',items:[
+  {txt:'Le chat dort.',opts:['🐱💤','🐱🍽️','🐶💤','🐱⚽'],a:0},{txt:'Une fusée vole dans le ciel.',opts:['🚀🌊','🚀☁️','🚗☁️','🚀🏠'],a:1},
+  {txt:'Le poisson nage dans l’eau.',opts:['🐟🌳','🐦🌊','🐟🌊','🐟🔥'],a:2},{txt:'La pomme est verte.',opts:['🍎','🍌','🍊','🍏'],a:3},
+  {txt:'Il pleut sur la maison.',opts:['🌧️🏠','☀️🏠','🌧️🌳','❄️🏠'],a:0},{txt:'Le chien mange un os.',opts:['🐱🦴','🐶🦴','🐶⚽','🐭🧀'],a:1},
+  {txt:'Deux étoiles brillent.',opts:['⭐','⭐⭐⭐','⭐⭐','🌙🌙'],a:2},{txt:'Le bébé boit son biberon.',opts:['👶🧸','🧓🍼','🐱🥛','👶🍼'],a:3},
+  {txt:'Le lapin mange une carotte.',opts:['🐰🥕','🐰🍎','🐻🥕','🐰🌸'],a:0},{txt:'La lune est dans le ciel noir.',opts:['☀️🌌','🌙🌌','🌙🌊','⭐🏠'],a:1},
+  {txt:'Le garçon joue au ballon.',opts:['👧⚽','👦📚','👦⚽','👦🛏️'],a:2},{txt:'Il neige sur le sapin.',opts:['☀️🎄','🌧️🌳','❄️🏠','❄️🎄'],a:3}]},
+ {name:'Consignes',lv:'CE1',items:[
+  {txt:'Mets trois étoiles dans la boîte.',opts:['📦⭐⭐⭐','📦⭐⭐','📦🌙🌙🌙','⭐⭐⭐'],a:0},{txt:'Dessine un soleil à côté de la maison.',opts:['🏠🌙','🏠☀️','🌳☀️','🏠🌧️'],a:1},
+  {txt:'Prends le rond rouge, pas le bleu.',opts:['🔵','🟢','🔴','🟡'],a:2},{txt:'Donne une carotte au lapin.',opts:['🥕➡️🐶','🍎➡️🐰','🐰➡️🥕','🥕➡️🐰'],a:3},
+  {txt:'Arrose la fleur avec de l’eau.',opts:['💧🌸','🔥🌸','💧🌵','☀️🌸'],a:0},{txt:'Allume la lampe quand il fait nuit.',opts:['☀️💡','🌙💡','🌙🕯️❌','☀️🕶️'],a:1},
+  {txt:'Monte dans la fusée, puis décolle.',opts:['🚀⬇️','🚗⬆️','🚀⬆️','🚀🏠'],a:2},{txt:'Ferme la porte à clé en partant.',opts:['🚪🔓','🪟🔒','🚪🚶','🚪🔒'],a:3},
+  {txt:'Mets ton casque avant de sortir sur la Lune.',opts:['🧑‍🚀','🧑','👒','🧢'],a:0},{txt:'Range les crayons dans la trousse.',opts:['✏️📚','✏️👝','🍴👝','✏️🗑️'],a:1}]},
+ {name:'Pièges et devinettes',lv:'CE2',items:[
+  {txt:'Trouve le seul animal qui ne vit pas dans l’eau.',opts:['🐟','🐙','🐄','🐬'],a:2},{txt:'D’abord tu manges, ensuite tu dors. Que fais-tu en premier ?',opts:['🍽️','🛏️','🚿','📺'],a:0},
+  {txt:'La fusée part après la voiture et avant le vélo. Qui part en deuxième ?',opts:['🚗','🚲','🚌','🚀'],a:3},{txt:'Je suis ronde, je brille la nuit et je ne suis pas une étoile. Qui suis-je ?',opts:['⭐','🌕','☀️','💡'],a:1},
+  {txt:'J’ai des plumes et je ne chante pas : je hulule la nuit. Qui suis-je ?',opts:['🐦','🦋','✈️','🦉'],a:3},{txt:'Il y a trois pommes. Tu en manges une. Combien en reste-t-il ?',opts:['🍎','🍎🍎','🍎🍎🍎','🍎🍎🍎🍎'],a:1},
+  {txt:'Prends seulement ce qui est froid.',opts:['🔥','☕','🧊','☀️'],a:2},{txt:'Quel objet ne sert pas à écrire ?',opts:['🥄','✏️','🖊️','🖍️'],a:0},
+  {txt:'Tous les fruits sauf un sont jaunes. Lequel n’est pas jaune ?',opts:['🍌','🍋','🍐','🍇'],a:3},{txt:'Le robot est plus petit que la fusée mais plus grand que la souris. Qui est le plus petit ?',opts:['🤖','🐭','🚀','🏠'],a:1}]},
+ {name:'Petits textes',lv:'CM1 · CM2',text:true,items:[
+  {txt:'Sur la Lune, il n’y a pas d’air. Le son ne peut donc pas voyager. Que se passe-t-il si un astronaute crie dehors ?',opts:['Personne ne l’entend','L’écho dure longtemps','Le son va très vite','Le sol se met à trembler'],a:0},
+  {txt:'Léa a mis son scaphandre, a vérifié son oxygène, puis a ouvert le sas. Qu’a-t-elle fait en dernier ?',opts:['Mettre son scaphandre','Ouvrir le sas','Vérifier l’oxygène','Fermer le sas'],a:1},
+  {txt:'La Terre met un jour pour tourner sur elle-même et un an pour faire le tour du Soleil. Combien de temps dure un tour du Soleil ?',opts:['Un jour','Un mois','Un an','Une heure'],a:2},
+  {txt:'Tom pensait que la Lune brillait toute seule. En fait, elle renvoie la lumière du Soleil. Qu’a appris Tom ?',opts:['La Lune fabrique sa lumière','Le Soleil tourne autour de la Lune','La Lune brille seulement le jour','La Lune renvoie la lumière du Soleil'],a:3},
+  {txt:'Le robot Pixel avance de 3 cases, tourne à droite, puis avance de 2 cases. Combien de cases a-t-il parcourues ?',opts:['5 cases','3 cases','2 cases','6 cases'],a:0},
+  {txt:'Malgré la nuit, Sam voyait très bien le sentier, car la pleine lune l’éclairait. Pourquoi Sam voyait-il le sentier ?',opts:['Il avait une lampe','La pleine lune l’éclairait','Il faisait jour','Le sentier brillait'],a:1},
+  {txt:'Les empreintes laissées sur la Lune en 1969 sont toujours là, car aucun vent ne les efface. Pourquoi restent-elles ?',opts:['Elles sont gelées','Quelqu’un les protège','Il n’y a pas de vent','Le sol est en béton'],a:2},
+  {txt:'Nina range ses jouets avant de goûter, mais après avoir fini ses devoirs. Que fait-elle en premier ?',opts:['Ranger ses jouets','Goûter','Jouer dehors','Ses devoirs'],a:3}]}
+];
+const RADIO_START={5:0,6:1,7:2,8:2,9:3,10:4,11:4};
