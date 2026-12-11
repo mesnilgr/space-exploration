@@ -292,8 +292,8 @@ function showVictory(){
 function pause(){if(state!=='play')return;const m=openModal(`<div class="card"><div class="emo">⏸</div><h2>Pause</h2>
  <div class="btns"><button class="btn main" id="pR">Reprendre</button><button class="btn" id="pS">🚀 Retour au vaisseau</button></div>
  ${Music.now()&&SAVE.music?`<p class="instr">🎵 En ce moment : ${Music.now().t}, ${/^[AEIOUÉ]/.test(Music.now().c)?'d’':'de '}${Music.now().c}${Music.now().w?` (${Music.now().w})`:''}</p>`:''}
- <div class="btns"><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
- m.querySelector('#pR').onclick=resume;m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};
+ <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
+ m.querySelector('#pR').onclick=resume;m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};m.querySelector('#pJ').onclick=()=>{closeModal();state='play';showMission()};m.querySelector('#pW2').onclick=()=>{closeModal();state='play';showWardrobe()};
  m.querySelector('#pS').onclick=()=>{resume();if(!boss.on)rescue()};
  m.querySelector('#pM').onclick=e=>{SAVE.music=!SAVE.music;save();e.target.textContent='🎵 Musique : '+(SAVE.music?'oui':'non')};
  m.querySelector('#pQ').onclick=()=>{closeModal();showMenu()}}
@@ -312,6 +312,8 @@ $('play').addEventListener('click',()=>{audioInit();SFX.tap();if(!SAVE.age)setup
 $('mGal').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showGalaxy()});
 $('mAlb').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showAlbum()});
 $('mMov').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showMoves()});
+$('mWar').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showWardrobe()});
+$('bMission').addEventListener('click',()=>{audioInit();if(state==='play'){SFX.tap();showMission()}});
 $('bMoves').addEventListener('click',()=>{audioInit();if(state==='play'){SFX.tap();showMoves()}});
 $('mSet').addEventListener('click',()=>{audioInit();SFX.tap();setup(false)});
 function setup(thenPlay){
