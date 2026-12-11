@@ -38,7 +38,7 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 #tl{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:flex;gap:10px;align-items:center}
 .pill{background:rgba(255,250,240,.94);border-radius:22px;padding:6px 14px;font:700 22px Andika,Fredoka,sans-serif;box-shadow:0 4px 0 #d8c3a0;white-space:nowrap;display:flex;align-items:center;gap:6px}
 #hearts{letter-spacing:2px}
-#obj{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:10px;background:rgba(38,33,77,.86);color:#fff;padding:8px 10px 8px 18px;border-radius:24px;font:600 clamp(16px,2.3vw,21px) Fredoka,sans-serif;max-width:min(560px,calc(100vw - 420px));box-shadow:0 5px 0 rgba(0,0,0,.25)}
+#obj{position:absolute;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 66px);transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:10px;background:rgba(38,33,77,.86);color:#fff;padding:8px 10px 8px 18px;border-radius:24px;font:600 clamp(16px,2.3vw,21px) Fredoka,sans-serif;max-width:min(620px,calc(100vw - 340px));box-shadow:0 5px 0 rgba(0,0,0,.25)}
 #obj span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #obj button{flex:none;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);font-size:20px}
 #tr{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -46,8 +46,8 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 #crys{display:flex;gap:6px;background:rgba(38,33,77,.7);padding:5px 10px;border-radius:18px}
 #crys i{width:26px;height:26px;display:grid;place-items:center;font-style:normal;font-size:20px;filter:grayscale(1) brightness(.6);opacity:.6}
 #crys i.on{filter:none;opacity:1;animation:pop .5s}
-#bossbar{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:rgba(38,33,77,.86);color:#fff;border-radius:18px;padding:6px 16px;font:700 19px Fredoka,sans-serif;display:flex;gap:10px;align-items:center;white-space:nowrap}
-#bossbar b{letter-spacing:3px}
+#bossbar,#tbar{position:absolute;left:50%;top:136px;transform:translateX(-50%);background:rgba(38,33,77,.86);color:#fff;border-radius:18px;padding:6px 16px;font:700 19px Fredoka,sans-serif;display:flex;gap:10px;align-items:center;white-space:nowrap}
+#bossbar b,#tbar b{letter-spacing:3px}
 @media (max-width:760px){#obj{max-width:calc(100vw - 330px);font-size:15px}#map{width:96px;height:96px}}
 
 /* ---------- Commandes ---------- */
@@ -229,6 +229,18 @@ body.car #bSaber,body.car #bForce{display:none}
 #loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:linear-gradient(#e7b98c,#c8552b);color:#fff;font:700 28px Fredoka,sans-serif}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 @media (pointer:coarse){.ab kbd{display:none}}
+.steps{display:grid;gap:8px;text-align:left;margin:6px 0}
+.step{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:8px 14px;box-shadow:0 3px 0 #e6dccb;font:600 clamp(15px,2vw,18px)/1.3 Andika,sans-serif}
+.step em{font-style:normal;font-size:28px;flex:none}.step span{flex:1}.step b{font:700 15px Fredoka,sans-serif;color:var(--indigo);white-space:nowrap}
+.step.done{opacity:.6}.step.cur{outline:4px solid var(--pink);background:#fff4f8;animation:pop .4s}.step.cur b{color:var(--pink)}
+.mission{width:min(760px,100%)}
+.flash{width:min(620px,100%)}.flash .qq{white-space:normal;font-size:clamp(26px,4.6vw,42px)}.fopts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
+.fopt{min-width:120px;padding:14px 22px;border-radius:20px;background:#fff;box-shadow:0 5px 0 #e6dccb;font:700 clamp(24px,4vw,34px) Andika,sans-serif;color:var(--indigo)}
+.fopt.yes{background:var(--green);color:#fff}.fopt.no{background:#ffd9d9;opacity:.6}
+.wardrobe .wcard{background:#fff;border-radius:18px;padding:10px;box-shadow:0 3px 0 #e6dccb;font:600 15px Andika,sans-serif;text-align:left}
+.wardrobe .wcard b{display:block;font:700 17px Fredoka,sans-serif;color:var(--indigo)}.wardrobe .wcard em{font-size:34px;font-style:normal;display:block}
+.wardrobe .wcard.on{outline:4px solid var(--green);background:#eaffef}
+@media (max-height:520px){.step{padding:5px 10px;font-size:14px}.step em{font-size:22px}}
 .o2 b{display:block;width:74px;height:14px;border-radius:8px;background:#dfe7f2;overflow:hidden;box-shadow:inset 0 0 0 2px #b9c6d8}
 .o2 u{display:block;height:100%;width:100%;background:linear-gradient(90deg,#38d9f5,#7fe3ff);text-decoration:none;transition:width .25s}
 .o2.low u{background:linear-gradient(90deg,#ff6f61,#ffb35c)}.o2.low{animation:pulse .6s infinite}
@@ -263,7 +275,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  #tl{top:max(8px,env(safe-area-inset-top));gap:6px}.pill{font-size:17px;padding:4px 10px}
  #obj{left:max(12px,env(safe-area-inset-left));top:62px;transform:none;max-width:min(380px,44vw);font-size:15px;padding:6px 8px 6px 14px;border-radius:18px}
  #obj button{width:32px;height:32px;font-size:16px}
- #bossbar{left:max(12px,env(safe-area-inset-left));top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:none;font-size:15px}
+ #bossbar,#tbar{left:max(12px,env(safe-area-inset-left));top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:none;font-size:15px}
  #tr{top:max(8px,env(safe-area-inset-top));gap:5px}#map{width:84px;height:84px;border-width:3px}#crys{padding:3px 8px}#crys i{width:20px;height:20px;font-size:15px}
  #bubble{left:max(12px,env(safe-area-inset-left));top:124px;bottom:auto;transform:none;max-width:min(420px,46vw);padding:8px 14px 8px 8px;border-radius:20px;animation:pop .3s}
  #bubble .bip{width:38px;height:38px;border-width:3px}#bubble .bip i{width:15px;height:15px}#bubble p{font-size:15px}
@@ -291,9 +303,9 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 <canvas id="c"></canvas>
 <div id="loading">Atterrissage sur Mars…</div>
 <div id="hud" class="hide">
- <div id="tl"><button class="hb" id="bMenu" aria-label="Pause">⏸</button><button class="hb" id="bMoves" aria-label="Mes coups">⚔️</button><span class="pill" id="hearts"></span><span class="pill">⭐ <span id="starsN">0</span></span><span class="pill hide o2" id="o2" title="Oxygène">🫁<b><u></u></b></span></div>
+ <div id="tl"><button class="hb" id="bMenu" aria-label="Pause">⏸</button><button class="hb" id="bMission" aria-label="Carnet de mission">📜</button><button class="hb" id="bMoves" aria-label="Mes coups">⚔️</button><span class="pill" id="hearts"></span><span class="pill">⭐ <span id="starsN">0</span></span><span class="pill hide o2" id="o2" title="Oxygène">🫁<b><u></u></b></span></div>
  <div id="obj"><span id="objT"></span><button id="objSay" aria-label="Écouter">🔊</button></div>
- <div id="bossbar" class="hide">Capitaine Grisaille <b id="bossHp"></b></div>
+ <div id="bossbar" class="hide">Capitaine Grisaille <b id="bossHp"></b></div><div id="tbar" class="hide">🌪️ Professeur Tourbillon <b id="tHp"></b></div>
  <div id="tr"><canvas id="map" width="264" height="264"></canvas><div id="crys"><i>💎</i><i>💎</i><i>💎</i></div><div id="pw"></div></div>
 </div>
 <div id="stickHint" class="hide">🕹️</div>
@@ -314,7 +326,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  <div id="who" class="hide"></div>
  <div class="mbtns">
   <button id="play">C'est parti !</button>
-  <div class="row"><button class="btn" id="mGal">🪐 Ma galaxie</button><button class="btn" id="mAlb">📖 Mon album</button><button class="btn" id="mMov">⚔️ Mes coups</button><button class="btn" id="mSet">🧒 Mon chevalier</button></div>
+  <div class="row"><button class="btn" id="mGal">🪐 Ma galaxie</button><button class="btn" id="mAlb">📖 Mon album</button><button class="btn" id="mMov">⚔️ Mes coups</button><button class="btn" id="mWar">👕 Garde-robe</button><button class="btn" id="mSet">🧒 Mon chevalier</button></div>
  </div>
 </div>
 <button id="bParents" class="hide">Espace parents</button>
@@ -658,7 +670,7 @@ if(!IS_MOON){const g=new THREE.ConeGeometry(220,70,40,4,true);const p=g.attribut
 const COL=[];// {x,z,r,id}
 function addCol(x,z,r,id){const c={x,z,r,id};COL.push(c);return c}
 function pushOut(p,rad){
- for(const c of COL){if(c.off)continue;const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+rad;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;p.hit=true}}
+ for(const c of COL){if(c.off||(c.top!=null&&p.y!=null&&p.y>c.top-.3))continue;const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+rad;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;p.hit=true}}
  const R=Math.hypot(p.x,p.z);if(R>258){p.x*=258/R;p.z*=258/R}// assez large pour toute la piste du canyon (jusqu’à 250 m)
 }
 
@@ -678,12 +690,13 @@ function mesh(g,m,x=0,y=0,z=0,par){const o=new THREE.Mesh(g,m);o.position.set(x,
   m.compose(v,q,s);im.setMatrixAt(n++,m);if(sc>1.6)addCol(x,z,sc*1.05)}
  scene.add(im);
 }
-// Mesas le long du canyon
+// Mesas le long du canyon (on peut se tenir dessus : MESAS sert de plateformes)
+const MESAS=[];
 if(HAS_RACE)for(let k=6;k<RACE_SAMPLES.length-4;k+=7){const p=RACE_SAMPLES[k],q2=RACE_SAMPLES[k+2];const dx=q2.x-p.x,dz=q2.z-p.z,L=Math.hypot(dx,dz)||1;
  for(const side of[-1,1]){const off=15+rnd()*6;const x=p.x-dz/L*off*side,z=p.z+dx/L*off*side;const h=8+rnd()*14,r=3.5+rnd()*3;
   // jamais dans la piste, même dans les virages : on garde 12 m libres autour de toute la course
   let near=1e9;for(const q of RACE_SAMPLES)near=Math.min(near,Math.hypot(q.x-x,q.z-z));if(near<r*1.15+12)continue;
-  const m=mesh(new THREE.CylinderGeometry(r*.8,r*1.15,h,7),lam(rnd()<.5?0xa8471f:0xb9562a,{flatShading:true}),x,H(x,z)+h/2-1,z,scene);m.rotation.y=rnd()*3;addCol(x,z,r*1.05)}}
+  const m=mesh(new THREE.CylinderGeometry(r*.8,r*1.15,h,7),lam(rnd()<.5?0xa8471f:0xb9562a,{flatShading:true}),x,H(x,z)+h/2-1,z,scene);m.rotation.y=rnd()*3;const mc=addCol(x,z,r*1.05);const mt=H(x,z)+h-1;mc.top=mt;MESAS.push({x,z,r:r*.8,top:mt,h})}}
 
 /* ---------- Vaisseau « La Comète » ---------- */
 const shipG=new THREE.Group();scene.add(shipG);shipG.position.set(P.ship[0],H(...P.ship),P.ship[1]);
@@ -1073,7 +1086,7 @@ function act(a){
  if(a==='force'&&me.force<=0){me.force=forceCd();SFX.force();wave(me.p,0xc77dff);const tmp=me.p.clone();const FR=hasMove('star')?10.5:8.5;if(hasMove('star'))starRain();svForce(tmp);
   for(const r of robots)if(r.alive&&r.state!=='poof'&&r.p.distanceTo(tmp)<FR)hitRobot(r,'force');
   if(boss.on&&boss.p.distanceTo(tmp)<9&&boss.phase==='shield')floatText('Bouclier !',boss.p.clone().add(new THREE.Vector3(0,5,0)),'#9ff3ff');
-  if(boss.on&&boss.phase==='dizzy'&&boss.p.distanceTo(tmp)<9)bossSaberHit();}
+  if(boss.on&&boss.phase==='dizzy'&&boss.p.distanceTo(tmp)<9)bossSaberHit();tourForce(tmp);}
 }
 
 /* ---------- Interactions ---------- */
@@ -1136,9 +1149,10 @@ function updHero(dt){
  const ml=Math.hypot(mx,mz);
  if(ml>.05){mx/=ml;mz/=ml;me.yaw+=angDiff(me.yaw,Math.atan2(mx,mz))*Math.min(1,dt*12)}
  const ctl=me.ground?1:(IS_MOON?.75:.35);// sur la Lune, on se dirige mieux en l'air pour viser les rochers flottants
- me.v.x=lerp(me.v.x,mx*spd,Math.min(1,dt*(me.ground?10:3)*ctl+ (me.inv>0.8?0:0)));me.v.z=lerp(me.v.z,mz*spd,Math.min(1,dt*(me.ground?10:3)*ctl));
+ if(!(me.padFly>0)){// pendant un saut de tremplin, la trajectoire reste balistique pour atterrir pile au sommet
+ me.v.x=lerp(me.v.x,mx*spd,Math.min(1,dt*(me.ground?10:3)*ctl+ (me.inv>0.8?0:0)));me.v.z=lerp(me.v.z,mz*spd,Math.min(1,dt*(me.ground?10:3)*ctl));}
  me.v.y-=GRAV*dt;me.p.addScaledVector(me.v,dt);
- pushOut(me.p,.45);
+ if(!(me.padFly>0))pushOut(me.p,.45);// le vol du tremplin passe au-dessus des rochers
  const gy=groundAt(me.p.x,me.p.z,me.p.y);
  if(me.p.y<=gy){if(!me.ground&&me.v.y<-6){burst(me.p.clone(),0xe08a57,10,2);SFX.land()}me.p.y=gy;me.v.y=0;me.ground=true;me.dj=false}else if(me.p.y>gy+.3)me.ground=false;
  // attaque
@@ -1230,8 +1244,10 @@ function shortcutHome(tries=0){
   ()=>say('Bip ! Je t’ai ramené au vaisseau avec les trois cristaux. Touche le vaisseau pour décoller !'));
 }
 function objTarget(){
+ {const dt=dailyTarget();if(dt&&!race.on&&!boss.on)return dt}
  if(IS_MOON)return moonTarget();
  {const sv=svTarget();if(sv&&!race.on&&!boss.on)return sv}
+ {const qt=questTarget();if(qt&&!race.on&&!boss.on)return qt}
  if(race.on&&me.car){const r=rings[race.next]||rings[RING_N-1];const e=RACE_SAMPLES[RACE_SAMPLES.length-1];return race.next>=RING_N?[e.x,e.z,'Fonce vers le cristal doré !']:[r.m.position.x,r.m.position.z,'Passe dans les anneaux d\u2019or']}
  if(boss.on)return[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille'];
  if(!WS.crys[0]){if(WS.camp)return[P.camp[0],P.camp[1],'Ouvre le cadenas de la cage avec le mot magique'];
@@ -1357,6 +1373,7 @@ function strike(R,cone){
  for(const r of robots){if(!r.alive||r.state==='poof'||me.hitSet.has(r))continue;const d=r.p.clone().sub(me.p);d.y=0;const L=d.length();
   if(L<R&&(!cone||L<1||d.normalize().dot(f)>.1)){me.hitSet.add(r);hitRobot(r,'saber')}}
  if(boss.on&&!me.bossHit&&boss.phase!=='arrive'&&boss.phase!=='flee'){const d=boss.p.clone().sub(me.p);d.y=0;const L=d.length();if(L<R+2.4&&(!cone||d.normalize().dot(f)>-.3)){me.bossHit=true;bossSaberHit()}}
+ tourStrike(R);
 }
 function updAttack(dt){
  if(me.atk<=0)return;
@@ -1743,6 +1760,404 @@ function svTarget(){
  return null;
 }
 function techAlbumHTML(){return IS_MOON?'':`<h2 style="font-size:22px;margin-top:12px">Carnet de survie</h2><div class="album">${TECH.map(T=>SV.tech.includes(T.id)?`<div><em>${T.e}</em><b>${T.t}</b>${T.s}</div>`:`<div class="lock"><em>❔</em><b>Fiche cachée</b>Découvre-la à la base.</div>`).join('')}</div>`}
+/* ================= QUÊTES ET COLLECTIONS : CARNET DE MISSION, PIP, COFFRES, DÉGUISEMENTS, TREMPLINS ================= */
+if(!SAVE.q||typeof SAVE.q!=='object')SAVE.q={};
+SAVE.q=Object.assign({wheels:[false,false,false],pip:0,chests:[],cos:{own:[],hat:null,back:null,face:null},seenBrief:false},SAVE.q);
+const Q=SAVE.q;
+for(const m of MESAS)PLATS.push({x:m.x,z:m.z,r:m.r,top:m.top});// on peut marcher sur les mesas
+
+/* ---------- Déguisements (personnages et objets originaux) ---------- */
+const COSTUMES=[
+ {id:'casque',slot:'hat',n:'Casque doré',e:'⛑️'},{id:'couronne',slot:'hat',n:'Couronne d’étoiles',e:'👑'},{id:'antennes',slot:'hat',n:'Antennes de Pip',e:'📡'},
+ {id:'cape',slot:'back',n:'Cape de comète',e:'🦸'},{id:'lunettes',slot:'face',n:'Lunettes cœur',e:'😍'},{id:'echarpe',slot:'back',n:'Écharpe arc-en-ciel',e:'🌈'}
+];
+const cosParts={};
+{
+ const gold=lam(0xffc23d),pink=lam(0xff6f9f),red=lam(0xe23b4e);
+ const casque=new THREE.Group();mesh(new THREE.SphereGeometry(.36,16,10,0,Math.PI*2,0,Math.PI/2),gold,0,.02,0,casque);mesh(new THREE.BoxGeometry(.08,.1,.5),lam(0xff6f61),0,.34,-.02,casque);hero.head.add(casque);cosParts.casque=casque;
+ const cour=new THREE.Group();mesh(new THREE.TorusGeometry(.24,.05,6,18),gold,0,.32,0,cour).rotation.x=Math.PI/2;
+ for(let i=0;i<5;i++){const a=i*Math.PI*2/5;const st=new THREE.Mesh(starGeo,starMat);st.scale.setScalar(.22);st.position.set(Math.sin(a)*.24,.42,Math.cos(a)*.24);st.rotation.y=a;cour.add(st)}hero.head.add(cour);cosParts.couronne=cour;
+ const ant=new THREE.Group();for(const s of[-1,1]){const c=mesh(new THREE.CylinderGeometry(.02,.02,.45),lam(0x3b2f7a),.13*s,.48,0,ant);c.rotation.z=-.3*s;mesh(new THREE.SphereGeometry(.07,10,8),glowM(s<0?0x52f06b:0xff6f9f),.2*s,.7,0,ant)}hero.head.add(ant);cosParts.antennes=ant;
+ const cape=new THREE.Group();cape.position.set(0,.78,-.24);const cm=mesh(new THREE.BoxGeometry(.62,.9,.04),red,0,-.45,0,cape);hero.torso.add(cape);cosParts.cape=cape;cosParts.capeM=cm;
+ const lun=new THREE.Group();for(const s of[-1,1])mesh(new THREE.TorusGeometry(.07,.025,6,12),pink,.11*s,.03,.29,lun);mesh(new THREE.BoxGeometry(.08,.02,.02),pink,0,.04,.29,lun);hero.head.add(lun);cosParts.lunettes=lun;
+ const ech=new THREE.Group();ech.position.set(.1,.74,-.18);const cols=[0xff6f61,0xffc23d,0x52f06b,0x38d9f5,0xc77dff];cols.forEach((c,i)=>mesh(new THREE.BoxGeometry(.16,.04,.16),lam(c),0,0,-.08-i*.15,ech));hero.torso.add(ech);cosParts.echarpe=ech;
+}
+function applyCostumes(){
+ for(const c of COSTUMES)cosParts[c.id].visible=Q.cos.hat===c.id||Q.cos.back===c.id||Q.cos.face===c.id;
+ hero.tail.visible=Q.cos.back!=='echarpe';
+}
+function giveCostume(id){if(!Q.cos.own.includes(id)){Q.cos.own.push(id);const c=COSTUMES.find(x=>x.id===id);Q.cos[c.slot]=id;applyCostumes();save()}}
+function showWardrobe(){
+ const m=openModal(`<div class="card" style="width:min(820px,100%)"><div class="ctop"><span class="tag">Ma garde-robe · ${Q.cos.own.length}/${COSTUMES.length}</span><button class="x" id="wX">✕</button></div>
+  <h2>Déguise ton chevalier</h2><p class="instr">Touche un objet pour le mettre ou l’enlever. Les objets cachés se trouvent dans les coffres et auprès de Pip.</p>
+  <div class="album wardrobe">${COSTUMES.map(c=>{const own=Q.cos.own.includes(c.id),on=Q.cos[c.slot]===c.id;return own?`<button class="wcard${on?' on':''}" data-c="${c.id}"><em>${c.e}</em><b>${c.n}</b>${on?'Porté ✓':'Toucher pour porter'}</button>`:`<div class="lock"><em>🔒</em><b>Objet caché</b>Trouve-le dans un coffre</div>`}).join('')}</div></div>`,'wardrobe');
+ m.querySelector('#wX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()};
+ m.querySelector('.wardrobe').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=COSTUMES.find(x=>x.id===b.dataset.c);Q.cos[c.slot]=Q.cos[c.slot]===c.id?null:c.id;applyCostumes();save();SFX.tap();showWardrobe()};
+}
+
+/* ---------- Pip, le petit rover qui a perdu ses roues (Mars) ---------- */
+const pip={};const wheels=[];
+const WHEEL_POS=[[30,-30],[-62,-22],[16,58]];
+if(!IS_MOON){
+ const g=new THREE.Group();scene.add(g);pip.g=g;pip.home=[-22,-22];pip.p=new THREE.Vector3(pip.home[0],H(...pip.home),pip.home[1]);g.position.copy(pip.p);
+ mesh(new THREE.BoxGeometry(1.3,.55,1.7),lam(0xf5efe3),0,.75,0,g);mesh(new THREE.BoxGeometry(1.32,.12,1.72),lam(0xf08a3c),0,.55,0,g);
+ const head=new THREE.Group();head.position.set(0,1.45,.55);g.add(head);mesh(new THREE.CylinderGeometry(.05,.05,.6),lam(0x3b2f7a),0,-.25,0,head);
+ mesh(new THREE.BoxGeometry(.8,.42,.36),lam(0x3b2f7a),0,.12,0,head);pip.eyes=[-1,1].map(s=>{const e=new THREE.Mesh(new THREE.CircleGeometry(.11,14),new THREE.MeshBasicMaterial({color:0x7fe3ff}));e.position.set(.18*s,.14,.19);head.add(e);return e});
+ pip.head=head;pip.wheelM=[];
+ for(let i=0;i<6;i++){const s=i<3?-1:1,k=i%3;const w=mesh(new THREE.CylinderGeometry(.28,.28,.2,14),lam(0x26214d),.72*s,.3,-.55+k*.55,g);w.rotation.z=Math.PI/2;pip.wheelM.push(w)}
+ pip.panel=mesh(new THREE.BoxGeometry(1.1,.04,.8),new THREE.MeshLambertMaterial({color:0x1d3f8f,emissive:0x0a1a40}),0,1.08,-.35,g);
+ // les roues perdues brillent, éparpillées
+ WHEEL_POS.forEach((pp,i)=>{const w=new THREE.Group();w.position.set(pp[0],H(...pp)+.7,pp[1]);scene.add(w);const m=mesh(new THREE.CylinderGeometry(.42,.42,.24,16),lam(0x26214d),0,0,0,w);m.rotation.z=Math.PI/2;
+  mesh(new THREE.CylinderGeometry(.18,.18,.26,10),lam(0xffc23d),0,0,0,w).rotation.z=Math.PI/2;const h=new THREE.Mesh(new THREE.SphereGeometry(.9,12,8),glowM(0xffc23d,.22));w.add(h);wheels.push({g:w,i})});
+}
+const pipWheels=()=>Q.wheels.filter(Boolean).length;
+function pipShow(){if(IS_MOON)return;const n=pipWheels()+(Q.pip>=2?3:0);pip.wheelM.forEach((w,i)=>w.visible=Q.pip>=2||i<3||i<3+pipWheels());wheels.forEach(w=>w.g.visible=Q.pip>=1&&!Q.wheels[w.i]&&Q.pip<2)}
+function talkPip(){
+ if(Q.pip===0){Q.pip=1;save();pipShow();say('Pip le petit rover : « Bip-bop… La tempête m’a arraché trois roues ! Je ne peux plus rouler. Tu veux bien les retrouver ? Elles brillent en doré ! »');setObjective();return}
+ if(Q.pip===1){const n=pipWheels();
+  if(n<3){say(`Pip : « Tu as trouvé ${n} roue${n>1?'s':''} sur 3. Encore ${3-n} ! Regarde la carte : elles brillent en doré. »`);return}
+  Q.pip=2;SAVE.stars+=10;save();pipShow();SFX.win();bigText('Pip roule !');burst(pip.p.clone().add(new THREE.Vector3(0,1.5,0)),0xffc23d,40,6);
+  giveCostume('antennes');setTimeout(()=>say('Pip : « Youpi, je roule à nouveau ! Tiens, mes antennes de secours, elles t’iront très bien. Et je te suis partout ! »'),400);setObjective();return}
+ say(pick(['Pip : « Bip-bop ! On fait la course ? »','Pip : « Tu savais ? Les vrais rovers roulent très lentement pour ne pas se coincer. »','Pip : « J’adore tes déguisements ! »','Pip : « Sur Mars, une journée dure 24 heures et 37 minutes. Bip ! »']));
+}
+function updPip(dt,t){
+ if(IS_MOON)return;
+ for(const w of wheels){if(!w.g.visible)continue;w.g.rotation.y+=dt*2;w.g.position.y+=Math.sin(t*3+w.i)*.004;
+  if(state==='play'&&Math.hypot(me.p.x-w.g.position.x,me.p.z-w.g.position.z)<1.8&&Math.abs(me.p.y-w.g.position.y)<2.5){Q.wheels[w.i]=true;save();SFX.crystal();burst(w.g.position,0xffc23d,24,5);w.g.visible=false;
+   const n=pipWheels();toast(`🛞 Roue de Pip : ${n}/3`);if(n===3)say('Les trois roues ! Rapporte-les à Pip, près de la base.');setObjective()}}
+ // Pip triste, puis réparé : il suit le héros à distance
+ if(Q.pip>=2&&!me.car){const tx=me.p.x-Math.sin(me.yaw)*3.2,tz=me.p.z-Math.cos(me.yaw)*3.2;const d=Math.hypot(tx-pip.p.x,tz-pip.p.z);
+  if(d>40){pip.p.set(tx,0,tz)}else if(d>.6){const sp=Math.min(16,d*2);pip.p.x+=(tx-pip.p.x)/d*sp*dt;pip.p.z+=(tz-pip.p.z)/d*sp*dt;pip.g.rotation.y=Math.atan2(tx-pip.p.x,tz-pip.p.z);pip.wheelM.forEach(w=>w.rotation.x+=dt*sp*3)}}
+ pip.p.y=H(pip.p.x,pip.p.z);pip.g.position.set(pip.p.x,pip.p.y+(Q.pip>=2?Math.abs(Math.sin(t*6))*.05:0),pip.p.z);
+ pip.head.rotation.x=Q.pip>=2?Math.sin(t*2)*.1:.35;pip.eyes.forEach(e=>e.material.color.setHex(Q.pip>=2?0x7fe3ff:0x6a7c8a));
+}
+
+/* ---------- Coffres au trésor ---------- */
+const chests=[];
+function chestSpots(){
+ if(IS_MOON)return[];
+ const m=MESAS.slice().sort((a,b)=>a.h-b.h)[0];
+ return[{id:'vaisseau',x:-7,z:-15,c:'casque'},{id:'cratere',x:120,z:40,c:'couronne'},{id:'falaise',x:-104,z:-18,c:'lunettes'},
+  m?{id:'mesa',x:m.x,z:m.z,y:m.top,c:'cape',mesa:m}:{id:'mesa',x:60,z:120,c:'cape'},{id:'camp',x:92,z:-74,c:'echarpe'}];
+}
+for(const sp of chestSpots()){
+ const g=new THREE.Group();const y=sp.y!=null?sp.y:H(sp.x,sp.z);g.position.set(sp.x,y,sp.z);g.rotation.y=Math.atan2(-sp.x,-sp.z);scene.add(g);
+ mesh(new THREE.BoxGeometry(1.4,.8,.9),lam(0x8a5a32),0,.4,0,g);mesh(new THREE.BoxGeometry(1.46,.12,.96),lam(0xffc23d),0,.55,0,g);
+ const lid=new THREE.Group();lid.position.set(0,.8,-.45);g.add(lid);mesh(new THREE.BoxGeometry(1.4,.3,.9),lam(0x9b6a3c),0,.15,.45,lid);mesh(new THREE.BoxGeometry(.24,.24,.1),lam(0xffc23d),0,.06,.92,lid);
+ const glow=new THREE.Mesh(new THREE.SphereGeometry(1.3,12,8),glowM(0xffe14d,.18));glow.position.y=.6;g.add(glow);
+ chests.push({...sp,y,g,lid,glow});
+}
+function chestShow(){for(const c of chests){const open=Q.chests.includes(c.id);c.lid.rotation.x=open?-1.9:0;c.glow.visible=!open}}
+function openChest(c){
+ if(Q.chests.includes(c.id))return;Q.chests.push(c.id);SAVE.stars+=8;save();SFX.crystal();burst(c.g.position.clone().add(new THREE.Vector3(0,1.2,0)),0xffe14d,40,6);
+ const t0=performance.now();const anim=()=>{const k=Math.min(1,(performance.now()-t0)/700);c.lid.rotation.x=-1.9*k;if(k<1)requestAnimationFrame(anim)};anim();c.glow.visible=false;
+ giveCostume(c.c);const co=COSTUMES.find(x=>x.id===c.c);bigText('Trésor !');setTimeout(()=>say(`Un coffre au trésor ! Tu as gagné : ${co.n}. Tu le portes déjà ! Change de déguisement dans ta garde-robe.`),300);updHUD();
+}
+/* ---------- Tremplins : on rebondit très haut ; celui des mesas vise le sommet ---------- */
+const pads=[];
+function addPad(x,z,target){const y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
+ mesh(new THREE.CylinderGeometry(1.4,1.6,.35,20),lam(0x3b2f7a),0,.17,0,g);const top=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,.08,20),glowM(0x52f06b));top.position.y=.38;g.add(top);
+ for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(.9+i*.25,.04,6,24),glowM(0x52f06b,.4));r.rotation.x=Math.PI/2;r.position.y=.6+i*.5;g.add(r)}
+ pads.push({x,z,y,g,top,target,cd:0})}
+if(!IS_MOON){
+ const mc=chests.find(c=>c.mesa);if(mc){const m=mc.mesa;const a=Math.atan2(-m.x,-m.z);addPad(m.x+Math.sin(a)*(m.r+5),m.z+Math.cos(a)*(m.r+5),{x:m.x,z:m.z,y:m.top})}
+ addPad(-20,-36,null);addPad(60,-40,null);addPad(-70,10,null);
+}
+function updPads(dt,t){
+ for(const p of pads){p.cd-=dt;p.g.children.slice(2).forEach((r,i)=>{r.position.y=.6+((t*1.2+i*.33)%1)*1.6;r.material.opacity=.4*(1-((t*1.2+i*.33)%1))});
+  if(state!=='play'||me.car||p.cd>0)continue;
+  if(Math.hypot(me.p.x-p.x,me.p.z-p.z)<1.3&&me.p.y<p.y+.6){p.cd=1.2;SFX.boing();burst(new THREE.Vector3(p.x,p.y+.5,p.z),0x52f06b,20,5);
+   if(p.target){// trajectoire calculée pour atterrir pile au sommet
+    const up=p.target.y-me.p.y+4.5,vy=Math.sqrt(2*GRAV*Math.max(4,up)),tUp=vy/GRAV,tDown=Math.sqrt(2*Math.max(.5,me.p.y+Math.max(4,up)-p.target.y)/GRAV),T=tUp+tDown;
+    me.v.set((p.target.x-me.p.x)/T,vy,(p.target.z-me.p.z)/T);me.padFly=T}
+   else{me.v.y=Math.sqrt(2*GRAV*9);me.padFly=0}
+   me.ground=false;floatText('Boing !',me.p.clone().add(new THREE.Vector3(0,2.2,0)),'#52f06b')}}
+ if(me.padFly>0){me.padFly-=dt;if(me.ground)me.padFly=0}
+}
+/* ---------- Interactions ---------- */
+if(!IS_MOON){
+ ITEMS.push({pos:()=>pip.p,r:3.4,icon:'🤖',label:'Pip',cond:()=>!me.car,act:talkPip});
+ for(const c of chests)ITEMS.push({pos:()=>new THREE.Vector3(c.x,0,c.z),r:2.6,icon:'🧰',label:'Coffre',cond:()=>!me.car&&!Q.chests.includes(c.id)&&Math.abs(me.p.y-c.y)<2.5,act:()=>openChest(c)});
+}
+/* ---------- Carnet de mission ---------- */
+function missionSteps(){
+ if(IS_MOON)return[
+  {d:WS.crys[0],t:'Libère le camp des Rebondobots et ouvre le cadenas',e:'💎'},{d:WS.crys[1],t:'Répare l’antenne en lisant les messages radio',e:'📻'},
+  {d:WS.crys[2],t:'Saute de rocher en rocher jusqu’au cristal',e:'🪨'},{d:WS.boss,t:'Rattrape le Capitaine Grisaille dans sa base',e:'🛡️'}];
+ return[
+  {d:SV.panels,t:'Allume la base : souffle la poussière des panneaux solaires avec ton Élan',e:'☀️'},
+  {d:WS.crys[0],t:'Libère le camp des Ronchonbots et ouvre le cadenas magique (cristal bleu)',e:'💎'},
+  {d:WS.crys[1],t:'Programme le droïde pour ouvrir la porte de la falaise (cristal rose)',e:'🤖'},
+  {d:WS.crys[2],t:'Gagne la course du canyon avec le glisseur (cristal doré)',e:'🛵'},
+  {d:WS.boss,t:'Fais fuir le Capitaine Grisaille, au vaisseau',e:'🚀'}];
+}
+function showMission(first){
+ const steps=missionSteps(),cur=steps.findIndex(s=>!s.d);
+ let story=IS_MOON?'Le Capitaine Grisaille s’est caché sur la Lune, dans une base protégée par un bouclier. Trois cristaux de lune alimentent ce bouclier : trouve-les pour l’éteindre !'
+  :'Pendant une tempête, les Ronchonbots ont volé les trois cristaux de la Comète. Sans eux, impossible de redécoller ! Retrouve-les, un par un.';
+ const lq=IS_MOON?'':`<div class="step${lumiCount(2)>=lumis.length?' done':''}${WS.boss&&lumiCount(2)<lumis.length?' cur':''}"><em>✨</em><span>Retrouve les ${lumis.length} Lumis perdus et ramène-les au nid doré (réponds à leur question pour les rassurer)</span><b>${lumiCount(2)}/${lumis.length}</b></div>`;
+ if(cur<0&&!IS_MOON)story='Mars est libre ! Mais la tempête a dispersé les Lumis, de petites créatures de lumière. Ils ont peur et se cachent partout : à toi de les rassurer et de les ramener chez eux.';
+ const side=IS_MOON?'':`<h2 style="font-size:22px;margin-top:10px">${WS.boss?'Nouvelles quêtes':'Quêtes bonus'}</h2><div class="steps">${lq}
+  <div class="step${Q.pip>=2?' done':''}"><em>🛞</em><span>Aide Pip, le petit rover, à retrouver ses roues${Q.pip===1?` (${pipWheels()}/3)`:''}</span><b>${Q.pip>=2?'✓':Q.pip===1?'En cours':'Va le voir près de la base'}</b></div>
+  <div class="step${Q.chests.length>=chests.length?' done':''}"><em>🧰</em><span>Trouve les coffres au trésor cachés</span><b>${Q.chests.length}/${chests.length}</b></div>
+  <div class="step${WS.facts.length>=WFACTS.length?' done':''}"><em>💬</em><span>Lis les balises bleues</span><b>${WS.facts.length}/${WFACTS.length}</b></div></div>`;
+ const m=openModal(`<div class="card mission"><div class="ctop"><span class="tag">Carnet de mission</span><div style="display:flex;gap:8px"><button class="say" id="mSay">🔊</button><button class="x" id="mX">✕</button></div></div>
+  <h2>${IS_MOON?'Mission Lune':'Mission Mars'}</h2><p class="instr">${story}</p>${dailyJournalHTML()}
+  ${cur<0?`<div class="steps"><div class="step done"><em>🏆</em><span>Mission principale terminée : bravo !</span><b>✓</b></div></div>`:''}<div class="steps"${cur<0?' style="display:none"':''}>${steps.map((s,i)=>`<div class="step${s.d?' done':''}${i===cur?' cur':''}"><em>${s.d?'✅':s.e}</em><span>${s.t}</span><b>${s.d?'✓':i===cur?'Maintenant':''}</b></div>`).join('')}</div>
+  ${side}<div class="btns"><button class="btn" id="mW">👕 Ma garde-robe</button><button class="btn main" id="mOk">${first?'C’est parti !':'OK'}</button></div></div>`,'mission');
+ const dtx=dailyOn()&&DLY.day===today()&&!DLY.boss?'Mission du jour : trouve les trois cristaux verts, puis bats le Professeur Tourbillon.':'';
+ const txt=dtx?dtx:cur>=0?story+' Maintenant : '+steps[cur].t+'.':(IS_MOON?'Mission terminée, bravo !':'Mission principale terminée, bravo ! Nouvelle quête : retrouve les Lumis perdus. Ils ont peur : réponds à leur question pour les rassurer.');speak(txt);m.querySelector('#mSay').onclick=()=>speak(txt);
+ const close=()=>{SFX.tap();closeModal()};m.querySelector('#mX').onclick=close;m.querySelector('#mOk').onclick=close;m.querySelector('#mW').onclick=()=>{SFX.tap();closeModal();state='play';showWardrobe()};
+}
+function questTarget(){
+ if(IS_MOON)return null;
+ if(Q.pip===1&&pipWheels()===3)return[pip.p.x,pip.p.z,'Rapporte les trois roues à Pip, près de la base'];
+ if(lumiCount(1))return lumiTarget();// des Lumis te suivent : le rayon montre le nid
+ if(!WS.boss)return null;
+ // mission principale finie : le rayon propose les quêtes à faire
+ const lt=lumiTarget();if(lt)return lt;
+ if(Q.pip===0)return[pip.p.x,pip.p.z,'Quête : parle à Pip, le petit rover'];
+ if(Q.pip===1){const w=wheels.find(w=>!Q.wheels[w.i]);if(w)return[w.g.position.x,w.g.position.z,`Quête : retrouve les roues de Pip (${pipWheels()}/3)`]}
+ const c=chests.filter(c=>!Q.chests.includes(c.id)).sort((a,b)=>Math.hypot(a.x-me.p.x,a.z-me.p.z)-Math.hypot(b.x-me.p.x,b.z-me.p.z))[0];
+ if(c)return[c.x,c.z,`Quête : trouve les coffres au trésor (${Q.chests.length}/${chests.length})`];
+ return null;
+}
+function updQuests(dt,t){updFlash(dt);if(IS_MOON)return;updPip(dt,t);updPads(dt,t);updLumis(dt,t);for(const c of chests)if(c.glow.visible)c.glow.scale.setScalar(1+Math.sin(t*3)*.12)}
+
+/* ================= QUESTION ÉCLAIR : au moins une petite question par minute de jeu ================= */
+const FLASH_EVERY=45;// secondes de jeu actif entre deux questions (jamais plus d’une minute)
+let flashT=0;
+function misspell(w){// fautes plausibles, pour « Quel mot est bien écrit ? »
+ const R=[[/mm/,'m'],[/nn/,'n'],[/ll/,'l'],[/tt/,'t'],[/ss/,'s'],[/rr/,'r'],[/pp/,'p'],[/([aeiou])s([aeiou])/,'$1ss$2'],[/([aeiou])m([aeiou])/,'$1mm$2'],[/([aeiou])l([aeiou])/,'$1ll$2'],
+  [/é/,'e'],[/è/,'é'],[/ê/,'è'],[/au/,'o'],[/eau/,'o'],[/o/,'au'],[/an/,'en'],[/en/,'an'],[/on/,'om'],[/qu/,'k'],[/c([aou])/,'k$1'],[/ph/,'f'],[/f/,'ph'],[/ain/,'in'],[/ai/,'è'],[/oi/,'oa'],[/ou/,'u'],[/gu/,'g'],[/ge/,'je'],[/s$/,''],[/t$/,''],[/d$/,''],[/x$/,'s'],[/e$/,''],[/h/,'']];
+ const out=new Set();for(const [re,rep] of shuffle(R.slice())){if(re.test(w)){const v=w.replace(re,rep);if(v!==w&&v.length>1)out.add(v)}if(out.size>=3)break}
+ while(out.size<2)out.add(w+(out.size?'e':'s'));return[...out];
+}
+function flashQuestion(src,onOk){
+ // src : 'lumi' (pour gagner la confiance d’un Lumi) ou 'bip' (question éclair)
+ flashT=0;const L=SPELL_LV[spLv()];const doSpell=Math.random()<.5;let Qd;
+ if(doSpell){const w=spNext();
+  if(L.mode==='first'||L.mode==='syl'){const l0=w[0][0].toLowerCase();const opts=shuffle([l0,...shuffle('abcdefgilmnoprstuv'.split('').filter(c=>c!==l0)).slice(0,2)]);
+   Qd={k:'sp',w,q:`${w[1]} Par quelle lettre commence « ${w[0]} » ?`,say:`Par quelle lettre commence le mot ${w[0]} ?`,opts:opts.map(o=>o.toUpperCase()),ans:l0.toUpperCase()}}
+  else{const wrong=misspell(w[0]).slice(0,AGE()<=7?1:2);Qd={k:'sp',w,q:`${w[1]} Quel mot est bien écrit ?`,say:`Quel mot est bien écrit : ${w[0]} ?`,opts:shuffle([w[0],...wrong]),ans:w[0]}}}
+ else{const M=mNext();const opts=shuffle([M.ans,...M.opts.filter(o=>o!==M.ans).slice(0,AGE()<=6?1:2)]);
+  Qd={k:'m',M,q:M.txt+(M.txt.includes('?')?'':' = ?'),say:M.say,opts:opts.map(o=>Number.isInteger(o)?String(o):fr(o)),ans:Number.isInteger(M.ans)?String(M.ans):fr(M.ans)}}
+ const title=src==='lumi'?'Le Lumi a peur… Réponds pour le rassurer !':src==='jour'?'💠 Cristal du jour : réponds pour ouvrir la bulle':src==='tour'?'🌪️ Recharge ton épée : réponds juste !':'⚡ Question éclair de Bip';
+ let first=true;
+ const m=openModal(`<div class="card flash"><div class="ctop"><span class="tag">${title}</span><button class="say" id="fSay">🔊</button></div>
+  <div class="qq${Qd.q.length>16?' long':''}">${esc(Qd.q)}</div><div class="fopts">${Qd.opts.map(o=>`<button class="fopt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`,'flash');
+ speak(Qd.say);m.querySelector('#fSay').onclick=()=>speak(Qd.say);
+ m.querySelector('.fopts').onclick=e=>{const b=e.target.closest('.fopt');if(!b||b.disabled)return;
+  if(b.dataset.o===Qd.ans){b.classList.add('yes');SFX.ok();
+   if(Qd.k==='m')mResult(Qd.M,first);else if(L.mode==='letters')spResult(Qd.w,first);
+   const gain=first?3:1;SAVE.stars+=gain;save();updHUD();
+   setTimeout(()=>{closeModal();floatText(`+${gain} ⭐`,me.p.clone().add(new THREE.Vector3(0,2.4,0)),'#ffd23d');
+    if(onOk)onOk(first);else if(first&&Math.random()<.5)grantPower(10);else say(pick(['Bravo !','Super, tu es un vrai chevalier !','Exact !','Bien joué !']))},600)}
+  else{b.classList.add('no');b.disabled=true;first=false;SFX.no();speak(Qd.k==='m'?'Presque ! Essaie encore.':'Regarde bien les lettres. Essaie encore.')}};
+}
+function updFlash(dt){
+ if(state!=='play'||cut||race.on||boss.on||me.car||cine.on)return;
+ flashT+=dt;if(flashT>=FLASH_EVERY)flashQuestion('bip');
+}
+
+/* ================= NOUVELLE QUÊTE : LES LUMIS PERDUS ================= */
+// Les Lumis sont de petites créatures de lumière (inventées pour le jeu). La tempête les a dispersés.
+if(!Array.isArray(Q.lumi))Q.lumi=[];// 0 perdu, 1 te suit, 2 rentré au nid
+const lumis=[];const nest={x:-30,z:-2};
+const LUMI_SPOTS=[[48,-12],[-48,38],[110,-20],[-85,-60],[70,95],[150,60]];
+if(!IS_MOON){
+ // un des Lumis est perché sur une seconde mesa, avec son propre tremplin
+ const ms=MESAS.slice().sort((a,b)=>a.h-b.h);const m2=ms[1];
+ if(m2){LUMI_SPOTS[5]=[m2.x,m2.z,m2.top];const a=Math.atan2(-m2.x,-m2.z);addPad(m2.x+Math.sin(a)*(m2.r+5),m2.z+Math.cos(a)*(m2.r+5),{x:m2.x,z:m2.z,y:m2.top})}
+ const ny=H(nest.x,nest.z);const ng=new THREE.Group();ng.position.set(nest.x,ny,nest.z);scene.add(ng);nest.g=ng;nest.y=ny;
+ mesh(new THREE.TorusGeometry(1.6,.45,8,20),lam(0xb9562a),0,.3,0,ng).rotation.x=Math.PI/2;mesh(new THREE.CylinderGeometry(1.5,1.2,.3,20),lam(0x7a3a1c),0,.15,0,ng);
+ nest.halo=new THREE.Mesh(new THREE.CylinderGeometry(1.4,1.4,6,20,1,true),glowM(0xfff27a,.12));nest.halo.position.y=3;ng.add(nest.halo);
+ const COLS=[0xfff27a,0x7fe3ff,0xff9ed2,0x9dff8a,0xffb36b,0xc9a2ff];
+ LUMI_SPOTS.forEach((sp,i)=>{const p={x:sp[0],z:sp[1]};pushOut(p,1.2);const y=sp[2]!=null?sp[2]:H(p.x,p.z);
+  const g=new THREE.Group();scene.add(g);const body=new THREE.Mesh(new THREE.SphereGeometry(.42,16,12),new THREE.MeshBasicMaterial({color:COLS[i]}));g.add(body);
+  g.add(new THREE.Mesh(new THREE.SphereGeometry(.8,12,8),glowM(COLS[i],.25)));
+  for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({color:0x26214d}));e.position.set(.14*s,.08,.37);g.add(e)}
+  const pos=new THREE.Vector3(p.x,y+1.1,p.z);g.position.copy(pos);lumis.push({i,g,home:pos.clone(),p:pos.clone(),c:COLS[i],ph:i*1.3})});
+}
+const lumiSt=i=>Q.lumi[i]||0;
+const lumiCount=v=>lumis.filter(l=>lumiSt(l.i)===v).length;
+function lumiShow(){for(const l of lumis){if(lumiSt(l.i)===0)l.p.copy(l.home);l.g.visible=true}nest.halo&&(nest.halo.visible=lumiCount(2)<lumis.length)}
+function calmLumi(l){
+ flashQuestion('lumi',()=>{Q.lumi[l.i]=1;save();SFX.crystal();burst(l.p,l.c,26,4);
+  const home=lumiCount(2),f=lumiCount(1);say(`Le Lumi n’a plus peur, il te suit ! Ramène-le au nid doré près de la base. (${home+f}/${lumis.length})`);setObjective()});
+}
+function lumiHomeAll(){
+ const n=lumiCount(1);if(!n)return;for(const l of lumis)if(lumiSt(l.i)===1)Q.lumi[l.i]=2;SAVE.stars+=5*n;save();updHUD();SFX.win();burst(new THREE.Vector3(nest.x,nest.y+2,nest.z),0xfff27a,40,6);
+ const h=lumiCount(2);
+ if(h>=lumis.length){if(!COSTUMES.find(c=>c.id==='aureole'))0;giveCostume('aureole');bigText('Tous les Lumis sont rentrés !');
+  setTimeout(()=>say('Merci, chevalier ! Tous les Lumis sont à la maison. Ils t’offrent une auréole de lumière : regarde ta garde-robe !'),500)}
+ else say(`${n>1?n+' Lumis rentrent':'Un Lumi rentre'} au nid ! Encore ${lumis.length-h} à retrouver.`);
+ lumiShow();setObjective();
+}
+function updLumis(dt,t){
+ let k=0;
+ for(const l of lumis){const st=lumiSt(l.i);
+  if(st===0){l.p.copy(l.home);l.p.y+=Math.sin(t*2+l.ph)*.25;// il tremble de peur
+   l.g.position.copy(l.p);l.g.position.x+=Math.sin(t*30)*.04;l.g.rotation.y=Math.atan2(me.p.x-l.p.x,me.p.z-l.p.z)}
+  else if(st===1){k++;const a=t*1.5+k*1.1,tx=me.p.x+Math.sin(a)*1.6,tz=me.p.z+Math.cos(a)*1.6,ty=me.p.y+2+Math.sin(t*3+k)*.3;
+   const d=Math.hypot(tx-l.p.x,tz-l.p.z);if(d>30)l.p.set(tx,ty,tz);else{l.p.x+=(tx-l.p.x)*Math.min(1,dt*4);l.p.z+=(tz-l.p.z)*Math.min(1,dt*4);l.p.y+=(ty-l.p.y)*Math.min(1,dt*4)}l.g.position.copy(l.p)}
+  else{const a=t*.8+l.i*1.05;l.g.position.set(nest.x+Math.sin(a)*1.3,nest.y+1.4+Math.sin(t*2+l.i)*.3,nest.z+Math.cos(a)*1.3)}
+ }
+ if(state==='play'&&lumiCount(1)&&Math.hypot(me.p.x-nest.x,me.p.z-nest.z)<4.5)lumiHomeAll();
+}
+if(!IS_MOON){
+ for(const l of lumis)ITEMS.push({pos:()=>l.home,r:3,icon:'✨',label:'Lumi',cond:()=>!me.car&&lumiSt(l.i)===0&&Math.abs(me.p.y+1.1-l.home.y)<2.6,act:()=>calmLumi(l)});
+ COSTUMES.push({id:'aureole',slot:'hat',n:'Auréole des Lumis',e:'😇'});
+ const au=new THREE.Mesh(new THREE.TorusGeometry(.26,.05,8,24),glowM(0xfff27a));au.rotation.x=Math.PI/2;au.position.y=.62;hero.head.add(au);cosParts.aureole=au;
+}
+function lumiTarget(){
+ if(!lumis.length||lumiCount(2)>=lumis.length)return null;
+ if(lumiCount(1))return[nest.x,nest.z,`Ramène ${lumiCount(1)>1?'les Lumis':'le Lumi'} au nid doré (${lumiCount(2)}/${lumis.length} rentrés)`];
+ let best=null,bd=1e9;for(const l of lumis)if(lumiSt(l.i)===0){const d=Math.hypot(l.home.x-me.p.x,l.home.z-me.p.z);if(d<bd){bd=d;best=l}}
+ return best?[best.home.x,best.home.z,`Nouvelle quête : retrouve les Lumis perdus (${lumiCount(2)}/${lumis.length})`]:null;
+}
+/* ================= CHAQUE JOUR : CRISTAUX DU JOUR + PROFESSEUR TOURBILLON ================= */
+// Une fois une planète libérée, elle redevient une petite aventure chaque jour :
+// 3 cristaux du jour apparaissent (chacun gardé par une question), puis le Professeur Tourbillon
+// (méchant inventé pour le jeu) arrive. Le battre « libère la planète pour aujourd’hui ».
+const dayKey=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const today=()=>window.__day||dayKey();
+const yesterdayOf=k=>{const [y,m,d]=k.split('-').map(Number);return dayKey(new Date(y,m-1,d-1))};
+if(!WS.daily||typeof WS.daily!=='object')WS.daily={};
+const DLY=WS.daily;DLY.crys=DLY.crys||[false,false,false];
+const dailyOn=()=>!!WS.boss;// la planète a déjà été libérée une fois
+function dailyRoll(){// nouveau jour : nouveaux cristaux, Tourbillon revient
+ if(!dailyOn())return false;const k=today();if(DLY.day===k)return false;
+ DLY.day=k;DLY.crys=[false,false,false];DLY.boss=false;save();return true;
+}
+function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+ return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
+const DAILY_CAND=IS_MOON?[[40,-30],[-50,-60],[90,40],[-90,60],[30,80],[-20,-90],[120,-60],[-120,20],[70,-110],[-60,120],[100,100],[-140,-80]]
+ :[[40,-20],[-60,30],[90,20],[-30,-60],[60,-90],[-100,10],[120,60],[-70,-100],[30,70],[140,-40],[-130,-60],[0,-110]];
+const tour={on:false,phase:'',hp:0,t:0,balls:[]};
+const dcrys=[];
+const ARENA=IS_MOON?[25,-25]:[P.boss[0],P.boss[1]];
+{
+ // trois cristaux (couleurs du jour)
+ const geo=new THREE.OctahedronGeometry(.6);
+ for(let i=0;i<3;i++){const g=new THREE.Group();scene.add(g);g.visible=false;
+  const c=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x8affc1,emissive:0x1f8a5a}));c.scale.set(1,1.5,1);c.position.y=1.3;g.add(c);
+  const bub=new THREE.Mesh(new THREE.SphereGeometry(1.3,18,12),new THREE.MeshLambertMaterial({color:0xbff7ff,transparent:true,opacity:.28,emissive:0x2a6a7a}));bub.position.y=1.3;g.add(bub);
+  mesh(new THREE.CylinderGeometry(.9,1.1,.35,12),lam(IS_MOON?0x8c8ca0:0x7a3a1c),0,.17,0,g);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,30,8,1,true),glowM(0x8affc1,.18));beam.position.y=15;g.add(beam);
+  dcrys.push({i,g,c,bub,beam,x:0,z:0,y:0})}
+}
+function placeDaily(){
+ const r=seeded(today()+WORLD);const cand=DAILY_CAND.slice();
+ const picks=[];while(picks.length<3&&cand.length){const k=Math.floor(r()*cand.length);picks.push(cand.splice(k,1)[0])}
+ // sur Mars, un jour sur deux, un cristal se cache en haut d’une mesa (avec son tremplin)
+ const mt=!IS_MOON&&r()<.5&&MESAS.length>1?MESAS.slice().sort((a,b)=>a.h-b.h)[r()<.5?0:1]:null;
+ dcrys.forEach((d,i)=>{let x,z,y;if(i===2&&mt){x=mt.x+1.2;z=mt.z;y=mt.top}else{const p={x:picks[i][0],z:picks[i][1]};pushOut(p,1.6);x=p.x;z=p.z;y=H(x,z)}
+  d.x=x;d.z=z;d.y=y;d.g.position.set(x,y,z)});
+}
+function dailyShow(){const on=dailyOn()&&DLY.day===today();dcrys.forEach(d=>d.g.visible=on&&!DLY.crys[d.i])}
+const dailyN=()=>DLY.crys.filter(Boolean).length;
+function takeDaily(d){
+ flashQuestion('jour',()=>{DLY.crys[d.i]=true;save();SFX.crystal();burst(d.g.position.clone().add(new THREE.Vector3(0,1.3,0)),0x8affc1,40,6);d.g.visible=false;
+  SAVE.stars+=4;updHUD();const n=dailyN();
+  if(n<3){say(`Cristal du jour ${n} sur 3 ! Encore ${3-n}. Suis le rayon vert.`)}
+  else{bigText('3 cristaux !');setTimeout(()=>{say('Les trois cristaux du jour brillent… Oh non ! Le Professeur Tourbillon arrive pour les voler !');startTour()},700)}
+  setObjective()});
+}
+
+/* ---------- Le Professeur Tourbillon ---------- */
+const tm={};
+{
+ const g=new THREE.Group();scene.add(g);g.visible=false;tm.g=g;
+ const cone=new THREE.Group();g.add(cone);tm.cone=cone;
+ mesh(new THREE.ConeGeometry(1.9,3.4,14,1,true),new THREE.MeshLambertMaterial({color:IS_MOON?0x9fb3d9:0xd9a066,side:THREE.DoubleSide,transparent:true,opacity:.85}),0,1.7,0,cone).rotation.x=Math.PI;
+ for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(.9+i*.45,.08,6,20),lam(0x7a5bd6));r.rotation.x=Math.PI/2;r.position.y=.8+i*.9;cone.add(r)}
+ const body=new THREE.Group();body.position.y=3.6;g.add(body);tm.body=body;
+ mesh(new THREE.SphereGeometry(1.15,18,14),lam(0x6a4bc4),0,0,0,body);
+ for(const s of[-1,1]){mesh(new THREE.CylinderGeometry(.34,.34,.2,16),lam(0xffc23d),.42*s,.25,.95,body).rotation.x=Math.PI/2;
+  tm['eye'+s]=new THREE.Mesh(new THREE.CircleGeometry(.2,14),new THREE.MeshBasicMaterial({color:0x7fe3ff}));tm['eye'+s].position.set(.42*s,.25,1.06);body.add(tm['eye'+s])}
+ mesh(new THREE.BoxGeometry(.7,.12,.1),lam(0x26214d),0,-.35,1.08,body);// moustache
+ const hat=new THREE.Group();hat.position.y=1.2;body.add(hat);mesh(new THREE.CylinderGeometry(.5,.6,.5,14),lam(0x26214d),0,0,0,hat);
+ tm.prop=new THREE.Group();tm.prop.position.y=.4;hat.add(tm.prop);for(let i=0;i<2;i++){const b=mesh(new THREE.BoxGeometry(2.2,.06,.3),lam(0xff6f61),0,0,0,tm.prop);b.rotation.y=i*Math.PI/2}
+ tm.dizzy=new THREE.Group();tm.dizzy.position.y=2.1;body.add(tm.dizzy);tm.dizzy.visible=false;
+ for(let i=0;i<4;i++){const s=new THREE.Mesh(starGeo,starMat);s.scale.setScalar(.35);const a=i*Math.PI/2;s.position.set(Math.sin(a)*1,0,Math.cos(a)*1);tm.dizzy.add(s)}
+ tm.p=new THREE.Vector3(ARENA[0],H(...ARENA),ARENA[1]);
+}
+const tourHP=()=>AGE()<=6?3:4;
+function tourBar(){const b=$('tbar');b.classList.toggle('hide',!tour.on);$('tHp').textContent='💚'.repeat(tour.hp)+'🤍'.repeat(tourHP()-tour.hp)}
+function startTour(){
+ if(tour.on)return;tour.on=true;tour.hp=tourHP();tour.phase='arrive';tour.t=0;tour.ang=0;tm.g.visible=true;
+ tm.p.set(ARENA[0],H(...ARENA)+25,ARENA[1]);Music.boss(true);SFX.boss();tourBar();setObjective();
+ setTimeout(()=>say('Professeur Tourbillon : « Ha ha ! Je vais tout faire tourner, même tes cristaux ! » Attends qu’il ait le tournis, puis frappe avec ton épée ou ton Élan !',true),1600);
+}
+function tourHit(){
+ if(!tour.on||tour.phase!=='dizzy')return false;
+ tour.hp--;tourBar();SFX.crack();burst(tm.p.clone().add(new THREE.Vector3(0,3.6,0)),0x8affc1,30,6);camShake=.4;
+ floatText(tour.hp>0?'Touché !':'Gagné !',tm.p.clone().add(new THREE.Vector3(0,6,0)),'#8affc1');
+ if(tour.hp<=0){tourWin();return true}
+ tour.phase='recover';tour.t=0;tm.dizzy.visible=false;
+ // Bip trouve un point faible… à condition de répondre juste
+ setTimeout(()=>{if(tour.on&&state==='play')flashQuestion('tour',()=>say(pick(['Bravo ! Ton épée est rechargée !','Exact ! Encore un effort !','Super ! Il commence à fatiguer !'])))},700);
+ return true;
+}
+function tourWin(){
+ tour.phase='flee';tour.t=0;tm.dizzy.visible=false;for(const b of tour.balls)scene.remove(b.m);tour.balls=[];
+ DLY.boss=true;const prev=DLY.last;DLY.streak=prev===yesterdayOf(today())?(DLY.streak||0)+1:prev===today()?(DLY.streak||1):1;DLY.last=today();
+ SAVE.stars+=15;save();updHUD();Music.boss(false);SFX.win();
+ setTimeout(()=>{bigText('Planète libérée !');say(`Le Professeur Tourbillon s’envole en tournoyant ! ${IS_MOON?'La Lune':'Mars'} est libérée pour aujourd’hui. ${DLY.streak>1?`Ça fait ${DLY.streak} jours de suite, bravo !`:''} Reviens demain : de nouveaux cristaux apparaîtront !`)},500);
+ setTimeout(()=>{tour.on=false;tm.g.visible=false;tourBar();setObjective()},3500);
+}
+function tourStrike(R,f){// appelé par les coups d’épée
+ for(const b of tour.balls){if(b.dead)continue;const d=b.m.position.clone().sub(me.p);d.y=0;if(d.length()<R+.6){b.dead=true;burst(b.m.position,0xd9a066,12,3);SAVE.stars++;updHUD()}}
+ if(!tour.on||tour.phase==='arrive'||tour.phase==='flee')return;const d=tm.p.clone().sub(me.p);d.y=0;const L=d.length();if(L>R+2.4)return;
+ if(tour.phase==='dizzy'){if(!me.tourHit){me.tourHit=true;tourHit()}}
+ else if(!me.tourHit){me.tourHit=true;floatText('Il tourne trop vite !',tm.p.clone().add(new THREE.Vector3(0,5.5,0)),'#ffe14d')}
+}
+function tourForce(c){if(tour.on&&tour.phase==='dizzy'&&Math.hypot(c.x-tm.p.x,c.z-tm.p.z)<9)tourHit();
+ for(const b of tour.balls)if(!b.dead&&b.m.position.distanceTo(c)<9){b.dead=true;burst(b.m.position,0xd9a066,12,3)}}
+function updTour(dt,t){
+ for(const d of dcrys){if(!d.g.visible)continue;d.c.rotation.y+=dt*2;d.c.position.y=1.3+Math.sin(t*2+d.i)*.15;d.bub.scale.setScalar(1+Math.sin(t*3+d.i)*.04)}
+ if(me.atk<=0)me.tourHit=false;
+ if(!tour.on)return;
+ tour.t+=dt;tm.prop.rotation.y+=dt*20;const gy=H(tm.p.x,tm.p.z);
+ if(tour.phase==='arrive'){tm.p.y=lerp(tm.p.y,gy+.3,Math.min(1,dt*1.5));tm.cone.rotation.y+=dt*6;if(tour.t>3){tour.phase='spin';tour.t=0;tour.shot=1.5}}
+ else if(tour.phase==='spin'){
+  // il tourne autour de l’arène et lance des boules de poussière, lentes, qu’on peut couper à l’épée
+  tour.ang+=dt*(.45+.08*(tourHP()-tour.hp));const R=8;tm.p.x=ARENA[0]+Math.sin(tour.ang)*R;tm.p.z=ARENA[1]+Math.cos(tour.ang)*R;tm.p.y=gy+.3+Math.abs(Math.sin(t*3))*.3;
+  tm.cone.rotation.y+=dt*16;tour.shot-=dt;
+  if(tour.shot<=0&&state==='play'&&Math.hypot(me.p.x-tm.p.x,me.p.z-tm.p.z)<40){tour.shot=AGE()<=6?2.8:2.1;
+   const m=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),new THREE.MeshLambertMaterial({color:IS_MOON?0xc9d6f0:0xd9a066,emissive:0x40220a}));m.position.copy(tm.p).add(new THREE.Vector3(0,2.2,0));scene.add(m);
+   const v=me.p.clone().add(new THREE.Vector3(0,1,0)).sub(m.position);v.y=0;v.setLength(AGE()<=6?5:6.5);tour.balls.push({m,v,life:5})}
+  if(tour.t>(AGE()<=6?6:7.5)){tour.phase='dizzy';tour.t=0;tm.dizzy.visible=true;say(pick(['Il a le tournis ! Vite, frappe !','Maintenant ! Il est tout étourdi !','Vas-y, il ne tourne plus !']))}}
+ else if(tour.phase==='dizzy'){tm.cone.rotation.y+=dt*1.5;tm.body.rotation.z=Math.sin(t*5)*.25;tm.dizzy.rotation.y+=dt*4;if(tour.t>(AGE()<=6?5:3.8)){tour.phase='spin';tour.t=0;tm.dizzy.visible=false;tm.body.rotation.z=0}}
+ else if(tour.phase==='recover'){tm.cone.rotation.y+=dt*10;tm.body.rotation.z=0;if(tour.t>1.5&&state==='play'){tour.phase='spin';tour.t=0}}
+ else if(tour.phase==='flee'){tm.cone.rotation.y+=dt*30;tm.p.y+=dt*(4+tour.t*6);tm.p.x+=dt*6}
+ tm.g.position.copy(tm.p);tm.body.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z);
+ for(const b of tour.balls){b.life-=dt;b.m.position.addScaledVector(b.v,dt);b.m.position.y=H(b.m.position.x,b.m.position.z)+1+Math.abs(Math.sin(b.life*5))*.5;b.m.rotation.x+=dt*5;
+  if(!b.dead&&state==='play'&&b.m.position.distanceTo(me.p.clone().add(new THREE.Vector3(0,1,0)))<1.2){b.dead=true;bumpHero({p:b.m.position.clone()});burst(b.m.position,0xd9a066,14,3)}
+  if(b.life<=0)b.dead=true;if(b.dead)scene.remove(b.m)}
+ tour.balls=tour.balls.filter(b=>!b.dead);
+}
+for(const d of dcrys)ITEMS.push({pos:()=>new THREE.Vector3(d.x,0,d.z),r:2.8,icon:'💠',label:'Cristal du jour',cond:()=>d.g.visible&&!me.car&&Math.abs(me.p.y-d.y)<2.6,act:()=>takeDaily(d)});
+function dailyTarget(){
+ if(!dailyOn()||DLY.day!==today()||DLY.boss)return null;
+ if(tour.on)return[tm.p.x,tm.p.z,tour.phase==='dizzy'?'Frappe le Professeur Tourbillon, il a le tournis !':'Professeur Tourbillon : attends qu’il ait le tournis'];
+ const left=dcrys.filter(d=>!DLY.crys[d.i]);if(!left.length){return[ARENA[0],ARENA[1],'Va affronter le Professeur Tourbillon']}
+ left.sort((a,b)=>Math.hypot(a.x-me.p.x,a.z-me.p.z)-Math.hypot(b.x-me.p.x,b.z-me.p.z));
+ return[left[0].x,left[0].z,`Mission du jour : trouve les cristaux verts (${dailyN()}/3)`];
+}
+function dailyStart(){// au lancement de la partie
+ const fresh=dailyRoll();placeDaily();dailyShow();
+ if(dailyOn()&&DLY.day===today()&&!DLY.boss&&dailyN()>=3)setTimeout(()=>{if(!tour.on)startTour()},4000);
+ return fresh;
+}
+function dailyJournalHTML(){
+ if(!dailyOn())return'';const done=DLY.boss&&DLY.day===today();
+ return`<h2 style="font-size:22px;margin-top:4px">Mission du jour${DLY.streak>1?` · 🔥 ${DLY.streak} jours de suite`:''}</h2><div class="steps">
+  <div class="step${dailyN()>=3?' done':''}${!done&&dailyN()<3?' cur':''}"><em>💠</em><span>Trouve les 3 cristaux du jour (chacun cache une question)</span><b>${dailyN()}/3</b></div>
+  <div class="step${done?' done':''}${!done&&dailyN()>=3?' cur':''}"><em>🌪️</em><span>Bats le Professeur Tourbillon : frappe-le quand il a le tournis</span><b>${done?'✓':''}</b></div></div>
+  ${done?'<p class="instr">Planète libérée pour aujourd’hui ! Reviens demain pour de nouveaux cristaux.</p>':''}`;
+}
 /* ================= SONS, VOIX, INTERFACE, ÉPREUVES ================= */
 let AC=null,master=null,eng=null,humN=null,rumN=null;
 function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);Music.start()}catch(e){}}
@@ -2037,8 +2452,8 @@ function showVictory(){
 function pause(){if(state!=='play')return;const m=openModal(`<div class="card"><div class="emo">⏸</div><h2>Pause</h2>
  <div class="btns"><button class="btn main" id="pR">Reprendre</button><button class="btn" id="pS">🚀 Retour au vaisseau</button></div>
  ${Music.now()&&SAVE.music?`<p class="instr">🎵 En ce moment : ${Music.now().t}, ${/^[AEIOUÉ]/.test(Music.now().c)?'d’':'de '}${Music.now().c}${Music.now().w?` (${Music.now().w})`:''}</p>`:''}
- <div class="btns"><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
- m.querySelector('#pR').onclick=resume;m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};
+ <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
+ m.querySelector('#pR').onclick=resume;m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};m.querySelector('#pJ').onclick=()=>{closeModal();state='play';showMission()};m.querySelector('#pW2').onclick=()=>{closeModal();state='play';showWardrobe()};
  m.querySelector('#pS').onclick=()=>{resume();if(!boss.on)rescue()};
  m.querySelector('#pM').onclick=e=>{SAVE.music=!SAVE.music;save();e.target.textContent='🎵 Musique : '+(SAVE.music?'oui':'non')};
  m.querySelector('#pQ').onclick=()=>{closeModal();showMenu()}}
@@ -2057,6 +2472,8 @@ $('play').addEventListener('click',()=>{audioInit();SFX.tap();if(!SAVE.age)setup
 $('mGal').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showGalaxy()});
 $('mAlb').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showAlbum()});
 $('mMov').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showMoves()});
+$('mWar').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showWardrobe()});
+$('bMission').addEventListener('click',()=>{audioInit();if(state==='play'){SFX.tap();showMission()}});
 $('bMoves').addEventListener('click',()=>{audioInit();if(state==='play'){SFX.tap();showMoves()}});
 $('mSet').addEventListener('click',()=>{audioInit();SFX.tap();setup(false)});
 function setup(thenPlay){
@@ -2151,6 +2568,10 @@ function drawMap(){
  if(HAS_RACE){c.strokeStyle='rgba(255,236,200,.9)';c.lineWidth=10;c.beginPath();RACE_SAMPLES.forEach((p,i)=>i?c.lineTo(tx(p.x),tz(p.z)):c.moveTo(tx(p.x),tz(p.z)));c.stroke()}
  c.fillStyle='#6c5a8e';c.beginPath();c.arc(tx(P.ship[0]),tz(P.ship[1]),14,0,7);c.fill();c.font='22px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('🚀',tx(P.ship[0]),tz(P.ship[1]));
  c.strokeStyle='#5b4a8f';c.lineWidth=4;c.beginPath();c.arc(tx(P.camp[0]),tz(P.camp[1]),20*sc,0,7);c.stroke();
+ c.font='20px sans-serif';for(const d of dcrys)if(d.g.visible)c.fillText('💠',tx(d.x),tz(d.z));if(tour.on)c.fillText('🌪️',tx(tm.p.x),tz(tm.p.z));c.font='22px sans-serif';
+ if(!IS_MOON){c.font='20px sans-serif';if(Q.pip<2)c.fillText('🤖',tx(pip.p.x),tz(pip.p.z));for(const w of wheels)if(w.g.visible)c.fillText('🛞',tx(w.g.position.x),tz(w.g.position.z));
+  for(const l of lumis)if(lumiSt(l.i)===0)c.fillText('✨',tx(l.home.x),tz(l.home.z));if(lumiCount(1))c.fillText('🪺',tx(nest.x),tz(nest.z));
+  for(const ch of chests)if(!Q.chests.includes(ch.id)&&Math.hypot(ch.x-o.x,ch.z-o.z)<60)c.fillText('🧰',tx(ch.x),tz(ch.z));c.font='22px sans-serif'}
  for(const b of beacons)if(!WS.facts.includes(b.i)){c.fillStyle='#38d9f5';c.beginPath();c.arc(tx(b.g.position.x),tz(b.g.position.z),6,0,7);c.fill()}
  for(const r of robots)if(r.alive){c.fillStyle='#fff';c.beginPath();c.arc(tx(r.p.x),tz(r.p.z),5,0,7);c.fill();c.strokeStyle='#3b2f7a';c.lineWidth=2;c.stroke()}
  if(!me.car&&!IS_MOON){c.fillText('🛵',tx(car.p.x),tz(car.p.z))}
@@ -2181,7 +2602,7 @@ function loop(now){
  if(state==='play'||state==='modal'&&!$('quiz').classList.contains('hide')&&race.on){
   if(state==='play'||race.on){updHero(dt);updRobots(dt);updBoss(dt);updRace(dt)}
  }
- if(state!=='menu'){updWorld(dt,t);updFX(dt);updMoon(dt,t);updSurvival(dt,t);updMoves(state==='play'?dt:0);updUnlockQueue();mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}objT-=dt;if(objT<=0){objT=.5;setObjective()}}
+ if(state!=='menu'){updWorld(dt,t);updFX(dt);updMoon(dt,t);updSurvival(dt,t);updQuests(dt,t);updTour(dt,t);updMoves(state==='play'?dt:0);updUnlockQueue();mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}objT-=dt;if(objT<=0){objT=.5;setObjective()}}
  else{ // menu : caméra qui tourne autour du vaisseau
   camYaw+=dt*.08;const d=34;camera.position.set(Math.sin(camYaw)*d,H(0,0)+12,Math.cos(camYaw)*d);camera.lookAt(0,H(0,0)+8,0);
   animHero(dt,0);updFX(dt);for(const c of crystals)c.m.rotation.y+=dt*1.5;
@@ -2197,7 +2618,7 @@ function startGame(){
  $('menu').classList.add('hide');$('bParents').classList.add('hide');
  fadeTo(()=>{
   state='play';$('hud').classList.remove('hide');$('acts').classList.remove('hide');if(isTouch)$('stickHint').classList.remove('hide');
-  me.hearts=maxHearts();setSaberColor(SAVE.color||0);if(!IS_MOON)svPanelsDisplay();checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
+  me.hearts=maxHearts();setSaberColor(SAVE.color||0);if(!IS_MOON)svPanelsDisplay();applyCostumes();pipShow();chestShow();lumiShow();if(dailyStart())setTimeout(()=>{if(state==='play')say(`Nouveau jour sur ${IS_MOON?'la Lune':'Mars'} ! Trois cristaux du jour sont apparus, et le Professeur Tourbillon prépare un mauvais coup. Suis le rayon vert !`)},IS_MOON?9000:7500);checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
   if(!IS_MOON&&SAVE.door){door.g.position.y=-5.4;door.col.off=true;door.scr.material.color.setHex(0x52f06b)}
   if(WS.crys[0]){cage.open=true;cage.bars.position.y=4.2;cage.col.off=true}
   me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.yaw=YAW0;camYaw=YAW0+Math.PI;camPitch=.32;me.car=false;car.col.off=IS_MOON;car.col.x=car.p.x;car.col.z=car.p.z;document.body.classList.remove('car');updCam(0,true);updHUD();setObjective();
@@ -2215,7 +2636,7 @@ function startGame(){
   if(arrived){startCine('land',()=>say('Bip ! De retour sur Mars.'));return}
   if(!WS.intro){WS.intro=true;save();cut=true;
    say(`Bip bip ! Bienvenue sur Mars${SAVE.name?', '+SAVE.name:''} ! Les Ronchonbots ont volé les trois cristaux de notre vaisseau.`);
-   setTimeout(()=>{say((isTouch?'Pose ton doigt à gauche pour marcher. ':'Avance avec Z Q S D ou W A S D. ')+(SV.panels?'Suis le rayon de lumière !':'D’abord, la tempête a couvert de poussière les panneaux solaires de la base : souffle-la avec ton Élan !'));cut=false},6500);
+   setTimeout(()=>{cut=false;if(!Q.seenBrief){Q.seenBrief=true;save();showMission(true)}setTimeout(()=>say((isTouch?'Pose ton doigt à gauche pour marcher. ':'Avance avec Z Q S D ou W A S D. ')+(SV.panels?'Suis le rayon de lumière !':'D’abord, souffle la poussière des panneaux solaires de la base avec ton Élan !')),400)},6500);
   }else say(WS.boss?'Mars est libre ! Explore et trouve les balises bleues.':'On continue la mission ! Suis le rayon de lumière.');
  });
 }
@@ -2229,6 +2650,6 @@ publishShared(true);
 $('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
 // après un voyage, on reprend directement la partie sur le nouveau monde
 if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
-window.__game={Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
+window.__game={tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},Q,pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
 }
 </script></body></html>

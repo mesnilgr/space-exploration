@@ -116,7 +116,7 @@ if(!IS_MOON){const g=new THREE.ConeGeometry(220,70,40,4,true);const p=g.attribut
 const COL=[];// {x,z,r,id}
 function addCol(x,z,r,id){const c={x,z,r,id};COL.push(c);return c}
 function pushOut(p,rad){
- for(const c of COL){if(c.off)continue;const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+rad;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;p.hit=true}}
+ for(const c of COL){if(c.off||(c.top!=null&&p.y!=null&&p.y>c.top-.3))continue;const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+rad;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;p.hit=true}}
  const R=Math.hypot(p.x,p.z);if(R>258){p.x*=258/R;p.z*=258/R}// assez large pour toute la piste du canyon (jusqu’à 250 m)
 }
 
@@ -136,12 +136,13 @@ function mesh(g,m,x=0,y=0,z=0,par){const o=new THREE.Mesh(g,m);o.position.set(x,
   m.compose(v,q,s);im.setMatrixAt(n++,m);if(sc>1.6)addCol(x,z,sc*1.05)}
  scene.add(im);
 }
-// Mesas le long du canyon
+// Mesas le long du canyon (on peut se tenir dessus : MESAS sert de plateformes)
+const MESAS=[];
 if(HAS_RACE)for(let k=6;k<RACE_SAMPLES.length-4;k+=7){const p=RACE_SAMPLES[k],q2=RACE_SAMPLES[k+2];const dx=q2.x-p.x,dz=q2.z-p.z,L=Math.hypot(dx,dz)||1;
  for(const side of[-1,1]){const off=15+rnd()*6;const x=p.x-dz/L*off*side,z=p.z+dx/L*off*side;const h=8+rnd()*14,r=3.5+rnd()*3;
   // jamais dans la piste, même dans les virages : on garde 12 m libres autour de toute la course
   let near=1e9;for(const q of RACE_SAMPLES)near=Math.min(near,Math.hypot(q.x-x,q.z-z));if(near<r*1.15+12)continue;
-  const m=mesh(new THREE.CylinderGeometry(r*.8,r*1.15,h,7),lam(rnd()<.5?0xa8471f:0xb9562a,{flatShading:true}),x,H(x,z)+h/2-1,z,scene);m.rotation.y=rnd()*3;addCol(x,z,r*1.05)}}
+  const m=mesh(new THREE.CylinderGeometry(r*.8,r*1.15,h,7),lam(rnd()<.5?0xa8471f:0xb9562a,{flatShading:true}),x,H(x,z)+h/2-1,z,scene);m.rotation.y=rnd()*3;const mc=addCol(x,z,r*1.05);const mt=H(x,z)+h-1;mc.top=mt;MESAS.push({x,z,r:r*.8,top:mt,h})}}
 
 /* ---------- Vaisseau « La Comète » ---------- */
 const shipG=new THREE.Group();scene.add(shipG);shipG.position.set(P.ship[0],H(...P.ship),P.ship[1]);

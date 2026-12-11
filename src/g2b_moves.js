@@ -107,6 +107,7 @@ function strike(R,cone){
  for(const r of robots){if(!r.alive||r.state==='poof'||me.hitSet.has(r))continue;const d=r.p.clone().sub(me.p);d.y=0;const L=d.length();
   if(L<R&&(!cone||L<1||d.normalize().dot(f)>.1)){me.hitSet.add(r);hitRobot(r,'saber')}}
  if(boss.on&&!me.bossHit&&boss.phase!=='arrive'&&boss.phase!=='flee'){const d=boss.p.clone().sub(me.p);d.y=0;const L=d.length();if(L<R+2.4&&(!cone||d.normalize().dot(f)>-.3)){me.bossHit=true;bossSaberHit()}}
+ tourStrike(R);
 }
 function updAttack(dt){
  if(me.atk<=0)return;

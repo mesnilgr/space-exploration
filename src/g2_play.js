@@ -244,7 +244,7 @@ function act(a){
  if(a==='force'&&me.force<=0){me.force=forceCd();SFX.force();wave(me.p,0xc77dff);const tmp=me.p.clone();const FR=hasMove('star')?10.5:8.5;if(hasMove('star'))starRain();svForce(tmp);
   for(const r of robots)if(r.alive&&r.state!=='poof'&&r.p.distanceTo(tmp)<FR)hitRobot(r,'force');
   if(boss.on&&boss.p.distanceTo(tmp)<9&&boss.phase==='shield')floatText('Bouclier !',boss.p.clone().add(new THREE.Vector3(0,5,0)),'#9ff3ff');
-  if(boss.on&&boss.phase==='dizzy'&&boss.p.distanceTo(tmp)<9)bossSaberHit();}
+  if(boss.on&&boss.phase==='dizzy'&&boss.p.distanceTo(tmp)<9)bossSaberHit();tourForce(tmp);}
 }
 
 /* ---------- Interactions ---------- */
@@ -307,9 +307,10 @@ function updHero(dt){
  const ml=Math.hypot(mx,mz);
  if(ml>.05){mx/=ml;mz/=ml;me.yaw+=angDiff(me.yaw,Math.atan2(mx,mz))*Math.min(1,dt*12)}
  const ctl=me.ground?1:(IS_MOON?.75:.35);// sur la Lune, on se dirige mieux en l'air pour viser les rochers flottants
- me.v.x=lerp(me.v.x,mx*spd,Math.min(1,dt*(me.ground?10:3)*ctl+ (me.inv>0.8?0:0)));me.v.z=lerp(me.v.z,mz*spd,Math.min(1,dt*(me.ground?10:3)*ctl));
+ if(!(me.padFly>0)){// pendant un saut de tremplin, la trajectoire reste balistique pour atterrir pile au sommet
+ me.v.x=lerp(me.v.x,mx*spd,Math.min(1,dt*(me.ground?10:3)*ctl+ (me.inv>0.8?0:0)));me.v.z=lerp(me.v.z,mz*spd,Math.min(1,dt*(me.ground?10:3)*ctl));}
  me.v.y-=GRAV*dt;me.p.addScaledVector(me.v,dt);
- pushOut(me.p,.45);
+ if(!(me.padFly>0))pushOut(me.p,.45);// le vol du tremplin passe au-dessus des rochers
  const gy=groundAt(me.p.x,me.p.z,me.p.y);
  if(me.p.y<=gy){if(!me.ground&&me.v.y<-6){burst(me.p.clone(),0xe08a57,10,2);SFX.land()}me.p.y=gy;me.v.y=0;me.ground=true;me.dj=false}else if(me.p.y>gy+.3)me.ground=false;
  // attaque
@@ -401,8 +402,10 @@ function shortcutHome(tries=0){
   ()=>say('Bip ! Je t’ai ramené au vaisseau avec les trois cristaux. Touche le vaisseau pour décoller !'));
 }
 function objTarget(){
+ {const dt=dailyTarget();if(dt&&!race.on&&!boss.on)return dt}
  if(IS_MOON)return moonTarget();
  {const sv=svTarget();if(sv&&!race.on&&!boss.on)return sv}
+ {const qt=questTarget();if(qt&&!race.on&&!boss.on)return qt}
  if(race.on&&me.car){const r=rings[race.next]||rings[RING_N-1];const e=RACE_SAMPLES[RACE_SAMPLES.length-1];return race.next>=RING_N?[e.x,e.z,'Fonce vers le cristal doré !']:[r.m.position.x,r.m.position.z,'Passe dans les anneaux d\u2019or']}
  if(boss.on)return[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille'];
  if(!WS.crys[0]){if(WS.camp)return[P.camp[0],P.camp[1],'Ouvre le cadenas de la cage avec le mot magique'];
