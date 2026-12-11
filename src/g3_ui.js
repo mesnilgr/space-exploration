@@ -264,7 +264,7 @@ function openFact(i){
  speak(txt);m.querySelector('#fSay').onclick=()=>speak(txt);m.querySelector('#fOk').onclick=()=>{SFX.tap();closeModal();setObjective()};
 }
 function albumHTML(){return`<div class="album">${WFACTS.map((F,i)=>WS.facts.includes(i)?`<div><em>${F.e}</em><b>${F.t}</b>${F.s}</div>`:`<div class="lock"><em>❔</em><b>Balise cachée</b>Trouve-la sur Mars !</div>`).join('')}</div>`}
-function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album ${IS_MOON?'de la Lune':'de Mars'} · ${WS.facts.length}/${WFACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
+function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album ${IS_MOON?'de la Lune':'de Mars'} · ${WS.facts.length}/${WFACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}${techAlbumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
 
 /* ---------- Galaxie ---------- */
 function showGalaxy(fromShip){
@@ -358,6 +358,8 @@ function parents(){
   <h3>🤖 Programmation : porte du droïde</h3><div class="row" id="pP">${P_LV.map((L,i)=>`<button class="seg${i===pl?' sel':''}" data-p="${i}" title="${L.desc}">${L.name}</button>`).join('')}</div><p style="font-size:14px;color:#7a6a9e">${P_LV[pl].desc}.</p>
   ${sharedParentsHTML()}
   <h3>Réglages</h3>
+  <p>Survie sur Mars (réserve d'oxygène, jamais de défaite) :</p><div class="row" id="pSv">${[['off','Désactivée'],['douce','Douce (7 min)'],['normale','Normale (3 min 40)']].map(([k,l])=>`<button class="seg${svMode()===k?' sel':''}" data-s="${k}">${l}</button>`).join('')}</div>
+  <p style="font-size:14px;color:#7a6a9e">Par défaut : douce jusqu'à 6 ans, normale ensuite. La réserve se remplit dans le dôme de la base ou près du vaisseau.</p>
   <label class="tog"><input type="checkbox" id="pHurt" ${hurtOn()?'checked':''}> Les robots font perdre des cœurs (sinon ils ne font que repousser). Par défaut : à partir de 7 ans.</label>
   <label class="tog"><input type="checkbox" id="pMus" ${SAVE.music?'checked':''}> Musique</label>
   <h3>Progression</h3><p>⭐ ${SAVE.stars} étoiles.</p>
@@ -370,6 +372,7 @@ function parents(){
  m.querySelector('#pM').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.m.idx=M_CONCEPTS.findIndex(c=>c.lv>=+b.dataset.m);save();parents()};
  m.querySelector('#pP').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.p.lv=+b.dataset.p;SAVE.p.wins=0;save();parents()};
  m.querySelector('#pHurt').onchange=e=>{SAVE.hurt=e.target.checked;save()};
+ m.querySelector('#pSv').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SV.on=b.dataset.s;save();parents()};
  m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
  m.querySelector('#pMis').onclick=()=>{if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});save();location.reload()};
  m.querySelector('#pR').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;rLv();SAVE.r.lv=+b.dataset.l;save();parents()};

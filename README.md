@@ -30,6 +30,7 @@ Le jeu est écrit en plusieurs fichiers dans `src/`, assemblés en un seul `inde
 | `src/g2_play.js` | Lieux, robots, boss, course, héros, mission |
 | `src/g2b_moves.js` | Coups d'épée, pouvoirs, boomerang, traînée |
 | `src/g2m_lune.js` | La Lune : antenne radio, rochers flottants, base de Grisaille, empreintes, voyages |
+| `src/g2s_survie.js` | Survie sur Mars : base, panneaux solaires, réserve d'oxygène, carnet de survie |
 | `src/g2c_shared.js` | Progrès partagés avec les autres jeux (`mesnil.progres`) |
 | `src/g3_ui.js` | Sons, voix, épreuves, menus, espace parents |
 | `src/g4_loop.js` | Caméra, mini-carte, boucle de jeu, démarrage |
@@ -54,7 +55,7 @@ Chevaliers des Étoiles reprend un mot ou un calcul quand il a été raté au mo
 
 Le jeu charge un seul monde à la fois, d'après la sauvegarde (`world` : `mars` ou `lune`). On voyage avec la Comète depuis la carte de la galaxie, une fois Mars libérée.
 
-- **Mars** : camp des Ronchonbots et cadenas (orthographe), porte de la falaise (programmation du droïde), course du canyon (calcul), boss.
+- **Mars** : base de survie (nettoyer les panneaux solaires avec l'Élan, réserve d'oxygène qui se remplit dans le dôme), camp des Ronchonbots et cadenas (orthographe), porte de la falaise (programmation du droïde), course du canyon (calcul), boss.
 - **La Lune** : gravité six fois plus faible, Terre dans le ciel, empreintes qui restent. Camp des Rebondobots et cadenas (orthographe), antenne radio (lecture : messages à comprendre, 5 niveaux), rochers flottants à gravir en sautant, boss en scaphandre. Nouveau coup : le Saut comète (double saut).
 
 La progression de Mars reste à la racine de la sauvegarde ; celle de la Lune est dans `lune`.
