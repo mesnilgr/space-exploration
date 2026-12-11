@@ -229,6 +229,9 @@ body.car #bSaber,body.car #bForce{display:none}
 #loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:linear-gradient(#e7b98c,#c8552b);color:#fff;font:700 28px Fredoka,sans-serif}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 @media (pointer:coarse){.ab kbd{display:none}}
+.o2 b{display:block;width:74px;height:14px;border-radius:8px;background:#dfe7f2;overflow:hidden;box-shadow:inset 0 0 0 2px #b9c6d8}
+.o2 u{display:block;height:100%;width:100%;background:linear-gradient(90deg,#38d9f5,#7fe3ff);text-decoration:none;transition:width .25s}
+.o2.low u{background:linear-gradient(90deg,#ff6f61,#ffb35c)}.o2.low{animation:pulse .6s infinite}
 body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:none!important}
 .rmsg{display:flex;gap:12px;align-items:center;justify-content:center;background:#0f1530;color:#9ff3ff;border-radius:22px;padding:16px 20px;margin:6px 0 14px;font:700 clamp(26px,4.4vw,40px)/1.25 Andika,sans-serif;box-shadow:inset 0 0 0 3px #2a3f7a,0 0 24px rgba(56,217,245,.25);text-align:left}
 .rmsg span{flex:1;text-align:center}
@@ -288,7 +291,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 <canvas id="c"></canvas>
 <div id="loading">Atterrissage sur Mars…</div>
 <div id="hud" class="hide">
- <div id="tl"><button class="hb" id="bMenu" aria-label="Pause">⏸</button><button class="hb" id="bMoves" aria-label="Mes coups">⚔️</button><span class="pill" id="hearts"></span><span class="pill">⭐ <span id="starsN">0</span></span></div>
+ <div id="tl"><button class="hb" id="bMenu" aria-label="Pause">⏸</button><button class="hb" id="bMoves" aria-label="Mes coups">⚔️</button><span class="pill" id="hearts"></span><span class="pill">⭐ <span id="starsN">0</span></span><span class="pill hide o2" id="o2" title="Oxygène">🫁<b><u></u></b></span></div>
  <div id="obj"><span id="objT"></span><button id="objSay" aria-label="Écouter">🔊</button></div>
  <div id="bossbar" class="hide">Capitaine Grisaille <b id="bossHp"></b></div>
  <div id="tr"><canvas id="map" width="264" height="264"></canvas><div id="crys"><i>💎</i><i>💎</i><i>💎</i></div><div id="pw"></div></div>
@@ -600,10 +603,10 @@ const CRATERS=IS_MOON?[[62,-74,26],[-130,-20,30],[130,20,26],[-20,140,22],[20,-1
  :[[120,40,22],[-60,110,16],[-140,-120,28],[150,-150,18],[40,-140,14],[-170,60,20],[90,170,15]];
 // Points importants (sur la Lune : radio = antenne des messages, plat = cratère aux rochers flottants, boss = base du Capitaine Grisaille)
 const P=IS_MOON?{ship:[0,0],speeder:[300,300],camp:[74,58],door:[-300,-300],start:[300,300],boss:[-62,-56],radio:[-78,30],plat:[62,-74]}
- :{ship:[0,0],speeder:[11,14],camp:[78,-62],door:[-92,-38],start:[22,38],boss:[-18,22]};
+ :{ship:[0,0],speeder:[11,14],camp:[78,-62],door:[-92,-38],start:[22,38],boss:[-18,22],base:[-36,-8]};
 const HAS_RACE=!IS_MOON;
 const RACE_PTS=HAS_RACE?[[22,44],[26,80],[46,112],[78,130],[104,158],[100,196],[70,218],[38,232],[10,250]]:[[300,300],[310,310]];
-const FLAT=IS_MOON?[[0,0,24],[74,58,26],[-78,30,14],[-62,-56,22]]:[[0,0,24],[78,-62,26],[-92,-38,20],[22,38,10],[11,14,6],[10,250,10]];
+const FLAT=IS_MOON?[[0,0,24],[74,58,26],[-78,30,14],[-62,-56,22]]:[[0,0,24],[78,-62,26],[-92,-38,20],[22,38,10],[11,14,6],[10,250,10],[-42,-8,20]];
 const NO_ROCKS=IS_MOON?[[62,-74,30]]:[];
 function baseH(x,z){
  let h=(IS_MOON?.55:1)*(3.2*Math.sin(x*.021)*Math.cos(z*.017)+1.8*Math.sin(x*.052+1.3)*Math.sin(z*.046+.7))+.7*Math.sin(x*.13+z*.11)+.35*Math.sin(x*.31-z*.27);
@@ -1067,7 +1070,7 @@ function act(a){
  if(a==='jump'&&me.ground){me.v.y=8.6*(pw('speed')?1.3:1);me.ground=false;me.dj=false;SFX.jump()}
  else if(a==='jump'&&!me.ground&&hasMove('comet')&&!me.dj){me.dj=true;me.v.y=Math.max(me.v.y,7.5);SFX.dive();burst(me.p.clone().add(new THREE.Vector3(0,.6,0)),0xffe14d,22,4);floatText('Saut comète !',me.p.clone().add(new THREE.Vector3(0,2.4,0)),'#ffe14d')}
  if(a==='saber')startSaber();
- if(a==='force'&&me.force<=0){me.force=forceCd();SFX.force();wave(me.p,0xc77dff);const tmp=me.p.clone();const FR=hasMove('star')?10.5:8.5;if(hasMove('star'))starRain();
+ if(a==='force'&&me.force<=0){me.force=forceCd();SFX.force();wave(me.p,0xc77dff);const tmp=me.p.clone();const FR=hasMove('star')?10.5:8.5;if(hasMove('star'))starRain();svForce(tmp);
   for(const r of robots)if(r.alive&&r.state!=='poof'&&r.p.distanceTo(tmp)<FR)hitRobot(r,'force');
   if(boss.on&&boss.p.distanceTo(tmp)<9&&boss.phase==='shield')floatText('Bouclier !',boss.p.clone().add(new THREE.Vector3(0,5,0)),'#9ff3ff');
   if(boss.on&&boss.phase==='dizzy'&&boss.p.distanceTo(tmp)<9)bossSaberHit();}
@@ -1228,6 +1231,7 @@ function shortcutHome(tries=0){
 }
 function objTarget(){
  if(IS_MOON)return moonTarget();
+ {const sv=svTarget();if(sv&&!race.on&&!boss.on)return sv}
  if(race.on&&me.car){const r=rings[race.next]||rings[RING_N-1];const e=RACE_SAMPLES[RACE_SAMPLES.length-1];return race.next>=RING_N?[e.x,e.z,'Fonce vers le cristal doré !']:[r.m.position.x,r.m.position.z,'Passe dans les anneaux d\u2019or']}
  if(boss.on)return[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille'];
  if(!WS.crys[0]){if(WS.camp)return[P.camp[0],P.camp[1],'Ouvre le cadenas de la cage avec le mot magique'];
@@ -1627,6 +1631,118 @@ function travel(to){
  say(to==='lune'?'Cap sur la Lune ! Attache bien ta ceinture.':'On rentre sur Mars !');
  startCine('takeoff',()=>{SAVE.world=to;SAVE.justTraveled=true;save();fadeTo(()=>{try{location.reload()}catch(e){}})});
 }
+/* ================= SURVIE SUR MARS : BASE, PANNEAUX SOLAIRES, OXYGÈNE (jour 1) =================
+   Seulement sur Mars. Jamais de défaite : si la réserve d'oxygène se vide, Bip ramène l'enfant au dôme. */
+const SV_DEF={on:null,o2:1,panels:false,dust:[1,1,1,1],tech:[],warned:false};
+SAVE.sv=Object.assign(JSON.parse(JSON.stringify(SV_DEF)),SAVE.sv||{});
+const SV=SAVE.sv;
+// Les sauvegardes déjà avancées sautent l'étape des panneaux
+if(!SV.panels&&(SAVE.camp||SAVE.crys.some(Boolean)||SAVE.boss)){SV.panels=true;SV.dust=[0,0,0,0]}
+const svMode=()=>SV.on==null?(AGE()<=6?'douce':'normale'):SV.on;// 'off' | 'douce' | 'normale'
+const svOn=()=>!IS_MOON&&svMode()!=='off'&&SV.panels;
+const O2_TIME={douce:420,normale:220};// secondes dehors pour une réserve pleine
+const TECH=[
+ {id:'solaire',t:'L’énergie du Soleil',e:'☀️',s:'La base marche grâce à des panneaux solaires. Quand la poussière les recouvre, ils fabriquent beaucoup moins d’électricité.',m:'Sur Mars, de vrais robots comme Spirit et Opportunity ont perdu de l’énergie à cause de la poussière… et parfois un coup de vent a nettoyé leurs panneaux !'},
+ {id:'oxygene',t:'Fabriquer de l’oxygène',e:'🫁',s:'L’air de Mars est surtout fait de dioxyde de carbone : on ne peut pas le respirer. L’oxygénateur le transforme en oxygène.',m:'En 2021, un petit appareil appelé MOXIE, à bord du rover Perseverance, a vraiment fabriqué de l’oxygène sur Mars.'},
+ {id:'combinaison',t:'La combinaison spatiale',e:'🧑‍🚀',s:'Dehors, tu portes une combinaison avec une réserve d’oxygène. Elle te protège aussi du froid.',m:'L’air de Mars est plus de cent fois moins épais que celui de la Terre : sans combinaison, impossible de respirer.'}
+];
+const base={};
+const panels=[];
+if(!IS_MOON){
+ const bx=P.base[0],bz=P.base[1],BY=H(bx,bz);const g=new THREE.Group();g.position.set(bx,BY,bz);scene.add(g);base.g=g;base.p=[bx,bz];
+ // dôme de verre
+ const dome=new THREE.Mesh(new THREE.SphereGeometry(8,32,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0xcfefff,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));g.add(dome);
+ mesh(new THREE.TorusGeometry(8,.35,8,40),lam(0xf5efe3),0,.3,0,g).rotation.x=Math.PI/2;
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;const rib=new THREE.Mesh(new THREE.TorusGeometry(8,.07,6,24,Math.PI/2),lam(0xf5efe3));rib.rotation.set(0,a,Math.PI/2);rib.position.y=0;g.add(rib)}
+ // porte tournée vers le vaisseau
+ const toShip=Math.atan2(P.ship[0]-bx,P.ship[1]-bz);const door=new THREE.Group();door.rotation.y=toShip;g.add(door);
+ mesh(new THREE.BoxGeometry(3.4,3.6,.5),lam(0xf08a3c),0,1.8,7.8,door);const hole=new THREE.Mesh(new THREE.PlaneGeometry(2.4,3),new THREE.MeshBasicMaterial({color:0x7fe3ff,transparent:true,opacity:.35}));hole.position.set(0,1.6,8.06);door.add(hole);
+ // oxygénateur
+ const ox=new THREE.Group();ox.position.set(-2.5,0,-2);g.add(ox);
+ mesh(new THREE.CylinderGeometry(1.1,1.3,2.6,16),lam(0xf5efe3),0,1.3,0,ox);mesh(new THREE.TorusGeometry(1.12,.08,6,20),lam(0x38d9f5),0,2.1,0,ox).rotation.x=Math.PI/2;
+ const fan=new THREE.Group();fan.position.set(0,2.75,0);ox.add(fan);for(let i=0;i<3;i++){const b=mesh(new THREE.BoxGeometry(1.6,.06,.3),lam(0x3b2f7a),0,0,0,fan);b.rotation.y=i*Math.PI/3}
+ const oxLight=new THREE.Mesh(new THREE.SphereGeometry(.35,12,8),new THREE.MeshBasicMaterial({color:0x444455}));oxLight.position.set(0,1.4,1.15);ox.add(oxLight);
+ base.ox=ox;base.fan=fan;base.oxLight=oxLight;base.oxPos=[bx-2.5,bz-2];
+ // lampes du dôme (s'allument quand la base a de l'énergie)
+ base.lamps=[0,1,2,3].map(i=>{const a=i*Math.PI/2+.4;const l=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),new THREE.MeshBasicMaterial({color:0x444455}));l.position.set(Math.sin(a)*6.6,2.4,Math.cos(a)*6.6);g.add(l);return l});
+ // un petit potager pour plus tard, des caisses
+ mesh(new THREE.BoxGeometry(3,.6,1.2),lam(0x8a5a32),3,.3,-3,g);mesh(new THREE.BoxGeometry(1,1,1),lam(0xb58a4a),3.5,.5,2.5,g);
+ addCol(bx-2.5,bz-2,1.4);addCol(bx+3,bz-3,1.2);
+ // panneaux solaires : deux groupes de deux, côté opposé au vaisseau
+ const back=toShip+Math.PI;
+ [[-1,-1],[-1,1],[1,-1],[1,1]].forEach(([gx,k],i)=>{
+  const off=new THREE.Vector3(k*2.8+gx*7,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),back+Math.PI/2);const fwd=new THREE.Vector3(Math.sin(back),0,Math.cos(back));
+  const x=bx+off.x+fwd.x*14,z=bz+off.z+fwd.z*14,y=H(x,z);const pg=new THREE.Group();pg.position.set(x,y,z);pg.rotation.y=back;scene.add(pg);
+  mesh(new THREE.CylinderGeometry(.12,.12,1.6),lam(0x3b2f7a),0,.8,0,pg);
+  const panel=mesh(new THREE.BoxGeometry(2.6,.1,1.8),new THREE.MeshLambertMaterial({color:0x1d3f8f,emissive:0x0a1a40}),0,1.7,0,pg);panel.rotation.x=-.55;
+  const grid=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.7,5,3),new THREE.MeshBasicMaterial({color:0x7fb2ff,wireframe:true,transparent:true,opacity:.5}));grid.rotation.x=-Math.PI/2;grid.position.y=.06;panel.add(grid);
+  const dust=new THREE.Mesh(new THREE.BoxGeometry(2.64,.04,1.84),new THREE.MeshLambertMaterial({color:0xb5612f,transparent:true,opacity:.95}));dust.position.y=.08;panel.add(dust);
+  addCol(x,z,.9);panels.push({x,z,y,dust,i});
+ });
+}
+const cleanPanels=()=>SV.dust.filter(d=>d<.3).length;
+const basePowered=()=>!IS_MOON&&cleanPanels()>=2;
+const inDome=()=>!IS_MOON&&Math.hypot(me.p.x-base.p[0],me.p.z-base.p[1])<7.6;
+function svPanelsDisplay(){panels.forEach(p=>{p.dust.material.opacity=SV.dust[p.i]*.95;p.dust.visible=SV.dust[p.i]>.02})}
+// L'Élan souffle la poussière des panneaux proches, en confettis
+const CONFETTI=[0xff6f9f,0xffc23d,0x38d9f5,0x52f06b,0xc77dff];
+function svForce(pos){
+ if(IS_MOON)return;let n=0;
+ for(const p of panels){if(SV.dust[p.i]>.02&&Math.hypot(pos.x-p.x,pos.z-p.z)<8.5){SV.dust[p.i]=0;n++;for(const c of CONFETTI)burst(new THREE.Vector3(p.x,p.y+2,p.z),c,10,5)}}
+ if(!n)return;svPanelsDisplay();SFX.star();save();
+ const left=4-cleanPanels();
+ if(!SV.panels){
+  if(left>0)say(left>2?`Bravo ! Encore ${left} panneaux à nettoyer.`:left===2?'Super ! Encore deux panneaux.':'Plus qu’un panneau !');
+  else{SV.panels=true;SV.o2=1;save();bigText('La base s’allume !');SFX.win();setTimeout(()=>openTech('solaire',()=>say('Maintenant, l’oxygénateur marche. Dehors, ta réserve d’oxygène baisse : reviens dans le dôme pour la remplir. Puis va chercher les cristaux !')),900)}
+  setObjective();
+ }else if(left===0)say('Les panneaux sont tout propres !');
+}
+function openTech(id,then){
+ const T=TECH.find(x=>x.id===id);if(!T)return;const isNew=!SV.tech.includes(id);if(isNew){SV.tech.push(id);SAVE.stars+=3;save();updHUD()}
+ const txt=T.s+(AGE()>=8?' '+T.m:'');
+ const m=openModal(`<div class="card fact"><div class="ctop"><span class="tag">Carnet de survie · ${SV.tech.length}/${TECH.length}</span><button class="say" id="tSay">🔊</button></div>
+  <div class="emo">${T.e}</div><h2>${T.t}</h2><p>${T.s}</p>${AGE()>=8?`<p class="more">${T.m}</p>`:''}
+  <div class="btns"><button class="btn main" id="tOk">${isNew?'Compris ! +3 ⭐':'OK'}</button></div></div>`,'fact');
+ speak(txt);m.querySelector('#tSay').onclick=()=>speak(txt);m.querySelector('#tOk').onclick=()=>{SFX.tap();closeModal();setObjective();then&&then()};
+}
+// Jauge d'oxygène
+let svWarnT=0;
+function updSurvival(dt,t){
+ if(IS_MOON)return;
+ // décor : lampes, ventilateur, voyant
+ const on=basePowered();base.lamps.forEach(l=>l.material.color.setHex(on?0xfff1b8:0x444455));base.fan.rotation.y+=dt*(on?9:0);base.oxLight.material.color.setHex(on?0x52f06b:(Math.sin(t*4)>0?0xff6f61:0x552222));
+ const hud=$('o2');
+ if(!svOn()){hud.classList.add('hide');return}
+ hud.classList.remove('hide');
+ if(state==='play'&&!cut&&!boss.on&&!cine.on){
+  const near=Math.hypot(me.p.x-P.ship[0],me.p.z-P.ship[1])<10;
+  if((inDome()&&on)||near){SV.o2=Math.min(1,SV.o2+dt/(inDome()?3:5));SV.warned=false}
+  else SV.o2=Math.max(0,SV.o2-dt/O2_TIME[svMode()]);
+  if(SV.o2<.5&&!SV.tech.includes('combinaison')&&!svWarnT){svWarnT=1;setTimeout(()=>{if(state==='play')openTech('combinaison')},300)}
+  if(SV.o2<.25&&!SV.warned){SV.warned=true;SFX.no();say('Attention, ta réserve d’oxygène baisse ! Retourne au dôme de la base ou près du vaisseau pour la remplir.')}
+  if(SV.o2<=0){SV.o2=.001;svRescue()}
+ }
+ const pct=Math.round(SV.o2*100);hud.querySelector('u').style.width=pct+'%';hud.classList.toggle('low',SV.o2<.25);
+ if((t*4|0)%20===0)save();
+}
+function svRescue(){
+ fadeTo(()=>{if(me.car)mount(false);me.p.set(base.p[0]+2,0,base.p[1]+2);me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);SV.o2=1;SV.warned=false;save();
+  for(const r of robots)if(r.state==='chase')r.state='back'},()=>say('Ouf ! Ta réserve d’oxygène était vide : Bip t’a ramené dans le dôme. Elle est de nouveau pleine !'));
+}
+if(!IS_MOON){
+ ITEMS.push({pos:()=>new THREE.Vector3(base.oxPos[0],0,base.oxPos[1]),r:3,icon:'🫁',label:'Oxygène',cond:()=>!me.car,act:()=>{
+  if(!basePowered()){say('L’oxygénateur n’a pas d’électricité : la poussière couvre les panneaux solaires. Nettoie-les avec ton Élan !');return}
+  openTech('oxygene')}});
+ ITEMS.push({pos:()=>{let b=panels[0],bd=1e9;for(const p of panels){const d=Math.hypot(me.p.x-p.x,me.p.z-p.z);if(d<bd){bd=d;b=p}}return new THREE.Vector3(b.x,0,b.z)},r:4,icon:'☀️',label:'Panneau',cond:()=>!me.car&&cleanPanels()<4,act:()=>say('Les panneaux sont couverts de poussière. Touche le bouton Élan tout près d’eux pour la souffler !')});
+}
+function svTarget(){
+ if(IS_MOON)return null;
+ if(!SV.panels){let b=null,bd=1e9;for(const p of panels){if(SV.dust[p.i]<.02)continue;const d=Math.hypot(me.p.x-p.x,me.p.z-p.z);if(d<bd){bd=d;b=p}}
+  if(b)return[b.x,b.z,'Nettoie les panneaux solaires de la base avec ton Élan'];}
+ if(svOn()&&SV.o2<.25)return[base.p[0],base.p[1],'Ton oxygène baisse : retourne au dôme de la base'];
+ return null;
+}
+function techAlbumHTML(){return IS_MOON?'':`<h2 style="font-size:22px;margin-top:12px">Carnet de survie</h2><div class="album">${TECH.map(T=>SV.tech.includes(T.id)?`<div><em>${T.e}</em><b>${T.t}</b>${T.s}</div>`:`<div class="lock"><em>❔</em><b>Fiche cachée</b>Découvre-la à la base.</div>`).join('')}</div>`}
 /* ================= SONS, VOIX, INTERFACE, ÉPREUVES ================= */
 let AC=null,master=null,eng=null,humN=null,rumN=null;
 function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);Music.start()}catch(e){}}
@@ -1893,7 +2009,7 @@ function openFact(i){
  speak(txt);m.querySelector('#fSay').onclick=()=>speak(txt);m.querySelector('#fOk').onclick=()=>{SFX.tap();closeModal();setObjective()};
 }
 function albumHTML(){return`<div class="album">${WFACTS.map((F,i)=>WS.facts.includes(i)?`<div><em>${F.e}</em><b>${F.t}</b>${F.s}</div>`:`<div class="lock"><em>❔</em><b>Balise cachée</b>Trouve-la sur Mars !</div>`).join('')}</div>`}
-function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album ${IS_MOON?'de la Lune':'de Mars'} · ${WS.facts.length}/${WFACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
+function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album ${IS_MOON?'de la Lune':'de Mars'} · ${WS.facts.length}/${WFACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}${techAlbumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
 
 /* ---------- Galaxie ---------- */
 function showGalaxy(fromShip){
@@ -1987,6 +2103,8 @@ function parents(){
   <h3>🤖 Programmation : porte du droïde</h3><div class="row" id="pP">${P_LV.map((L,i)=>`<button class="seg${i===pl?' sel':''}" data-p="${i}" title="${L.desc}">${L.name}</button>`).join('')}</div><p style="font-size:14px;color:#7a6a9e">${P_LV[pl].desc}.</p>
   ${sharedParentsHTML()}
   <h3>Réglages</h3>
+  <p>Survie sur Mars (réserve d'oxygène, jamais de défaite) :</p><div class="row" id="pSv">${[['off','Désactivée'],['douce','Douce (7 min)'],['normale','Normale (3 min 40)']].map(([k,l])=>`<button class="seg${svMode()===k?' sel':''}" data-s="${k}">${l}</button>`).join('')}</div>
+  <p style="font-size:14px;color:#7a6a9e">Par défaut : douce jusqu'à 6 ans, normale ensuite. La réserve se remplit dans le dôme de la base ou près du vaisseau.</p>
   <label class="tog"><input type="checkbox" id="pHurt" ${hurtOn()?'checked':''}> Les robots font perdre des cœurs (sinon ils ne font que repousser). Par défaut : à partir de 7 ans.</label>
   <label class="tog"><input type="checkbox" id="pMus" ${SAVE.music?'checked':''}> Musique</label>
   <h3>Progression</h3><p>⭐ ${SAVE.stars} étoiles.</p>
@@ -1999,6 +2117,7 @@ function parents(){
  m.querySelector('#pM').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.m.idx=M_CONCEPTS.findIndex(c=>c.lv>=+b.dataset.m);save();parents()};
  m.querySelector('#pP').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.p.lv=+b.dataset.p;SAVE.p.wins=0;save();parents()};
  m.querySelector('#pHurt').onchange=e=>{SAVE.hurt=e.target.checked;save()};
+ m.querySelector('#pSv').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SV.on=b.dataset.s;save();parents()};
  m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
  m.querySelector('#pMis').onclick=()=>{if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});save();location.reload()};
  m.querySelector('#pR').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;rLv();SAVE.r.lv=+b.dataset.l;save();parents()};
@@ -2062,7 +2181,7 @@ function loop(now){
  if(state==='play'||state==='modal'&&!$('quiz').classList.contains('hide')&&race.on){
   if(state==='play'||race.on){updHero(dt);updRobots(dt);updBoss(dt);updRace(dt)}
  }
- if(state!=='menu'){updWorld(dt,t);updFX(dt);updMoon(dt,t);updMoves(state==='play'?dt:0);updUnlockQueue();mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}objT-=dt;if(objT<=0){objT=.5;setObjective()}}
+ if(state!=='menu'){updWorld(dt,t);updFX(dt);updMoon(dt,t);updSurvival(dt,t);updMoves(state==='play'?dt:0);updUnlockQueue();mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}objT-=dt;if(objT<=0){objT=.5;setObjective()}}
  else{ // menu : caméra qui tourne autour du vaisseau
   camYaw+=dt*.08;const d=34;camera.position.set(Math.sin(camYaw)*d,H(0,0)+12,Math.cos(camYaw)*d);camera.lookAt(0,H(0,0)+8,0);
   animHero(dt,0);updFX(dt);for(const c of crystals)c.m.rotation.y+=dt*1.5;
@@ -2078,7 +2197,7 @@ function startGame(){
  $('menu').classList.add('hide');$('bParents').classList.add('hide');
  fadeTo(()=>{
   state='play';$('hud').classList.remove('hide');$('acts').classList.remove('hide');if(isTouch)$('stickHint').classList.remove('hide');
-  me.hearts=maxHearts();setSaberColor(SAVE.color||0);checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
+  me.hearts=maxHearts();setSaberColor(SAVE.color||0);if(!IS_MOON)svPanelsDisplay();checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
   if(!IS_MOON&&SAVE.door){door.g.position.y=-5.4;door.col.off=true;door.scr.material.color.setHex(0x52f06b)}
   if(WS.crys[0]){cage.open=true;cage.bars.position.y=4.2;cage.col.off=true}
   me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.yaw=YAW0;camYaw=YAW0+Math.PI;camPitch=.32;me.car=false;car.col.off=IS_MOON;car.col.x=car.p.x;car.col.z=car.p.z;document.body.classList.remove('car');updCam(0,true);updHUD();setObjective();
@@ -2096,7 +2215,7 @@ function startGame(){
   if(arrived){startCine('land',()=>say('Bip ! De retour sur Mars.'));return}
   if(!WS.intro){WS.intro=true;save();cut=true;
    say(`Bip bip ! Bienvenue sur Mars${SAVE.name?', '+SAVE.name:''} ! Les Ronchonbots ont volé les trois cristaux de notre vaisseau.`);
-   setTimeout(()=>{say(isTouch?'Pose ton doigt à gauche pour marcher. Suis le rayon de lumière !':'Avance avec Z Q S D ou W A S D. Suis le rayon de lumière !');cut=false},6500);
+   setTimeout(()=>{say((isTouch?'Pose ton doigt à gauche pour marcher. ':'Avance avec Z Q S D ou W A S D. ')+(SV.panels?'Suis le rayon de lumière !':'D’abord, la tempête a couvert de poussière les panneaux solaires de la base : souffle-la avec ton Élan !'));cut=false},6500);
   }else say(WS.boss?'Mars est libre ! Explore et trouve les balises bleues.':'On continue la mission ! Suis le rayon de lumière.');
  });
 }
@@ -2110,6 +2229,6 @@ publishShared(true);
 $('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
 // après un voyage, on reprend directement la partie sur le nouveau monde
 if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
-window.__game={Music,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
+window.__game={Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
 }
 </script></body></html>

@@ -54,7 +54,7 @@ function loop(now){
  if(state==='play'||state==='modal'&&!$('quiz').classList.contains('hide')&&race.on){
   if(state==='play'||race.on){updHero(dt);updRobots(dt);updBoss(dt);updRace(dt)}
  }
- if(state!=='menu'){updWorld(dt,t);updFX(dt);updMoon(dt,t);updMoves(state==='play'?dt:0);updUnlockQueue();mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}objT-=dt;if(objT<=0){objT=.5;setObjective()}}
+ if(state!=='menu'){updWorld(dt,t);updFX(dt);updMoon(dt,t);updSurvival(dt,t);updMoves(state==='play'?dt:0);updUnlockQueue();mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}objT-=dt;if(objT<=0){objT=.5;setObjective()}}
  else{ // menu : caméra qui tourne autour du vaisseau
   camYaw+=dt*.08;const d=34;camera.position.set(Math.sin(camYaw)*d,H(0,0)+12,Math.cos(camYaw)*d);camera.lookAt(0,H(0,0)+8,0);
   animHero(dt,0);updFX(dt);for(const c of crystals)c.m.rotation.y+=dt*1.5;
@@ -70,7 +70,7 @@ function startGame(){
  $('menu').classList.add('hide');$('bParents').classList.add('hide');
  fadeTo(()=>{
   state='play';$('hud').classList.remove('hide');$('acts').classList.remove('hide');if(isTouch)$('stickHint').classList.remove('hide');
-  me.hearts=maxHearts();setSaberColor(SAVE.color||0);checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
+  me.hearts=maxHearts();setSaberColor(SAVE.color||0);if(!IS_MOON)svPanelsDisplay();checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
   if(!IS_MOON&&SAVE.door){door.g.position.y=-5.4;door.col.off=true;door.scr.material.color.setHex(0x52f06b)}
   if(WS.crys[0]){cage.open=true;cage.bars.position.y=4.2;cage.col.off=true}
   me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.yaw=YAW0;camYaw=YAW0+Math.PI;camPitch=.32;me.car=false;car.col.off=IS_MOON;car.col.x=car.p.x;car.col.z=car.p.z;document.body.classList.remove('car');updCam(0,true);updHUD();setObjective();
@@ -88,7 +88,7 @@ function startGame(){
   if(arrived){startCine('land',()=>say('Bip ! De retour sur Mars.'));return}
   if(!WS.intro){WS.intro=true;save();cut=true;
    say(`Bip bip ! Bienvenue sur Mars${SAVE.name?', '+SAVE.name:''} ! Les Ronchonbots ont volé les trois cristaux de notre vaisseau.`);
-   setTimeout(()=>{say(isTouch?'Pose ton doigt à gauche pour marcher. Suis le rayon de lumière !':'Avance avec Z Q S D ou W A S D. Suis le rayon de lumière !');cut=false},6500);
+   setTimeout(()=>{say((isTouch?'Pose ton doigt à gauche pour marcher. ':'Avance avec Z Q S D ou W A S D. ')+(SV.panels?'Suis le rayon de lumière !':'D’abord, la tempête a couvert de poussière les panneaux solaires de la base : souffle-la avec ton Élan !'));cut=false},6500);
   }else say(WS.boss?'Mars est libre ! Explore et trouve les balises bleues.':'On continue la mission ! Suis le rayon de lumière.');
  });
 }
@@ -102,4 +102,4 @@ publishShared(true);
 $('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
 // après un voyage, on reprend directement la partie sur le nouveau monde
 if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
-window.__game={Music,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
+window.__game={Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
