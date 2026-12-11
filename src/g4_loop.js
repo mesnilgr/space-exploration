@@ -24,6 +24,10 @@ function drawMap(){
  if(HAS_RACE){c.strokeStyle='rgba(255,236,200,.9)';c.lineWidth=10;c.beginPath();RACE_SAMPLES.forEach((p,i)=>i?c.lineTo(tx(p.x),tz(p.z)):c.moveTo(tx(p.x),tz(p.z)));c.stroke()}
  c.fillStyle='#6c5a8e';c.beginPath();c.arc(tx(P.ship[0]),tz(P.ship[1]),14,0,7);c.fill();c.font='22px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('🚀',tx(P.ship[0]),tz(P.ship[1]));
  c.strokeStyle='#5b4a8f';c.lineWidth=4;c.beginPath();c.arc(tx(P.camp[0]),tz(P.camp[1]),20*sc,0,7);c.stroke();
+ c.font='20px sans-serif';for(const d of dcrys)if(d.g.visible)c.fillText('💠',tx(d.x),tz(d.z));if(tour.on)c.fillText('🌪️',tx(tm.p.x),tz(tm.p.z));c.font='22px sans-serif';
+ if(!IS_MOON){c.font='20px sans-serif';if(Q.pip<2)c.fillText('🤖',tx(pip.p.x),tz(pip.p.z));for(const w of wheels)if(w.g.visible)c.fillText('🛞',tx(w.g.position.x),tz(w.g.position.z));
+  for(const l of lumis)if(lumiSt(l.i)===0)c.fillText('✨',tx(l.home.x),tz(l.home.z));if(lumiCount(1))c.fillText('🪺',tx(nest.x),tz(nest.z));
+  for(const ch of chests)if(!Q.chests.includes(ch.id)&&Math.hypot(ch.x-o.x,ch.z-o.z)<60)c.fillText('🧰',tx(ch.x),tz(ch.z));c.font='22px sans-serif'}
  for(const b of beacons)if(!WS.facts.includes(b.i)){c.fillStyle='#38d9f5';c.beginPath();c.arc(tx(b.g.position.x),tz(b.g.position.z),6,0,7);c.fill()}
  for(const r of robots)if(r.alive){c.fillStyle='#fff';c.beginPath();c.arc(tx(r.p.x),tz(r.p.z),5,0,7);c.fill();c.strokeStyle='#3b2f7a';c.lineWidth=2;c.stroke()}
  if(!me.car&&!IS_MOON){c.fillText('🛵',tx(car.p.x),tz(car.p.z))}
@@ -54,7 +58,7 @@ function loop(now){
  if(state==='play'||state==='modal'&&!$('quiz').classList.contains('hide')&&race.on){
   if(state==='play'||race.on){updHero(dt);updRobots(dt);updBoss(dt);updRace(dt)}
  }
- if(state!=='menu'){updWorld(dt,t);updFX(dt);updMoon(dt,t);updSurvival(dt,t);updMoves(state==='play'?dt:0);updUnlockQueue();mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}objT-=dt;if(objT<=0){objT=.5;setObjective()}}
+ if(state!=='menu'){updWorld(dt,t);updFX(dt);updMoon(dt,t);updSurvival(dt,t);updQuests(dt,t);updTour(dt,t);updMoves(state==='play'?dt:0);updUnlockQueue();mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}objT-=dt;if(objT<=0){objT=.5;setObjective()}}
  else{ // menu : caméra qui tourne autour du vaisseau
   camYaw+=dt*.08;const d=34;camera.position.set(Math.sin(camYaw)*d,H(0,0)+12,Math.cos(camYaw)*d);camera.lookAt(0,H(0,0)+8,0);
   animHero(dt,0);updFX(dt);for(const c of crystals)c.m.rotation.y+=dt*1.5;
@@ -70,7 +74,7 @@ function startGame(){
  $('menu').classList.add('hide');$('bParents').classList.add('hide');
  fadeTo(()=>{
   state='play';$('hud').classList.remove('hide');$('acts').classList.remove('hide');if(isTouch)$('stickHint').classList.remove('hide');
-  me.hearts=maxHearts();setSaberColor(SAVE.color||0);if(!IS_MOON)svPanelsDisplay();checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
+  me.hearts=maxHearts();setSaberColor(SAVE.color||0);if(!IS_MOON)svPanelsDisplay();applyCostumes();pipShow();chestShow();lumiShow();if(dailyStart())setTimeout(()=>{if(state==='play')say(`Nouveau jour sur ${IS_MOON?'la Lune':'Mars'} ! Trois cristaux du jour sont apparus, et le Professeur Tourbillon prépare un mauvais coup. Suis le rayon vert !`)},IS_MOON?9000:7500);checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
   if(!IS_MOON&&SAVE.door){door.g.position.y=-5.4;door.col.off=true;door.scr.material.color.setHex(0x52f06b)}
   if(WS.crys[0]){cage.open=true;cage.bars.position.y=4.2;cage.col.off=true}
   me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.yaw=YAW0;camYaw=YAW0+Math.PI;camPitch=.32;me.car=false;car.col.off=IS_MOON;car.col.x=car.p.x;car.col.z=car.p.z;document.body.classList.remove('car');updCam(0,true);updHUD();setObjective();
@@ -88,7 +92,7 @@ function startGame(){
   if(arrived){startCine('land',()=>say('Bip ! De retour sur Mars.'));return}
   if(!WS.intro){WS.intro=true;save();cut=true;
    say(`Bip bip ! Bienvenue sur Mars${SAVE.name?', '+SAVE.name:''} ! Les Ronchonbots ont volé les trois cristaux de notre vaisseau.`);
-   setTimeout(()=>{say((isTouch?'Pose ton doigt à gauche pour marcher. ':'Avance avec Z Q S D ou W A S D. ')+(SV.panels?'Suis le rayon de lumière !':'D’abord, la tempête a couvert de poussière les panneaux solaires de la base : souffle-la avec ton Élan !'));cut=false},6500);
+   setTimeout(()=>{cut=false;if(!Q.seenBrief){Q.seenBrief=true;save();showMission(true)}setTimeout(()=>say((isTouch?'Pose ton doigt à gauche pour marcher. ':'Avance avec Z Q S D ou W A S D. ')+(SV.panels?'Suis le rayon de lumière !':'D’abord, souffle la poussière des panneaux solaires de la base avec ton Élan !')),400)},6500);
   }else say(WS.boss?'Mars est libre ! Explore et trouve les balises bleues.':'On continue la mission ! Suis le rayon de lumière.');
  });
 }
@@ -102,4 +106,4 @@ publishShared(true);
 $('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
 // après un voyage, on reprend directement la partie sur le nouveau monde
 if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
-window.__game={Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
+window.__game={tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},Q,pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};

@@ -59,3 +59,10 @@ Le jeu charge un seul monde à la fois, d'après la sauvegarde (`world` : `mars`
 - **La Lune** : gravité six fois plus faible, Terre dans le ciel, empreintes qui restent. Camp des Rebondobots et cadenas (orthographe), antenne radio (lecture : messages à comprendre, 5 niveaux), rochers flottants à gravir en sautant, boss en scaphandre. Nouveau coup : le Saut comète (double saut).
 
 La progression de Mars reste à la racine de la sauvegarde ; celle de la Lune est dans `lune`.
+
+## Quêtes, questions éclair et mission du jour
+
+- **Carnet de mission** (📜) : l’histoire, les étapes cochées et les quêtes en cours.
+- **Question éclair** : Bip pose une petite question de calcul ou d’orthographe toutes les 45 secondes de jeu actif (adaptée au niveau réglé).
+- **Quêtes bonus sur Mars** : Pip le petit rover et ses 3 roues, 5 coffres au trésor (déguisements, garde-robe 👕), tremplins jusqu’au sommet des mesas, 6 Lumis perdus à rassurer (une question chacun) et à ramener au nid.
+- **Mission du jour** : sur chaque planète déjà libérée, 3 cristaux du jour apparaissent chaque jour (chacun gardé par une question), puis le **Professeur Tourbillon** arrive : on le frappe quand il a le tournis, avec une question entre chaque coup. Le battre libère la planète pour la journée ; les jours de suite sont comptés.
