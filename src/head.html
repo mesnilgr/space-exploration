@@ -38,7 +38,7 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 #tl{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(12px,env(safe-area-inset-top));display:flex;gap:10px;align-items:center}
 .pill{background:rgba(255,250,240,.94);border-radius:22px;padding:6px 14px;font:700 22px Andika,Fredoka,sans-serif;box-shadow:0 4px 0 #d8c3a0;white-space:nowrap;display:flex;align-items:center;gap:6px}
 #hearts{letter-spacing:2px}
-#obj{position:absolute;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:10px;background:rgba(38,33,77,.86);color:#fff;padding:8px 10px 8px 18px;border-radius:24px;font:600 clamp(16px,2.3vw,21px) Fredoka,sans-serif;max-width:min(560px,calc(100vw - 420px));box-shadow:0 5px 0 rgba(0,0,0,.25)}
+#obj{position:absolute;left:50%;top:calc(max(12px,env(safe-area-inset-top)) + 66px);transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:10px;background:rgba(38,33,77,.86);color:#fff;padding:8px 10px 8px 18px;border-radius:24px;font:600 clamp(16px,2.3vw,21px) Fredoka,sans-serif;max-width:min(620px,calc(100vw - 340px));box-shadow:0 5px 0 rgba(0,0,0,.25)}
 #obj span{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 #obj button{flex:none;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.18);font-size:20px}
 #tr{position:absolute;right:max(12px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;flex-direction:column;align-items:flex-end;gap:8px}
@@ -46,8 +46,8 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 #crys{display:flex;gap:6px;background:rgba(38,33,77,.7);padding:5px 10px;border-radius:18px}
 #crys i{width:26px;height:26px;display:grid;place-items:center;font-style:normal;font-size:20px;filter:grayscale(1) brightness(.6);opacity:.6}
 #crys i.on{filter:none;opacity:1;animation:pop .5s}
-#bossbar{position:absolute;left:50%;top:76px;transform:translateX(-50%);background:rgba(38,33,77,.86);color:#fff;border-radius:18px;padding:6px 16px;font:700 19px Fredoka,sans-serif;display:flex;gap:10px;align-items:center;white-space:nowrap}
-#bossbar b{letter-spacing:3px}
+#bossbar,#tbar{position:absolute;left:50%;top:136px;transform:translateX(-50%);background:rgba(38,33,77,.86);color:#fff;border-radius:18px;padding:6px 16px;font:700 19px Fredoka,sans-serif;display:flex;gap:10px;align-items:center;white-space:nowrap}
+#bossbar b,#tbar b{letter-spacing:3px}
 @media (max-width:760px){#obj{max-width:calc(100vw - 330px);font-size:15px}#map{width:96px;height:96px}}
 
 /* ---------- Commandes ---------- */
@@ -229,6 +229,18 @@ body.car #bSaber,body.car #bForce{display:none}
 #loading{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:linear-gradient(#e7b98c,#c8552b);color:#fff;font:700 28px Fredoka,sans-serif}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
 @media (pointer:coarse){.ab kbd{display:none}}
+.steps{display:grid;gap:8px;text-align:left;margin:6px 0}
+.step{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:8px 14px;box-shadow:0 3px 0 #e6dccb;font:600 clamp(15px,2vw,18px)/1.3 Andika,sans-serif}
+.step em{font-style:normal;font-size:28px;flex:none}.step span{flex:1}.step b{font:700 15px Fredoka,sans-serif;color:var(--indigo);white-space:nowrap}
+.step.done{opacity:.6}.step.cur{outline:4px solid var(--pink);background:#fff4f8;animation:pop .4s}.step.cur b{color:var(--pink)}
+.mission{width:min(760px,100%)}
+.flash{width:min(620px,100%)}.flash .qq{white-space:normal;font-size:clamp(26px,4.6vw,42px)}.fopts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:14px 0 6px}
+.fopt{min-width:120px;padding:14px 22px;border-radius:20px;background:#fff;box-shadow:0 5px 0 #e6dccb;font:700 clamp(24px,4vw,34px) Andika,sans-serif;color:var(--indigo)}
+.fopt.yes{background:var(--green);color:#fff}.fopt.no{background:#ffd9d9;opacity:.6}
+.wardrobe .wcard{background:#fff;border-radius:18px;padding:10px;box-shadow:0 3px 0 #e6dccb;font:600 15px Andika,sans-serif;text-align:left}
+.wardrobe .wcard b{display:block;font:700 17px Fredoka,sans-serif;color:var(--indigo)}.wardrobe .wcard em{font-size:34px;font-style:normal;display:block}
+.wardrobe .wcard.on{outline:4px solid var(--green);background:#eaffef}
+@media (max-height:520px){.step{padding:5px 10px;font-size:14px}.step em{font-size:22px}}
 .o2 b{display:block;width:74px;height:14px;border-radius:8px;background:#dfe7f2;overflow:hidden;box-shadow:inset 0 0 0 2px #b9c6d8}
 .o2 u{display:block;height:100%;width:100%;background:linear-gradient(90deg,#38d9f5,#7fe3ff);text-decoration:none;transition:width .25s}
 .o2.low u{background:linear-gradient(90deg,#ff6f61,#ffb35c)}.o2.low{animation:pulse .6s infinite}
@@ -263,7 +275,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  #tl{top:max(8px,env(safe-area-inset-top));gap:6px}.pill{font-size:17px;padding:4px 10px}
  #obj{left:max(12px,env(safe-area-inset-left));top:62px;transform:none;max-width:min(380px,44vw);font-size:15px;padding:6px 8px 6px 14px;border-radius:18px}
  #obj button{width:32px;height:32px;font-size:16px}
- #bossbar{left:max(12px,env(safe-area-inset-left));top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:none;font-size:15px}
+ #bossbar,#tbar{left:max(12px,env(safe-area-inset-left));top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:none;font-size:15px}
  #tr{top:max(8px,env(safe-area-inset-top));gap:5px}#map{width:84px;height:84px;border-width:3px}#crys{padding:3px 8px}#crys i{width:20px;height:20px;font-size:15px}
  #bubble{left:max(12px,env(safe-area-inset-left));top:124px;bottom:auto;transform:none;max-width:min(420px,46vw);padding:8px 14px 8px 8px;border-radius:20px;animation:pop .3s}
  #bubble .bip{width:38px;height:38px;border-width:3px}#bubble .bip i{width:15px;height:15px}#bubble p{font-size:15px}
@@ -291,9 +303,9 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 <canvas id="c"></canvas>
 <div id="loading">Atterrissage sur Mars…</div>
 <div id="hud" class="hide">
- <div id="tl"><button class="hb" id="bMenu" aria-label="Pause">⏸</button><button class="hb" id="bMoves" aria-label="Mes coups">⚔️</button><span class="pill" id="hearts"></span><span class="pill">⭐ <span id="starsN">0</span></span><span class="pill hide o2" id="o2" title="Oxygène">🫁<b><u></u></b></span></div>
+ <div id="tl"><button class="hb" id="bMenu" aria-label="Pause">⏸</button><button class="hb" id="bMission" aria-label="Carnet de mission">📜</button><button class="hb" id="bMoves" aria-label="Mes coups">⚔️</button><span class="pill" id="hearts"></span><span class="pill">⭐ <span id="starsN">0</span></span><span class="pill hide o2" id="o2" title="Oxygène">🫁<b><u></u></b></span></div>
  <div id="obj"><span id="objT"></span><button id="objSay" aria-label="Écouter">🔊</button></div>
- <div id="bossbar" class="hide">Capitaine Grisaille <b id="bossHp"></b></div>
+ <div id="bossbar" class="hide">Capitaine Grisaille <b id="bossHp"></b></div><div id="tbar" class="hide">🌪️ Professeur Tourbillon <b id="tHp"></b></div>
  <div id="tr"><canvas id="map" width="264" height="264"></canvas><div id="crys"><i>💎</i><i>💎</i><i>💎</i></div><div id="pw"></div></div>
 </div>
 <div id="stickHint" class="hide">🕹️</div>
@@ -314,7 +326,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  <div id="who" class="hide"></div>
  <div class="mbtns">
   <button id="play">C'est parti !</button>
-  <div class="row"><button class="btn" id="mGal">🪐 Ma galaxie</button><button class="btn" id="mAlb">📖 Mon album</button><button class="btn" id="mMov">⚔️ Mes coups</button><button class="btn" id="mSet">🧒 Mon chevalier</button></div>
+  <div class="row"><button class="btn" id="mGal">🪐 Ma galaxie</button><button class="btn" id="mAlb">📖 Mon album</button><button class="btn" id="mMov">⚔️ Mes coups</button><button class="btn" id="mWar">👕 Garde-robe</button><button class="btn" id="mSet">🧒 Mon chevalier</button></div>
  </div>
 </div>
 <button id="bParents" class="hide">Espace parents</button>
