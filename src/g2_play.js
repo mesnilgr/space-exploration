@@ -241,7 +241,7 @@ function act(a){
  if(a==='jump'&&me.ground){me.v.y=8.6*(pw('speed')?1.3:1);me.ground=false;me.dj=false;SFX.jump()}
  else if(a==='jump'&&!me.ground&&hasMove('comet')&&!me.dj){me.dj=true;me.v.y=Math.max(me.v.y,7.5);SFX.dive();burst(me.p.clone().add(new THREE.Vector3(0,.6,0)),0xffe14d,22,4);floatText('Saut comète !',me.p.clone().add(new THREE.Vector3(0,2.4,0)),'#ffe14d')}
  if(a==='saber')startSaber();
- if(a==='force'&&me.force<=0){me.force=forceCd();SFX.force();wave(me.p,0xc77dff);const tmp=me.p.clone();const FR=hasMove('star')?10.5:8.5;if(hasMove('star'))starRain();
+ if(a==='force'&&me.force<=0){me.force=forceCd();SFX.force();wave(me.p,0xc77dff);const tmp=me.p.clone();const FR=hasMove('star')?10.5:8.5;if(hasMove('star'))starRain();svForce(tmp);
   for(const r of robots)if(r.alive&&r.state!=='poof'&&r.p.distanceTo(tmp)<FR)hitRobot(r,'force');
   if(boss.on&&boss.p.distanceTo(tmp)<9&&boss.phase==='shield')floatText('Bouclier !',boss.p.clone().add(new THREE.Vector3(0,5,0)),'#9ff3ff');
   if(boss.on&&boss.phase==='dizzy'&&boss.p.distanceTo(tmp)<9)bossSaberHit();}
@@ -402,6 +402,7 @@ function shortcutHome(tries=0){
 }
 function objTarget(){
  if(IS_MOON)return moonTarget();
+ {const sv=svTarget();if(sv&&!race.on&&!boss.on)return sv}
  if(race.on&&me.car){const r=rings[race.next]||rings[RING_N-1];const e=RACE_SAMPLES[RACE_SAMPLES.length-1];return race.next>=RING_N?[e.x,e.z,'Fonce vers le cristal doré !']:[r.m.position.x,r.m.position.z,'Passe dans les anneaux d\u2019or']}
  if(boss.on)return[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille'];
  if(!WS.crys[0]){if(WS.camp)return[P.camp[0],P.camp[1],'Ouvre le cadenas de la cage avec le mot magique'];
