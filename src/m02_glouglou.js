@@ -115,31 +115,27 @@ if(!IS_MOON){
 const ig={on:false,i:-1,Q:null,first:true,wrong:0};
 function qText(Q){if(Q.dots){if(Q.txt==='Combien ?')return'Combien de points ? '+Q.dots.map(n=>'●'.repeat(n)).join(' ');return Q.dots.map(n=>'●'.repeat(n)).join(' + ')+' = ?'}return Q.txt+(Q.txt.includes('?')?'':' = ?')}
 function setLabel(b,txt){const old=b.lab.material.map;b.lab.material.map=labelTex(txt);b.lab.material.needsUpdate=true;old&&old.dispose()}
-function iceBanner(on){const e=$('monQ');e.classList.toggle('hide',!on);if(on)e.innerHTML=`<span>🧊 Frappe le bon bloc : <b>${esc(qText(ig.Q))}</b></span><button aria-label="Écouter">🔊</button>`}
-$('monQ').addEventListener('click',()=>{if(ig.on&&ig.Q)speak(ig.Q.say)});
+function iceBanner(on){const e=$('monQ');e.classList.toggle('hide',!on);if(on)e.innerHTML=`<span>🧊 Frappe un bloc de glace avec ton épée, puis écris la réponse au clavier</span><button aria-label="Écouter">🔊</button>`}
+$('monQ').addEventListener('click',()=>{if(ig.on)speak('Frappe un bloc de glace avec ton épée. Écris la réponse du calcul pour le casser !')});
 function iceNext(){
- const C=ICE[ig.i];const Q=mNext();ig.Q=Q;ig.first=true;ig.wrong=0;
- const vals=shuffle([Q.ans,...shuffle(Q.opts.filter(o=>Math.abs(o-Q.ans)>1e-6)).slice(0,2)]);
- C.blocks.forEach((b,k)=>{b.v=vals[k];b.hint=false;b.g.visible=true;b.m.scale.set(.01,.01,.01);setLabel(b,fr(vals[k]))});
- iceBanner(true);speak(`Frappe le bloc de glace qui a la bonne réponse. ${Q.say}`);setObjective();
+ const C=ICE[ig.i];ig.Q=null;ig.busy=false;
+ C.blocks.forEach(b=>{b.v=null;b.hint=false;b.g.visible=true;b.m.scale.set(.01,.01,.01);setLabel(b,'?')});
+ iceBanner(true);speak('Frappe un bloc de glace avec ton épée. Écris la réponse du calcul pour le casser !');setObjective();
 }
 function iceStart(i){ig.on=true;ig.i=i;iceNext()}
 function iceStop(){ig.on=false;iceBanner(false);if(ig.i>=0)ICE[ig.i].blocks.forEach(b=>{setLabel(b,'?');b.hint=false});ig.i=-1;setObjective()}
 function iceHit(b){
- const C=ICE[ig.i];
- if(Math.abs(b.v-ig.Q.ans)<1e-6){
-  MSFX.ice();SFX.ok();const p=new THREE.Vector3(b.x,b.y+1.2,b.z);burst(p,0xdff8ff,40,7);burst(p,0x9ff3ff,20,5);floatText('Crac !',p.clone().add(new THREE.Vector3(0,2.2,0)),'#9ff3ff');camShake=.25;
-  mResult(ig.Q,ig.first);const gain=ig.first?3:1;SAVE.stars+=gain;updHUD();b.g.visible=false;
+ if(ig.busy)return;ig.busy=true;MSFX.bong();b.wob=1;const C=ICE[ig.i];const Q=mNext();ig.Q=Q;setLabel(b,qText(Q).replace(' = ?','').replace('?',''));
+ askQ({kind:'m',M:Q,title:'🧊 Écris la réponse pour casser la glace !',done:first=>{ig.busy=false;if(!ig.on||ig.i!==C.i)return;
+  MSFX.ice();const p=new THREE.Vector3(b.x,b.y+1.2,b.z);burst(p,0xdff8ff,40,7);burst(p,0x9ff3ff,20,5);floatText('Crac !',p.clone().add(new THREE.Vector3(0,2.2,0)),'#9ff3ff');camShake=.25;
+  const gain=first?3:1;SAVE.stars+=gain;updHUD();b.g.visible=false;
   GT.ice[C.i]++;save();
-  if(GT.ice[C.i]<2){say(pick(['Bravo ! Encore un bloc !','Exact ! Un autre calcul !','Super visée ! Encore un !']));setTimeout(()=>{if(ig.on&&ig.i===C.i)iceNext()},1500);return}
+  if(GT.ice[C.i]<2){say(pick(['Bravo ! Encore un bloc !','Exact ! Frappe un autre bloc !','Super ! Encore un !']));return}
   // cratère terminé : un gros glaçon pour la base
   C.blocks.forEach(o=>{if(o.g.visible){burst(new THREE.Vector3(o.x,o.y+1.2,o.z),0xdff8ff,26,6)}o.g.visible=false});ig.on=false;iceBanner(false);ig.i=-1;
   const n=GT.ice.filter(v=>v>=2).length;toast(`🧊 Glace : ${n}/3 cratères`);
   if(n>=3)monGiveCrystal(GL,0,me.p.clone().add(new THREE.Vector3(0,1.5,0)),'Assez de glace pour la base ! Épreuve 2 : va au fondoir, près de la base, pour la faire fondre.');
-  else{SFX.crystal();say(`Un gros glaçon pour la base ! Encore ${3-n} cratère${3-n>1?'s':''}. Suis le rayon.`);setObjective()}
- }else{MSFX.bong();b.wob=1;ig.first=false;ig.wrong++;floatText('Bong !',new THREE.Vector3(b.x,b.y+3,b.z),'#ffe14d');
-  if(ig.wrong>=2)C.blocks.forEach(o=>o.hint=Math.abs(o.v-ig.Q.ans)<1e-6);
-  speak(ig.wrong>=2?'Regarde le bloc qui brille !':'Bong ! Pas ce bloc-là. '+ig.Q.say)}
+  else{SFX.crystal();say(`Un gros glaçon pour la base ! Encore ${3-n} cratère${3-n>1?'s':''}. Suis le rayon.`);setObjective()}}});
 }
 
 /* ---------- Épreuve 2 : le fondoir (rythme + questions) ---------- */
@@ -156,13 +152,9 @@ function openMelter(){
  const intro='Fais tourner le fondoir pour transformer la glace en eau. Touche Tourner quand la flèche passe dans le vert !';speak(intro);$m('#mS').onclick=()=>speak(qOn?qOn.say:intro);
  const close=()=>{if(closed)return;closed=true;removeEventListener('keydown',kh);closeModal()};
  $m('#mX').onclick=()=>{SFX.tap();close()};
- const ask=()=>{const Qd=makeFlashQ(round%2?'sp':'m');qOn=Qd;let first=true;$m('#mGo').classList.add('hide');
-  $m('#mQ').innerHTML=`<p class="instr">Le fondoir chauffe ! Réponds pour faire fondre la glace :</p><div class="qq${Qd.q.length>16?' long':''}">${esc(Qd.q)}</div><div class="fopts">${Qd.opts.map(o=>`<button class="fopt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;speak(Qd.say);
-  $m('#mQ .fopts').onclick=e=>{const b=e.target.closest('.fopt');if(!b||b.disabled)return;
-   if(b.dataset.o===Qd.ans){b.classList.add('yes');SFX.ok();MSFX.drip();flashResult(Qd,first);SAVE.stars+=first?3:1;save();updHUD();
-    setTimeout(()=>{if(closed)return;round++;GT.melt=round;hits=0;qOn=false;save();$m('#mQ').innerHTML='';$m('#mGo').classList.remove('hide');draw();
-     if(round>=4){close();meltDone()}else speak(`Manche ${round+1} ! La roue tourne plus vite.`)},700)}
-   else{b.classList.add('no');b.disabled=true;first=false;SFX.no();speak(Qd.k==='m'?'Presque ! Essaie encore.':'Regarde bien les lettres. Essaie encore.')}}};
+ const ask=()=>{qOn=true;close();
+  askQ({kind:round%2?'sp':'m',title:'⚙️ Le fondoir chauffe ! Réponds pour faire fondre la glace',done:first=>{MSFX.drip();SAVE.stars+=first?3:1;GT.melt=round+1;save();updHUD();
+   if(GT.melt>=4)meltDone();else{openMelter();speak(`Manche ${GT.melt+1} ! La roue tourne plus vite.`)}}})};
  const tap=()=>{if(qOn||closed)return;const a=((ang%360)+360)%360,d=Math.min(a,360-a);
   if(d<=Z){hits++;MSFX.crank();setTimeout(MSFX.drip,120);draw();const w=md.querySelector('.wheel');w.classList.remove('kick');w.offsetWidth;w.classList.add('kick');$m('#mI').textContent=pick(['Bravo !','En plein dans le vert !','Ça fond !']);
    if(hits>=3)ask()}

@@ -106,15 +106,21 @@ function openRadio(count,done){
   const m=openModal(`<div class="card radio"><div class="ctop"><span class="tag">Message radio · ${L.name}</span><button class="say" id="rSay" aria-label="Écouter">🔊</button></div>
    <p class="instr">${AGE()<=6?'Lis le message de Bip, puis touche la bonne image.':'Lis le message, puis choisis la bonne réponse.'}</p>
    <div class="rmsg">📻 <span>${esc(it.txt)}</span></div>
-   <div class="ropts${L.text?' txt':''}">${order.map(i=>`<button class="ropt" data-i="${i}">${esc(it.opts[i])}</button>`).join('')}</div>
+   <button class="btn main" id="rRead" disabled>📖 J’ai lu le message</button>
+   <div class="ropts hide${L.text?' txt':''}">${order.map(i=>`<button class="ropt" data-i="${i}">${esc(it.opts[i])}</button>`).join('')}</div>
    <div class="prog">${Array.from({length:count},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div></div>`,'radio');
   speak(AGE()<=6?'Lis le message, puis touche la bonne image.':'Lis le message.');
   m.querySelector('#rSay').onclick=()=>{SFX.tap();speak(it.txt)};
-  m.querySelector('.ropts').onclick=e=>{const b=e.target.closest('.ropt');if(!b||b.disabled)return;const i=+b.dataset.i;
+  // On lit d'abord : les réponses n'apparaissent qu'après un temps de lecture, puis sur « J'ai lu ».
+  const rb=m.querySelector('#rRead');setTimeout(()=>{if(rb.isConnected)rb.disabled=false},Math.min(6000,1200+it.txt.length*45));
+  rb.onclick=()=>{SFX.tap();rb.classList.add('hide');m.querySelector('.ropts').classList.remove('hide')};
+  let lockT=0;
+  m.querySelector('.ropts').onclick=e=>{const b=e.target.closest('.ropt');if(!b||b.disabled||performance.now()<lockT)return;const i=+b.dataset.i;
    if(i===it.a){b.classList.add('yes');SFX.ok();m.querySelectorAll('.ropt').forEach(x=>x.disabled=true);rResult(it,first);if(!first)perfect=false;n++;WS.radio=Math.min(radioNeed(),WS.radio+1);save();
     speak(first?['Message reçu !','Bien lu !','Bravo !'][Math.floor(Math.random()*3)]:'Oui, c’est ça !');
     setTimeout(()=>{if(n<count)one();else{closeModal();radioDone();done&&done();setTimeout(()=>grantPower(perfect?40:20),600)}},1300)}
-   else{b.classList.add('no');SFX.no();errs++;if(first){first=false}
+   else{b.classList.add('no');b.disabled=true;SFX.no();errs++;if(first){first=false}
+    lockT=performance.now()+2500;const ro=m.querySelector('.ropts');ro.classList.add('rest');setTimeout(()=>ro.isConnected&&ro.classList.remove('rest'),2500);
     if(errs===1)speak('Relis bien le message.');
     if(errs>=2){speak(it.txt);m.querySelectorAll('.ropt').forEach(x=>{if(+x.dataset.i===it.a)x.classList.add('glow')})}}};
  };
@@ -143,5 +149,6 @@ function updCine(dt){
 function travel(to){
  closeModal();state='play';if(me.car)mount(false);
  say(to==='lune'?'Cap sur la Lune ! Attache bien ta ceinture.':'On rentre sur Mars !');
- startCine('takeoff',()=>{SAVE.world=to;SAVE.justTraveled=true;save();fadeTo(()=>{try{location.reload()}catch(e){}})});
+ setTimeout(()=>askQ({title:'🚀 Compte à rebours : réponds pour décoller !',done:first=>{SAVE.stars+=first?3:1;save();
+  startCine('takeoff',()=>{SAVE.world=to;SAVE.justTraveled=true;save();fadeTo(()=>{try{location.reload()}catch(e){}})})}}),600);
 }
