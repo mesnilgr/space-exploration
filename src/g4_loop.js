@@ -86,10 +86,11 @@ function startGame(){
      say(`Bip bip ! Bienvenue sur la Lune${SAVE.name?', '+SAVE.name:''} ! Ici, tu sautes six fois plus haut que sur la Terre. Essaie !`);
      setTimeout(()=>{cut=false;say('Le Capitaine Grisaille s’est caché dans sa base, derrière un bouclier. Trouve les trois cristaux de lune qui l’alimentent !')},5500);
     }else say(WS.boss?'La Lune est libre ! Explore et trouve les balises bleues.':'On continue sur la Lune ! Suis le rayon de lumière.')};
-   if(arrived||!WS.intro)startCine('land',talk);else talk();
+   const landQ=()=>askQ({title:'🛬 Atterrissage réussi ! Question du contrôle au sol',done:first=>{SAVE.stars+=first?3:1;save();updHUD();talk()}});
+   if(arrived||!WS.intro)startCine('land',landQ);else talk();
    return;
   }
-  if(arrived){startCine('land',()=>say('Bip ! De retour sur Mars.'));return}
+  if(arrived){startCine('land',()=>askQ({title:'🛬 Atterrissage réussi ! Question du contrôle au sol',done:first=>{SAVE.stars+=first?3:1;save();updHUD();say('Bip ! De retour sur Mars.')}}));return}
   if(!WS.intro){WS.intro=true;save();cut=true;
    say(`Bip bip ! Bienvenue sur Mars${SAVE.name?', '+SAVE.name:''} ! Les Ronchonbots ont volé les trois cristaux de notre vaisseau.`);
    setTimeout(()=>{cut=false;if(!Q.seenBrief){Q.seenBrief=true;save();showMission(true)}setTimeout(()=>say((isTouch?'Pose ton doigt à gauche pour marcher. ':'Avance avec Z Q S D ou W A S D. ')+(SV.panels?'Suis le rayon de lumière !':'D’abord, souffle la poussière des panneaux solaires de la base avec ton Élan !')),400)},6500);
@@ -106,4 +107,4 @@ publishShared(true);
 $('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
 // après un voyage, on reprend directement la partie sur le nouveau monde
 if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
-window.__game={H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},GL,GG,GLW,GT,ICE,ig,F3,iceHit,openMelter,openSerre,makeFlashQ,today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},Q,pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
+window.__game={get ask(){return askCur},travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},GL,GG,GLW,GT,ICE,ig,F3,iceHit,openMelter,openSerre,makeFlashQ,today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},Q,pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};

@@ -86,3 +86,12 @@ La progression est dans `mon` (un objet par monstre) ; les anciennes sauvegardes
 | Jour | Monstre | Session 1 | Session 2 | Récompense | On apprend |
 | --- | --- | --- | --- | --- | --- |
 | 2 | 🐌 **Glouglou**, la limace mange-glace (Mars). Gag : elle rote des bulles gelées | Casser des blocs de glace dans 3 cratères en frappant le bloc qui porte la bonne réponse ; faire tourner le fondoir en rythme ; faire pousser la serre (besoins des plantes, noms de légumes) | Dans sa grotte de glace : couper ses bulles gelées, la faire éternuer avec l’Élan, couper ses trois pailles pour la dégonfler | Arrosoir-canon (déguisement : l’Élan arrose) et tomate géante à la serre | Il y a de la glace sous le sol de Mars ; une plante a besoin de lumière, d’eau et de chaleur |
+
+## Répondre au clavier
+
+Plus de réponses à choisir au premier essai : toutes les questions s'écrivent (`src/g3k_clavier.js`).
+- **Calcul** : pavé numérique, comme dans la Course des Dragons. Trois essais au clavier ; ensuite seulement 4 choix, puis 2 ; au 5e raté, la réponse est montrée et lue.
+- **Orthographe** : une case par lettre et un clavier AZERTY avec accents, comme dans Spelling Empire. Les bonnes lettres restent en vert ; après 3 essais, le mot est montré et il faut le recopier.
+- Le clavier ne s'allume qu'après la lecture de la question ; taper au hasard donne le tournis 2 secondes.
+- Une question au décollage, à l'atterrissage, en montant et en descendant du glisseur, après chaque coup porté à un boss, et tous les deux robots renvoyés dans les étoiles, en plus de la question éclair toutes les 45 secondes.
+- Messages radio de la Lune : les réponses n'apparaissent qu'après le temps de lecture, et une erreur bloque 2,5 secondes.
