@@ -93,5 +93,5 @@ Plus de réponses à choisir au premier essai : toutes les questions s'écrivent
 - **Calcul** : pavé numérique, comme dans la Course des Dragons. Trois essais au clavier ; ensuite seulement 4 choix, puis 2 ; au 5e raté, la réponse est montrée et lue.
 - **Orthographe** : une case par lettre et un clavier AZERTY avec accents, comme dans Spelling Empire. Les bonnes lettres restent en vert ; après 3 essais, le mot est montré et il faut le recopier.
 - Le clavier ne s'allume qu'après la lecture de la question ; taper au hasard donne le tournis 2 secondes.
-- Une question au décollage, à l'atterrissage, en montant et en descendant du glisseur, après chaque coup porté à un boss, et tous les deux robots renvoyés dans les étoiles, en plus de la question éclair toutes les 45 secondes.
+- Juste milieu (12 déc.) : question éclair toutes les 75 s ; au plus une question « moment » (glisseur, robots) par minute ; plus de question en descendant du glisseur ni après chaque coup sur Grisaille ; Tourbillon une question un coup sur deux. Questions rapides un niveau plus bas avec des mots courts ; 2 essais au clavier puis l'aide ; première lettre donnée jusqu'à 8 ans ; on redescend d'un niveau après 3 erreurs sur 5.
 - Messages radio de la Lune : les réponses n'apparaissent qu'après le temps de lecture, et une erreur bloque 2,5 secondes.
