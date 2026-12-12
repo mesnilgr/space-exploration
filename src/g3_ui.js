@@ -129,34 +129,9 @@ function spResult(w,first){
 const spellCount=()=>AGE()<=5?3:AGE()<=7?2:2;
 function openSpell(count,title,instr,done,opt){
  let n=0,perfect=true;opt=opt||{};
- const one=()=>{
-  const lv=spLv(),L=SPELL_LV[lv],w=opt.pick?opt.pick():spNext(),units=spellUnits(L,w);let tiles=spellTiles(lv,L,w);let pos=0,errs=0,slotErr=0;
-  const first=L.mode==='first';
-  const sayW=()=>speak(first?`Par quelle lettre commence le mot : ${w[0]} ?`:L.mode==='syl'?`Construis le mot : ${w[0]}`:`Écris le mot : ${w[0]}`);
-  const m=openModal(`<div class="card"><div class="ctop"><span class="tag">${title} · ${L.name}</span><button class="say" id="sSay" aria-label="Écouter">🔊</button></div>
-   <p class="instr">${instr}</p><div class="emo">${w[1]}</div>${w[2]&&L.mode!=='syl'?`<p class="clue">${w[2]}</p>`:''}
-   <div class="slots" id="slots">${first?`<div class="slot next" style="min-width:90px">?</div><div style="font:700 44px/68px Andika,sans-serif;color:#9a8fbf">${w[0].slice(1)}</div>`:units.map((u,i)=>`<div class="slot${i===0?' next':''}" style="min-width:${u.length>1?90:54}px"></div>`).join('')}</div>
-   <div class="tiles" id="tiles">${tiles.map((t,i)=>`<button class="tile${first?' big':''}" data-i="${i}" style="animation-delay:${i*.04}s">${first?`${t.toUpperCase()}<small>${t}</small>`:t}</button>`).join('')}</div>
-   <div class="prog">${Array.from({length:count},(_,i)=>`<i class="${i<n?'on':''}"></i>`).join('')}</div></div>`,'spell');
-  sayW();m.querySelector('#sSay').onclick=()=>{SFX.tap();sayW()};
-  const slots=[...m.querySelectorAll('.slot')];
-  const tryU=(u,btn)=>{
-   const need=first?w[0][0]:units[pos];
-   if(u===need){SFX.tap();if(btn)btn.classList.add('used');
-    if(first){slots[0].textContent=need;slots[0].classList.add('on');finish();return}
-    slots[pos].textContent=u;slots[pos].classList.add('on');slots[pos].classList.remove('next');pos++;slotErr=0;
-    m.querySelectorAll('.tile.glow').forEach(t=>t.classList.remove('glow'));
-    if(pos>=units.length)finish();else slots[pos].classList.add('next');
-   }else{SFX.no();errs++;slotErr++;if(btn){btn.classList.remove('no');btn.offsetWidth;btn.classList.add('no')}
-    if(slotErr>=2){const g=[...m.querySelectorAll('.tile:not(.used)')].find(t=>tiles[+t.dataset.i]===need);g&&g.classList.add('glow');if(slotErr===2)speak(first?`${w[0]}… ${need}`:L.mode==='syl'?need:`La lettre ${need}`)}}
-  };
-  m.querySelector('#tiles').onclick=e=>{const b=e.target.closest('.tile');if(!b||b.classList.contains('used'))return;tryU(tiles[+b.dataset.i],b)};
-  const kh=e=>{if(e.key.length!==1)return;const k=e.key.toLowerCase();const b=[...m.querySelectorAll('.tile:not(.used)')].find(t=>tiles[+t.dataset.i]===k);if(b)tryU(k,b);else if(!first&&L.mode!=='syl'){tryU(k,null)}};
-  addEventListener('keydown',kh);
-  function finish(){removeEventListener('keydown',kh);spResult(w,errs===0);if(errs)perfect=false;SFX.ok();burstDom();n++;opt.each&&opt.each(w,n);
-   setTimeout(()=>speak(errs===0?`Bravo ! ${w[0]}`:`Bien joué ! ${w[0]}`),150);
-   setTimeout(()=>{if(n<count)one();else{closeModal();done&&done();setTimeout(()=>grantPower(perfect?40:20),600)}},1500)}
- };
+ const one=()=>{const w=opt.pick?opt.pick():spNext();const L=SPELL_LV[spLv()];
+  askQ({kind:'sp',w,title:`${title} · ${L.name}`,intro:instr,prog:[n,count],wait:1500,done:first=>{if(!first)perfect=false;n++;opt.each&&opt.each(w,n);
+   if(n<count)one();else{done&&done();setTimeout(()=>grantPower(perfect?40:20),600)}}})};
  one();
 }
 function burstDom(){const c=$('modal').querySelector('.card');if(!c)return;c.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:350})}
@@ -188,22 +163,7 @@ function mResult(Q,first){
  save();
 }
 function openQuiz(title,done,inRace){
- const Q=mNext();let first=true;
- const qz=$('quiz');qz.classList.remove('hide','out');
- const dots=Q.dots?`<div class="dots">${Q.dots.map(n=>`<span>${'<i></i>'.repeat(n)}</span>`).join('<b>+</b>')}</div>`:'';
- qz.innerHTML=`<div class="card"><div class="ctop"><span class="tag">${title} · ${Q.cid==='ext'?'À revoir ('+esc(Q.from)+')':M_CONCEPTS.find(c=>c.id===Q.cid).name}</span><button class="say" id="qSay" aria-label="Écouter">🔊</button></div>
-  <div class="qq${Q.txt.length>12?' long':''}">${Q.dots&&Q.txt==='Combien ?'?'':esc(Q.txt).replace('?','<span style="color:var(--pink)">?</span>')+(Q.txt.includes('?')?'':' = <span style="color:var(--pink)">?</span>')}</div>${dots}
-  <div class="opts">${Q.opts.map(o=>`<button class="opt" data-v="${o}">${fr(o)}</button>`).join('')}</div></div>`;
- if(!inRace&&state==='play')state='modal';
- speak(Q.say);qz.querySelector('#qSay').onclick=()=>{SFX.tap();speak(Q.say)};
- const kh=e=>{const n=parseInt(e.key);if(n>=1&&n<=4){const b=qz.querySelectorAll('.opt')[n-1];b&&b.click()}};addEventListener('keydown',kh);
- qz.querySelector('.opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const v=parseFloat(b.dataset.v);
-  if(Math.abs(v-Q.ans)<1e-6){b.classList.add('yes');SFX.ok();mResult(Q,first);removeEventListener('keydown',kh);
-   speak(first?['Bravo !','Super !','Génial !','Exact !'][Math.floor(Math.random()*4)]:'Oui, c’est ça !');
-   qz.querySelectorAll('.opt').forEach(o=>o.disabled=true);
-   setTimeout(()=>{qz.classList.add('out');setTimeout(()=>{qz.classList.add('hide');qz.innerHTML='';if(state==='modal'&&$('modal').classList.contains('hide'))state='play';done&&done();if(!inRace)setTimeout(()=>grantPower(first?35:20),500)},350)},700)}
-  else{b.classList.add('no');SFX.no();if(first){first=false;speak('Essaie encore !')}
-   if(qz.querySelectorAll('.opt.no').length>=2)qz.querySelectorAll('.opt').forEach(o=>{if(Math.abs(parseFloat(o.dataset.v)-Q.ans)<1e-6)o.classList.add('glow')})}};
+ askQ({kind:'m',title:`${title} · Calcul`,done:first=>{done&&done();if(!inRace)setTimeout(()=>grantPower(first?35:20),500)}});
 }
 
 /* ---------- Programmer le droïde ---------- */

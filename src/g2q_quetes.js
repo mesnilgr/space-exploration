@@ -172,19 +172,10 @@ function misspell(w){// fautes plausibles, pour « Quel mot est bien écrit ? »
  while(out.size<2)out.add(w+(out.size?'e':'s'));return[...out];
 }
 function flashQuestion(src,onOk){
- // src : 'lumi' (pour gagner la confiance d’un Lumi) ou 'bip' (question éclair)
- flashT=0;const Qd=makeFlashQ();const title=src==='lumi'?'Le Lumi a peur… Réponds pour le rassurer !':src==='jour'?'💠 Cristal du jour : réponds pour ouvrir la bulle':src==='tour'?'🌪️ Recharge ton épée : réponds juste !':src==='mon'?'⚡ Recharge ton épée : réponds juste !':'⚡ Question éclair de Bip';
- let first=true;
- const m=openModal(`<div class="card flash"><div class="ctop"><span class="tag">${title}</span><button class="say" id="fSay">🔊</button></div>
-  <div class="qq${Qd.q.length>16?' long':''}">${esc(Qd.q)}</div><div class="fopts">${Qd.opts.map(o=>`<button class="fopt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`,'flash');
- speak(Qd.say);m.querySelector('#fSay').onclick=()=>speak(Qd.say);
- m.querySelector('.fopts').onclick=e=>{const b=e.target.closest('.fopt');if(!b||b.disabled)return;
-  if(b.dataset.o===Qd.ans){b.classList.add('yes');SFX.ok();
-   flashResult(Qd,first);
-   const gain=first?3:1;SAVE.stars+=gain;save();updHUD();
-   setTimeout(()=>{closeModal();floatText(`+${gain} ⭐`,me.p.clone().add(new THREE.Vector3(0,2.4,0)),'#ffd23d');
-    if(onOk)onOk(first);else if(first&&Math.random()<.5)grantPower(10);else say(pick(['Bravo !','Super, tu es un vrai chevalier !','Exact !','Bien joué !']))},600)}
-  else{b.classList.add('no');b.disabled=true;first=false;SFX.no();speak(Qd.k==='m'?'Presque ! Essaie encore.':'Regarde bien les lettres. Essaie encore.')}};
+ // src : 'lumi', 'jour', 'tour', 'mon', 'coup' ou 'bip' (question éclair). La réponse s'écrit au clavier.
+ const title=src==='lumi'?'Le Lumi a peur… Réponds pour le rassurer !':src==='jour'?'💠 Cristal du jour : réponds pour ouvrir la bulle':src==='tour'||src==='mon'||src==='coup'?'⚡ Recharge ton épée : réponds juste !':'⚡ Question éclair de Bip';
+ askQ({title,done:first=>{const gain=first?3:1;SAVE.stars+=gain;save();updHUD();floatText(`+${gain} ⭐`,me.p.clone().add(new THREE.Vector3(0,2.4,0)),'#ffd23d');
+  if(onOk)onOk(first);else if(first&&Math.random()<.5)grantPower(10);else say(pick(['Bravo !','Super, tu es un vrai chevalier !','Exact !','Bien joué !']))}});
 }
 // Une petite question à choix (calcul ou orthographe, au niveau réglé) : kind 'm', 'sp' ou rien (au hasard)
 function flashResult(Qd,first){if(Qd.k==='m')mResult(Qd.M,first);else if(SPELL_LV[spLv()].mode==='letters')spResult(Qd.w,first)}
