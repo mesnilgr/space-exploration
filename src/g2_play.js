@@ -201,8 +201,7 @@ function bossSaberHit(){
   setTimeout(()=>{if(useSpell)openSpell(1,'Bouclier magique','Écris le mot pour casser le bouclier !',done);else openQuiz('Bouclier magique',done)},350);
  }
  else if(boss.phase==='dizzy'){boss.hp--;updBossBar();SFX.hit();burst(boss.p.clone().add(new THREE.Vector3(0,3,0)),0xffe14d,40,7);floatText(['Aïe aïe !','Ouille !','Hé !'][boss.hp%3],boss.p.clone().add(new THREE.Vector3(0,5,0)),'#ffe14d');
-  if(boss.hp<=0)bossWin();else{boss.phase='shield';bossM.shield.visible=true;bossM.dizzy.visible=false;say(boss.hp===2?'Bravo ! Encore deux fois !':'Plus qu’une fois !');
-   boss.qBusy=true;setTimeout(()=>flashQuestion('coup',()=>{boss.qBusy=false}),900)}}
+  if(boss.hp<=0)bossWin();else{boss.phase='shield';bossM.shield.visible=true;bossM.dizzy.visible=false;say(boss.hp===2?'Bravo ! Encore deux fois !':'Plus qu’une fois !');}}
 }
 function bossWin(){
  boss.phase='flee';boss.t=0;bossM.dizzy.visible=false;WS.boss=true;SAVE.stars+=20;save();$('bossbar').classList.add('hide');Music.boss(false);

@@ -87,7 +87,7 @@ function tourHit(){
  if(tour.hp<=0){tourWin();return true}
  tour.phase='recover';tour.t=0;tm.dizzy.visible=false;
  // Bip trouve un point faible… à condition de répondre juste
- setTimeout(()=>{if(tour.on&&state==='play')flashQuestion('tour',()=>say(pick(['Bravo ! Ton épée est rechargée !','Exact ! Encore un effort !','Super ! Il commence à fatiguer !'])))},700);
+ if((tourHP()-tour.hp)%2===1)setTimeout(()=>{if(tour.on&&state==='play')flashQuestion('tour',()=>say(pick(['Bravo ! Ton épée est rechargée !','Exact ! Encore un effort !','Super ! Il commence à fatiguer !'])))},700);
  return true;
 }
 function tourWin(){
