@@ -140,12 +140,12 @@ function showMission(first){
   <div class="step${Q.chests.length>=chests.length?' done':''}"><em>🧰</em><span>Trouve les coffres au trésor cachés</span><b>${Q.chests.length}/${chests.length}</b></div>
   <div class="step${WS.facts.length>=WFACTS.length?' done':''}"><em>💬</em><span>Lis les balises bleues</span><b>${WS.facts.length}/${WFACTS.length}</b></div></div>`;
  const m=openModal(`<div class="card mission"><div class="ctop"><span class="tag">Carnet de mission</span><div style="display:flex;gap:8px"><button class="say" id="mSay">🔊</button><button class="x" id="mX">✕</button></div></div>
-  <h2>${IS_MOON?'Mission Lune':'Mission Mars'}</h2><p class="instr">${story}</p>${dailyJournalHTML()}
+  <h2>${IS_MOON?'Mission Lune':'Mission Mars'}</h2>${monJournalHTML()}<p class="instr">${story}</p>${dailyJournalHTML()}
   ${cur<0?`<div class="steps"><div class="step done"><em>🏆</em><span>Mission principale terminée : bravo !</span><b>✓</b></div></div>`:''}<div class="steps"${cur<0?' style="display:none"':''}>${steps.map((s,i)=>`<div class="step${s.d?' done':''}${i===cur?' cur':''}"><em>${s.d?'✅':s.e}</em><span>${s.t}</span><b>${s.d?'✓':i===cur?'Maintenant':''}</b></div>`).join('')}</div>
-  ${side}<div class="btns"><button class="btn" id="mW">👕 Ma garde-robe</button><button class="btn main" id="mOk">${first?'C’est parti !':'OK'}</button></div></div>`,'mission');
- const dtx=dailyOn()&&DLY.day===today()&&!DLY.boss?'Mission du jour : trouve les trois cristaux verts, puis bats le Professeur Tourbillon.':'';
- const txt=dtx?dtx:cur>=0?story+' Maintenant : '+steps[cur].t+'.':(IS_MOON?'Mission terminée, bravo !':'Mission principale terminée, bravo ! Nouvelle quête : retrouve les Lumis perdus. Ils ont peur : réponds à leur question pour les rassurer.');speak(txt);m.querySelector('#mSay').onclick=()=>speak(txt);
- const close=()=>{SFX.tap();closeModal()};m.querySelector('#mX').onclick=close;m.querySelector('#mOk').onclick=close;m.querySelector('#mW').onclick=()=>{SFX.tap();closeModal();state='play';showWardrobe()};
+  ${side}<div class="btns"><button class="btn" id="mW">👕 Ma garde-robe</button><button class="btn" id="mB">🐾 Bestiaire</button><button class="btn main" id="mOk">${first?'C’est parti !':'OK'}</button></div></div>`,'mission');
+ const dtx=dailyOn()&&DLY.day===today()&&!DLY.boss?`Mission du jour : trouve les trois cristaux verts, puis bats ${pickDailySkin()?pickDailySkin().daily.n:'le Professeur Tourbillon'}.`:'';const mtx=monJournalSay();
+ const txt=mtx?mtx+(dtx?' '+dtx:''):dtx?dtx:cur>=0?story+' Maintenant : '+steps[cur].t+'.':(IS_MOON?'Mission terminée, bravo !':'Mission principale terminée, bravo ! Nouvelle quête : retrouve les Lumis perdus. Ils ont peur : réponds à leur question pour les rassurer.');speak(txt);m.querySelector('#mSay').onclick=()=>speak(txt);
+ const close=()=>{SFX.tap();closeModal()};m.querySelector('#mX').onclick=close;m.querySelector('#mOk').onclick=close;m.querySelector('#mW').onclick=()=>{SFX.tap();closeModal();state='play';showWardrobe()};m.querySelector('#mB').onclick=()=>{SFX.tap();closeModal();state='play';showBestiaire()};
 }
 function questTarget(){
  if(IS_MOON)return null;
@@ -173,28 +173,33 @@ function misspell(w){// fautes plausibles, pour « Quel mot est bien écrit ? »
 }
 function flashQuestion(src,onOk){
  // src : 'lumi' (pour gagner la confiance d’un Lumi) ou 'bip' (question éclair)
- flashT=0;const L=SPELL_LV[spLv()];const doSpell=Math.random()<.5;let Qd;
- if(doSpell){const w=spNext();
-  if(L.mode==='first'||L.mode==='syl'){const l0=w[0][0].toLowerCase();const opts=shuffle([l0,...shuffle('abcdefgilmnoprstuv'.split('').filter(c=>c!==l0)).slice(0,2)]);
-   Qd={k:'sp',w,q:`${w[1]} Par quelle lettre commence « ${w[0]} » ?`,say:`Par quelle lettre commence le mot ${w[0]} ?`,opts:opts.map(o=>o.toUpperCase()),ans:l0.toUpperCase()}}
-  else{const wrong=misspell(w[0]).slice(0,AGE()<=7?1:2);Qd={k:'sp',w,q:`${w[1]} Quel mot est bien écrit ?`,say:`Quel mot est bien écrit : ${w[0]} ?`,opts:shuffle([w[0],...wrong]),ans:w[0]}}}
- else{const M=mNext();const opts=shuffle([M.ans,...M.opts.filter(o=>o!==M.ans).slice(0,AGE()<=6?1:2)]);
-  Qd={k:'m',M,q:M.txt+(M.txt.includes('?')?'':' = ?'),say:M.say,opts:opts.map(o=>Number.isInteger(o)?String(o):fr(o)),ans:Number.isInteger(M.ans)?String(M.ans):fr(M.ans)}}
- const title=src==='lumi'?'Le Lumi a peur… Réponds pour le rassurer !':src==='jour'?'💠 Cristal du jour : réponds pour ouvrir la bulle':src==='tour'?'🌪️ Recharge ton épée : réponds juste !':'⚡ Question éclair de Bip';
+ flashT=0;const Qd=makeFlashQ();const title=src==='lumi'?'Le Lumi a peur… Réponds pour le rassurer !':src==='jour'?'💠 Cristal du jour : réponds pour ouvrir la bulle':src==='tour'?'🌪️ Recharge ton épée : réponds juste !':src==='mon'?'⚡ Recharge ton épée : réponds juste !':'⚡ Question éclair de Bip';
  let first=true;
  const m=openModal(`<div class="card flash"><div class="ctop"><span class="tag">${title}</span><button class="say" id="fSay">🔊</button></div>
   <div class="qq${Qd.q.length>16?' long':''}">${esc(Qd.q)}</div><div class="fopts">${Qd.opts.map(o=>`<button class="fopt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div></div>`,'flash');
  speak(Qd.say);m.querySelector('#fSay').onclick=()=>speak(Qd.say);
  m.querySelector('.fopts').onclick=e=>{const b=e.target.closest('.fopt');if(!b||b.disabled)return;
   if(b.dataset.o===Qd.ans){b.classList.add('yes');SFX.ok();
-   if(Qd.k==='m')mResult(Qd.M,first);else if(L.mode==='letters')spResult(Qd.w,first);
+   flashResult(Qd,first);
    const gain=first?3:1;SAVE.stars+=gain;save();updHUD();
    setTimeout(()=>{closeModal();floatText(`+${gain} ⭐`,me.p.clone().add(new THREE.Vector3(0,2.4,0)),'#ffd23d');
     if(onOk)onOk(first);else if(first&&Math.random()<.5)grantPower(10);else say(pick(['Bravo !','Super, tu es un vrai chevalier !','Exact !','Bien joué !']))},600)}
   else{b.classList.add('no');b.disabled=true;first=false;SFX.no();speak(Qd.k==='m'?'Presque ! Essaie encore.':'Regarde bien les lettres. Essaie encore.')}};
 }
+// Une petite question à choix (calcul ou orthographe, au niveau réglé) : kind 'm', 'sp' ou rien (au hasard)
+function flashResult(Qd,first){if(Qd.k==='m')mResult(Qd.M,first);else if(SPELL_LV[spLv()].mode==='letters')spResult(Qd.w,first)}
+function makeFlashQ(kind){
+ const L=SPELL_LV[spLv()];const doSpell=kind?kind==='sp':Math.random()<.5;let Qd;
+ if(doSpell){const w=spNext();
+  if(L.mode==='first'||L.mode==='syl'){const l0=w[0][0].toLowerCase();const opts=shuffle([l0,...shuffle('abcdefgilmnoprstuv'.split('').filter(c=>c!==l0)).slice(0,2)]);
+   Qd={k:'sp',w,q:`${w[1]} Par quelle lettre commence « ${w[0]} » ?`,say:`Par quelle lettre commence le mot ${w[0]} ?`,opts:opts.map(o=>o.toUpperCase()),ans:l0.toUpperCase()}}
+  else{const wrong=misspell(w[0]).slice(0,AGE()<=7?1:2);Qd={k:'sp',w,q:`${w[1]} Quel mot est bien écrit ?`,say:`Quel mot est bien écrit : ${w[0]} ?`,opts:shuffle([w[0],...wrong]),ans:w[0]}}}
+ else{const M=mNext();const opts=shuffle([M.ans,...M.opts.filter(o=>o!==M.ans).slice(0,AGE()<=6?1:2)]);
+  Qd={k:'m',M,q:M.dots&&M.txt==='Combien ?'?'Combien ? '+M.dots.map(n=>'●'.repeat(n)).join(' '):M.txt+(M.txt.includes('?')?'':' = ?'),say:M.say,opts:opts.map(o=>Number.isInteger(o)?String(o):fr(o)),ans:Number.isInteger(M.ans)?String(M.ans):fr(M.ans)}}
+ return Qd;
+}
 function updFlash(dt){
- if(state!=='play'||cut||race.on||boss.on||me.car||cine.on)return;
+ if(state!=='play'||cut||race.on||boss.on||me.car||cine.on||monBusy())return;
  flashT+=dt;if(flashT>=FLASH_EVERY)flashQuestion('bip');
 }
 

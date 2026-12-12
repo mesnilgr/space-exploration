@@ -127,10 +127,10 @@ function spResult(w,first){
  save();
 }
 const spellCount=()=>AGE()<=5?3:AGE()<=7?2:2;
-function openSpell(count,title,instr,done){
- let n=0,perfect=true;
+function openSpell(count,title,instr,done,opt){
+ let n=0,perfect=true;opt=opt||{};
  const one=()=>{
-  const lv=spLv(),L=SPELL_LV[lv],w=spNext(),units=spellUnits(L,w);let tiles=spellTiles(lv,L,w);let pos=0,errs=0,slotErr=0;
+  const lv=spLv(),L=SPELL_LV[lv],w=opt.pick?opt.pick():spNext(),units=spellUnits(L,w);let tiles=spellTiles(lv,L,w);let pos=0,errs=0,slotErr=0;
   const first=L.mode==='first';
   const sayW=()=>speak(first?`Par quelle lettre commence le mot : ${w[0]} ?`:L.mode==='syl'?`Construis le mot : ${w[0]}`:`Écris le mot : ${w[0]}`);
   const m=openModal(`<div class="card"><div class="ctop"><span class="tag">${title} · ${L.name}</span><button class="say" id="sSay" aria-label="Écouter">🔊</button></div>
@@ -153,7 +153,7 @@ function openSpell(count,title,instr,done){
   m.querySelector('#tiles').onclick=e=>{const b=e.target.closest('.tile');if(!b||b.classList.contains('used'))return;tryU(tiles[+b.dataset.i],b)};
   const kh=e=>{if(e.key.length!==1)return;const k=e.key.toLowerCase();const b=[...m.querySelectorAll('.tile:not(.used)')].find(t=>tiles[+t.dataset.i]===k);if(b)tryU(k,b);else if(!first&&L.mode!=='syl'){tryU(k,null)}};
   addEventListener('keydown',kh);
-  function finish(){removeEventListener('keydown',kh);spResult(w,errs===0);if(errs)perfect=false;SFX.ok();burstDom();n++;
+  function finish(){removeEventListener('keydown',kh);spResult(w,errs===0);if(errs)perfect=false;SFX.ok();burstDom();n++;opt.each&&opt.each(w,n);
    setTimeout(()=>speak(errs===0?`Bravo ! ${w[0]}`:`Bien joué ! ${w[0]}`),150);
    setTimeout(()=>{if(n<count)one();else{closeModal();done&&done();setTimeout(()=>grantPower(perfect?40:20),600)}},1500)}
  };
@@ -292,8 +292,8 @@ function showVictory(){
 function pause(){if(state!=='play')return;const m=openModal(`<div class="card"><div class="emo">⏸</div><h2>Pause</h2>
  <div class="btns"><button class="btn main" id="pR">Reprendre</button><button class="btn" id="pS">🚀 Retour au vaisseau</button></div>
  ${Music.now()&&SAVE.music?`<p class="instr">🎵 En ce moment : ${Music.now().t}, ${/^[AEIOUÉ]/.test(Music.now().c)?'d’':'de '}${Music.now().c}${Music.now().w?` (${Music.now().w})`:''}</p>`:''}
- <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
- m.querySelector('#pR').onclick=resume;m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};m.querySelector('#pJ').onclick=()=>{closeModal();state='play';showMission()};m.querySelector('#pW2').onclick=()=>{closeModal();state='play';showWardrobe()};
+ <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pB2">🐾 Bestiaire</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
+ m.querySelector('#pR').onclick=resume;m.querySelector('#pB2').onclick=()=>{closeModal();state='play';showBestiaire()};m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};m.querySelector('#pJ').onclick=()=>{closeModal();state='play';showMission()};m.querySelector('#pW2').onclick=()=>{closeModal();state='play';showWardrobe()};
  m.querySelector('#pS').onclick=()=>{resume();if(!boss.on)rescue()};
  m.querySelector('#pM').onclick=e=>{SAVE.music=!SAVE.music;save();e.target.textContent='🎵 Musique : '+(SAVE.music?'oui':'non')};
  m.querySelector('#pQ').onclick=()=>{closeModal();showMenu()}}
@@ -367,6 +367,7 @@ function parents(){
   <h3>Progression</h3><p>⭐ ${SAVE.stars} étoiles.</p>
   <p>Mars : cristaux ${SAVE.crys.filter(Boolean).length}/3 · boss ${SAVE.boss?'vaincu':'pas encore'} · balises ${SAVE.facts.length}/${FACTS.length}</p>
   <p>Lune : ${SAVE.boss?`cristaux ${SAVE.lune.crys.filter(Boolean).length}/3 · boss ${SAVE.lune.boss?'vaincu':'pas encore'} · balises ${SAVE.lune.facts.length}/${FACTS_LUNE.length}`:'s’ouvre quand Mars est libérée'}</p>
+  <p>Monstres devenus amis (Bestiaire) : ${monFriends().map(m=>m.e+' '+m.n).join(', ')||'aucun pour l’instant'}${monCur()&&monCur().s.film?` · en cours : ${monCur().n} (cristaux ${monCrys(monCur())}/3, session ${monSession(monCur())>=2?'2':'1'})`:''}</p>
   <p>Monde actuel : <b>${IS_MOON?'la Lune':'Mars'}</b>.${SAVE.boss?` <button class="seg" id="pW">Aller ${IS_MOON?'sur Mars':'sur la Lune'}</button>`:''}</p>
   <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${IS_MOON?'de la Lune':'de Mars'}</button><button class="btn" id="pRes">Tout effacer</button><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
  m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.m.idx=-1;SAVE.p.lv=-1;save();parents()};
