@@ -81,7 +81,7 @@ function updSurvival(dt,t){
  const hud=$('o2');
  if(!svOn()){hud.classList.add('hide');return}
  hud.classList.remove('hide');
- if(state==='play'&&!cut&&!boss.on&&!cine.on){
+ if(state==='play'&&!cut&&!boss.on&&!cine.on&&!fight.on){
   const near=Math.hypot(me.p.x-P.ship[0],me.p.z-P.ship[1])<10;
   if((inDome()&&on)||near){SV.o2=Math.min(1,SV.o2+dt/(inDome()?3:5));SV.warned=false}
   else SV.o2=Math.max(0,SV.o2-dt/O2_TIME[svMode()]);

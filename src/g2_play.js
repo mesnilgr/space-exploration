@@ -244,7 +244,7 @@ function act(a){
  if(a==='force'&&me.force<=0){me.force=forceCd();SFX.force();wave(me.p,0xc77dff);const tmp=me.p.clone();const FR=hasMove('star')?10.5:8.5;if(hasMove('star'))starRain();svForce(tmp);
   for(const r of robots)if(r.alive&&r.state!=='poof'&&r.p.distanceTo(tmp)<FR)hitRobot(r,'force');
   if(boss.on&&boss.p.distanceTo(tmp)<9&&boss.phase==='shield')floatText('Bouclier !',boss.p.clone().add(new THREE.Vector3(0,5,0)),'#9ff3ff');
-  if(boss.on&&boss.phase==='dizzy'&&boss.p.distanceTo(tmp)<9)bossSaberHit();tourForce(tmp);}
+  if(boss.on&&boss.phase==='dizzy'&&boss.p.distanceTo(tmp)<9)bossSaberHit();tourForce(tmp);monForce(tmp);}
 }
 
 /* ---------- Interactions ---------- */
@@ -402,6 +402,7 @@ function shortcutHome(tries=0){
   ()=>say('Bip ! Je t’ai ramené au vaisseau avec les trois cristaux. Touche le vaisseau pour décoller !'));
 }
 function objTarget(){
+ {const mt=monTarget();if(mt&&!race.on&&!boss.on&&(!tour.on||fight.on))return mt}
  {const dt=dailyTarget();if(dt&&!race.on&&!boss.on)return dt}
  if(IS_MOON)return moonTarget();
  {const sv=svTarget();if(sv&&!race.on&&!boss.on)return sv}

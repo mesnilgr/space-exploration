@@ -33,6 +33,10 @@ Le jeu est écrit en plusieurs fichiers dans `src/`, assemblés en un seul `inde
 | `src/g2s_survie.js` | Survie sur Mars : base, panneaux solaires, réserve d'oxygène, carnet de survie |
 | `src/g2c_shared.js` | Progrès partagés avec les autres jeux (`mesnil.progres`) |
 | `src/g3_ui.js` | Sons, voix, épreuves, menus, espace parents |
+| `src/g2q_quetes.js` | Carnet de mission, questions éclair, Pip, coffres, déguisements, tremplins, Lumis |
+| `src/g2d_jour.js` | Mission du jour : cristaux du jour et boss du jour (Professeur Tourbillon, puis les monstres amis à tour de rôle) |
+| `src/m00_monstres.js` | Monstres du jour : système commun (film d’annonce, sessions, repaire, combat en 3 phases, Bestiaire, teaser) |
+| `src/m02_glouglou.js` | Jour 2 : Glouglou, la limace mange-glace |
 | `src/g4_loop.js` | Caméra, mini-carte, boucle de jeu, démarrage |
 
 La progression est sauvegardée dans le `localStorage` du navigateur (clé `etoiles.save`).
@@ -66,3 +70,19 @@ La progression de Mars reste à la racine de la sauvegarde ; celle de la Lune es
 - **Question éclair** : Bip pose une petite question de calcul ou d’orthographe toutes les 45 secondes de jeu actif (adaptée au niveau réglé).
 - **Quêtes bonus sur Mars** : Pip le petit rover et ses 3 roues, 5 coffres au trésor (déguisements, garde-robe 👕), tremplins jusqu’au sommet des mesas, 6 Lumis perdus à rassurer (une question chacun) et à ramener au nid.
 - **Mission du jour** : sur chaque planète déjà libérée, 3 cristaux du jour apparaissent chaque jour (chacun gardé par une question), puis le **Professeur Tourbillon** arrive : on le frappe quand il a le tournis, avec une question entre chaque coup. Le battre libère la planète pour la journée ; les jours de suite sont comptés.
+
+## Un monstre par jour
+
+Chaque release apporte un monstre (personnage original) dans son propre fichier `src/mNN_nom.js`, branché sur le système commun de `src/m00_monstres.js` :
+
+1. **L’annonce** : un petit film d’environ 20 secondes (bouton « Passer ») où Bip montre la silhouette du monstre, son cri et sa bêtise ; il vole quelque chose et file dans son repaire.
+2. **Session 1** : trois épreuves différentes, chacune avec au moins 4 questions de calcul ou d’orthographe au niveau de l’enfant ; chaque épreuve donne un cristal.
+3. **Session 2** : le repaire s’ouvre une fois les trois cristaux trouvés, au retour suivant (jeu rouvert au moins 30 min plus tard) ou après 15 min de jeu sur la session 1. Combat en 3 phases, chacune avec son truc ; une question recharge l’épée entre deux coups.
+4. **Ami** : le monstre était juste grognon. Carte du Bestiaire 🐾 (avec un vrai fait scientifique), récompense, puis il rejoint les boss du jour de sa planète, à tour de rôle avec le Professeur Tourbillon.
+5. **Teaser** : Bip montre l’ombre du monstre suivant.
+
+La progression est dans `mon` (un objet par monstre) ; les anciennes sauvegardes reçoivent des valeurs par défaut.
+
+| Jour | Monstre | Session 1 | Session 2 | Récompense | On apprend |
+| --- | --- | --- | --- | --- | --- |
+| 2 | 🐌 **Glouglou**, la limace mange-glace (Mars). Gag : elle rote des bulles gelées | Casser des blocs de glace dans 3 cratères en frappant le bloc qui porte la bonne réponse ; faire tourner le fondoir en rythme ; faire pousser la serre (besoins des plantes, noms de légumes) | Dans sa grotte de glace : couper ses bulles gelées, la faire éternuer avec l’Élan, couper ses trois pailles pour la dégonfler | Arrosoir-canon (déguisement : l’Élan arrose) et tomate géante à la serre | Il y a de la glace sous le sol de Mars ; une plante a besoin de lumière, d’eau et de chaleur |
