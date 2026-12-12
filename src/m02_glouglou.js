@@ -125,7 +125,7 @@ function iceNext(){
 function iceStart(i){ig.on=true;ig.i=i;iceNext()}
 function iceStop(){ig.on=false;iceBanner(false);if(ig.i>=0)ICE[ig.i].blocks.forEach(b=>{setLabel(b,'?');b.hint=false});ig.i=-1;setObjective()}
 function iceHit(b){
- if(ig.busy)return;ig.busy=true;MSFX.bong();b.wob=1;const C=ICE[ig.i];const Q=mNext();ig.Q=Q;setLabel(b,qText(Q).replace(' = ?','').replace('?',''));
+ if(ig.busy)return;ig.busy=true;MSFX.bong();b.wob=1;const C=ICE[ig.i];const Q=mNext(true);ig.Q=Q;setLabel(b,qText(Q).replace(' = ?','').replace('?',''));
  askQ({kind:'m',M:Q,title:'🧊 Écris la réponse pour casser la glace !',done:first=>{ig.busy=false;if(!ig.on||ig.i!==C.i)return;
   MSFX.ice();const p=new THREE.Vector3(b.x,b.y+1.2,b.z);burst(p,0xdff8ff,40,7);burst(p,0x9ff3ff,20,5);floatText('Crac !',p.clone().add(new THREE.Vector3(0,2.2,0)),'#9ff3ff');camShake=.25;
   const gain=first?3:1;SAVE.stars+=gain;updHUD();b.g.visible=false;

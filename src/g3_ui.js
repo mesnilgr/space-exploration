@@ -107,21 +107,31 @@ function openModal(html,k){const m=$('modal');m.innerHTML=html;m.dataset.k=k||''
 function closeModal(){$('modal').classList.add('hide');$('modal').innerHTML='';$('modal').dataset.k='';if(state==='modal')state='play';if(window.speechSynthesis)speechSynthesis.cancel()}
 
 /* ---------- Progression : orthographe ---------- */
-function spLv(){if(SAVE.sp.lv<0)SAVE.sp.lv=SPELL_START[AGE()]??1;return SAVE.sp.lv}
+function spLv(){
+ // décembre 2026 : les mots étaient trop durs au clavier, les anciennes parties redescendent une fois d'un niveau
+ if(SAVE.sp.v!==2){SAVE.sp.v=2;if(SAVE.sp.lv>0)SAVE.sp.lv--;SAVE.sp.last=[]}
+ if(SAVE.sp.lv<0)SAVE.sp.lv=SPELL_START[AGE()]??1;
+ return SAVE.sp.lv}
 const spRecent=[];
-function spNext(){
- const L=SPELL_LV[spLv()];const ws=L.words;
+function spNext(easy){
+ // easy : questions rapides (éclair, glisseur, décollage…) : un niveau plus bas et des mots courts
+ const lv=easy?Math.max(0,spLv()-1):spLv();const L=SPELL_LV[lv];const maxL=AGE()<=7?6:8;
+ const ws0=L.words,ws=easy?(ws0.filter(w=>w[0].length<=maxL).length>=4?ws0.filter(w=>w[0].length<=maxL):ws0):ws0;
+ const tag=w=>{const r=[...w];r.lv=lv;return r};
  // Un mot raté dans un autre jeu revient de temps en temps (seulement quand on écrit lettre par lettre).
  if(L.mode==='letters'&&Math.random()<.35){const ex=extWords().filter(e=>!spRecent.includes(e.w));
-  if(ex.length){const e=pick(ex.slice(0,8));spRecent.push(e.w);if(spRecent.length>5)spRecent.shift();return[e.w,'📝',`Un mot à revoir de ${e.from}`,null,e.from]}}
+  if(ex.length&&!easy){const e=pick(ex.slice(0,8));spRecent.push(e.w);if(spRecent.length>5)spRecent.shift();return tag([e.w,'📝',`Un mot à revoir de ${e.from}`,null,e.from])}}
  const cand=ws.filter(w=>!spRecent.includes(w[0]));
  const weak=cand.filter(w=>(SAVE.sp.err[w[0]]||0)>(SAVE.sp.ok[w[0]]||0));
  const fresh=cand.filter(w=>!SAVE.sp.ok[w[0]]);
  const w=(weak.length&&Math.random()<.4)?pick(weak):fresh.length?pick(fresh):pick(cand.length?cand:ws);
- spRecent.push(w[0]);if(spRecent.length>5)spRecent.shift();return w;
+ spRecent.push(w[0]);if(spRecent.length>5)spRecent.shift();return tag(w);
 }
 function spResult(w,first){
  const k=w[0];if(first)SAVE.sp.ok[k]=(SAVE.sp.ok[k]||0)+1;else SAVE.sp.err[k]=(SAVE.sp.err[k]||0)+1;
+ // trop d'erreurs d'affilée : on reprend des mots plus faciles
+ SAVE.sp.last=(SAVE.sp.last||[]).concat(first?1:0).slice(-5);
+ if(SAVE.sp.last.filter(x=>!x).length>=3&&SAVE.sp.lv>0){SAVE.sp.lv--;SAVE.sp.last=[];setTimeout(()=>toast('💡 On reprend des mots un peu plus faciles : '+SPELL_LV[SAVE.sp.lv].name),900)}
  const L=SPELL_LV[spLv()];const got=L.words.filter(x=>SAVE.sp.ok[x[0]]).length;
  if(got>=Math.ceil(L.words.length*.8)&&SAVE.sp.lv<SPELL_LV.length-1){SAVE.sp.lv++;setTimeout(()=>toast('🎉 Nouveau niveau de mots : '+SPELL_LV[SAVE.sp.lv].name),900)}
  save();
@@ -130,7 +140,7 @@ const spellCount=()=>AGE()<=5?3:AGE()<=7?2:2;
 function openSpell(count,title,instr,done,opt){
  let n=0,perfect=true;opt=opt||{};
  const one=()=>{const w=opt.pick?opt.pick():spNext();const L=SPELL_LV[spLv()];
-  askQ({kind:'sp',w,title:`${title} · ${L.name}`,intro:instr,prog:[n,count],wait:1500,done:first=>{if(!first)perfect=false;n++;opt.each&&opt.each(w,n);
+  askQ({kind:'sp',w,easy:false,title:`${title} · ${L.name}`,intro:instr,prog:[n,count],wait:1500,done:first=>{if(!first)perfect=false;n++;opt.each&&opt.each(w,n);
    if(n<count)one();else{done&&done();setTimeout(()=>grantPower(perfect?40:20),600)}}})};
  one();
 }
@@ -142,10 +152,11 @@ function mIdx(){
  return SAVE.m.idx;
 }
 const mRecent=[];let mRelearn=[];
-function mNext(){
+function mNext(easy){
  const idx=mIdx();let c;
+ if(easy&&idx>0&&Math.random()<.6){c=M_CONCEPTS[Math.max(0,idx-1-Math.floor(Math.random()*2))];let Q=c.gen();Q.cid=c.id;Q.opts=mOptions(Q);return Q}
  // Un calcul raté dans un autre jeu revient de temps en temps.
- if(Math.random()<.3){const ex=extFacts().filter(e=>!mRecent.includes(e.txt));
+ if(!easy&&Math.random()<.3){const ex=extFacts().filter(e=>!mRecent.includes(e.txt));
   if(ex.length){const e=pick(ex.slice(0,8));const Q={txt:e.txt,say:e.say,ans:e.ans,cid:'ext',from:e.from,dec:!Number.isInteger(e.ans)};mRecent.push(Q.txt);if(mRecent.length>6)mRecent.shift();Q.opts=mOptions(Q);return Q}}
  if(mRelearn.length&&Math.random()<.5){const id=mRelearn.shift();c=M_CONCEPTS.find(x=>x.id===id)}
  else if(idx>0&&Math.random()<.3)c=M_CONCEPTS[Math.floor(Math.random()*idx)];
@@ -156,6 +167,8 @@ function mNext(){
 }
 function mResult(Q,first){
  const key=Q.txt;if(first)SAVE.m.ok[key]=(SAVE.m.ok[key]||0)+1;else{SAVE.m.err[key]=(SAVE.m.err[key]||0)+1;if(Q.cid!=='ext')mRelearn.push(Q.cid)}
+ SAVE.m.last=(SAVE.m.last||[]).concat(first?1:0).slice(-5);
+ if(SAVE.m.last.filter(x=>!x).length>=3&&SAVE.m.idx>0){SAVE.m.idx--;SAVE.m.last=[];setTimeout(()=>toast('💡 On reprend des calculs un peu plus faciles : '+M_CONCEPTS[SAVE.m.idx].name),900)}
  const idx=mIdx(),c=M_CONCEPTS[idx];
  if(Q.cid===c.id){SAVE.m.streak[c.id]=first?(SAVE.m.streak[c.id]||0)+1:0;
   const ceil=M_CEIL[AGE()];const need=c.lv<ceil?3:5;const top=M_CONCEPTS.findLastIndex(x=>x.lv<=Math.min(5,ceil+1));
@@ -163,7 +176,7 @@ function mResult(Q,first){
  save();
 }
 function openQuiz(title,done,inRace){
- askQ({kind:'m',title:`${title} · Calcul`,done:first=>{done&&done();if(!inRace)setTimeout(()=>grantPower(first?35:20),500)}});
+ askQ({kind:'m',easy:false,title:`${title} · Calcul`,done:first=>{done&&done();if(!inRace)setTimeout(()=>grantPower(first?35:20),500)}});
 }
 
 /* ---------- Programmer le droïde ---------- */
