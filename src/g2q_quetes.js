@@ -163,7 +163,7 @@ function questTarget(){
 function updQuests(dt,t){updFlash(dt);if(IS_MOON)return;updPip(dt,t);updPads(dt,t);updLumis(dt,t);for(const c of chests)if(c.glow.visible)c.glow.scale.setScalar(1+Math.sin(t*3)*.12)}
 
 /* ================= QUESTION ÉCLAIR : au moins une petite question par minute de jeu ================= */
-const FLASH_EVERY=45;// secondes de jeu actif entre deux questions (jamais plus d’une minute)
+const FLASH_EVERY=75;// secondes de jeu actif entre deux questions (jamais plus d’une minute)
 let flashT=0;
 function misspell(w){// fautes plausibles, pour « Quel mot est bien écrit ? »
  const R=[[/mm/,'m'],[/nn/,'n'],[/ll/,'l'],[/tt/,'t'],[/ss/,'s'],[/rr/,'r'],[/pp/,'p'],[/([aeiou])s([aeiou])/,'$1ss$2'],[/([aeiou])m([aeiou])/,'$1mm$2'],[/([aeiou])l([aeiou])/,'$1ll$2'],

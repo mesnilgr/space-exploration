@@ -30,7 +30,7 @@ const SPELL_LV=[
   ['explorateur','🧭','Une personne qui part découvrir des endroits inconnus.'],['température','🌡️','Elle dit s’il fait chaud ou froid.'],['scaphandre','🧑‍🚀','La combinaison des astronautes.'],
   ['orbite','🔄','Le chemin d’un objet qui tourne autour d’un autre.'],['météorite','☄️','Un caillou de l’espace tombé au sol.'],['laboratoire','🧪','Une salle où l’on fait des expériences.']]}
 ];
-const SPELL_START={5:0,6:1,7:3,8:4,9:5,10:6,11:6};
+const SPELL_START={5:0,6:1,7:2,8:3,9:4,10:5,11:5};
 const CONFUSE={a:'oe',e:'éèa',é:'eè',è:'éeê',ê:'èe',i:'ey',o:'au',u:'ov',b:'dp',d:'bp',p:'bq',q:'pg',m:'n',n:'mu',s:'zc',z:'s',c:'sk',ç:'cs',g:'jq',j:'g',f:'v',v:'f',t:'d',l:'i',r:'l',h:'',k:'c',y:'i',w:'v',x:'s',â:'a',î:'i',ô:'o',û:'u',ë:'e',ï:'i'};
 const ALPHA='abcdefghijlmnoprstuv';
 
