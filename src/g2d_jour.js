@@ -43,7 +43,7 @@ function takeDaily(d){
  flashQuestion('jour',()=>{DLY.crys[d.i]=true;save();SFX.crystal();burst(d.g.position.clone().add(new THREE.Vector3(0,1.3,0)),0x8affc1,40,6);d.g.visible=false;
   SAVE.stars+=4;updHUD();const n=dailyN();
   if(n<3){say(`Cristal du jour ${n} sur 3 ! Encore ${3-n}. Suis le rayon vert.`)}
-  else{bigText('3 cristaux !');setTimeout(()=>{say('Les trois cristaux du jour brillent… Oh non ! Le Professeur Tourbillon arrive pour les voler !');startTour()},700)}
+  else{bigText('3 cristaux !');setTimeout(()=>{say(pickDailySkin()?`Les trois cristaux du jour brillent… ${pickDailySkin().daily.n} arrive : aujourd’hui, c’est le boss du jour !`:'Les trois cristaux du jour brillent… Oh non ! Le Professeur Tourbillon arrive pour les voler !');startTour()},700)}
   setObjective()});
 }
 
@@ -66,11 +66,19 @@ const tm={};
  tm.p=new THREE.Vector3(ARENA[0],H(...ARENA),ARENA[1]);
 }
 const tourHP=()=>AGE()<=6?3:4;
+// Boss du jour : le Professeur Tourbillon, puis à tour de rôle les monstres de la planète devenus amis
+let tourSkin=null;
+function pickDailySkin(){const fr=monFriends(WORLD).filter(m=>m.daily);if(!fr.length)return null;const all=[null,...fr];const d=Math.floor(Date.parse(today()+'T12:00:00Z')/864e5);return all[((d%all.length)+all.length)%all.length]}
+const tourD=()=>tourSkin?tourSkin.daily:null;
+const tourName=()=>tourD()?tourD().n:'Professeur Tourbillon';
 function tourBar(){const b=$('tbar');b.classList.toggle('hide',!tour.on);$('tHp').textContent='💚'.repeat(tour.hp)+'🤍'.repeat(tourHP()-tour.hp)}
 function startTour(){
- if(tour.on)return;tour.on=true;tour.hp=tourHP();tour.phase='arrive';tour.t=0;tour.ang=0;tm.g.visible=true;
+ if(tour.on)return;tourSkin=pickDailySkin();const sk=tourD();
+ tm.cone.visible=tm.body.visible=!sk;for(const m of MONS)if(m.daily&&m.daily.G)m.daily.G.g.visible=false;if(sk){const G=sk.make();if(G.g.parent!==tm.g)tm.g.add(G.g);G.g.visible=true}
+ $('tbar').firstChild.textContent=(sk?sk.e+' '+sk.n:'🌪️ Professeur Tourbillon')+' ';
+ tour.on=true;tour.hp=tourHP();tour.phase='arrive';tour.t=0;tour.ang=0;tm.g.visible=true;
  tm.p.set(ARENA[0],H(...ARENA)+25,ARENA[1]);Music.boss(true);SFX.boss();tourBar();setObjective();
- setTimeout(()=>say('Professeur Tourbillon : « Ha ha ! Je vais tout faire tourner, même tes cristaux ! » Attends qu’il ait le tournis, puis frappe avec ton épée ou ton Élan !',true),1600);
+ setTimeout(()=>say(sk?sk.hello:'Professeur Tourbillon : « Ha ha ! Je vais tout faire tourner, même tes cristaux ! » Attends qu’il ait le tournis, puis frappe avec ton épée ou ton Élan !',true),1600);
 }
 function tourHit(){
  if(!tour.on||tour.phase!=='dizzy')return false;
@@ -86,7 +94,7 @@ function tourWin(){
  tour.phase='flee';tour.t=0;tm.dizzy.visible=false;for(const b of tour.balls)scene.remove(b.m);tour.balls=[];
  DLY.boss=true;const prev=DLY.last;DLY.streak=prev===yesterdayOf(today())?(DLY.streak||0)+1:prev===today()?(DLY.streak||1):1;DLY.last=today();
  SAVE.stars+=15;save();updHUD();Music.boss(false);SFX.win();
- setTimeout(()=>{bigText('Planète libérée !');say(`Le Professeur Tourbillon s’envole en tournoyant ! ${IS_MOON?'La Lune':'Mars'} est libérée pour aujourd’hui. ${DLY.streak>1?`Ça fait ${DLY.streak} jours de suite, bravo !`:''} Reviens demain : de nouveaux cristaux apparaîtront !`)},500);
+ setTimeout(()=>{bigText('Planète libérée !');say(`${tourD()?tourD().win:'Le Professeur Tourbillon s’envole en tournoyant !'} ${IS_MOON?'La Lune':'Mars'} est libérée pour aujourd’hui. ${DLY.streak>1?`Ça fait ${DLY.streak} jours de suite, bravo !`:''} Reviens demain : de nouveaux cristaux apparaîtront !`)},500);
  setTimeout(()=>{tour.on=false;tm.g.visible=false;tourBar();setObjective()},3500);
 }
 function tourStrike(R,f){// appelé par les coups d’épée
@@ -108,13 +116,13 @@ function updTour(dt,t){
   tour.ang+=dt*(.45+.08*(tourHP()-tour.hp));const R=8;tm.p.x=ARENA[0]+Math.sin(tour.ang)*R;tm.p.z=ARENA[1]+Math.cos(tour.ang)*R;tm.p.y=gy+.3+Math.abs(Math.sin(t*3))*.3;
   tm.cone.rotation.y+=dt*16;tour.shot-=dt;
   if(tour.shot<=0&&state==='play'&&Math.hypot(me.p.x-tm.p.x,me.p.z-tm.p.z)<40){tour.shot=AGE()<=6?2.8:2.1;
-   const m=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),new THREE.MeshLambertMaterial({color:IS_MOON?0xc9d6f0:0xd9a066,emissive:0x40220a}));m.position.copy(tm.p).add(new THREE.Vector3(0,2.2,0));scene.add(m);
+   const m=new THREE.Mesh(new THREE.SphereGeometry(.55,12,8),new THREE.MeshLambertMaterial({color:tourD()?tourD().ball:IS_MOON?0xc9d6f0:0xd9a066,emissive:0x40220a}));m.position.copy(tm.p).add(new THREE.Vector3(0,2.2,0));scene.add(m);
    const v=me.p.clone().add(new THREE.Vector3(0,1,0)).sub(m.position);v.y=0;v.setLength(AGE()<=6?5:6.5);tour.balls.push({m,v,life:5})}
-  if(tour.t>(AGE()<=6?6:7.5)){tour.phase='dizzy';tour.t=0;tm.dizzy.visible=true;say(pick(['Il a le tournis ! Vite, frappe !','Maintenant ! Il est tout étourdi !','Vas-y, il ne tourne plus !']))}}
+  if(tour.t>(AGE()<=6?6:7.5)){tour.phase='dizzy';tour.t=0;tm.dizzy.visible=true;say(pick(tourD()?tourD().stun:['Il a le tournis ! Vite, frappe !','Maintenant ! Il est tout étourdi !','Vas-y, il ne tourne plus !']))}}
  else if(tour.phase==='dizzy'){tm.cone.rotation.y+=dt*1.5;tm.body.rotation.z=Math.sin(t*5)*.25;tm.dizzy.rotation.y+=dt*4;if(tour.t>(AGE()<=6?5:3.8)){tour.phase='spin';tour.t=0;tm.dizzy.visible=false;tm.body.rotation.z=0}}
  else if(tour.phase==='recover'){tm.cone.rotation.y+=dt*10;tm.body.rotation.z=0;if(tour.t>1.5&&state==='play'){tour.phase='spin';tour.t=0}}
  else if(tour.phase==='flee'){tm.cone.rotation.y+=dt*30;tm.p.y+=dt*(4+tour.t*6);tm.p.x+=dt*6}
- tm.g.position.copy(tm.p);tm.body.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z);
+ tm.g.position.copy(tm.p);tm.body.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z);if(tourD())tourD().upd(dt,t,tour.phase);
  for(const b of tour.balls){b.life-=dt;b.m.position.addScaledVector(b.v,dt);b.m.position.y=H(b.m.position.x,b.m.position.z)+1+Math.abs(Math.sin(b.life*5))*.5;b.m.rotation.x+=dt*5;
   if(!b.dead&&state==='play'&&b.m.position.distanceTo(me.p.clone().add(new THREE.Vector3(0,1,0)))<1.2){b.dead=true;bumpHero({p:b.m.position.clone()});burst(b.m.position,0xd9a066,14,3)}
   if(b.life<=0)b.dead=true;if(b.dead)scene.remove(b.m)}
@@ -123,8 +131,8 @@ function updTour(dt,t){
 for(const d of dcrys)ITEMS.push({pos:()=>new THREE.Vector3(d.x,0,d.z),r:2.8,icon:'💠',label:'Cristal du jour',cond:()=>d.g.visible&&!me.car&&Math.abs(me.p.y-d.y)<2.6,act:()=>takeDaily(d)});
 function dailyTarget(){
  if(!dailyOn()||DLY.day!==today()||DLY.boss)return null;
- if(tour.on)return[tm.p.x,tm.p.z,tour.phase==='dizzy'?'Frappe le Professeur Tourbillon, il a le tournis !':'Professeur Tourbillon : attends qu’il ait le tournis'];
- const left=dcrys.filter(d=>!DLY.crys[d.i]);if(!left.length){return[ARENA[0],ARENA[1],'Va affronter le Professeur Tourbillon']}
+ if(tour.on)return[tm.p.x,tm.p.z,tourD()?(tour.phase==='dizzy'?tourD().hitT:tourD().waitT):tour.phase==='dizzy'?'Frappe le Professeur Tourbillon, il a le tournis !':'Professeur Tourbillon : attends qu’il ait le tournis'];
+ const left=dcrys.filter(d=>!DLY.crys[d.i]);if(!left.length){const sk=pickDailySkin();return[ARENA[0],ARENA[1],sk?sk.daily.goT:'Va affronter le Professeur Tourbillon']}
  left.sort((a,b)=>Math.hypot(a.x-me.p.x,a.z-me.p.z)-Math.hypot(b.x-me.p.x,b.z-me.p.z));
  return[left[0].x,left[0].z,`Mission du jour : trouve les cristaux verts (${dailyN()}/3)`];
 }
@@ -137,6 +145,6 @@ function dailyJournalHTML(){
  if(!dailyOn())return'';const done=DLY.boss&&DLY.day===today();
  return`<h2 style="font-size:22px;margin-top:4px">Mission du jour${DLY.streak>1?` · 🔥 ${DLY.streak} jours de suite`:''}</h2><div class="steps">
   <div class="step${dailyN()>=3?' done':''}${!done&&dailyN()<3?' cur':''}"><em>💠</em><span>Trouve les 3 cristaux du jour (chacun cache une question)</span><b>${dailyN()}/3</b></div>
-  <div class="step${done?' done':''}${!done&&dailyN()>=3?' cur':''}"><em>🌪️</em><span>Bats le Professeur Tourbillon : frappe-le quand il a le tournis</span><b>${done?'✓':''}</b></div></div>
+  <div class="step${done?' done':''}${!done&&dailyN()>=3?' cur':''}"><em>${pickDailySkin()?pickDailySkin().daily.e:'🌪️'}</em><span>${pickDailySkin()?pickDailySkin().daily.stepT:'Bats le Professeur Tourbillon : frappe-le quand il a le tournis'}</span><b>${done?'✓':''}</b></div></div>
   ${done?'<p class="instr">Planète libérée pour aujourd’hui ! Reviens demain pour de nouveaux cristaux.</p>':''}`;
 }

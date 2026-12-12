@@ -95,7 +95,7 @@ function startSaber(){
  if(!me.ground&&hasMove('dive')&&me.p.y-H(me.p.x,me.p.z)>.7)mv='dive';
  else{const seq=['slash','back'];if(hasMove('spin'))seq.push('spin');if(hasMove('boom'))seq.push('boom');
   me.chain=(now-me.lastEnd<.6)?me.chain+1:0;mv=seq[me.chain%seq.length];if(mv==='boom'&&boomr.on)mv='slash'}
- me.mv=mv;me.atk=me.atkDur=MV_DUR[mv];me.hitSet.clear();me.bossHit=false;me.hitDone=false;me.diveT=0;
+ me.mv=mv;me.atk=me.atkDur=MV_DUR[mv];me.hitSet.clear();me.bossHit=false;me.monHit=false;me.tourHit=false;me.hitDone=false;me.diveT=0;
  const f=fwdV();
  if(mv==='slash'||mv==='back'){SFX.swing(mv==='back'?1.18:1);if(pw('rainbow'))crescent(f)}
  else if(mv==='spin'){SFX.spin();floatText('Tourbillon !',me.p.clone().add(new THREE.Vector3(0,2.6,0)),'#9ff3ff');if(pw('rainbow'))for(let k=0;k<4;k++)crescent(f.clone().applyAxisAngle(new THREE.Vector3(0,1,0),k*Math.PI/2))}
@@ -107,7 +107,7 @@ function strike(R,cone){
  for(const r of robots){if(!r.alive||r.state==='poof'||me.hitSet.has(r))continue;const d=r.p.clone().sub(me.p);d.y=0;const L=d.length();
   if(L<R&&(!cone||L<1||d.normalize().dot(f)>.1)){me.hitSet.add(r);hitRobot(r,'saber')}}
  if(boss.on&&!me.bossHit&&boss.phase!=='arrive'&&boss.phase!=='flee'){const d=boss.p.clone().sub(me.p);d.y=0;const L=d.length();if(L<R+2.4&&(!cone||d.normalize().dot(f)>-.3)){me.bossHit=true;bossSaberHit()}}
- tourStrike(R);
+ tourStrike(R);monStrike(R,cone);
 }
 function updAttack(dt){
  if(me.atk<=0)return;
