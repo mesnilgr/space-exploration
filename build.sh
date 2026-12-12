@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
   echo "<script type=\"module\">"
   echo "import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';"
   echo "{"
-  cat src/edu.js src/g1_world.js src/g2_play.js src/g2b_moves.js src/g2c_shared.js src/g2m_lune.js src/g2s_survie.js src/g2q_quetes.js src/g2d_jour.js src/m00_monstres.js src/m02_glouglou.js src/g3_ui.js src/g4_loop.js
+  cat src/edu.js src/g1_world.js src/g2_play.js src/g2b_moves.js src/g2c_shared.js src/g2m_lune.js src/g2s_survie.js src/g2q_quetes.js src/g2d_jour.js src/m00_monstres.js src/m02_glouglou.js src/g3_ui.js src/g3k_clavier.js src/g4_loop.js
   echo "}"
   echo "</script></body></html>"
 } > index.html

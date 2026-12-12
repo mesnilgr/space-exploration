@@ -132,7 +132,7 @@ function updRobots(dt){
   r.t+=dt;r.cd-=dt;
   if(r.state==='poof'){r.dieT+=dt;r.yaw+=dt*18;r.g.position.y=r.p.y+Math.sin(Math.min(r.dieT/.5,1)*Math.PI)*1.5;r.g.rotation.y=r.yaw;r.g.scale.setScalar(1-Math.max(0,r.dieT-.3)*2);
    if(r.dieT>.5){r.alive=false;r.g.visible=false;r.dieT=0;burst(r.p.clone().add(new THREE.Vector3(0,1,0)),0xffe14d,30);burst(r.p.clone().add(new THREE.Vector3(0,1,0)),0x9ff3ff,14,4);SFX.poof();
-    if(r.camp&&!robots.some(o=>o.camp&&o.alive))campCleared()}continue}
+    if(r.camp&&!robots.some(o=>o.camp&&o.alive))campCleared();else if(!boss.on)robotPoofAsk()}continue}
   const tgt=me.car?car.p:me.p;const dh=Math.hypot(tgt.x-r.p.x,tgt.z-r.p.z);const dHome=Math.hypot(r.p.x-r.home[0],r.p.z-r.home[1]);
   const busy=state!=='play'||cut;
   if(!busy&&r.state!=='chase'&&dh<13&&!me.car){r.state='chase';r.spot=.8;SFX.spot();floatText('!',r.p.clone().add(new THREE.Vector3(0,2.3,0)),'#ff6f61')}
@@ -201,7 +201,8 @@ function bossSaberHit(){
   setTimeout(()=>{if(useSpell)openSpell(1,'Bouclier magique','Écris le mot pour casser le bouclier !',done);else openQuiz('Bouclier magique',done)},350);
  }
  else if(boss.phase==='dizzy'){boss.hp--;updBossBar();SFX.hit();burst(boss.p.clone().add(new THREE.Vector3(0,3,0)),0xffe14d,40,7);floatText(['Aïe aïe !','Ouille !','Hé !'][boss.hp%3],boss.p.clone().add(new THREE.Vector3(0,5,0)),'#ffe14d');
-  if(boss.hp<=0)bossWin();else{boss.phase='shield';bossM.shield.visible=true;bossM.dizzy.visible=false;say(boss.hp===2?'Bravo ! Encore deux fois !':'Plus qu’une fois !')}}
+  if(boss.hp<=0)bossWin();else{boss.phase='shield';bossM.shield.visible=true;bossM.dizzy.visible=false;say(boss.hp===2?'Bravo ! Encore deux fois !':'Plus qu’une fois !');
+   boss.qBusy=true;setTimeout(()=>flashQuestion('coup',()=>{boss.qBusy=false}),900)}}
 }
 function bossWin(){
  boss.phase='flee';boss.t=0;bossM.dizzy.visible=false;WS.boss=true;SAVE.stars+=20;save();$('bossbar').classList.add('hide');Music.boss(false);
@@ -249,8 +250,8 @@ function act(a){
 
 /* ---------- Interactions ---------- */
 const ITEMS=[
- {pos:()=>car.p,r:4,icon:'🛵',label:'Monter',cond:()=>!IS_MOON&&!me.car,act:()=>mount(true)},
- {pos:()=>car.p,r:99,icon:'⬇️',label:'Descendre',cond:()=>me.car&&car.spd<4&&!race.on,act:()=>mount(false)},
+ {pos:()=>car.p,r:4,icon:'🛵',label:'Monter',cond:()=>!IS_MOON&&!me.car,act:()=>mountAsk()},
+ {pos:()=>car.p,r:99,icon:'⬇️',label:'Descendre',cond:()=>me.car&&car.spd<4&&!race.on,act:()=>dismountAsk()},
  {pos:()=>new THREE.Vector3(P.camp[0],CY,P.camp[1]),r:4.4,icon:'🔒',label:'Cadenas',cond:()=>!WS.crys[0]&&!me.car,act:()=>{
   if(!WS.camp){say('Le cadenas est gardé ! Fais d’abord disparaître tous les Ronchonbots du camp.');return}
   openSpell(spellCount(),'Le cadenas magique','Écris le mot magique pour ouvrir la cage !',()=>{SAVE.stars+=5;openCage()})}},

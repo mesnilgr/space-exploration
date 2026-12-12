@@ -1,0 +1,138 @@
+/* ================= RÉPONDRE AU CLAVIER (plus de réponses à choisir) =================
+   Calcul : pavé numérique comme dans la Course des Dragons. On écrit la réponse ;
+     après 3 essais ratés seulement, 4 choix ; puis 2 choix ; au 5e raté, la réponse est montrée et expliquée.
+   Orthographe : une case par lettre et un clavier AZERTY comme dans Spelling Empire.
+     3 essais (les bonnes lettres restent en vert), puis le mot est montré et il faut le recopier.
+   Le clavier ne s’allume qu’une fois la question lue : on écoute avant de répondre.
+   Taper très vite au hasard donne le tournis 2 secondes. */
+let askCur=null;
+const KB_ROWS=['azertyuiop','qsdfghjklm','wxcvbn','éèêàâùûîôç'];
+const normL=s=>s.toLowerCase().replace(/’/g,"'");
+function mathText(M){
+ if(M.dots&&M.txt==='Combien ?')return'Combien ? ?';
+ return M.txt.includes('?')?M.txt:M.txt+' = ?';
+}
+function eqSay(M){// phrase complète lue après la réponse : « 7 fois 8, ça fait 56 »
+ const s=(M.say||'').replace(/\s*\?\s*$/,'').replace(/^Combien (font|fait)\s*/i,'');
+ return s&&!/combien/i.test(s)?`${s}, ça fait ${fr(M.ans)}.`:`La réponse est ${fr(M.ans)}.`;
+}
+function askQ(o){
+ o=o||{};flashT=0;
+ const kind=o.kind||(Math.random()<.5?'sp':'m');
+ if(kind==='m')askMath(o);else askSpell(o);
+}
+function askShell(o,inner,k){
+ const prog=o.prog?`<div class="prog">${Array.from({length:o.prog[1]},(_,i)=>`<i class="${i<o.prog[0]?'on':''}"></i>`).join('')}</div>`:'';
+ return openModal(`<div class="card ask"><div class="ctop"><span class="tag">${o.title||'⚡ Question de Bip'}</span><button class="say" id="aSay" aria-label="Écouter">🔊</button></div>
+  ${o.intro?`<p class="instr">${o.intro}</p>`:''}${inner}<p class="amsg" id="aMsg"></p>${prog}</div>`,k||'flash');
+}
+function askFinish(m,o,first,Qd,kh){
+ removeEventListener('keydown',kh);askCur=null;
+ setTimeout(()=>{if(m.isConnected&&$('modal').dataset.k==='flash')closeModal();o.done&&o.done(first,Qd)},o.wait||1700);
+}
+/* ---------- Calcul : le pavé ---------- */
+function askMath(o){
+ const M=o.M||mNext();const ans=M.ans;const dec=!Number.isInteger(ans);
+ const txt=mathText(M);const dots=M.dots?`<div class="dots">${M.dots.map(n=>`<span>${'<i></i>'.repeat(n)}</span>`).join('<b>+</b>')}</div>`:'';
+ const keys=['1','2','3','4','5','6','⌫','7','8','9','0',dec?',':'','✓'].filter(Boolean);
+ const qhtml=esc(txt).replace(/\?(?![^?]*\?)/,'<span class="qr" id="qr">?</span>');
+ const m=askShell(o,`<div class="qq${txt.length>12?' long':''}">${qhtml}</div>${dots}
+  <div class="pad wait" id="aPad" style="grid-template-columns:repeat(${Math.ceil(keys.length/2)},minmax(0,1fr))">${keys.map(k=>`<button class="key${k==='✓'?' ok':k==='⌫'?' del':''}" data-k="${k}">${k}</button>`).join('')}</div>
+  <div class="aopts hide" id="aOpts"></div>`);
+ const $a=s=>m.querySelector(s);
+ const S={stage:'pad',input:'',miss:0,shown:false,busy:false,done:false,taps:[],dizzy:0,used:new Set()};
+ askCur={kind:'m',ans,M,get stage(){return S.stage},get shown(){return S.shown}};
+ const setQr=()=>{const q=$a('#qr');if(!q)return;q.className='qr'+(S.stage==='pad'&&S.input?' typing':'');q.textContent=S.stage==='pad'&&S.input?S.input:'?';const ok=$a('.key.ok');if(ok)ok.disabled=!S.input};
+ const show=()=>{if(S.shown||!m.isConnected)return;S.shown=true;$a('#aPad').classList.remove('wait');setQr()};
+ speak(M.say);setTimeout(show,Math.min(3600,900+(M.say||'').length*55));
+ $a('#aSay').onclick=()=>{SFX.tap();speak(M.say)};
+ const spam=()=>{const now=performance.now();if(now<S.dizzy)return true;S.taps=S.taps.filter(t=>now-t<700);S.taps.push(now);
+  if(S.taps.length>=4||(!S.shown&&S.taps.length>=3)){S.dizzy=now+2000;S.taps=[];m.querySelector('.card').classList.add('dizzy');$a('#aMsg').textContent='😵‍💫 Oh là là, tu as le tournis ! Écoute bien la question…';SFX.no();speak('Oh là là ! Tu as le tournis ! Écoute bien.');
+   setTimeout(()=>{if(!m.isConnected)return;m.querySelector('.card').classList.remove('dizzy');$a('#aMsg').textContent=''},2000);return true}
+  return!S.shown};
+ const good=()=>{S.done=true;const first=S.miss===0;const q=$a('#qr');if(q){q.textContent=fr(ans);q.className='qr ok'}
+  m.querySelectorAll('.key,.aopt').forEach(b=>b.disabled=true);SFX.ok();burstDom();mResult(M,first);
+  speak((first?pick(['Bravo ! ','Exact ! ','Super ! ']):'Oui ! ')+eqSay(M));$a('#aMsg').textContent=first?'Bravo !':'Bien joué !';askFinish(m,o,first,{k:'m',M},kh)};
+ const bad=v=>{S.miss++;S.used.add(v);SFX.no();S.busy=true;
+  if(S.miss>=5){S.done=true;const q=$a('#qr');if(q){q.textContent=fr(ans);q.className='qr ok'}$a('#aPad').classList.add('hide');$a('#aOpts').classList.add('hide');
+   $a('#aMsg').textContent=`La réponse est ${fr(ans)}. Tu la retrouveras bientôt !`;mResult(M,false);speak(eqSay(M)+' Tu la retrouveras bientôt !');o.wait=3600;askFinish(m,o,false,{k:'m',M},kh);return}
+  if(S.miss<3){$a('#aPad').classList.add('no');const q=$a('#qr');if(q)q.classList.add('wrong');
+   const left=3-S.miss;$a('#aMsg').textContent=left===2?'Pas tout à fait… Respire et réessaie !':'Dernier essai au clavier, prends ton temps !';speak(left===2?'Pas tout à fait. Réessaie !':'Dernier essai au clavier !');
+   setTimeout(()=>{if(!m.isConnected||S.done)return;S.input='';S.busy=false;$a('#aPad').classList.remove('no');setQr()},2200);return}
+  // après 3 essais : des choix, de moins en moins nombreux
+  const n=S.miss===3?4:2;$a('#aMsg').textContent=S.miss===3?'Presque ! Respire… et choisis la bonne réponse 👇':'Encore un essai : plus que deux choix !';speak(S.miss===3?'Choisis parmi ces réponses.':'Plus que deux choix !');
+  setTimeout(()=>{if(!m.isConnected||S.done)return;S.stage='choice';S.busy=false;$a('#aPad').classList.add('hide');setQr();
+   const st=dec?.1:1,pool=[...new Set([...(M.opts||mOptions(M)),...[1,2,3,4,5,10].flatMap(d=>[+(ans+d*st).toFixed(2),+(ans-d*st).toFixed(2)])])].filter(v=>Math.abs(v-ans)>1e-6&&v>=0&&!S.used.has(v));
+   const ch=shuffle([ans,...pool.slice(0,n-1)]);const box=$a('#aOpts');box.className='aopts'+(n===2?' two':'');
+   box.innerHTML=ch.map(v=>`<button class="aopt" data-v="${v}">${fr(v)}</button>`).join('')},2200)};
+ const submit=v=>{if(S.done||S.busy)return;if(Math.abs(v-ans)<1e-6)good();else bad(+v.toFixed?+v.toFixed(3):v)};
+ const key=k=>{if(S.done||S.busy||S.stage!=='pad')return;if(spam())return;
+  if(k==='⌫'){S.input=S.input.slice(0,-1);SFX.tap()}
+  else if(k==='✓'){if(S.input){submit(+S.input.replace(',','.'))}return}
+  else if(k===','){if(!S.input.includes(',')&&S.input.length<6){S.input=(S.input||'0')+',';SFX.tap()}}
+  else if(S.input.length<6){S.input=(S.input==='0'?'':S.input)+k;SFX.tap()}
+  setQr()};
+ $a('#aPad').addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(!b)return;e.preventDefault();key(b.dataset.k)});
+ $a('#aOpts').addEventListener('pointerdown',e=>{const b=e.target.closest('.aopt');if(!b||b.disabled)return;e.preventDefault();if(spam())return;const v=+b.dataset.v;if(Math.abs(v-ans)<1e-6){b.classList.add('yes');good()}else{b.classList.add('stone');b.disabled=true;bad(v)}});
+ const kh=e=>{if(!m.isConnected||$('modal').dataset.k!=='flash'){removeEventListener('keydown',kh);return}
+  if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key===','||e.key==='.')key(',');else if(e.key==='Enter')key('✓')};
+ addEventListener('keydown',kh);
+}
+/* ---------- Orthographe : les cases et le clavier ---------- */
+function askSpell(o){
+ const lv=spLv(),L=SPELL_LV[lv],w=o.w||spNext();const word=normL(w[0]);const first=L.mode==='first';
+ const target=first?word[0]:word;
+ // cases : une par lettre ; espaces, apostrophes et tirets sont déjà écrits
+ const cells=[...target].map(ch=>/[a-zàâäéèêëîïôöùûüç]/.test(ch)?{ch,v:'',lock:false}:{ch,v:ch,lock:true,fixed:true});
+ const groups=L.mode==='syl'&&w[2]?w[2].split('|').map(s=>s.length):null;
+ const sayW=()=>speak(first?`Par quelle lettre commence le mot : ${w[0]} ?`:`Écris le mot : ${w[0]}`);
+ const boxes=()=>{let k=0,g=0,gi=0;return cells.map((c,i)=>{let sep='';if(groups){if(gi>=groups[g]){g++;gi=0;sep='<i class="sylsep"></i>'}gi++}
+  return sep+`<div class="abox${c.fixed?' fixed':''}" data-i="${i}">${c.v}</div>`}).join('')+(first?`<span class="arest">${esc(w[0].slice(1))}</span>`:'')};
+ const m=askShell(o,`<div class="emo">${w[1]||'📝'}</div>${w[2]&&L.mode!=='syl'&&!first?`<p class="clue">${w[2]}</p>`:''}
+  <div class="acopy hide" id="aCopy"></div><div class="aboxes" id="aB">${boxes()}</div>
+  <div class="kb wait" id="aKb">${KB_ROWS.map((r,ri)=>ri===3&&(first||!/[éèêàâùûîôç]/.test(word)&&lv<5)?'':`<div class="krow">${[...r].map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}${ri===2?'<button class="key del" data-k="⌫">⌫</button>':''}</div>`).join('')}
+   <div class="krow"><button class="key ok wide" data-k="✓" disabled>✓ Vérifier</button></div></div>`);
+ const $a=s=>m.querySelector(s);
+ const S={tries:0,copy:false,shown:false,busy:false,done:false,taps:[],dizzy:0};
+ askCur={kind:'sp',ans:target,w};
+ const draw=()=>{m.querySelectorAll('.abox').forEach(b=>{const c=cells[+b.dataset.i];b.textContent=c.v;b.classList.toggle('on',!!c.v&&!c.fixed)});
+  const nx=cells.findIndex(c=>!c.v);m.querySelectorAll('.abox').forEach(b=>b.classList.toggle('next',+b.dataset.i===nx));$a('.key.ok').disabled=nx>=0};
+ const show=()=>{if(S.shown||!m.isConnected)return;S.shown=true;$a('#aKb').classList.remove('wait');draw()};
+ sayW();setTimeout(show,first?1600:1900);$a('#aSay').onclick=()=>{SFX.tap();sayW()};
+ const spam=()=>{const now=performance.now();if(now<S.dizzy)return true;S.taps=S.taps.filter(t=>now-t<500);S.taps.push(now);
+  if(!S.shown&&S.taps.length>=3){S.dizzy=now+2000;S.taps=[];$a('#aMsg').textContent='😵‍💫 Oh là là, tu as le tournis ! Écoute d’abord le mot…';speak('Écoute d’abord le mot !');setTimeout(()=>{if(m.isConnected)$a('#aMsg').textContent=''},2000);return true}
+  return!S.shown};
+ const check=()=>{const guess=cells.map(c=>c.v).join('');if(cells.some(c=>!c.v)||S.busy||S.done)return;
+  if(guess===target){S.done=true;m.querySelectorAll('.abox').forEach(b=>b.classList.add('good'));m.querySelectorAll('.key').forEach(b=>b.disabled=true);SFX.ok();burstDom();
+   const okFirst=S.tries===0&&!S.copy;spResult(w,okFirst);$a('#aMsg').textContent=okFirst?'Bravo !':'Bien joué !';
+   speak((okFirst?pick(['Bravo ! ','Parfait ! ','Super ! ']):'Bien joué ! ')+(first?`${w[0]} commence par ${target}.`:w[0]));askFinish(m,o,okFirst,{k:'sp',w},kh);return}
+  SFX.no();S.busy=true;
+  if(S.copy){$a('#aMsg').textContent='Regarde bien le modèle et recopie-le.';setTimeout(()=>{if(!m.isConnected)return;cells.forEach(c=>{if(!c.fixed)c.v=''});S.busy=false;draw()},1300);return}
+  S.tries++;
+  // les bonnes lettres restent (vertes), les autres partent
+  m.querySelectorAll('.abox').forEach(b=>{const c=cells[+b.dataset.i];if(c.fixed)return;const ok=c.v===c.ch;b.classList.add(ok?'good':'bad');if(ok)c.lock=true});
+  if(S.tries>=3||first&&S.tries>=2){S.copy=true;
+   $a('#aMsg').textContent=first?`C’est la lettre ${target.toUpperCase()} ! Écris-la.`:'Voici le mot. Recopie-le lettre par lettre.';
+   const cp=$a('#aCopy');cp.textContent=first?`${target.toUpperCase()} ${target}`:w[0];cp.classList.remove('hide');speak(first?`${w[0]} commence par la lettre ${target}. Écris-la.`:`Voici le mot ${w[0]}. Recopie-le.`);
+   setTimeout(()=>{if(!m.isConnected)return;cells.forEach(c=>{if(!c.fixed){c.v='';c.lock=false}});m.querySelectorAll('.abox').forEach(b=>b.classList.remove('good','bad'));S.busy=false;draw()},1800);return}
+  const left=3-S.tries;$a('#aMsg').textContent=`Les lettres vertes sont justes. Corrige les autres ! (encore ${left} essai${left>1?'s':''})`;
+  speak(left===2?'Presque ! Les lettres vertes sont justes. Corrige les autres.':'Dernier essai ! Écoute bien : '+w[0]);
+  setTimeout(()=>{if(!m.isConnected)return;cells.forEach(c=>{if(!c.fixed&&!c.lock)c.v=''});m.querySelectorAll('.abox').forEach(b=>b.classList.remove('bad'));S.busy=false;draw()},1600)};
+ const key=k=>{if(S.done||S.busy)return;if(spam())return;
+  if(k==='✓'){check();return}
+  if(k==='⌫'){for(let i=cells.length-1;i>=0;i--){const c=cells[i];if(c.v&&!c.fixed&&!c.lock){c.v='';break}}SFX.tap();draw();return}
+  const i=cells.findIndex(c=>!c.v);if(i<0)return;cells[i].v=k;SFX.tap();draw();
+  if(first||cells.every(c=>c.v)&&target.length<=3)setTimeout(check,250)};
+ $a('#aKb').addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(!b||b.disabled)return;e.preventDefault();key(b.dataset.k)});
+ const kh=e=>{if(!m.isConnected||$('modal').dataset.k!=='flash'){removeEventListener('keydown',kh);return}
+  if(e.key==='Backspace'){e.preventDefault();key('⌫')}else if(e.key==='Enter')key('✓');else if(e.key.length===1&&/[a-zàâéèêîôùûç'-]/i.test(e.key))key(normL(e.key))};
+ addEventListener('keydown',kh);
+}
+
+/* ---------- Les moments où l’on pose une question ---------- */
+// Monter dans le glisseur : la question met le contact. En descendre : une question en posant le pied.
+function mountAsk(){askQ({title:'🛵 Mets le contact : réponds pour démarrer !',done:first=>{SAVE.stars+=first?2:1;updHUD();mount(true)}})}
+function dismountAsk(){mount(false);setTimeout(()=>{if(state==='play')askQ({title:'🛵 Le glisseur est garé : une petite question !',done:first=>{SAVE.stars+=first?2:1;updHUD()}})},300)}
+// Les robots renvoyés dans les étoiles : une question tous les deux robots.
+let poofN=0;
+function robotPoofAsk(){poofN++;if(poofN%2||cut||race.on)return;setTimeout(()=>{if(state==='play'&&!boss.on)askQ({title:'⭐ Robot renvoyé dans les étoiles : une question !',done:first=>{SAVE.stars+=first?2:1;updHUD();if(first)grantPower(8)}})},700)}
