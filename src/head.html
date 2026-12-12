@@ -46,8 +46,31 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 #crys{display:flex;gap:6px;background:rgba(38,33,77,.7);padding:5px 10px;border-radius:18px}
 #crys i{width:26px;height:26px;display:grid;place-items:center;font-style:normal;font-size:20px;filter:grayscale(1) brightness(.6);opacity:.6}
 #crys i.on{filter:none;opacity:1;animation:pop .5s}
-#bossbar,#tbar{position:absolute;left:50%;top:136px;transform:translateX(-50%);background:rgba(38,33,77,.86);color:#fff;border-radius:18px;padding:6px 16px;font:700 19px Fredoka,sans-serif;display:flex;gap:10px;align-items:center;white-space:nowrap}
-#bossbar b,#tbar b{letter-spacing:3px}
+#bossbar,#tbar,#mbar{position:absolute;left:50%;top:136px;transform:translateX(-50%);background:rgba(38,33,77,.86);color:#fff;border-radius:18px;padding:6px 16px;font:700 19px Fredoka,sans-serif;display:flex;gap:10px;align-items:center;white-space:nowrap}
+#bossbar b,#tbar b,#mbar b{letter-spacing:3px}
+#monQ{position:absolute;left:50%;bottom:calc(max(20px,env(safe-area-inset-bottom)) + 96px);transform:translateX(-50%);pointer-events:auto;display:flex;align-items:center;gap:10px;background:var(--paper);color:var(--indigo);padding:8px 10px 8px 18px;border-radius:22px;font:600 clamp(18px,2.6vw,26px) Fredoka,sans-serif;box-shadow:0 5px 0 #dfc9a3;white-space:nowrap;animation:pop .4s}
+#monQ b{color:var(--pink);font-size:1.15em}#monQ button{width:40px;height:40px;border-radius:50%;background:#ece6ff;font-size:20px}
+#filmSkip{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:8;background:rgba(38,33,77,.8);color:#fff;font:700 20px Fredoka,sans-serif;padding:10px 20px;border-radius:22px}
+body.cine #bubble{bottom:max(20px,env(safe-area-inset-bottom))}
+.album.best{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.bcard{background:#fff;border-radius:18px;padding:10px 12px;box-shadow:0 3px 0 #e6dccb;font:600 15px/1.3 Andika,sans-serif;text-align:left}
+.bcard em{font-size:44px;font-style:normal;display:block}.bcard b{display:block;font:700 20px Fredoka,sans-serif;color:var(--indigo)}.bcard i{display:block;font:600 13px Fredoka,sans-serif;color:#7a6a9e;font-style:normal}
+.bcard p{margin:6px 0}.bcard small{display:block;color:#6d6291;margin-top:4px}.bcard.lock{opacity:.7;background:#f3efe6}
+.shadowE{filter:brightness(0) drop-shadow(0 0 10px #9ff3ff);opacity:.85}.emo.shadowE.big{font-size:clamp(90px,16vw,150px);animation:pop .6s,breathe 2s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.06)}}
+.friend .fcard{background:linear-gradient(#e9fbff,#fff);border:4px solid var(--cyan);border-radius:24px;padding:8px 14px}.friend .who2{font:700 17px Fredoka,sans-serif;color:var(--pink)}.friend .rew{font:700 18px Fredoka,sans-serif;color:var(--indigo)}
+.melt .mrow{display:flex;gap:28px;justify-content:center;align-items:center;margin:8px 0}
+.melt .wheel{position:relative;width:min(200px,34vw);aspect-ratio:1;border-radius:50%;border:8px solid var(--indigo);box-shadow:0 6px 0 #d8c3a0}
+.melt .wheel.kick{animation:kick .25s}@keyframes kick{50%{transform:scale(1.08)}}
+.melt .wheel i{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;background:var(--indigo)}
+.melt .needle{position:absolute;left:calc(50% - 5px);bottom:50%;width:10px;height:44%;background:var(--pink);border-radius:6px;transform-origin:50% 100%}
+.melt .tank2{position:relative;width:70px;height:min(180px,30vw);border:6px solid var(--indigo);border-radius:16px;overflow:hidden;background:#fff}
+.melt .tank2 u{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#7fd0ff,#3aa6ff);transition:height .4s}.melt .tank2 span{position:absolute;top:6px;left:0;right:0;font-size:26px}
+.melt .cubes{font-size:40px;letter-spacing:8px;min-height:50px}.melt .qq{white-space:normal;font-size:clamp(24px,4vw,38px)}
+.needs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.need{background:#fff;border-radius:20px;padding:10px;box-shadow:0 5px 0 #e6dccb;font:700 clamp(16px,2.2vw,20px) Fredoka,sans-serif;color:var(--indigo)}.need em{display:block;font-style:normal;font-size:44px}
+.need.yes{background:var(--green);color:#fff}.need.no{background:#ffd9d9;opacity:.6}
+@media (max-height:520px){#monQ{bottom:calc(max(8px,env(safe-area-inset-bottom)) + 74px);font-size:17px}.melt .wheel{width:120px}.melt .tank2{height:110px}.melt .cubes{font-size:28px;min-height:34px}.need em{font-size:30px}}
 @media (max-width:760px){#obj{max-width:calc(100vw - 330px);font-size:15px}#map{width:96px;height:96px}}
 
 /* ---------- Commandes ---------- */
@@ -275,7 +298,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  #tl{top:max(8px,env(safe-area-inset-top));gap:6px}.pill{font-size:17px;padding:4px 10px}
  #obj{left:max(12px,env(safe-area-inset-left));top:62px;transform:none;max-width:min(380px,44vw);font-size:15px;padding:6px 8px 6px 14px;border-radius:18px}
  #obj button{width:32px;height:32px;font-size:16px}
- #bossbar,#tbar{left:max(12px,env(safe-area-inset-left));top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:none;font-size:15px}
+ #bossbar,#tbar,#mbar{left:max(12px,env(safe-area-inset-left));top:auto;bottom:max(14px,env(safe-area-inset-bottom));transform:none;font-size:15px}
  #tr{top:max(8px,env(safe-area-inset-top));gap:5px}#map{width:84px;height:84px;border-width:3px}#crys{padding:3px 8px}#crys i{width:20px;height:20px;font-size:15px}
  #bubble{left:max(12px,env(safe-area-inset-left));top:124px;bottom:auto;transform:none;max-width:min(420px,46vw);padding:8px 14px 8px 8px;border-radius:20px;animation:pop .3s}
  #bubble .bip{width:38px;height:38px;border-width:3px}#bubble .bip i{width:15px;height:15px}#bubble p{font-size:15px}
@@ -305,7 +328,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 <div id="hud" class="hide">
  <div id="tl"><button class="hb" id="bMenu" aria-label="Pause">⏸</button><button class="hb" id="bMission" aria-label="Carnet de mission">📜</button><button class="hb" id="bMoves" aria-label="Mes coups">⚔️</button><span class="pill" id="hearts"></span><span class="pill">⭐ <span id="starsN">0</span></span><span class="pill hide o2" id="o2" title="Oxygène">🫁<b><u></u></b></span></div>
  <div id="obj"><span id="objT"></span><button id="objSay" aria-label="Écouter">🔊</button></div>
- <div id="bossbar" class="hide">Capitaine Grisaille <b id="bossHp"></b></div><div id="tbar" class="hide">🌪️ Professeur Tourbillon <b id="tHp"></b></div>
+ <div id="bossbar" class="hide">Capitaine Grisaille <b id="bossHp"></b></div><div id="tbar" class="hide">🌪️ Professeur Tourbillon <b id="tHp"></b></div><div id="mbar" class="hide"><span id="mbN"></span> <b id="mbHp"></b></div><div id="monQ" class="hide"></div>
  <div id="tr"><canvas id="map" width="264" height="264"></canvas><div id="crys"><i>💎</i><i>💎</i><i>💎</i></div><div id="pw"></div></div>
 </div>
 <div id="stickHint" class="hide">🕹️</div>
@@ -316,6 +339,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  <button class="ab" id="bJump" aria-label="Sauter"><span id="jumpI">⤒</span><b id="jumpL">Sauter</b><kbd>␣</kbd></button>
  <button class="ab" id="bSaber" aria-label="Épée de lumière"><span>⚔️</span>Épée<kbd>F</kbd></button>
 </div>
+<button id="filmSkip" class="hide">Passer ⏭</button>
 <div id="bubble" class="hide"><div class="bip"><i></i></div><p id="bubT"></p></div>
 <div id="toast"></div>
 <div id="big"></div>
@@ -326,7 +350,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  <div id="who" class="hide"></div>
  <div class="mbtns">
   <button id="play">C'est parti !</button>
-  <div class="row"><button class="btn" id="mGal">🪐 Ma galaxie</button><button class="btn" id="mAlb">📖 Mon album</button><button class="btn" id="mMov">⚔️ Mes coups</button><button class="btn" id="mWar">👕 Garde-robe</button><button class="btn" id="mSet">🧒 Mon chevalier</button></div>
+  <div class="row"><button class="btn" id="mGal">🪐 Ma galaxie</button><button class="btn" id="mAlb">📖 Mon album</button><button class="btn" id="mMov">⚔️ Mes coups</button><button class="btn" id="mWar">👕 Garde-robe</button><button class="btn" id="mBes">🐾 Bestiaire</button><button class="btn" id="mSet">🧒 Mon chevalier</button></div>
  </div>
 </div>
 <button id="bParents" class="hide">Espace parents</button>
