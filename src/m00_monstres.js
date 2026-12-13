@@ -100,21 +100,22 @@ function fightStart(m){
 }
 function fightPhase(){const m=fight.m,P=m.fight.phases[fight.ph];fight.hits=0;fight.mode='act';fight.t=0;m.s.ph=fight.ph;save();P.begin();fightBar();say(P.intro,true);setObjective()}
 function fightStun(txt){if(!fight.on||fight.mode!=='act')return;fight.mode='stun';fight.t=0;fight.m.fight.stun(true);say(txt);setObjective()}
+// Juste milieu : une seule question par phase (après le premier coup), pas après chaque coup.
 function fightHit(){
  if(!fight.on||fight.mode!=='stun')return false;const m=fight.m;fight.hits++;fight.mode='q';fight.t=0;m.fight.stun(false);
  SFX.crack();SFX.hit();const hp=m.fight.pos().clone().add(new THREE.Vector3(0,2.5,0));burst(hp,0x9ff3ff,40,7);burst(hp,0xffe14d,24,5);camShake=.4;
  floatText(pick(['Pouic !','Gloups !','Touché !','Splotch !']),hp.clone().add(new THREE.Vector3(0,2.5,0)),'#9ff3ff');fightBar();m.fight.ouch&&m.fight.ouch();
  const last=fight.hits>=fightNeed();
  if(last&&fight.ph>=2){fightWin();return true}
+ if(last){setTimeout(()=>{if(!fight.on)return;fight.ph++;say(pick(m.nextT||['Bravo ! Attention, elle change de truc !','Super ! Phase suivante !']));setTimeout(()=>{if(fight.on)fightPhase()},1600)},900);return true}
  setTimeout(()=>{if(!fight.on)return;flashQuestion('mon',()=>{if(!fight.on)return;
-  if(last){fight.ph++;say(pick(['Bravo ! Ton épée est rechargée. Attention, elle change de truc !','Exact ! Phase suivante !']));setTimeout(()=>{if(fight.on)fightPhase()},1600)}
-  else{fight.mode='act';fight.t=0;m.fight.phases[fight.ph].again();say(pick(['Ton épée est rechargée ! Encore une fois !','Super ! Recommence le même truc !']))}})},800);
+  fight.mode='act';fight.t=0;m.fight.phases[fight.ph].again();say(pick(['Ton épée est rechargée ! Encore une fois !','Super ! Recommence le même truc !']))})},800);
  return true;
 }
 function fightWin(){const m=fight.m;fight.mode='win';Music.boss(false);SFX.win();fightBar();m.s.ph=0;save();m.fight.win(()=>{fight.on=false;fight.m=null;fightBar();setObjective()})}
 function fightUpd(dt,t){
  if(!fight.on)return;fight.t+=dt;const m=fight.m;
- if(fight.mode==='stun'&&fight.t>(AGE()<=6?8:6)){fight.mode='act';fight.t=0;m.fight.stun(false);m.fight.phases[fight.ph].again();say('Trop tard, elle s’est réveillée ! Recommence le même truc.')}
+ if(fight.mode==='stun'&&fight.t>(AGE()<=6?8:6)){fight.mode='act';fight.t=0;m.fight.stun(false);m.fight.phases[fight.ph].again();say(m.wakeT||'Trop tard, elle s’est réveillée ! Recommence le même truc.')}
  if(fight.mode==='act')m.fight.phases[fight.ph].upd(dt,t);
  m.fight.upd(dt,t);
  // on ne traverse pas le monstre
@@ -179,7 +180,7 @@ function monTarget(){
  if(fight.on){const p=m.fight.pos();return[p.x,p.z,m.fight.hint()]}
  const se=monSession(m);
  if(se===1)return m.target();
- if(se===2)return[m.lair.front[0],m.lair.front[1],`Le repaire de ${m.n} est ouvert : entre dans sa grotte !`];
+ if(se===2)return(m.target2&&m.target2())||[m.lair.front[0],m.lair.front[1],`Le repaire de ${m.n} est ouvert : entre dans sa grotte !`];
  return null;
 }
 function monBusy(){return film.on||fight.on||MONS.some(m=>m.busy&&m.busy())}
@@ -190,6 +191,7 @@ function monStrike(R,cone){
 function monForce(p){
  if(Q.cos.back==='arrosoir'){for(let k=0;k<3;k++)burst(p.clone().add(new THREE.Vector3(0,1+k*.4,0)),0x6fd3ff,16,5+k);MSFX.splash();floatText('Splash !',p.clone().add(new THREE.Vector3(0,2.6,0)),'#9ff3ff')}
  if(fight.on&&fight.mode==='act'){const P=fight.m.fight.phases[fight.ph];P.force&&P.force(p)}
+ for(const m of MONS){if(m.force&&m.planet===WORLD)m.force(p);m.forceAny&&m.forceAny(p)}
 }
 function monMap(c,tx,tz){for(const m of MONS)if(m.planet===WORLD&&m.map)m.map(c,tx,tz)}
 let monFilmWait=0,monSaveT=0;
@@ -206,7 +208,7 @@ function updMonsters(dt,t){
   }
  }
  if(state==='play'){monSaveT+=dt;if(monSaveT>5){monSaveT=0;SAVE.mon.lastPlay=Date.now();save()}}
- for(const x of MONS)if(x.planet===WORLD)x.upd(dt,t);
+ for(const x of MONS){if(x.planet===WORLD)x.upd(dt,t);x.always&&x.always(dt,t)}
  fightUpd(dt,t);
 }
 function monStart(){
