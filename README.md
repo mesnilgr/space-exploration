@@ -37,6 +37,7 @@ Le jeu est écrit en plusieurs fichiers dans `src/`, assemblés en un seul `inde
 | `src/g2d_jour.js` | Mission du jour : cristaux du jour et boss du jour (Professeur Tourbillon, puis les monstres amis à tour de rôle) |
 | `src/m00_monstres.js` | Monstres du jour : système commun (film d’annonce, sessions, repaire, combat en 3 phases, Bestiaire, teaser) |
 | `src/m02_glouglou.js` | Jour 2 : Glouglou, la limace mange-glace |
+| `src/m03_bourrasque.js` | Jour 3 : Bourrasque, le dragon de poussière (tempête, boussole, messages radio, coup Tornade) |
 | `src/g4_loop.js` | Caméra, mini-carte, boucle de jeu, démarrage |
 
 La progression est sauvegardée dans le `localStorage` du navigateur (clé `etoiles.save`).
@@ -76,8 +77,8 @@ La progression de Mars reste à la racine de la sauvegarde ; celle de la Lune es
 Chaque release apporte un monstre (personnage original) dans son propre fichier `src/mNN_nom.js`, branché sur le système commun de `src/m00_monstres.js` :
 
 1. **L’annonce** : un petit film d’environ 20 secondes (bouton « Passer ») où Bip montre la silhouette du monstre, son cri et sa bêtise ; il vole quelque chose et file dans son repaire.
-2. **Session 1** : trois épreuves différentes, chacune avec au moins 4 questions de calcul ou d’orthographe au niveau de l’enfant ; chaque épreuve donne un cristal.
-3. **Session 2** : le repaire s’ouvre une fois les trois cristaux trouvés, au retour suivant (jeu rouvert au moins 30 min plus tard) ou après 15 min de jeu sur la session 1. Combat en 3 phases, chacune avec son truc ; une question recharge l’épée entre deux coups.
+2. **Session 1** : trois épreuves différentes, chacune avec 2 à 4 questions de calcul, d’orthographe ou de lecture au niveau de l’enfant, toujours séparées par de l’action ; chaque épreuve donne un cristal.
+3. **Session 2** : le repaire s’ouvre une fois les trois cristaux trouvés, au retour suivant (jeu rouvert au moins 30 min plus tard) ou après 15 min de jeu sur la session 1. Combat en 3 phases, chacune avec son truc ; une seule question par phase recharge l’épée (après le premier coup).
 4. **Ami** : le monstre était juste grognon. Carte du Bestiaire 🐾 (avec un vrai fait scientifique), récompense, puis il rejoint les boss du jour de sa planète, à tour de rôle avec le Professeur Tourbillon.
 5. **Teaser** : Bip montre l’ombre du monstre suivant.
 
@@ -86,6 +87,7 @@ La progression est dans `mon` (un objet par monstre) ; les anciennes sauvegardes
 | Jour | Monstre | Session 1 | Session 2 | Récompense | On apprend |
 | --- | --- | --- | --- | --- | --- |
 | 2 | 🐌 **Glouglou**, la limace mange-glace (Mars). Gag : elle rote des bulles gelées | Casser des blocs de glace dans 3 cratères en frappant le bloc qui porte la bonne réponse ; faire tourner le fondoir en rythme ; faire pousser la serre (besoins des plantes, noms de légumes) | Dans sa grotte de glace : couper ses bulles gelées, la faire éternuer avec l’Élan, couper ses trois pailles pour la dégonfler | Arrosoir-canon (déguisement : l’Élan arrose) et tomate géante à la serre | Il y a de la glace sous le sol de Mars ; une plante a besoin de lumière, d’eau et de chaleur |
+| 3 | 🐉 **Bourrasque**, le dragon de poussière (Mars). Gag : quand il souffle, les Ronchonbots s’envolent comme des cerfs-volants ; il vole les lunettes de pilote de Bip | Guider la capsule de ravitaillement dans la tempête (parachute, rétrofusées, pieds) ; retrouver 3 balises météo à la boussole (Nord, Sud, Est, Ouest, droite, gauche) ; redresser 3 antennes relais avec l’Élan et lire les messages radio (la réponse s’écrit) | Couper 3 portes du vent, puis dans son arène : trouver le nuage où brillent ses yeux, frapper le bout de sa queue, souffler sa tornade avec l’Élan ; vol sur son dos | Coup Tornade (sauter, puis Élan) et lunettes de pilote (déguisement) | Certaines tempêtes de Mars couvrent presque toute la planète pendant des semaines ; on se pose sur Mars avec un parachute puis des rétrofusées |
 
 ## Répondre au clavier
 
