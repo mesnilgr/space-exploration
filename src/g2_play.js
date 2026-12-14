@@ -2,12 +2,20 @@
 const SAVE_DEF={name:'',age:0,color:0,stars:0,crys:[false,false,false],camp:false,door:false,race:false,boss:false,facts:[],starsTaken:[],
  sp:{lv:-1,ok:{},err:{}},m:{idx:-1,streak:{},ok:{},err:{}},p:{lv:-1,wins:0},music:true,hurt:null,intro:false};
 let SAVE=Object.assign(JSON.parse(JSON.stringify(SAVE_DEF)),store.get('save',{}));
+/* Les statistiques de mots et de calculs sont précieuses : elles ont leur propre copie ('etoiles.stats'),
+   jamais effacée par le jeu. Si la sauvegarde en a moins que la copie, on reprend la copie. */
+const STAT_KEYS=['sp','m','r','p'];
+const statWeight=o=>{let n=0;for(const k of['sp','m','r'])for(const f of['ok','err'])for(const v of Object.values((o&&o[k]&&o[k][f])||{}))n+=+v||0;return n};
+{const bk=store.get('stats',null);if(bk&&statWeight(bk)>statWeight(SAVE))for(const k of STAT_KEYS)if(bk[k])SAVE[k]=bk[k]}
 // Progression propre à chaque monde : Mars garde ses champs à la racine (sauvegardes existantes), la Lune a les siens.
 if(!SAVE.lune||typeof SAVE.lune!=='object')SAVE.lune={};
 SAVE.lune=Object.assign({crys:[false,false,false],camp:false,radio:0,plat:false,boss:false,facts:[],intro:false},SAVE.lune);
 const WS=IS_MOON?SAVE.lune:SAVE;
 const WFACTS=IS_MOON?FACTS_LUNE:FACTS;
-function save(){store.set('save',SAVE);publishShared()}
+function save(){store.set('save',SAVE);
+ // copie des statistiques, seulement si elle n'en perd aucune
+ try{const bk=store.get('stats',null);if(!bk||statWeight(SAVE)>=statWeight(bk)){const o={t:Date.now()};for(const k of STAT_KEYS)o[k]=SAVE[k];store.set('stats',o)}}catch(e){}
+ publishShared()}
 const AGE=()=>SAVE.age||6;
 const hurtOn=()=>SAVE.hurt==null?AGE()>=7:SAVE.hurt;
 

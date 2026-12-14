@@ -342,7 +342,7 @@ function parents(){
   <p>Lune : ${SAVE.boss?`cristaux ${SAVE.lune.crys.filter(Boolean).length}/3 · boss ${SAVE.lune.boss?'vaincu':'pas encore'} · balises ${SAVE.lune.facts.length}/${FACTS_LUNE.length}`:'s’ouvre quand Mars est libérée'}</p>
   <p>Monstres devenus amis (Bestiaire) : ${monFriends().map(m=>m.e+' '+m.n).join(', ')||'aucun pour l’instant'}${monCur()&&monCur().s.film?` · en cours : ${monCur().n} (cristaux ${monCrys(monCur())}/3, session ${monSession(monCur())>=2?'2':'1'})`:''}</p>
   <p>Monde actuel : <b>${IS_MOON?'la Lune':'Mars'}</b>.${SAVE.boss?` <button class="seg" id="pW">Aller ${IS_MOON?'sur Mars':'sur la Lune'}</button>`:''}</p>
-  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${IS_MOON?'de la Lune':'de Mars'}</button><button class="btn" id="pRes">Tout effacer</button><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
+  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${IS_MOON?'de la Lune':'de Mars'}</button><span class="phint">La mission et ses monstres recommencent, les uns à la suite des autres. Les étoiles, coups et déguisements gagnés sont gardés.</span><button class="btn" id="pRes">Recommencer tout le jeu</button><span class="phint">Les statistiques de mots et de calculs ne sont jamais effacées.</span><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
  m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.m.idx=-1;SAVE.p.lv=-1;save();parents()};
  m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;SAVE.sp.lv=+b.dataset.l;save();parents()};
  m.querySelector('#pM').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.m.idx=M_CONCEPTS.findIndex(c=>c.lv>=+b.dataset.m);save();parents()};
@@ -350,9 +350,10 @@ function parents(){
  m.querySelector('#pHurt').onchange=e=>{SAVE.hurt=e.target.checked;save()};
  m.querySelector('#pSv').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SV.on=b.dataset.s;save();parents()};
  m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
- m.querySelector('#pMis').onclick=()=>{if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});save();location.reload()};
+ m.querySelector('#pMis').onclick=()=>{if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});monResetPlanet(WORLD);save();location.reload()};
  m.querySelector('#pR').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;rLv();SAVE.r.lv=+b.dataset.l;save();parents()};
  const pw2=m.querySelector('#pW');if(pw2)pw2.onclick=()=>{SAVE.world=IS_MOON?'mars':'lune';save();location.reload()};
- m.querySelector('#pRes').onclick=e=>{if(e.target.dataset.c){store.set('save',{});location.reload()}else{e.target.dataset.c=1;e.target.textContent='Touchez encore pour confirmer'}};
+ m.querySelector('#pRes').onclick=e=>{if(e.target.dataset.c){// on recommence le jeu, mais on garde l'enfant et ses statistiques
+  const keep={name:SAVE.name,age:SAVE.age,color:SAVE.color};for(const k of STAT_KEYS)keep[k]=SAVE[k];store.set('save',keep);location.reload()}else{e.target.dataset.c=1;e.target.textContent='Touchez encore pour confirmer'}};
  m.querySelector('#pB').onclick=()=>{closeModal();showMenu()};
 }
