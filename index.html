@@ -366,6 +366,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  .title h1{font-size:clamp(34px,7vw,56px)}.title p{font-size:16px;margin-top:6px}#play{padding:10px 36px;font-size:26px}
  .ages .seg{min-width:64px;min-height:64px;font-size:24px}#nameIn{font-size:20px;padding:6px 12px}.sab{width:48px;height:48px}
 }
+.phint{display:block;flex-basis:100%;font:600 14px Andika,sans-serif;color:#6b5fa0;margin:2px 0 6px}
 </style>
 </head>
 <body>
@@ -914,12 +915,20 @@ function updFX(dt){
 const SAVE_DEF={name:'',age:0,color:0,stars:0,crys:[false,false,false],camp:false,door:false,race:false,boss:false,facts:[],starsTaken:[],
  sp:{lv:-1,ok:{},err:{}},m:{idx:-1,streak:{},ok:{},err:{}},p:{lv:-1,wins:0},music:true,hurt:null,intro:false};
 let SAVE=Object.assign(JSON.parse(JSON.stringify(SAVE_DEF)),store.get('save',{}));
+/* Les statistiques de mots et de calculs sont précieuses : elles ont leur propre copie ('etoiles.stats'),
+   jamais effacée par le jeu. Si la sauvegarde en a moins que la copie, on reprend la copie. */
+const STAT_KEYS=['sp','m','r','p'];
+const statWeight=o=>{let n=0;for(const k of['sp','m','r'])for(const f of['ok','err'])for(const v of Object.values((o&&o[k]&&o[k][f])||{}))n+=+v||0;return n};
+{const bk=store.get('stats',null);if(bk&&statWeight(bk)>statWeight(SAVE))for(const k of STAT_KEYS)if(bk[k])SAVE[k]=bk[k]}
 // Progression propre à chaque monde : Mars garde ses champs à la racine (sauvegardes existantes), la Lune a les siens.
 if(!SAVE.lune||typeof SAVE.lune!=='object')SAVE.lune={};
 SAVE.lune=Object.assign({crys:[false,false,false],camp:false,radio:0,plat:false,boss:false,facts:[],intro:false},SAVE.lune);
 const WS=IS_MOON?SAVE.lune:SAVE;
 const WFACTS=IS_MOON?FACTS_LUNE:FACTS;
-function save(){store.set('save',SAVE);publishShared()}
+function save(){store.set('save',SAVE);
+ // copie des statistiques, seulement si elle n'en perd aucune
+ try{const bk=store.get('stats',null);if(!bk||statWeight(SAVE)>=statWeight(bk)){const o={t:Date.now()};for(const k of STAT_KEYS)o[k]=SAVE[k];store.set('stats',o)}}catch(e){}
+ publishShared()}
 const AGE=()=>SAVE.age||6;
 const hurtOn=()=>SAVE.hurt==null?AGE()>=7:SAVE.hurt;
 
@@ -2256,9 +2265,18 @@ function addMonster(def){
  def.s=s;MONS.push(def);return def;
 }
 const monCur=()=>MONS.find(m=>m.planet===WORLD&&!m.s.friend)||null;
+// « Rejouer la mission » : les monstres de la planète reviennent, l’un à la suite de l’autre (sans attendre le lendemain,
+// et le repaire s’ouvre dès les trois cristaux). Les récompenses déjà gagnées sont gardées.
+const monReplay=()=>!!(SAVE.mon.replay&&SAVE.mon.replay[WORLD]);
+// À utiliser dans le ready() d’un monstre : le précédent est ami depuis hier… ou tout de suite en mode « rejouer ».
+const monAfter=prev=>!!prev&&prev.s.friend&&(prev.s.date!==today()||monReplay());
+function monResetPlanet(pl){
+ for(const m of MONS)if(m.planet===pl){SAVE.mon[m.id]={};}
+ SAVE.mon.replay=Object.assign({},SAVE.mon.replay,{[pl]:true});
+}
 const monFriends=pl=>MONS.filter(m=>m.s.friend&&(!pl||m.planet===pl));
 const monCrys=m=>m.s.crys.filter(Boolean).length;
-const monLairOpen=m=>monCrys(m)>=3&&(m.s.play>=MON_S2_PLAY||m.s.ret);
+const monLairOpen=m=>monCrys(m)>=3&&(m.s.play>=MON_S2_PLAY||m.s.ret||monReplay());
 // 0 : pas encore annoncé · 1 : épreuves · 1.5 : cristaux trouvés, le monstre fait la sieste · 2 : repaire ouvert · 3 : ami
 function monSession(m){if(!m)return 0;if(m.s.friend)return 3;if(!m.s.film)return 0;if(monCrys(m)<3)return 1;return monLairOpen(m)?2:1.5}
 const monWaitMin=m=>Math.max(1,Math.ceil((MON_S2_PLAY-m.s.play)/60));
@@ -2455,6 +2473,8 @@ function updMonsters(dt,t){
 }
 function monStart(){
  const now=Date.now(),gap=now-(SAVE.mon.lastPlay||0);
+ // tous les monstres de la planète sont de nouveau amis : fin du mode « rejouer »
+ if(monReplay()&&MONS.filter(m=>m.planet===WORLD).every(m=>m.s.friend)){SAVE.mon.replay[WORLD]=false;save()}
  for(const m of MONS){if(m.s.film&&!m.s.friend&&SAVE.mon.lastPlay&&gap>=MON_S2_GAP&&!m.s.ret)m.s.ret=true}
  SAVE.mon.lastPlay=now;save();
  for(const m of MONS)if(m.planet===WORLD)m.start();
@@ -3264,7 +3284,7 @@ function bourrasqueIntro(){
  ],()=>{clearFakeKites(brFilmKites);DR.sil(false);DR.g.visible=false;bipGog.visible=false;brStorm.tg=0;
   BR.s.film=true;save();BR.start();setObjective();setTimeout(()=>{if(state==='play'&&!cut)say('Épreuve 1 : va sur l’aire d’atterrissage, près de la base, et aide la capsule de ravitaillement à se poser. Suis le rayon !')},300)});
 }
-BR.ready=()=>!IS_MOON&&SV.panels&&WS.intro&&GL.s.friend&&GL.s.date!==today()&&!tour.on;
+BR.ready=()=>!IS_MOON&&SV.panels&&WS.intro&&monAfter(GL)&&!tour.on;
 BR.intro=()=>bourrasqueIntro();
 
 /* ---------- Placement selon l’avancée ---------- */
@@ -3838,7 +3858,7 @@ function parents(){
   <p>Lune : ${SAVE.boss?`cristaux ${SAVE.lune.crys.filter(Boolean).length}/3 · boss ${SAVE.lune.boss?'vaincu':'pas encore'} · balises ${SAVE.lune.facts.length}/${FACTS_LUNE.length}`:'s’ouvre quand Mars est libérée'}</p>
   <p>Monstres devenus amis (Bestiaire) : ${monFriends().map(m=>m.e+' '+m.n).join(', ')||'aucun pour l’instant'}${monCur()&&monCur().s.film?` · en cours : ${monCur().n} (cristaux ${monCrys(monCur())}/3, session ${monSession(monCur())>=2?'2':'1'})`:''}</p>
   <p>Monde actuel : <b>${IS_MOON?'la Lune':'Mars'}</b>.${SAVE.boss?` <button class="seg" id="pW">Aller ${IS_MOON?'sur Mars':'sur la Lune'}</button>`:''}</p>
-  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${IS_MOON?'de la Lune':'de Mars'}</button><button class="btn" id="pRes">Tout effacer</button><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
+  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${IS_MOON?'de la Lune':'de Mars'}</button><span class="phint">La mission et ses monstres recommencent, les uns à la suite des autres. Les étoiles, coups et déguisements gagnés sont gardés.</span><button class="btn" id="pRes">Recommencer tout le jeu</button><span class="phint">Les statistiques de mots et de calculs ne sont jamais effacées.</span><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
  m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.m.idx=-1;SAVE.p.lv=-1;save();parents()};
  m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;SAVE.sp.lv=+b.dataset.l;save();parents()};
  m.querySelector('#pM').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.m.idx=M_CONCEPTS.findIndex(c=>c.lv>=+b.dataset.m);save();parents()};
@@ -3846,10 +3866,11 @@ function parents(){
  m.querySelector('#pHurt').onchange=e=>{SAVE.hurt=e.target.checked;save()};
  m.querySelector('#pSv').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SV.on=b.dataset.s;save();parents()};
  m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
- m.querySelector('#pMis').onclick=()=>{if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});save();location.reload()};
+ m.querySelector('#pMis').onclick=()=>{if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});monResetPlanet(WORLD);save();location.reload()};
  m.querySelector('#pR').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;rLv();SAVE.r.lv=+b.dataset.l;save();parents()};
  const pw2=m.querySelector('#pW');if(pw2)pw2.onclick=()=>{SAVE.world=IS_MOON?'mars':'lune';save();location.reload()};
- m.querySelector('#pRes').onclick=e=>{if(e.target.dataset.c){store.set('save',{});location.reload()}else{e.target.dataset.c=1;e.target.textContent='Touchez encore pour confirmer'}};
+ m.querySelector('#pRes').onclick=e=>{if(e.target.dataset.c){// on recommence le jeu, mais on garde l'enfant et ses statistiques
+  const keep={name:SAVE.name,age:SAVE.age,color:SAVE.color};for(const k of STAT_KEYS)keep[k]=SAVE[k];store.set('save',keep);location.reload()}else{e.target.dataset.c=1;e.target.textContent='Touchez encore pour confirmer'}};
  m.querySelector('#pB').onclick=()=>{closeModal();showMenu()};
 }
 /* ================= RÉPONDRE AU CLAVIER (plus de réponses à choisir) =================
@@ -4101,6 +4122,6 @@ publishShared(true);
 $('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
 // après un voyage, on reprend directement la partie sur le nouveau monde
 if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
-window.__game={get ask(){return askCur},BR,BT,BRW,DR,BF,brLand,brStorm,twisters,kiteRobot,get brTrial(){return brTrial()},travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},GL,GG,GLW,GT,ICE,ig,F3,iceHit,openMelter,openSerre,makeFlashQ,today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},Q,pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
+window.__game={get ask(){return askCur},parents,MONS_:MONS,monReplay,BR,BT,BRW,DR,BF,brLand,brStorm,twisters,kiteRobot,get brTrial(){return brTrial()},travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},GL,GG,GLW,GT,ICE,ig,F3,iceHit,openMelter,openSerre,makeFlashQ,today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},Q,pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
 }
 </script></body></html>

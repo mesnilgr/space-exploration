@@ -14,9 +14,18 @@ function addMonster(def){
  def.s=s;MONS.push(def);return def;
 }
 const monCur=()=>MONS.find(m=>m.planet===WORLD&&!m.s.friend)||null;
+// « Rejouer la mission » : les monstres de la planète reviennent, l’un à la suite de l’autre (sans attendre le lendemain,
+// et le repaire s’ouvre dès les trois cristaux). Les récompenses déjà gagnées sont gardées.
+const monReplay=()=>!!(SAVE.mon.replay&&SAVE.mon.replay[WORLD]);
+// À utiliser dans le ready() d’un monstre : le précédent est ami depuis hier… ou tout de suite en mode « rejouer ».
+const monAfter=prev=>!!prev&&prev.s.friend&&(prev.s.date!==today()||monReplay());
+function monResetPlanet(pl){
+ for(const m of MONS)if(m.planet===pl){SAVE.mon[m.id]={};}
+ SAVE.mon.replay=Object.assign({},SAVE.mon.replay,{[pl]:true});
+}
 const monFriends=pl=>MONS.filter(m=>m.s.friend&&(!pl||m.planet===pl));
 const monCrys=m=>m.s.crys.filter(Boolean).length;
-const monLairOpen=m=>monCrys(m)>=3&&(m.s.play>=MON_S2_PLAY||m.s.ret);
+const monLairOpen=m=>monCrys(m)>=3&&(m.s.play>=MON_S2_PLAY||m.s.ret||monReplay());
 // 0 : pas encore annoncé · 1 : épreuves · 1.5 : cristaux trouvés, le monstre fait la sieste · 2 : repaire ouvert · 3 : ami
 function monSession(m){if(!m)return 0;if(m.s.friend)return 3;if(!m.s.film)return 0;if(monCrys(m)<3)return 1;return monLairOpen(m)?2:1.5}
 const monWaitMin=m=>Math.max(1,Math.ceil((MON_S2_PLAY-m.s.play)/60));
@@ -213,6 +222,8 @@ function updMonsters(dt,t){
 }
 function monStart(){
  const now=Date.now(),gap=now-(SAVE.mon.lastPlay||0);
+ // tous les monstres de la planète sont de nouveau amis : fin du mode « rejouer »
+ if(monReplay()&&MONS.filter(m=>m.planet===WORLD).every(m=>m.s.friend)){SAVE.mon.replay[WORLD]=false;save()}
  for(const m of MONS){if(m.s.film&&!m.s.friend&&SAVE.mon.lastPlay&&gap>=MON_S2_GAP&&!m.s.ret)m.s.ret=true}
  SAVE.mon.lastPlay=now;save();
  for(const m of MONS)if(m.planet===WORLD)m.start();
