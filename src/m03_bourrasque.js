@@ -366,7 +366,7 @@ function bourrasqueIntro(){
  ],()=>{clearFakeKites(brFilmKites);DR.sil(false);DR.g.visible=false;bipGog.visible=false;brStorm.tg=0;
   BR.s.film=true;save();BR.start();setObjective();setTimeout(()=>{if(state==='play'&&!cut)say('Épreuve 1 : va sur l’aire d’atterrissage, près de la base, et aide la capsule de ravitaillement à se poser. Suis le rayon !')},300)});
 }
-BR.ready=()=>!IS_MOON&&SV.panels&&WS.intro&&GL.s.friend&&GL.s.date!==today()&&!tour.on;
+BR.ready=()=>!IS_MOON&&SV.panels&&WS.intro&&monAfter(GL)&&!tour.on;
 BR.intro=()=>bourrasqueIntro();
 
 /* ---------- Placement selon l’avancée ---------- */
