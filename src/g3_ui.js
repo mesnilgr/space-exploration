@@ -181,12 +181,14 @@ function openQuiz(title,done,inRace){
 
 /* ---------- Programmer le droïde ---------- */
 function pLv(){if(SAVE.p.lv<0)SAVE.p.lv=P_START[AGE()]??0;return SAVE.p.lv}
-function openDroid(done){
+let droidCur=null;// pour les tests automatiques : réussir le puzzle en cours
+function openDroid(done,tag){
+ droidCur=()=>{droidCur=null;closeModal();done&&done()};
  const lv=pLv();const PZ=genPuzzle(lv);const L=P_LV[lv];let prog=[],fails=0,running=false;
  const cmds=PZ.rel?[['F','⬆','Avancer'],['L','↺','Gauche'],['R','↻','Droite']]:[['blank'],['up','⬆'],['blank'],['left','⬅'],['down','⬇'],['right','➡']];
  const icon={F:'⬆',L:'↺',R:'↻',up:'⬆',down:'⬇',left:'⬅',right:'➡'};
  const intro=PZ.rel?'Le droïde avance tout droit. Tourne-le à gauche ou à droite.':'Touche les flèches pour guider le droïde jusqu’à l’éclair.';
- const m=openModal(`<div class="card dcard" style="width:min(880px,100%)"><div class="ctop"><span class="tag">Porte de la falaise · ${L.name}</span><div style="display:flex;gap:8px"><button class="say" id="dSay">🔊</button><button class="x" id="dX">✕</button></div></div>
+ const m=openModal(`<div class="card dcard" style="width:min(880px,100%)"><div class="ctop"><span class="tag">${tag||'Porte de la falaise'} · ${L.name}</span><div style="display:flex;gap:8px"><button class="say" id="dSay">🔊</button><button class="x" id="dX">✕</button></div></div>
   <h2>Programme le droïde</h2><p class="instr">${intro}</p>
   <div class="dwrap"><div class="grid" id="dg" style="grid-template-columns:repeat(${PZ.n},auto)"></div>
   <div class="dside"><div class="strip" id="ds"></div>${PZ.loops?`<div class="lim" id="dlim"></div>`:''}
