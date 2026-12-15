@@ -38,6 +38,7 @@ Le jeu est écrit en plusieurs fichiers dans `src/`, assemblés en un seul `inde
 | `src/m00_monstres.js` | Monstres du jour : système commun (film d’annonce, sessions, repaire, combat en 3 phases, Bestiaire, teaser) |
 | `src/m02_glouglou.js` | Jour 2 : Glouglou, la limace mange-glace |
 | `src/m03_bourrasque.js` | Jour 3 : Bourrasque, le dragon de poussière (tempête, boussole, messages radio, coup Tornade) |
+| `src/m04_croquevis.js` | Jour 4 : Croquevis, le mangeur de boulons (détecteur chaud/froid, cage et droïde, course avec Pip, radar à glace) |
 | `src/g4_loop.js` | Caméra, mini-carte, boucle de jeu, démarrage |
 
 La progression est sauvegardée dans le `localStorage` du navigateur (clé `etoiles.save`).
@@ -88,6 +89,7 @@ La progression est dans `mon` (un objet par monstre) ; les anciennes sauvegardes
 | --- | --- | --- | --- | --- | --- |
 | 2 | 🐌 **Glouglou**, la limace mange-glace (Mars). Gag : elle rote des bulles gelées | Casser des blocs de glace dans 3 cratères en frappant le bloc qui porte la bonne réponse ; faire tourner le fondoir en rythme ; faire pousser la serre (besoins des plantes, noms de légumes) | Dans sa grotte de glace : couper ses bulles gelées, la faire éternuer avec l’Élan, couper ses trois pailles pour la dégonfler | Arrosoir-canon (déguisement : l’Élan arrose) et tomate géante à la serre | Il y a de la glace sous le sol de Mars ; une plante a besoin de lumière, d’eau et de chaleur |
 | 3 | 🐉 **Bourrasque**, le dragon de poussière (Mars). Gag : quand il souffle, les Ronchonbots s’envolent comme des cerfs-volants ; il vole les lunettes de pilote de Bip | Guider la capsule de ravitaillement dans la tempête (parachute, rétrofusées, pieds) ; retrouver 3 balises météo à la boussole (Nord, Sud, Est, Ouest, droite, gauche) ; redresser 3 antennes relais avec l’Élan et lire les messages radio (la réponse s’écrit) | Couper 3 portes du vent, puis dans son arène : trouver le nuage où brillent ses yeux, frapper le bout de sa queue, souffler sa tornade avec l’Élan ; vol sur son dos | Coup Tornade (sauter, puis Élan) et lunettes de pilote (déguisement) | Certaines tempêtes de Mars couvrent presque toute la planète pendant des semaines ; on se pose sur Mars avec un parachute puis des rétrofusées |
+| 4 | 🔩 **Croquevis**, le mangeur de boulons (Mars). Gag : il est si aimanté qu’il se colle tout seul au glisseur (et aux poteaux de métal) ; il croque le radar de Pip et recrache les pièces partout | Cache-cache dans 3 tas de ferraille avec le détecteur de Bip (chaud, froid, bips de plus en plus rapides) ; la cage : mot de passe à écrire, droïde à programmer, puis attraper la parabole qui s’enfuit ; course avec Pip à travers 6 arches jusqu’à la dernière pièce | Décoller 3 tours de Ronchonbots collés par ses aimants, puis devant sa casse : couper ses 3 aimants (il attire l’épée), l’esquiver quand il fonce pour qu’il se colle au poteau, le faire tourner comme une toupie avec l’Élan | Radar à glace de Pip (doré), Pip qui danse et klaxonne | Mars est rouge à cause de la rouille de sa poussière ; les rovers roulent très lentement (Curiosity : environ 4 cm par seconde au plus) |
 
 ## Répondre au clavier
 
