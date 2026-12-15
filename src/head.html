@@ -86,6 +86,9 @@ body.cine #bubble{bottom:max(20px,env(safe-area-inset-bottom))}
 #compass .rose b{position:absolute;font:700 18px Fredoka,sans-serif;color:var(--indigo);width:20px;height:22px;line-height:22px;text-align:center}#compass .rose .n{left:calc(50% - 10px);top:0;color:#e23b4e}#compass .rose .s{left:calc(50% - 10px);bottom:0}#compass .rose .e{right:1px;top:calc(50% - 11px)}#compass .rose .o{left:1px;top:calc(50% - 11px)}
 #compass i{position:absolute;left:calc(50% - 6px);top:16%;width:12px;height:68%;background:linear-gradient(#ff3d7f 50%,#3b2f7a 50%);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);transform-origin:50% 50%}
 #compass span{background:rgba(38,33,77,.86);color:#fff;border-radius:14px;padding:3px 10px;font:700 16px Fredoka,sans-serif;white-space:nowrap}
+#crDet{position:absolute;left:max(14px,env(safe-area-inset-left));top:92px;display:flex;align-items:center;gap:8px;background:rgba(38,33,77,.86);color:#fff;border-radius:18px;padding:6px 12px;pointer-events:none;font:700 17px Fredoka,sans-serif}
+#crDet b{font-size:26px}#crDet .dbar{width:90px;height:12px;border-radius:8px;background:#fff3;overflow:hidden}#crDet .dbar i{display:block;height:100%;width:0;border-radius:8px;transition:width .3s,background .3s}
+@media (max-height:520px){#crDet{top:76px;font-size:14px}#crDet .dbar{width:60px}}
 .radio2 .rmsg{background:#1d1a3a;color:#9ff3a0;font:600 clamp(19px,2.8vw,26px)/1.4 Andika,sans-serif;border-radius:16px;padding:14px 18px;margin:8px 0;text-align:left;border:4px solid #3b2f7a}
 .needs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
 .need{background:#fff;border-radius:20px;padding:10px;box-shadow:0 5px 0 #e6dccb;font:700 clamp(16px,2.2vw,20px) Fredoka,sans-serif;color:var(--indigo)}.need em{display:block;font-style:normal;font-size:44px}
