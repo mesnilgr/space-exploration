@@ -56,7 +56,7 @@ const GG=makeGlouglou();scene.add(GG.g);GG.g.visible=false;
 
 /* ---------- Le décor : réservoir, fondoir, serre, grotte, cratères ---------- */
 const GLW={};// positions et objets
-if(!IS_MOON){
+if(IS_MARS){
  const B=P.base;GLW.tank=[-38,-24];GLW.melt=[-30,-30];GLW.gh=[-47,10];GLW.lp=[-128,42];
  // réservoir d’eau de la base
  {const[x,z]=GLW.tank,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);GLW.tankG=g;GLW.tankY=y;
@@ -103,7 +103,7 @@ if(!IS_MOON){
 // les blocs de glace des cratères
 const ICE=[];
 const labelTex=txt=>{const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.font='700 84px Fredoka,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=14;x.strokeStyle='#3b2f7a';x.strokeText(txt,128,66);x.fillStyle='#fff';x.fillText(txt,128,66);return new THREE.CanvasTexture(c)};
-if(!IS_MOON){
+if(IS_MARS){
  [[-60,110],[120,40],[40,-140]].forEach(([cx,cz],i)=>{const blocks=[];
   for(let k=0;k<3;k++){const x=cx-4.5+k*4.5,z=cz+5,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
    const mat=new THREE.MeshLambertMaterial({color:0xdff8ff,emissive:0x2a6a8a,transparent:true,opacity:.9,flatShading:true});
@@ -236,18 +236,18 @@ function glouglouIntro(){
  ],()=>{for(const b of filmBubbles)scene.remove(b.m);filmBubbles.length=0;GG.sil(false);GLW.seed.visible=false;GLW.water.scale.y=.04;
   GL.s.film=true;save();GL.start();setObjective();setTimeout(()=>{if(state==='play'&&!cut)say('Il faut refaire de l’eau pour la base ! Épreuve 1 : casse les blocs de glace dans les cratères. Suis le rayon !')},300)});
 }
-GL.ready=()=>!IS_MOON&&SV.panels&&WS.intro;
+GL.ready=()=>IS_MARS&&SV.panels&&WS.intro;
 GL.intro=()=>glouglouIntro();
 
 /* ---------- Placement selon l’avancée ---------- */
 function ggPlace(){
- if(IS_MOON)return;const L=GLW.lair;
+ if(!IS_MARS)return;const L=GLW.lair;
  if(GL.s.friend){GG.g.visible=true;GG.mood(true);GG.scT=GG.sc=.8;GG.seed.visible=false;GG.p.set(GLW.home[0],0,GLW.home[1]);GG.p.y=H(GG.p.x,GG.p.z);GG.stars.visible=false;GG.flip(false)}
  else if(GL.s.film){GG.g.visible=true;GG.mood(false);GG.scT=GG.sc=1.15;GG.seed.visible=true;GG.p.set(L.x+L.fwd.x*4.6,0,L.z+L.fwd.z*4.6);GG.p.y=L.y;GG.yaw=L.face}
  else GG.g.visible=false;
 }
 GL.start=()=>{
- if(IS_MOON)return;const L=GLW.lair;
+ if(!IS_MARS)return;const L=GLW.lair;
  GLW.water.scale.y=!GL.s.film||GL.s.crys[1]||GL.s.friend?1:Math.max(.04,GT.melt/4*.9);GLW.seed.visible=!GL.s.film;
  GLW.meltIce.visible=GL.s.crys[0]&&!GL.s.crys[1];GLW.plants.forEach((p,i)=>p.scale.setScalar(GT.serre>i||GL.s.crys[2]?1:.01));
  GLW.lamp.material.color.setHex(GT.needs?0xfff1b8:0x555566);GLW.heat.material.emissive.setHex(GT.needs?0xff5a1f:0x000000);
@@ -283,7 +283,7 @@ GL.strike=R=>{
 };
 
 /* ---------- Interactions ---------- */
-if(!IS_MOON){
+if(IS_MARS){
  ITEMS.push({pos:()=>new THREE.Vector3(GLW.melt[0],0,GLW.melt[1]),r:3.6,icon:'⚙️',label:'Fondoir',cond:()=>!me.car&&GL.s.film&&!GL.s.friend,act:()=>{
   if(GL.s.crys[1]){say('Le réservoir de la base est plein d’eau. Bravo !');return}
   if(!GL.s.crys[0]){say('Le fondoir est vide ! Il faut d’abord de la glace : casse les blocs de glace dans les cratères.');return}
@@ -396,7 +396,7 @@ function rewardFilm(done){
 /* ---------- Mise à jour ---------- */
 let ggZ=0,ggIdle=0;
 GL.upd=(dt,t)=>{
- if(IS_MOON)return;
+ if(!IS_MARS)return;
  // eau du réservoir, plantes, tomate
  const wt=!GL.s.film?1:GL.s.crys[1]||GL.s.friend?1:Math.max(.04,GT.melt/4*.9);if(!film.on)GLW.water.scale.y+=(wt-GLW.water.scale.y)*Math.min(1,dt*1.5);
  GLW.plants.forEach((p,i)=>{const tg=GT.serre>i||GL.s.crys[2]?1:.01;const s=p.scale.x+(tg-p.scale.x)*Math.min(1,dt*2.5);p.scale.setScalar(s)});

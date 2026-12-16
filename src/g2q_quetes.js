@@ -36,7 +36,7 @@ function showWardrobe(){
 /* ---------- Pip, le petit rover qui a perdu ses roues (Mars) ---------- */
 const pip={};const wheels=[];
 const WHEEL_POS=[[30,-30],[-62,-22],[16,58]];
-if(!IS_MOON){
+if(IS_MARS){
  const g=new THREE.Group();scene.add(g);pip.g=g;pip.home=[-22,-22];pip.p=new THREE.Vector3(pip.home[0],H(...pip.home),pip.home[1]);g.position.copy(pip.p);
  mesh(new THREE.BoxGeometry(1.3,.55,1.7),lam(0xf5efe3),0,.75,0,g);mesh(new THREE.BoxGeometry(1.32,.12,1.72),lam(0xf08a3c),0,.55,0,g);
  const head=new THREE.Group();head.position.set(0,1.45,.55);g.add(head);mesh(new THREE.CylinderGeometry(.05,.05,.6),lam(0x3b2f7a),0,-.25,0,head);
@@ -49,7 +49,7 @@ if(!IS_MOON){
   mesh(new THREE.CylinderGeometry(.18,.18,.26,10),lam(0xffc23d),0,0,0,w).rotation.z=Math.PI/2;const h=new THREE.Mesh(new THREE.SphereGeometry(.9,12,8),glowM(0xffc23d,.22));w.add(h);wheels.push({g:w,i})});
 }
 const pipWheels=()=>Q.wheels.filter(Boolean).length;
-function pipShow(){if(IS_MOON)return;const n=pipWheels()+(Q.pip>=2?3:0);pip.wheelM.forEach((w,i)=>w.visible=Q.pip>=2||i<3||i<3+pipWheels());wheels.forEach(w=>w.g.visible=Q.pip>=1&&!Q.wheels[w.i]&&Q.pip<2)}
+function pipShow(){if(!IS_MARS)return;const n=pipWheels()+(Q.pip>=2?3:0);pip.wheelM.forEach((w,i)=>w.visible=Q.pip>=2||i<3||i<3+pipWheels());wheels.forEach(w=>w.g.visible=Q.pip>=1&&!Q.wheels[w.i]&&Q.pip<2)}
 function talkPip(){
  if(Q.pip===0){Q.pip=1;save();pipShow();say('Pip le petit rover : « Bip-bop… La tempête m’a arraché trois roues ! Je ne peux plus rouler. Tu veux bien les retrouver ? Elles brillent en doré ! »');setObjective();return}
  if(Q.pip===1){const n=pipWheels();
@@ -59,7 +59,7 @@ function talkPip(){
  say(pick(['Pip : « Bip-bop ! On fait la course ? »','Pip : « Tu savais ? Les vrais rovers roulent très lentement pour ne pas se coincer. »','Pip : « J’adore tes déguisements ! »','Pip : « Sur Mars, une journée dure 24 heures et 37 minutes. Bip ! »']));
 }
 function updPip(dt,t){
- if(IS_MOON)return;
+ if(!IS_MARS)return;
  for(const w of wheels){if(!w.g.visible)continue;w.g.rotation.y+=dt*2;w.g.position.y+=Math.sin(t*3+w.i)*.004;
   if(state==='play'&&Math.hypot(me.p.x-w.g.position.x,me.p.z-w.g.position.z)<1.8&&Math.abs(me.p.y-w.g.position.y)<2.5){Q.wheels[w.i]=true;save();SFX.crystal();burst(w.g.position,0xffc23d,24,5);w.g.visible=false;
    const n=pipWheels();toast(`🛞 Roue de Pip : ${n}/3`);if(n===3)say('Les trois roues ! Rapporte-les à Pip, près de la base.');setObjective()}}
@@ -73,7 +73,7 @@ function updPip(dt,t){
 /* ---------- Coffres au trésor ---------- */
 const chests=[];
 function chestSpots(){
- if(IS_MOON)return[];
+ if(!IS_MARS)return[];
  const m=MESAS.slice().sort((a,b)=>a.h-b.h)[0];
  return[{id:'vaisseau',x:-7,z:-15,c:'casque'},{id:'cratere',x:120,z:40,c:'couronne'},{id:'falaise',x:-104,z:-18,c:'lunettes'},
   m?{id:'mesa',x:m.x,z:m.z,y:m.top,c:'cape',mesa:m}:{id:'mesa',x:60,z:120,c:'cape'},{id:'camp',x:92,z:-74,c:'echarpe'}];
@@ -97,7 +97,7 @@ function addPad(x,z,target){const y=H(x,z);const g=new THREE.Group();g.position.
  mesh(new THREE.CylinderGeometry(1.4,1.6,.35,20),lam(0x3b2f7a),0,.17,0,g);const top=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,.08,20),glowM(0x52f06b));top.position.y=.38;g.add(top);
  for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(.9+i*.25,.04,6,24),glowM(0x52f06b,.4));r.rotation.x=Math.PI/2;r.position.y=.6+i*.5;g.add(r)}
  pads.push({x,z,y,g,top,target,cd:0})}
-if(!IS_MOON){
+if(IS_MARS){
  const mc=chests.find(c=>c.mesa);if(mc){const m=mc.mesa;const a=Math.atan2(-m.x,-m.z);addPad(m.x+Math.sin(a)*(m.r+5),m.z+Math.cos(a)*(m.r+5),{x:m.x,z:m.z,y:m.top})}
  addPad(-20,-36,null);addPad(60,-40,null);addPad(-70,10,null);
 }
@@ -113,13 +113,18 @@ function updPads(dt,t){
  if(me.padFly>0){me.padFly-=dt;if(me.ground)me.padFly=0}
 }
 /* ---------- Interactions ---------- */
-if(!IS_MOON){
+if(IS_MARS){
  ITEMS.push({pos:()=>pip.p,r:3.4,icon:'🤖',label:'Pip',cond:()=>!me.car,act:talkPip});
  for(const c of chests)ITEMS.push({pos:()=>new THREE.Vector3(c.x,0,c.z),r:2.6,icon:'🧰',label:'Coffre',cond:()=>!me.car&&!Q.chests.includes(c.id)&&Math.abs(me.p.y-c.y)<2.5,act:()=>openChest(c)});
 }
 /* ---------- Carnet de mission ---------- */
 function missionSteps(){
- if(IS_MOON)return[
+ if(IS_EARTH)return[
+  {d:WS.crys[0],t:'Libère le camp des Ronchonbots dans la forêt et ouvre le cadenas (cristal bleu)',e:'🌲'},
+  {d:WS.crys[1],t:'Nettoie la plage : ramasse les 9 déchets et trie-les dans la bonne poubelle (cristal rose)',e:'♻️'},
+  {d:WS.crys[2],t:'Plante 5 fleurs pour faire revenir les abeilles (cristal doré)',e:'🐝'},
+  {d:WS.boss,t:'Fais partir le Capitaine Grisaille, en vacances près du vaisseau',e:'🏖️'}];
+ if(!IS_MARS)return[
   {d:WS.crys[0],t:'Libère le camp des Rebondobots et ouvre le cadenas',e:'💎'},{d:WS.crys[1],t:'Répare l’antenne en lisant les messages radio',e:'📻'},
   {d:WS.crys[2],t:'Saute de rocher en rocher jusqu’au cristal',e:'🪨'},{d:WS.boss,t:'Rattrape le Capitaine Grisaille dans sa base',e:'🛡️'}];
  return[
@@ -131,24 +136,28 @@ function missionSteps(){
 }
 function showMission(first){
  const steps=missionSteps(),cur=steps.findIndex(s=>!s.d);
- let story=IS_MOON?'Le Capitaine Grisaille s’est caché sur la Lune, dans une base protégée par un bouclier. Trois cristaux de lune alimentent ce bouclier : trouve-les pour l’éteindre !'
+ let story=IS_EARTH?'Retour à la maison ! Mais les Ronchonbots ont suivi la Comète jusqu’à la Terre : ils ont caché trois cristaux, sali la plage et fait fuir les abeilles. Répare tout ça !'
+  :!IS_MARS?'Le Capitaine Grisaille s’est caché sur la Lune, dans une base protégée par un bouclier. Trois cristaux de lune alimentent ce bouclier : trouve-les pour l’éteindre !'
   :'Pendant une tempête, les Ronchonbots ont volé les trois cristaux de la Comète. Sans eux, impossible de redécoller ! Retrouve-les, un par un.';
- const lq=IS_MOON?'':`<div class="step${lumiCount(2)>=lumis.length?' done':''}${WS.boss&&lumiCount(2)<lumis.length?' cur':''}"><em>✨</em><span>Retrouve les ${lumis.length} Lumis perdus et ramène-les au nid doré (réponds à leur question pour les rassurer)</span><b>${lumiCount(2)}/${lumis.length}</b></div>`;
- if(cur<0&&!IS_MOON)story='Mars est libre ! Mais la tempête a dispersé les Lumis, de petites créatures de lumière. Ils ont peur et se cachent partout : à toi de les rassurer et de les ramener chez eux.';
- const side=IS_MOON?'':`<h2 style="font-size:22px;margin-top:10px">${WS.boss?'Nouvelles quêtes':'Quêtes bonus'}</h2><div class="steps">${lq}
+ const lq=!IS_MARS?'':`<div class="step${lumiCount(2)>=lumis.length?' done':''}${WS.boss&&lumiCount(2)<lumis.length?' cur':''}"><em>✨</em><span>Retrouve les ${lumis.length} Lumis perdus et ramène-les au nid doré (réponds à leur question pour les rassurer)</span><b>${lumiCount(2)}/${lumis.length}</b></div>`;
+ if(cur<0&&IS_MARS)story='Mars est libre ! Mais la tempête a dispersé les Lumis, de petites créatures de lumière. Ils ont peur et se cachent partout : à toi de les rassurer et de les ramener chez eux.';
+ const side=IS_EARTH?`<h2 style="font-size:22px;margin-top:10px">${WS.boss?'Nouvelles missions':'Missions bonus'}</h2><div class="steps">
+  <div class="step${turtleN()>=4?' done':''}"><em>🐢</em><span>Guide les bébés tortues jusqu’à la mer</span><b>${turtleN()}/4</b></div>
+  <div class="step${treeN()>=4?' done':''}"><em>🌳</em><span>Plante les arbres de la colline</span><b>${treeN()}/4</b></div>
+  <div class="step${WS.facts.length>=WFACTS.length?' done':''}"><em>💬</em><span>Lis les balises bleues</span><b>${WS.facts.length}/${WFACTS.length}</b></div></div>`:!IS_MARS?'':`<h2 style="font-size:22px;margin-top:10px">${WS.boss?'Nouvelles quêtes':'Quêtes bonus'}</h2><div class="steps">${lq}
   <div class="step${Q.pip>=2?' done':''}"><em>🛞</em><span>Aide Pip, le petit rover, à retrouver ses roues${Q.pip===1?` (${pipWheels()}/3)`:''}</span><b>${Q.pip>=2?'✓':Q.pip===1?'En cours':'Va le voir près de la base'}</b></div>
   <div class="step${Q.chests.length>=chests.length?' done':''}"><em>🧰</em><span>Trouve les coffres au trésor cachés</span><b>${Q.chests.length}/${chests.length}</b></div>
   <div class="step${WS.facts.length>=WFACTS.length?' done':''}"><em>💬</em><span>Lis les balises bleues</span><b>${WS.facts.length}/${WFACTS.length}</b></div></div>`;
  const m=openModal(`<div class="card mission"><div class="ctop"><span class="tag">Carnet de mission</span><div style="display:flex;gap:8px"><button class="say" id="mSay">🔊</button><button class="x" id="mX">✕</button></div></div>
-  <h2>${IS_MOON?'Mission Lune':'Mission Mars'}</h2>${monJournalHTML()}<p class="instr">${story}</p>${dailyJournalHTML()}
+  <h2>${WV('Mission Mars','Mission Lune','Mission Terre')}</h2>${monJournalHTML()}<p class="instr">${story}</p>${dailyJournalHTML()}
   ${cur<0?`<div class="steps"><div class="step done"><em>🏆</em><span>Mission principale terminée : bravo !</span><b>✓</b></div></div>`:''}<div class="steps"${cur<0?' style="display:none"':''}>${steps.map((s,i)=>`<div class="step${s.d?' done':''}${i===cur?' cur':''}"><em>${s.d?'✅':s.e}</em><span>${s.t}</span><b>${s.d?'✓':i===cur?'Maintenant':''}</b></div>`).join('')}</div>
   ${side}<div class="btns"><button class="btn" id="mW">👕 Ma garde-robe</button><button class="btn" id="mB">🐾 Bestiaire</button><button class="btn main" id="mOk">${first?'C’est parti !':'OK'}</button></div></div>`,'mission');
  const dtx=dailyOn()&&DLY.day===today()&&!DLY.boss?`Mission du jour : trouve les trois cristaux verts, puis bats ${pickDailySkin()?pickDailySkin().daily.n:'le Professeur Tourbillon'}.`:'';const mtx=monJournalSay();
- const txt=mtx?mtx+(dtx?' '+dtx:''):dtx?dtx:cur>=0?story+' Maintenant : '+steps[cur].t+'.':(IS_MOON?'Mission terminée, bravo !':'Mission principale terminée, bravo ! Nouvelle quête : retrouve les Lumis perdus. Ils ont peur : réponds à leur question pour les rassurer.');speak(txt);m.querySelector('#mSay').onclick=()=>speak(txt);
+ const txt=mtx?mtx+(dtx?' '+dtx:''):dtx?dtx:cur>=0?story+' Maintenant : '+steps[cur].t+'.':(IS_EARTH?'La Terre est libre ! Missions bonus : guide les bébés tortues jusqu’à la mer et plante les arbres de la colline.':!IS_MARS?'Mission terminée, bravo !':'Mission principale terminée, bravo ! Nouvelle quête : retrouve les Lumis perdus. Ils ont peur : réponds à leur question pour les rassurer.');speak(txt);m.querySelector('#mSay').onclick=()=>speak(txt);
  const close=()=>{SFX.tap();closeModal()};m.querySelector('#mX').onclick=close;m.querySelector('#mOk').onclick=close;m.querySelector('#mW').onclick=()=>{SFX.tap();closeModal();state='play';showWardrobe()};m.querySelector('#mB').onclick=()=>{SFX.tap();closeModal();state='play';showBestiaire()};
 }
 function questTarget(){
- if(IS_MOON)return null;
+ if(!IS_MARS)return null;
  if(Q.pip===1&&pipWheels()===3)return[pip.p.x,pip.p.z,'Rapporte les trois roues à Pip, près de la base'];
  if(lumiCount(1))return lumiTarget();// des Lumis te suivent : le rayon montre le nid
  if(!WS.boss)return null;
@@ -160,7 +169,7 @@ function questTarget(){
  if(c)return[c.x,c.z,`Quête : trouve les coffres au trésor (${Q.chests.length}/${chests.length})`];
  return null;
 }
-function updQuests(dt,t){updFlash(dt);if(IS_MOON)return;updPip(dt,t);updPads(dt,t);updLumis(dt,t);for(const c of chests)if(c.glow.visible)c.glow.scale.setScalar(1+Math.sin(t*3)*.12)}
+function updQuests(dt,t){updFlash(dt);if(!IS_MARS)return;updPip(dt,t);updPads(dt,t);updLumis(dt,t);for(const c of chests)if(c.glow.visible)c.glow.scale.setScalar(1+Math.sin(t*3)*.12)}
 
 /* ================= QUESTION ÉCLAIR : au moins une petite question par minute de jeu ================= */
 const FLASH_EVERY=75;// secondes de jeu actif entre deux questions (jamais plus d’une minute)
@@ -199,7 +208,7 @@ function updFlash(dt){
 if(!Array.isArray(Q.lumi))Q.lumi=[];// 0 perdu, 1 te suit, 2 rentré au nid
 const lumis=[];const nest={x:-30,z:-2};
 const LUMI_SPOTS=[[48,-12],[-48,38],[110,-20],[-85,-60],[70,95],[150,60]];
-if(!IS_MOON){
+if(IS_MARS){
  // un des Lumis est perché sur une seconde mesa, avec son propre tremplin
  const ms=MESAS.slice().sort((a,b)=>a.h-b.h);const m2=ms[1];
  if(m2){LUMI_SPOTS[5]=[m2.x,m2.z,m2.top];const a=Math.atan2(-m2.x,-m2.z);addPad(m2.x+Math.sin(a)*(m2.r+5),m2.z+Math.cos(a)*(m2.r+5),{x:m2.x,z:m2.z,y:m2.top})}
@@ -239,7 +248,7 @@ function updLumis(dt,t){
  }
  if(state==='play'&&lumiCount(1)&&Math.hypot(me.p.x-nest.x,me.p.z-nest.z)<4.5)lumiHomeAll();
 }
-if(!IS_MOON){
+if(IS_MARS){
  for(const l of lumis)ITEMS.push({pos:()=>l.home,r:3,icon:'✨',label:'Lumi',cond:()=>!me.car&&lumiSt(l.i)===0&&Math.abs(me.p.y+1.1-l.home.y)<2.6,act:()=>calmLumi(l)});
  COSTUMES.push({id:'aureole',slot:'hat',n:'Auréole des Lumis',e:'😇'});
  const au=new THREE.Mesh(new THREE.TorusGeometry(.26,.05,8,24),glowM(0xfff27a));au.rotation.x=Math.PI/2;au.position.y=.62;hero.head.add(au);cosParts.aureole=au;

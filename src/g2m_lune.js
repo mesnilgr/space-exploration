@@ -148,7 +148,7 @@ function updCine(dt){
 }
 function travel(to){
  closeModal();state='play';if(me.car)mount(false);
- say(to==='lune'?'Cap sur la Lune ! Attache bien ta ceinture.':'On rentre sur Mars !');
+ say(to==='lune'?'Cap sur la Lune ! Attache bien ta ceinture.':to==='terre'?'Cap sur la Terre ! On rentre à la maison.':'On rentre sur Mars !');
  setTimeout(()=>askQ({title:'🚀 Compte à rebours : réponds pour décoller !',done:first=>{SAVE.stars+=first?3:1;save();
   startCine('takeoff',()=>{SAVE.world=to;SAVE.justTraveled=true;save();fadeTo(()=>{try{location.reload()}catch(e){}})})}}),600);
 }

@@ -14,18 +14,18 @@ function dailyRoll(){// nouveau jour : nouveaux cristaux, Tourbillon revient
 }
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
-const DAILY_CAND=IS_MOON?[[40,-30],[-50,-60],[90,40],[-90,60],[30,80],[-20,-90],[120,-60],[-120,20],[70,-110],[-60,120],[100,100],[-140,-80]]
+const DAILY_CAND=IS_EARTH?[[40,-30],[-50,-30],[60,60],[-90,20],[30,90],[-20,-90],[90,-60],[-110,-80],[-40,120],[70,20],[-130,40],[10,-140]]:IS_MOON?[[40,-30],[-50,-60],[90,40],[-90,60],[30,80],[-20,-90],[120,-60],[-120,20],[70,-110],[-60,120],[100,100],[-140,-80]]
  :[[40,-20],[-60,30],[90,20],[-30,-60],[60,-90],[-100,10],[120,60],[-70,-100],[30,70],[140,-40],[-130,-60],[0,-110]];
 const tour={on:false,phase:'',hp:0,t:0,balls:[]};
 const dcrys=[];
-const ARENA=IS_MOON?[25,-25]:[P.boss[0],P.boss[1]];
+const ARENA=IS_MOON?[25,-25]:IS_EARTH?[30,-24]:[P.boss[0],P.boss[1]];
 {
  // trois cristaux (couleurs du jour)
  const geo=new THREE.OctahedronGeometry(.6);
  for(let i=0;i<3;i++){const g=new THREE.Group();scene.add(g);g.visible=false;
   const c=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x8affc1,emissive:0x1f8a5a}));c.scale.set(1,1.5,1);c.position.y=1.3;g.add(c);
   const bub=new THREE.Mesh(new THREE.SphereGeometry(1.3,18,12),new THREE.MeshLambertMaterial({color:0xbff7ff,transparent:true,opacity:.28,emissive:0x2a6a7a}));bub.position.y=1.3;g.add(bub);
-  mesh(new THREE.CylinderGeometry(.9,1.1,.35,12),lam(IS_MOON?0x8c8ca0:0x7a3a1c),0,.17,0,g);
+  mesh(new THREE.CylinderGeometry(.9,1.1,.35,12),lam(WV(0x7a3a1c,0x8c8ca0,0x6b4423)),0,.17,0,g);
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,30,8,1,true),glowM(0x8affc1,.18));beam.position.y=15;g.add(beam);
   dcrys.push({i,g,c,bub,beam,x:0,z:0,y:0})}
 }
@@ -94,7 +94,7 @@ function tourWin(){
  tour.phase='flee';tour.t=0;tm.dizzy.visible=false;for(const b of tour.balls)scene.remove(b.m);tour.balls=[];
  DLY.boss=true;const prev=DLY.last;DLY.streak=prev===yesterdayOf(today())?(DLY.streak||0)+1:prev===today()?(DLY.streak||1):1;DLY.last=today();
  SAVE.stars+=15;save();updHUD();Music.boss(false);SFX.win();
- setTimeout(()=>{bigText('Planète libérée !');say(`${tourD()?tourD().win:'Le Professeur Tourbillon s’envole en tournoyant !'} ${IS_MOON?'La Lune':'Mars'} est libérée pour aujourd’hui. ${DLY.streak>1?`Ça fait ${DLY.streak} jours de suite, bravo !`:''} Reviens demain : de nouveaux cristaux apparaîtront !`)},500);
+ setTimeout(()=>{bigText('Planète libérée !');say(`${tourD()?tourD().win:'Le Professeur Tourbillon s’envole en tournoyant !'} ${WV('Mars','La Lune','La Terre')} est libérée pour aujourd’hui. ${DLY.streak>1?`Ça fait ${DLY.streak} jours de suite, bravo !`:''} Reviens demain : de nouveaux cristaux apparaîtront !`)},500);
  setTimeout(()=>{tour.on=false;tm.g.visible=false;tourBar();setObjective()},3500);
 }
 function tourStrike(R,f){// appelé par les coups d’épée
