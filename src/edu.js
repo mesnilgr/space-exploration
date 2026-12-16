@@ -165,6 +165,18 @@ const PLANETS=[
  {n:'Mars',c:'#d2622f',s:36,play:1},{n:'Jupiter',c:'#d8a77a',s:70},{n:'Saturne',c:'#e6cf8e',s:60,ring:1},{n:'Uranus',c:'#9fe0e6',s:48},{n:'Neptune',c:'#4b6fe0',s:46}
 ];
 
+/* ---------- Faits sur la Terre ---------- */
+const FACTS_TERRE=[
+ {t:'La planète bleue',e:'🌊',s:'Les océans couvrent environ 71 % de la surface de la Terre.',m:'C’est pour cela que, vue de l’espace, notre planète paraît toute bleue.'},
+ {t:'La seule planète vivante connue',e:'🌱',s:'La Terre est la seule planète où l’on connaît la vie.',m:'Elle a de l’eau liquide, de l’air à respirer et une température douce : ni trop chaud, ni trop froid.'},
+ {t:'Le jour et la nuit',e:'🌍',s:'La Terre tourne sur elle-même en environ 24 heures : c’est ce qui fait le jour et la nuit.',m:'Et elle fait le tour du Soleil en un an, environ 365 jours.'},
+ {t:'L’air qu’on respire',e:'💨',s:'L’air est fait surtout d’azote, à environ 78 %, et d’oxygène, à environ 21 %.',m:'C’est l’oxygène que nos poumons utilisent. Les plantes en fabriquent avec la lumière du Soleil.'},
+ {t:'Le toit du monde',e:'🏔️',s:'Le plus haut sommet de la Terre est l’Everest : il mesure 8 849 mètres.',m:'Mais Olympus Mons, le volcan de Mars, est presque trois fois plus haut !'},
+ {t:'La Station spatiale',e:'🛰️',s:'Des astronautes vivent dans la Station spatiale internationale, à environ 400 kilomètres au-dessus de nous.',m:'Elle fait le tour de la Terre en à peu près une heure et demie.'},
+ {t:'Plus lourd que sur Mars',e:'🏋️',s:'Sur la Terre, la gravité est environ 2,6 fois plus forte que sur Mars.',m:'C’est pour cela que tu sautes moins haut ici que sur Mars, et bien moins haut que sur la Lune.'},
+ {t:'La Lune, notre voisine',e:'🌙',s:'La Lune est à environ 384 000 kilomètres de la Terre.',m:'Les astronautes d’Apollo mettaient environ trois jours pour y aller.'}
+];
+
 /* ---------- Faits sur la Lune ---------- */
 const FACTS_LUNE=[
  {t:'Le silence de la Lune',e:'🤫',s:'Sur la Lune, il n’y a presque pas d’air. Sans air, les sons ne voyagent pas : dehors, tout est silencieux.',m:'C’est pour cela que les astronautes se parlent par radio, même quand ils sont l’un à côté de l’autre.'},

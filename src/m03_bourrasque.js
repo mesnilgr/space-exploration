@@ -110,12 +110,12 @@ const BT=BR.s.tr;
 /* ---------- La tempête (brouillard, poussière qui vole, vent) ---------- */
 const brStorm={k:0,tg:0,fog0:scene.fog?{near:scene.fog.near,far:scene.fog.far,col:scene.fog.color.clone()}:null,
  skyH:window.__sky.material.uniforms.h.value.clone(),skyT:window.__sky.material.uniforms.t.value.clone(),col:new THREE.Color(0xa8714a)};
-if(!IS_MOON){window.__sky.material.uniforms.h.value=brStorm.skyH.clone();window.__sky.material.uniforms.t.value=brStorm.skyT.clone()}
+if(IS_MARS){window.__sky.material.uniforms.h.value=brStorm.skyH.clone();window.__sky.material.uniforms.t.value=brStorm.skyT.clone()}
 {const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*70;p[i*3+1]=Math.random()*30;p[i*3+2]=(Math.random()-.5)*70}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
  brStorm.pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xd9a066,size:.32,transparent:true,opacity:0,depthWrite:false}));brStorm.pts.frustumCulled=false;scene.add(brStorm.pts);brStorm.pts.visible=false}
 function updStorm(dt){
- if(IS_MOON||!brStorm.fog0)return;const S=brStorm;S.k+=(S.tg-S.k)*Math.min(1,dt*.8);if(Math.abs(S.k-S.tg)<.002)S.k=S.tg;const k=S.k;
+ if(!IS_MARS||!brStorm.fog0)return;const S=brStorm;S.k+=(S.tg-S.k)*Math.min(1,dt*.8);if(Math.abs(S.k-S.tg)<.002)S.k=S.tg;const k=S.k;
  scene.fog.near=lerp(S.fog0.near,16,k);scene.fog.far=lerp(S.fog0.far,95,k);scene.fog.color.copy(S.fog0.col).lerp(S.col,k);
  const u=window.__sky.material.uniforms;u.h.value.copy(S.skyH).lerp(S.col,k*.9);u.t.value.copy(S.skyT).lerp(S.col,k*.9);
  S.pts.visible=k>.02;S.pts.material.opacity=k*.85;
@@ -146,7 +146,7 @@ function clearFakeKites(list){for(const k of list){scene.remove(k.r.g);scene.rem
 const BRW={};
 // (rayon de collision ≥ 2,5 : la caméra les contourne au lieu de passer dedans)
 const brRock=(x,z,h,r)=>{const m=mesh(new THREE.CylinderGeometry(r*.8,r*1.1,h,7),lam(Math.random()<.5?0xa8471f:0xb9562a,{flatShading:true}),x,H(x,z)+h/2-.6,z,scene);m.rotation.y=Math.random()*3;addCol(x,z,Math.max(2.5,r*1.02));return m};
-if(!IS_MOON){
+if(IS_MARS){
  BRW.cp=[-8,-34];BRW.bea=[[-52,-94],[74,14],[-8,100]];BRW.rel=[[-58,-38],[-4,40],[-68,30]];BRW.lp=[-20,-162];
  // aire d’atterrissage
  {const[x,z]=BRW.cp,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);BRW.padG=g;
@@ -366,12 +366,12 @@ function bourrasqueIntro(){
  ],()=>{clearFakeKites(brFilmKites);DR.sil(false);DR.g.visible=false;bipGog.visible=false;brStorm.tg=0;
   BR.s.film=true;save();BR.start();setObjective();setTimeout(()=>{if(state==='play'&&!cut)say('Épreuve 1 : va sur l’aire d’atterrissage, près de la base, et aide la capsule de ravitaillement à se poser. Suis le rayon !')},300)});
 }
-BR.ready=()=>!IS_MOON&&SV.panels&&WS.intro&&monAfter(GL)&&!tour.on;
+BR.ready=()=>IS_MARS&&SV.panels&&WS.intro&&monAfter(GL)&&!tour.on;
 BR.intro=()=>bourrasqueIntro();
 
 /* ---------- Placement selon l’avancée ---------- */
 BR.start=()=>{
- if(IS_MOON)return;const fr=BR.s.friend;
+ if(!IS_MARS)return;const fr=BR.s.friend;
  bipGog.visible=!BR.s.film||fr;
  BRW.cap.visible=BR.s.crys[0]||fr;BRW.chute.visible=false;BRW.flame.visible=false;BRW.cap.position.set(BRW.cp[0],BRW.capY,BRW.cp[1]);BRW.capCol.off=!BRW.cap.visible;
  for(const b of BRW.beaG){const ok=BT.bea[b.i]||BR.s.crys[1]||fr||!BR.s.film;b.pole.rotation.z=ok?0:1.25;b.lamp.material.color.setHex(ok&&BR.s.film?0xffa23d:0x553322);b.beam.visible=false}
@@ -410,7 +410,7 @@ BR.map=(c,tx,tz)=>{
  c.fillText(BR.s.friend?'🐉':monSession(BR)===2?'🐉':'💤',tx(BRW.lp[0]),tz(BRW.lp[1]));
 };
 BR.strike=R=>{
- if(IS_MOON||monSession(BR)!==2||fight.on||me.monHit)return false;
+ if(!IS_MARS||monSession(BR)!==2||fight.on||me.monHit)return false;
  for(const G of BRW.gates){if(G.open||G.asking)continue;if(Math.hypot(G.x-me.p.x,G.z-me.p.z)>R+4)continue;
   me.monHit=true;G.hits++;MSFX.puff();burst(new THREE.Vector3(G.x,G.y+2.5,G.z),0xd9a066,30,6);floatText(['Fffft !','Zouuu !','Pfiou !'][G.hits%3],new THREE.Vector3(G.x,G.y+5,G.z),'#ffd6a0');camShake=.2;
   if(G.hits>=3){G.asking=true;say('La porte du vent ralentit ! Réponds pour l’arrêter.');
@@ -422,12 +422,12 @@ BR.strike=R=>{
  return false;
 };
 BR.force=p=>{
- if(IS_MOON)return;
+ if(!IS_MARS)return;
  if(brTrial()===3)for(const o of BRW.relG){if(BT.relay[o.i])continue;if(Math.hypot(o.x-p.x,o.z-p.z)<7){straightenRelay(o);return}}
 };
 
 /* ---------- Interactions ---------- */
-if(!IS_MOON){
+if(IS_MARS){
  ITEMS.push({pos:()=>new THREE.Vector3(BRW.cp[0],0,BRW.cp[1]),r:5,icon:'🛬',label:'Capsule',cond:()=>!me.car&&brTrial()===1&&monCur()===BR,act:()=>openLanding()});
  for(const b of BRW.beaG)ITEMS.push({pos:()=>new THREE.Vector3(b.x,0,b.z),r:3.8,icon:'🧭',label:'Balise',cond:()=>!me.car&&brTrial()===2&&!BT.bea[b.i]&&monCur()===BR,act:()=>fixBeacon(b)});
  for(const o of BRW.relG)ITEMS.push({pos:()=>new THREE.Vector3(o.x,0,o.z),r:4,icon:'📡',label:'Antenne',cond:()=>!me.car&&brTrial()===3&&!BT.rdone[o.i]&&monCur()===BR,act:()=>{if(BT.relay[o.i]){brRadioPend=null;openRadioMsg(o)}else say('Le vent l’a tordue ! Souffle dessus avec ton Élan pour la redresser.')}});
@@ -545,7 +545,7 @@ function rideFilm(done){
 /* ---------- Mise à jour ---------- */
 let brKiteT=8;
 BR.upd=(dt,t)=>{
- if(IS_MOON)return;
+ if(!IS_MARS)return;
  updStorm(dt);updKites(dt,t);updCompass(dt);
  if(brRadioPend){brRadioT-=dt;if(brRadioT<=0&&state==='play'&&!cut&&$('modal').classList.contains('hide')){const o=brRadioPend;brRadioPend=null;if(!BT.rdone[o.i])openRadioMsg(o)}}
  // nuage du nid
