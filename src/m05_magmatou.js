@@ -93,7 +93,7 @@ const mgTrial=()=>!MG.s.film||MG.s.friend?0:!MG.s.crys[0]?1:!MG.s.crys[1]?2:!MG.
 
 /* ---------- Le décor : tunnel de lave (rivière, portes, salle du coffre), salle chaude, grotte froide ---------- */
 const MGW={stones:[],lamps:[],doors:[],cracks:[],ices:[],perches:[]};
-if(!IS_MOON){
+if(IS_MARS){
  MGW.zone=[144,200,-32,38];
  // on enlève les rochers naturels de la zone
  {const[x0,x1,z0,z1]=MGW.zone;const inZ=(x,z)=>x>x0&&x<x1&&z>z0&&z<z1;
@@ -385,19 +385,19 @@ function magmaIntro(){
    ()=>{setTimeout(()=>{if(state==='play'&&!cut)say('Épreuve 1 : frappe le cristal lumineux sur la pierre avec ton épée. Attention : la lave, ça chauffe les fesses !')},300)});
   setTimeout(()=>{if(mgYarnBip){burst(mgYarnBip.position,0xffa04d,16,3);scene.remove(mgYarnBip);mgYarnBip=null}},9000)});
 }
-MG.ready=()=>!IS_MOON&&SV.panels&&WS.intro&&monAfter(CR)&&!tour.on;
+MG.ready=()=>IS_MARS&&SV.panels&&WS.intro&&monAfter(CR)&&!tour.on;
 MG.intro=()=>magmaIntro();
 
 /* ---------- Placement selon l’avancée ---------- */
 function mgPlace(){
- if(IS_MOON)return;const L=MGW.lair,fr=MG.s.friend;
+ if(!IS_MARS)return;const L=MGW.lair,fr=MG.s.friend;
  MGM.setCool(0);MGM.g.scale.setScalar(1);MGM.stars.visible=false;MGM.body.rotation.set(0,0,0);
  if(fr){MGM.g.visible=true;MGM.mood(true);MGM.sil(false);const h=L.front;MGM.g.position.set(h[0]+L.fwd.x*2,0,h[1]+L.fwd.z*2);MGM.g.position.y=H(MGM.g.position.x,MGM.g.position.z);MGM.g.rotation.y=L.face}
  else if(MG.s.film){MGM.g.visible=true;MGM.mood(false);MGM.sil(false);MGM.g.position.set(L.x+L.fwd.x*4.8,L.y,L.z+L.fwd.z*4.8);MGM.g.rotation.y=L.face}
  else MGM.g.visible=false;
 }
 MG.start=()=>{
- if(IS_MOON)return;const fr=MG.s.friend,L=MGW.lair,done1=MG.s.crys[0]||fr||!MG.s.film;
+ if(!IS_MARS)return;const fr=MG.s.friend,L=MGW.lair,done1=MG.s.crys[0]||fr||!MG.s.film;
  const nUp=done1?MGW.stones.length:mgStonesFor(MT.lamp);
  MGW.stones.forEach((S,i)=>{S.up=0;S.pl.top=-999;S.g.position.y=MGW.lavaY-1.7;S.g.visible=false;if(i<nUp)mgStoneUp(i,true)});
  MGW.lamps.forEach(Lp=>{Lp.asking=false;Lp.lit=done1||MT.lamp>Lp.i;Lp.mat.color.setHex(Lp.lit?0xffe9a8:0x8a6a7a);Lp.mat.emissive.setHex(Lp.lit?0xff9a2a:0x221018);Lp.halo.material.opacity=Lp.lit?.3:0});
@@ -434,7 +434,7 @@ MG.map=(c,tx,tz)=>{
  c.fillText(MG.s.friend||monSession(MG)===2?'🐈':'💤',tx(MGW.lp[0]),tz(MGW.lp[1]));
 };
 MG.strike=R=>{
- if(IS_MOON||me.monHit||fight.on)return false;
+ if(!IS_MARS||me.monHit||fight.on)return false;
  if(mgYarnStrike(R))return true;
  const tr=mgTrial();
  if(tr===1){const Lp=MGW.lamps[MT.lamp];if(Lp&&!Lp.asking){const p=Lp.g.getWorldPosition(new THREE.Vector3());if(Math.hypot(p.x-me.p.x,p.z-me.p.z)<R+1.7&&Math.abs(me.p.y-(p.y))<2.5){me.monHit=true;lightLamp(Lp);return true}}}
@@ -451,7 +451,7 @@ MG.strike=R=>{
 };
 
 /* ---------- Interactions ---------- */
-if(!IS_MOON){
+if(IS_MARS){
  ITEMS.push({pos:()=>new THREE.Vector3(MGW.chest[0],0,MGW.chest[1]+4.5),r:5,icon:'🧰',label:'Coffre',cond:()=>!me.car&&mgTrial()===3&&monCur()===MG&&!mgSimon.on,act:()=>mgSimonStart()});
  ITEMS.push({pos:()=>new THREE.Vector3(MGW.lair.front[0],0,MGW.lair.front[1]),r:6,icon:'🐈',label:'Repaire',cond:()=>!me.car&&MG.s.film&&!MG.s.friend&&!fight.on,act:()=>{
   const se=monSession(MG);if(se===2){say(mgIceNext()?'Il fait trop chaud ici ! Ramasse d’abord la neige carbonique de la grotte froide.':'Entre dans la salle chaude : Magmatou arrive !');return}
@@ -474,7 +474,7 @@ function mgTangle(){
 function mgSnow(p){// l’Élan souffle de la neige carbonique (une fois le sac rempli)
  for(let k=0;k<3;k++)burst(p.clone().add(new THREE.Vector3(0,.8+k*.4,0)),0xeefaff,18,6+k);MSFX.cold();
 }
-MG.forceAny=p=>{if(!IS_MOON&&MT.ice.every(Boolean)&&!MG.s.friend&&fight.on&&fight.m===MG)mgSnow(p)};
+MG.forceAny=p=>{if(IS_MARS&&MT.ice.every(Boolean)&&!MG.s.friend&&fight.on&&fight.m===MG)mgSnow(p)};
 MG.fight={
  pos:()=>MF.p,rad:()=>1.8,
  hint:()=>fight.mode==='stun'?'Vite, frappe Magmatou avec ton épée !':fight.mode==='q'?'Réponds pour recharger ton épée':fight.mode==='intro'?'Magmatou sort de son repaire !':MG.fight.phases[fight.ph].hint,
@@ -556,7 +556,7 @@ function mgRewardFilm(done){
 /* ---------- Mise à jour ---------- */
 let mgZ=0,mgIdle=0,mgBubT=0;
 MG.upd=(dt,t)=>{
- if(IS_MOON)return;
+ if(!IS_MARS)return;
  const tr=mgTrial();
  if(!film.on)mgLava(dt);
  // la lave bouillonne

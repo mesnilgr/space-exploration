@@ -64,7 +64,7 @@ for(const tr of Object.values(TRACKS)){
  tr.bassP=tr.bass?parseScore(tr.bass):null;
 }
 const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,mode='explore',speed=1,lastAnn='';
- const playlist=()=>mode==='boss'?['roi']:state==='menu'?['printemps']:IS_MOON?['bach','nuit']:['matin','nuit','printemps'];
+ const playlist=()=>mode==='boss'?['roi']:state==='menu'?['printemps']:IS_MOON?['bach','nuit']:IS_EARTH?['printemps','matin']:['matin','nuit','printemps'];
  function voice(dest,f,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(v*.55,t+Math.min(.2,d*.5));g.gain.exponentialRampToValueAtTime(.0001,t+d+.05);
   o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.08)}
@@ -239,27 +239,27 @@ function openFact(i){
  speak(txt);m.querySelector('#fSay').onclick=()=>speak(txt);m.querySelector('#fOk').onclick=()=>{SFX.tap();closeModal();setObjective()};
 }
 function albumHTML(){return`<div class="album">${WFACTS.map((F,i)=>WS.facts.includes(i)?`<div><em>${F.e}</em><b>${F.t}</b>${F.s}</div>`:`<div class="lock"><em>❔</em><b>Balise cachée</b>Trouve-la sur Mars !</div>`).join('')}</div>`}
-function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album ${IS_MOON?'de la Lune':'de Mars'} · ${WS.facts.length}/${WFACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}${techAlbumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
+function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album ${WV('de Mars','de la Lune','de la Terre')} · ${WS.facts.length}/${WFACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}${techAlbumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
 
 /* ---------- Galaxie ---------- */
 function showGalaxy(fromShip){
- const here=IS_MOON?'Lune':'Mars';
- const st={Mars:{open:true,done:!!SAVE.boss},Lune:{open:!!SAVE.boss,done:!!SAVE.lune.boss}};
- const lab=p=>{const w=st[p.n];if(p.home)return'Maison';if(!w)return'Bientôt';if(p.n===here)return'Tu es ici';if(!w.open)return'🔒 Libère Mars';return w.done?'Libérée ✓':'À explorer'};
+ const here=WV('Mars','Lune','Terre');
+ const st={Mars:{open:true,done:!!SAVE.boss},Lune:{open:!!SAVE.boss,done:!!SAVE.lune.boss},Terre:{open:!!SAVE.boss,done:!!SAVE.terre.boss}};
+ const lab=p=>{const w=st[p.n];if(!w)return'Bientôt';if(p.n===here)return'Tu es ici';if(!w.open)return'🔒 Libère Mars';return w.done?'Libérée ✓':'À explorer'};
  const can=p=>fromShip&&st[p.n]&&st[p.n].open&&p.n!==here;
  const m=openModal(`<div class="card" style="width:min(980px,100%)"><div class="ctop"><span class="tag">Ma galaxie</span><button class="x" id="gX">✕</button></div>
-  <h2>Le système solaire</h2><p class="instr">${fromShip&&SAVE.boss?'Touche une planète pour y voyager avec la Comète.':SAVE.lune.boss?'Mars et la Lune sont libérées ! Saturne arrive bientôt.':SAVE.boss?'Mars est libérée ! Monte dans la Comète pour aller sur la Lune.':'Libère Mars pour commencer ton voyage !'}</p>
-  <div class="gal">${PLANETS.map(p=>{const w=st[p.n];return`<${can(p)?'button':'div'} class="pl${w?(w.done?' done':' play'):''}${p.ring?' ring':''}${can(p)?' go':''}"${can(p)?` data-go="${p.n==='Lune'?'lune':'mars'}"`:''}><i style="width:${p.s*1.3}px;height:${p.s*1.3}px;background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${lab(p)}</small></${can(p)?'button':'div'}>`}).join('')}</div>
-  <div class="btns"><button class="btn main" id="gOk">${fromShip?(IS_MOON?'Rester sur la Lune':'Rester sur Mars'):'OK'}</button></div></div>`,'gal');
+  <h2>Le système solaire</h2><p class="instr">${fromShip&&SAVE.boss?'Touche une planète pour y voyager avec la Comète.':SAVE.lune.boss?'Mars et la Lune sont libérées ! Va aussi sur la Terre : plein de missions t’y attendent.':SAVE.boss?'Mars est libérée ! Monte dans la Comète pour aller sur la Lune ou rentrer sur la Terre.':'Libère Mars pour commencer ton voyage !'}</p>
+  <div class="gal">${PLANETS.map(p=>{const w=st[p.n];return`<${can(p)?'button':'div'} class="pl${w?(w.done?' done':' play'):''}${p.ring?' ring':''}${can(p)?' go':''}"${can(p)?` data-go="${p.n==='Lune'?'lune':p.n==='Terre'?'terre':'mars'}"`:''}><i style="width:${p.s*1.3}px;height:${p.s*1.3}px;background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${lab(p)}</small></${can(p)?'button':'div'}>`}).join('')}</div>
+  <div class="btns"><button class="btn main" id="gOk">${fromShip?WV('Rester sur Mars','Rester sur la Lune','Rester sur la Terre'):'OK'}</button></div></div>`,'gal');
  const c=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()};m.querySelector('#gX').onclick=c;m.querySelector('#gOk').onclick=c;
  m.querySelector('.gal').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.ok();travel(b.dataset.go)};
 }
 function showVictory(){
- const m=openModal(`<div class="card" style="overflow:hidden"><div class="emo">🏆</div><h2>${IS_MOON?'La Lune est libérée !':'Mars est libérée !'}</h2>
-  <p class="instr">${SAVE.name?SAVE.name+', tu':'Tu'} as retrouvé les 3 cristaux${IS_MOON?' de lune':''} et fait fuir le Capitaine Grisaille${IS_MOON?' : il file vers Saturne… Prochaine aventure bientôt !':' !'}</p>
+ const m=openModal(`<div class="card" style="overflow:hidden"><div class="emo">🏆</div><h2>${WV('Mars est libérée !','La Lune est libérée !','La Terre est libérée !')}</h2>
+  <p class="instr">${SAVE.name?SAVE.name+', tu':'Tu'} as retrouvé les 3 cristaux${WV('',' de lune',' de la Terre')} et fait fuir le Capitaine Grisaille${WV(' !',' : il file vers Saturne… Prochaine aventure bientôt !',' ! Il reste des missions : les bébés tortues et les arbres de la colline.')}</p>
   <p class="instr">⭐ ${SAVE.stars} étoiles · 📖 ${WS.facts.length}/${WFACTS.length} balises</p>
-  <div class="btns"><button class="btn" id="vG">🪐 Ma galaxie</button><button class="btn main" id="vOk">${IS_MOON?'Explorer la Lune':'Explorer Mars'}</button></div></div>`,'vic');
- speak(IS_MOON?'La Lune est libérée ! Bravo, chevalier des étoiles !':'Mars est libérée ! Bravo, chevalier des étoiles ! La Lune t’attend.');
+  <div class="btns"><button class="btn" id="vG">🪐 Ma galaxie</button><button class="btn main" id="vOk">${WV('Explorer Mars','Explorer la Lune','Explorer la Terre')}</button></div></div>`,'vic');
+ speak(WV('Mars est libérée ! Bravo, chevalier des étoiles ! La Lune et la Terre t’attendent.','La Lune est libérée ! Bravo, chevalier des étoiles !','La Terre est libérée ! Bravo, chevalier des étoiles ! Les bébés tortues ont encore besoin de toi.'));
  m.querySelector('#vOk').onclick=()=>{SFX.tap();closeModal();setObjective();checkUnlocks(false,true)};m.querySelector('#vG').onclick=()=>{SFX.tap();closeModal();checkUnlocks(false,true);showGalaxy(true)};
 }
 
@@ -280,8 +280,8 @@ function showMenu(){
  state='menu';$('menu').classList.remove('hide');$('bParents').classList.remove('hide');$('hud').classList.add('hide');$('acts').classList.add('hide');$('stickHint').classList.add('hide');$('bubble').classList.add('hide');$('quiz').classList.add('hide');
  const w=$('who');if(SAVE.age){w.classList.remove('hide');w.textContent=`${SAVE.name||'Chevalier'} · ${SAVE.age} ans · ⭐ ${SAVE.stars}`}else w.classList.add('hide');
  $('play').textContent=WS.intro?'Continuer':'C’est parti !';
- document.querySelector('#menu .title p').textContent=IS_MOON?'Mission Lune : rattrape le Capitaine Grisaille !':'Mission Mars : libère la planète rouge !';
- document.title=IS_MOON?'Chevaliers des Étoiles : Mission Lune':'Chevaliers des Étoiles : Mission Mars';
+ document.querySelector('#menu .title p').textContent=WV('Mission Mars : libère la planète rouge !','Mission Lune : rattrape le Capitaine Grisaille !','Mission Terre : protège notre maison !');
+ document.title='Chevaliers des Étoiles : '+WV('Mission Mars','Mission Lune','Mission Terre');
 }
 $('play').addEventListener('click',()=>{audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()});
 $('mGal').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showGalaxy()});
@@ -343,8 +343,9 @@ function parents(){
   <p>Mars : cristaux ${SAVE.crys.filter(Boolean).length}/3 · boss ${SAVE.boss?'vaincu':'pas encore'} · balises ${SAVE.facts.length}/${FACTS.length}</p>
   <p>Lune : ${SAVE.boss?`cristaux ${SAVE.lune.crys.filter(Boolean).length}/3 · boss ${SAVE.lune.boss?'vaincu':'pas encore'} · balises ${SAVE.lune.facts.length}/${FACTS_LUNE.length}`:'s’ouvre quand Mars est libérée'}</p>
   <p>Monstres devenus amis (Bestiaire) : ${monFriends().map(m=>m.e+' '+m.n).join(', ')||'aucun pour l’instant'}${monCur()&&monCur().s.film?` · en cours : ${monCur().n} (cristaux ${monCrys(monCur())}/3, session ${monSession(monCur())>=2?'2':'1'})`:''}</p>
-  <p>Monde actuel : <b>${IS_MOON?'la Lune':'Mars'}</b>.${SAVE.boss?` <button class="seg" id="pW">Aller ${IS_MOON?'sur Mars':'sur la Lune'}</button>`:''}</p>
-  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${IS_MOON?'de la Lune':'de Mars'}</button><span class="phint">La mission et ses monstres recommencent, les uns à la suite des autres. Les étoiles, coups et déguisements gagnés sont gardés.</span><button class="btn" id="pRes">Recommencer tout le jeu</button><span class="phint">Les statistiques de mots et de calculs ne sont jamais effacées.</span><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
+  <p>Terre : ${SAVE.boss?`cristaux ${SAVE.terre.crys.filter(Boolean).length}/3 · boss ${SAVE.terre.boss?'vaincu':'pas encore'} · plage ${SAVE.terre.beach.length}/9 · fleurs ${SAVE.terre.garden.length}/5 · tortues ${SAVE.terre.turtles.filter(v=>v===2).length}/4 · arbres ${SAVE.terre.trees.length}/4 · balises ${SAVE.terre.facts.length}/${FACTS_TERRE.length}`:'s’ouvre quand Mars est libérée'}</p>
+  <p>Monde actuel : <b>${WV('Mars','la Lune','la Terre')}</b>.${SAVE.boss?' '+[['mars','sur Mars'],['lune','sur la Lune'],['terre','sur la Terre']].filter(w=>w[0]!==WORLD).map(w=>`<button class="seg pW" data-w="${w[0]}">Aller ${w[1]}</button>`).join(' '):''}</p>
+  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${WV('de Mars','de la Lune','de la Terre')}</button><span class="phint">La mission et ses monstres recommencent, les uns à la suite des autres. Les étoiles, coups et déguisements gagnés sont gardés.</span><button class="btn" id="pRes">Recommencer tout le jeu</button><span class="phint">Les statistiques de mots et de calculs ne sont jamais effacées.</span><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
  m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.m.idx=-1;SAVE.p.lv=-1;save();parents()};
  m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;SAVE.sp.lv=+b.dataset.l;save();parents()};
  m.querySelector('#pM').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.m.idx=M_CONCEPTS.findIndex(c=>c.lv>=+b.dataset.m);save();parents()};
@@ -352,9 +353,9 @@ function parents(){
  m.querySelector('#pHurt').onchange=e=>{SAVE.hurt=e.target.checked;save()};
  m.querySelector('#pSv').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SV.on=b.dataset.s;save();parents()};
  m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
- m.querySelector('#pMis').onclick=()=>{if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});monResetPlanet(WORLD);save();location.reload()};
+ m.querySelector('#pMis').onclick=()=>{if(IS_EARTH)Object.assign(SAVE.terre,{crys:[false,false,false],camp:false,beach:[],garden:[],boss:false,turtles:[],trees:[]});else if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});monResetPlanet(WORLD);save();location.reload()};
  m.querySelector('#pR').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;rLv();SAVE.r.lv=+b.dataset.l;save();parents()};
- const pw2=m.querySelector('#pW');if(pw2)pw2.onclick=()=>{SAVE.world=IS_MOON?'mars':'lune';save();location.reload()};
+ m.querySelectorAll('.pW').forEach(b=>b.onclick=()=>{SAVE.world=b.dataset.w;save();location.reload()});
  m.querySelector('#pRes').onclick=e=>{if(e.target.dataset.c){// on recommence le jeu, mais on garde l'enfant et ses statistiques
   const keep={name:SAVE.name,age:SAVE.age,color:SAVE.color};for(const k of STAT_KEYS)keep[k]=SAVE[k];store.set('save',keep);location.reload()}else{e.target.dataset.c=1;e.target.textContent='Touchez encore pour confirmer'}};
  m.querySelector('#pB').onclick=()=>{closeModal();showMenu()};

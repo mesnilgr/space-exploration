@@ -101,3 +101,11 @@ Plus de réponses à choisir au premier essai : toutes les questions s'écrivent
 - Le clavier ne s'allume qu'après la lecture de la question ; taper au hasard donne le tournis 2 secondes.
 - Juste milieu (12 déc.) : question éclair toutes les 75 s ; au plus une question « moment » (glisseur, robots) par minute ; plus de question en descendant du glisseur ni après chaque coup sur Grisaille ; Tourbillon une question un coup sur deux. Questions rapides un niveau plus bas avec des mots courts ; 2 essais au clavier puis l'aide ; première lettre donnée jusqu'à 8 ans ; on redescend d'un niveau après 3 erreurs sur 5.
 - Messages radio de la Lune : les réponses n'apparaissent qu'après le temps de lecture, et une erreur bloque 2,5 secondes.
+
+## La Terre (16 déc. 2026)
+
+Troisième monde, ouvert dès que Mars est libérée (galaxie depuis le vaisseau, ou espace parents) : `src/g2t_terre.js`.
+- Monde : prairie, forêt, plage et mer à l'est, phare, ciel bleu et nuages ; gravité plus forte (on saute moins haut que sur Mars).
+- Mission principale : camp des Ronchonbots dans la forêt (cadenas), plage à nettoyer (9 déchets à trier : poubelle jaune = emballages et papiers, verte = verre, marron = compost), jardin des abeilles (5 fleurs à planter, chacune avec une question), puis le Capitaine Grisaille en vacances (chapeau de paille, bouée canard).
+- Missions bonus : 4 bébés tortues à guider jusqu'à la mer (récompense : masque et tuba), 4 arbres à planter sur la colline, 8 balises de faits sur la Terre, mission du jour avec le Professeur Tourbillon.
+- Dans le code : `IS_MARS`, `IS_MOON`, `IS_EARTH` et `WV(mars, lune, terre)` ; les fonctions propres à Mars (base de survie, Pip, coffres, Lumis, monstres) testent `IS_MARS`.

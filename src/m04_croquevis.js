@@ -96,8 +96,8 @@ const pipRadar=new THREE.Group();
  mesh(new THREE.CylinderGeometry(.04,.04,.4,6),lam(0x3b2f7a),0,.2,0,pipRadar);
  const d=mesh(new THREE.SphereGeometry(.38,14,8,0,Math.PI*2,0,Math.PI/2.6),dishM,0,.42,0,pipRadar);d.rotation.x=-1.1;pipRadar.userData.dish=d;
  const tip=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),glowM(0x7fe3ff));tip.position.set(0,.62,.2);pipRadar.add(tip);pipRadar.userData.tip=tip;
- if(!IS_MOON&&pip.head){pipRadar.position.set(.28,.3,-.05);pip.head.add(pipRadar)}}
-function pipRadarLook(){if(IS_MOON)return;const fr=CR.s.friend;pipRadar.visible=!CR.s.film||fr;pipRadar.userData.dishM.color.setHex(fr?0xffd23d:0xe9edf5);pipRadar.userData.dishM.emissive.setHex(fr?0x5a3a00:0x000000);pipRadar.scale.setScalar(fr?1.35:1)}
+ if(IS_MARS&&pip.head){pipRadar.position.set(.28,.3,-.05);pip.head.add(pipRadar)}}
+function pipRadarLook(){if(!IS_MARS)return;const fr=CR.s.friend;pipRadar.visible=!CR.s.film||fr;pipRadar.userData.dishM.color.setHex(fr?0xffd23d:0xe9edf5);pipRadar.userData.dishM.emissive.setHex(fr?0x5a3a00:0x000000);pipRadar.scale.setScalar(fr?1.35:1)}
 
 /* ---------- Le décor : tas de ferraille, cage, arches de course, casse, tours, poteaux ---------- */
 const CRW={};
@@ -108,7 +108,7 @@ function makeJunk(par,n,r){// un petit tas de ferraille : boîtes, tuyaux, roues
   else if(i%4===2)o=mesh(new THREE.TorusGeometry(.42,.14,6,12),lam(0x2a2540),0,0,0,par);else o=mesh(new THREE.CylinderGeometry(.35,.35,.5,6),c,0,0,0,par);
   o.position.set(Math.sin(a)*d,.3+(1-d/r)*1.1*Math.random()+.1,Math.cos(a)*d);o.rotation.y=a;o.rotation.x+=Math.random()*.6}
 }
-if(!IS_MOON){
+if(IS_MARS){
  CRW.piles=[[58,-22],[104,-4],[84,30]];CRW.cage=[36,-14];CRW.lp=[132,-36];
  CRW.arches=[[50,-4],[66,12],[92,18],[112,-6],[104,-32],[80,-28],[58,-12]];// 0 = départ, la dernière = la ligne d’arrivée
  // trois tas de ferraille (un cache la pièce : on ne sait pas lequel !)
@@ -289,19 +289,19 @@ function croqIntro(){
 }
 let crHoldPip=null;// pendant le film et la course, Pip est placé ici
 function crReleasePip(){crHoldPip=null;if(Q.pip<2&&pip.home){pip.p.set(pip.home[0],H(...pip.home),pip.home[1]);pip.g.position.copy(pip.p)}}
-CR.ready=()=>!IS_MOON&&SV.panels&&WS.intro&&monAfter(BR)&&!tour.on;
+CR.ready=()=>IS_MARS&&SV.panels&&WS.intro&&monAfter(BR)&&!tour.on;
 CR.intro=()=>croqIntro();
 
 /* ---------- Placement selon l’avancée ---------- */
 function crPlace(){
- if(IS_MOON)return;const L=CRW.lair,fr=CR.s.friend;
+ if(!IS_MARS)return;const L=CRW.lair,fr=CR.s.friend;
  if(fr){CRM.g.visible=true;CRM.mood(true);CRM.g.scale.setScalar(1);const h=L.front;CRM.g.position.set(h[0]+L.fwd.x*2,0,h[1]+L.fwd.z*2);CRM.g.position.y=H(CRM.g.position.x,CRM.g.position.z);CRM.g.rotation.y=L.face}
  else if(CR.s.film){CRM.g.visible=true;CRM.mood(false);CRM.g.scale.setScalar(1);CRM.g.position.set(L.x+L.fwd.x*4.8,L.y,L.z+L.fwd.z*4.8);CRM.g.rotation.y=L.face}
  else CRM.g.visible=false;
  CRM.stars.visible=false;CRM.body.rotation.set(0,0,0);
 }
 CR.start=()=>{
- if(IS_MOON)return;const fr=CR.s.friend,L=CRW.lair;
+ if(!IS_MARS)return;const fr=CR.s.friend,L=CRW.lair;
  pipRadarLook();
  for(const o of CRW.pileG){const op=CT.pile[o.i]||CR.s.crys[0]||fr||!CR.s.film;o.lid.visible=!op;o.heap.scale.set(1,op&&CR.s.film?.45:1,1);o.hits=0;o.asking=false}
  const cOpen=CT.cage>=2||CR.s.crys[1]||fr||!CR.s.film;CRW.bars.visible=!cOpen;CRW.bars.position.y=0;CRW.bars.rotation.y=0;CRW.cageCol.off=cOpen;
@@ -338,7 +338,7 @@ CR.map=(c,tx,tz)=>{
  c.fillText(CR.s.friend||monSession(CR)===2?'🔩':'💤',tx(CRW.lp[0]),tz(CRW.lp[1]));
 };
 CR.strike=R=>{
- if(IS_MOON||me.monHit||fight.on)return false;
+ if(!IS_MARS||me.monHit||fight.on)return false;
  if(crTrial()===1)for(const o of CRW.pileG){if(CT.pile[o.i]||o.asking)continue;if(Math.hypot(o.x-me.p.x,o.z-me.p.z)>R+2.2)continue;
   me.monHit=true;o.hits++;o.wob=.6;MSFX.clonk();burst(new THREE.Vector3(o.x,o.y+1.4,o.z),0xb7bfcc,20,5);floatText(['Clonk !','Bing !','Dzoing !'][o.hits%3],new THREE.Vector3(o.x,o.y+3.2,o.z),'#ffd27a');camShake=.15;
   if(o.hits>=2)openPile(o);else say('Le tas a bougé ! Encore un coup d’épée.');return true}
@@ -353,7 +353,7 @@ CR.strike=R=>{
 };
 
 /* ---------- Interactions ---------- */
-if(!IS_MOON){
+if(IS_MARS){
  ITEMS.push({pos:()=>new THREE.Vector3(CRW.con[0],0,CRW.con[1]),r:3.4,icon:'🔐',label:'Console',cond:()=>!me.car&&crTrial()===2&&CT.cage<2&&monCur()===CR,act:openCage2});
  for(const o of CRW.pileG)ITEMS.push({pos:()=>new THREE.Vector3(o.x,0,o.z),r:3.6,icon:'🔍',label:'Ferraille',cond:()=>!me.car&&crTrial()===1&&!CT.pile[o.i]&&!o.asking&&monCur()===CR,act:()=>say('Frappe le tas de ferraille deux fois avec ton épée pour voir ce qu’il cache !')});
  ITEMS.push({pos:()=>new THREE.Vector3(CRW.lair.front[0],0,CRW.lair.front[1]),r:6,icon:'🔩',label:'Casse',cond:()=>!me.car&&CR.s.film&&!CR.s.friend&&!fight.on,act:()=>{
@@ -478,7 +478,7 @@ function crRewardFilm(done){
 /* ---------- Mise à jour ---------- */
 let crZ=0,crIdle=0,crHonkT=20;
 CR.upd=(dt,t)=>{
- if(IS_MOON)return;
+ if(!IS_MARS)return;
  updDetector(dt);updRace3(dt,t);
  const tr=crTrial();
  // le détecteur remplace le rayon pendant le cache-cache (sauf pour les plus petits, qui gardent la flèche)

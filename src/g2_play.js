@@ -10,8 +10,10 @@ const statWeight=o=>{let n=0;for(const k of['sp','m','r'])for(const f of['ok','e
 // Progression propre à chaque monde : Mars garde ses champs à la racine (sauvegardes existantes), la Lune a les siens.
 if(!SAVE.lune||typeof SAVE.lune!=='object')SAVE.lune={};
 SAVE.lune=Object.assign({crys:[false,false,false],camp:false,radio:0,plat:false,boss:false,facts:[],intro:false},SAVE.lune);
-const WS=IS_MOON?SAVE.lune:SAVE;
-const WFACTS=IS_MOON?FACTS_LUNE:FACTS;
+if(!SAVE.terre||typeof SAVE.terre!=='object')SAVE.terre={};
+SAVE.terre=Object.assign({crys:[false,false,false],camp:false,beach:[],garden:[],boss:false,facts:[],intro:false,turtles:[],trees:[]},SAVE.terre);
+const WS=WV(SAVE,SAVE.lune,SAVE.terre);
+const WFACTS=WV(FACTS,FACTS_LUNE,FACTS_TERRE);
 function save(){store.set('save',SAVE);
  // copie des statistiques, seulement si elle n'en perd aucune
  try{const bk=store.get('stats',null);if(!bk||statWeight(SAVE)>=statWeight(bk)){const o={t:Date.now()};for(const k of STAT_KEYS)o[k]=SAVE[k];store.set('stats',o)}}catch(e){}
@@ -67,6 +69,7 @@ const crystals=[0,1,2].map(i=>{const g=new THREE.Group();const m=new THREE.Mesh(
 function placeCrystals(){
  crystals[0].g.position.set(P.camp[0],CY+1.6,P.camp[1]);
  if(IS_MOON){moonCrystalPos(crystals)}
+ else if(IS_EARTH){earthCrystalPos(crystals)}
  else{crystals[1].g.position.set(door.crys[0],DY+1.6,door.crys[1]);
   const e=RACE_SAMPLES[RACE_SAMPLES.length-1];crystals[2].g.position.set(e.x,e.y+1.8,e.z)}
  crystals.forEach((c,i)=>c.g.visible=!WS.crys[i]);
@@ -88,7 +91,7 @@ const rings=[];const RING_N=11;
  const lab2=lab.clone();lab2.rotation.y=Math.PI;lab2.position.z=-.32;a.add(lab2);
 }
 /* ---------- Balises (faits sur Mars) ---------- */
-const BEACON_POS=IS_MOON?[[-26,-22],[30,-30],[-40,70],[110,70],[-120,-80],[120,-120],[10,135],[-140,40]]:[[-24,-30],[40,-22],[-60,40],[60,60],[-120,-90],[130,-90],[-30,130],[118,215]];
+const BEACON_POS=IS_EARTH?[[-22,-26],[34,-14],[-40,40],[70,58],[-110,-20],[96,-90],[10,128],[-120,96]]:IS_MOON?[[-26,-22],[30,-30],[-40,70],[110,70],[-120,-80],[120,-120],[10,135],[-140,40]]:[[-24,-30],[40,-22],[-60,40],[60,60],[-120,-90],[130,-90],[-30,130],[118,215]];
 const beacons=BEACON_POS.map(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,H(x,z),z);scene.add(g);
  mesh(new THREE.CylinderGeometry(.18,.25,2.6),lam(0x3b2f7a),0,1.3,0,g);const top=new THREE.Mesh(new THREE.SphereGeometry(.45,14,10),glowM(0x38d9f5));top.position.y=2.9;g.add(top);
  const h=new THREE.Mesh(new THREE.SphereGeometry(.85,14,10),glowM(0x38d9f5,.25));h.position.y=2.9;g.add(h);addCol(x,z,.5);return{g,top,h,i}});
@@ -110,7 +113,7 @@ const H0=new THREE.Vector3(P.ship[0]+13,0,P.ship[1]-10);const YAW0=Math.atan2(P.
 const me={p:H0.clone(),v:new THREE.Vector3(),yaw:0,ground:true,atk:0,atkDur:1,mv:'',chain:0,lastEnd:-9,queued:false,hitSet:new Set(),bossHit:false,diveT:0,force:0,hearts:3,inv:0,walk:0,car:false,land:0};
 me.p.y=H(me.p.x,me.p.z);
 const bip=makeBip();scene.add(bip);
-const sp=makeSpeeder();scene.add(sp.g);if(IS_MOON)sp.g.visible=false;// pas de glisseur sur la Lune (le buggy lunaire viendra plus tard)
+const sp=makeSpeeder();scene.add(sp.g);if(!IS_MARS)sp.g.visible=false;// pas de glisseur sur la Lune (le buggy lunaire viendra plus tard)
 const car={p:new THREE.Vector3(P.speeder[0],0,P.speeder[1]),yaw:0,spd:0,turbo:0,turboCd:0,tilt:0};car.p.y=H(car.p.x,car.p.z);
 car.col=addCol(car.p.x,car.p.z,1.7,'car');// on ne traverse plus le glisseur ; désactivé quand on le pilote
 function setSaberColor(i){hero.glowMat.color.setHex(SABER_COLORS[i].c)}
@@ -121,7 +124,7 @@ function spawnRobot(x,z,home,camp){
  const r=makeRobot();scene.add(r.g);const o={...r,p:new THREE.Vector3(x,H(x,z),z),yaw:rnd()*6,state:'patrol',home:home||[x,z],camp,t:rnd()*5,wp:null,cd:0,hop:0,alive:true,dieT:0,spot:0};
  o.g.position.copy(o.p);robots.push(o);return o;
 }
-const ROBO_SPOTS=IS_MOON?[[20,-60],[-30,90],[110,10],[-110,-10],[30,110]]:[[-40,-70],[50,30],[-80,60],[110,-20],[-20,80]];
+const ROBO_SPOTS=IS_EARTH?[[20,-50],[-30,40],[60,40],[-60,10],[30,80]]:IS_MOON?[[20,-60],[-30,90],[110,10],[-110,-10],[30,110]]:[[-40,-70],[50,30],[-80,60],[110,-20],[-20,80]];
 function resetRobots(){
  for(const r of robots)scene.remove(r.g);robots.length=0;
  if(!WS.camp){const n=[3,3,4,5,5,5,5][clamp(AGE()-5,0,6)];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;spawnRobot(P.camp[0]+Math.sin(a)*9,P.camp[1]+Math.cos(a)*9,P.camp,true)}}
@@ -181,8 +184,8 @@ function startBoss(){
  if(!bossM){bossM=makeBoss();scene.add(bossM.g)}
  boss.p.set(P.boss[0],H(...P.boss)+30,P.boss[1]);bossM.g.visible=true;bossM.dizzy.visible=false;bossM.shield.visible=true;
  $('bossbar').classList.remove('hide');updBossBar();cut=true;SFX.boss();Music.boss(true);
- say(IS_MOON?'Le voilà ! Le Capitaine Grisaille sort de sa base, dans un scaphandre bien trop grand !':'Oh non ! Voici le Capitaine Grisaille, le chef des Ronchonbots !');
- setTimeout(()=>{say(IS_MOON?'« Encore toi ?! Ici, il n’y a même pas de vent pour me décoiffer… Tu ne m’attraperas jamais ! »':'« Ho ho ho ! Ces cristaux sont à moi ! »',true);},4200);
+ say(WV('Oh non ! Voici le Capitaine Grisaille, le chef des Ronchonbots !','Le voilà ! Le Capitaine Grisaille sort de sa base, dans un scaphandre bien trop grand !','Le Capitaine Grisaille atterrit dans la prairie… avec un chapeau de paille et une bouée canard !'));
+ setTimeout(()=>{say(WV('« Ho ho ho ! Ces cristaux sont à moi ! »','« Encore toi ?! Ici, il n’y a même pas de vent pour me décoiffer… Tu ne m’attraperas jamais ! »','« Je voulais juste des vacances à la plage ! Mais ces cristaux feront de jolis glaçons pour ma limonade ! »'),true);},4200);
  setTimeout(()=>{cut=false;say(AGE()<=6?'Touche son bouclier avec ton épée, puis réponds à la question pour le casser !':'Frappe son bouclier avec ton épée : une bonne réponse le fera éclater !');setObjective()},8600);
 }
 function updBossBar(){$('bossHp').textContent='💜'.repeat(boss.hp)+'🤍'.repeat(3-boss.hp)}
@@ -214,7 +217,7 @@ function bossSaberHit(){
 function bossWin(){
  boss.phase='flee';boss.t=0;bossM.dizzy.visible=false;WS.boss=true;SAVE.stars+=20;save();$('bossbar').classList.add('hide');Music.boss(false);
  for(const r of robots)if(r.alive){r.state='poof';r.dieT=0}
- say(IS_MOON?'« Pfff… Je file sur Saturne ! Là-bas, j’ai des anneaux pour faire du toboggan ! » Le Capitaine Grisaille s’enfuit encore !':'« Je reviendrai… peut-être ! » Le Capitaine Grisaille s’enfuit dans sa soucoupe !',true);bigText('Victoire !');SFX.win();
+ say(WV('« Je reviendrai… peut-être ! » Le Capitaine Grisaille s’enfuit dans sa soucoupe !','« Pfff… Je file sur Saturne ! Là-bas, j’ai des anneaux pour faire du toboggan ! » Le Capitaine Grisaille s’enfuit encore !','« Bon, bon… je vais trier mes déchets, promis ! » Le Capitaine Grisaille s’envole, sa bouée canard sous le bras !'),true);bigText('Victoire !');SFX.win();
  setTimeout(()=>{showVictory()},4500);
 }
 
@@ -257,15 +260,15 @@ function act(a){
 
 /* ---------- Interactions ---------- */
 const ITEMS=[
- {pos:()=>car.p,r:4,icon:'🛵',label:'Monter',cond:()=>!IS_MOON&&!me.car,act:()=>mountAsk()},
+ {pos:()=>car.p,r:4,icon:'🛵',label:'Monter',cond:()=>IS_MARS&&!me.car,act:()=>mountAsk()},
  {pos:()=>car.p,r:99,icon:'⬇️',label:'Descendre',cond:()=>me.car&&car.spd<4&&!race.on,act:()=>dismountAsk()},
  {pos:()=>new THREE.Vector3(P.camp[0],CY,P.camp[1]),r:4.4,icon:'🔒',label:'Cadenas',cond:()=>!WS.crys[0]&&!me.car,act:()=>{
   if(!WS.camp){say('Le cadenas est gardé ! Fais d’abord disparaître tous les Ronchonbots du camp.');return}
   openSpell(spellCount(),'Le cadenas magique','Écris le mot magique pour ouvrir la cage !',()=>{SAVE.stars+=5;openCage()})}},
- {pos:()=>new THREE.Vector3(door.console[0],DY,door.console[1]),r:3.4,icon:'🤖',label:'Programmer',cond:()=>!IS_MOON&&!SAVE.door&&!me.car,act:()=>openDroid(()=>{openDoor()})},
+ {pos:()=>new THREE.Vector3(door.console[0],DY,door.console[1]),r:3.4,icon:'🤖',label:'Programmer',cond:()=>IS_MARS&&!SAVE.door&&!me.car,act:()=>openDroid(()=>{openDoor()})},
  ...beacons.map(b=>({pos:()=>b.g.position,r:3.2,icon:'💬',label:'Lire',cond:()=>!me.car,act:()=>openFact(b.i)})),
  {pos:()=>shipG.position,r:9,icon:'🚀',label:'Vaisseau',cond:()=>!me.car&&!boss.on,act:()=>{
-  if(WS.boss||IS_MOON&&!boss.on&&WS.crys.filter(Boolean).length<3){showGalaxy(true);return}
+  if(WS.boss||(IS_MOON||IS_EARTH)&&!boss.on&&WS.crys.filter(Boolean).length<3){showGalaxy(true);return}
   if(IS_MOON){say('Les trois cristaux de lune ! Va à la base du Capitaine Grisaille, son bouclier est éteint.');return}
   const n=WS.crys.filter(Boolean).length;if(n<3){say(`Il nous manque encore ${3-n} cristal${3-n>1?'x':''} pour faire décoller la Comète !`);return}startBoss()}}
 ];
@@ -303,7 +306,7 @@ function updRace(dt){
 }
 
 /* ---------- Mise à jour du héros ---------- */
-const GRAV=IS_MOON?6.5:15;// gravité lunaire bien plus faible : on saute beaucoup plus haut
+const GRAV=WV(15,6.5,22);// Terre : la gravité la plus forte des trois, on saute moins haut// gravité lunaire bien plus faible : on saute beaucoup plus haut
 function updHero(dt){
  const iv=inputVec();me.inv-=dt;me.force=Math.max(0,me.force-dt);
  $('forceCd').style.transform=`scaleY(${Math.min(1,me.force/forceCd())})`;
@@ -326,7 +329,7 @@ function updHero(dt){
  // étoiles
  for(const s of pickups){if(!s.m.visible)continue;if(Math.abs(s.m.position.x-me.p.x)<1.5&&Math.abs(s.m.position.z-me.p.z)<1.5&&Math.abs(s.m.position.y-1.2-me.p.y)<2){takeStar(s)}}
  // cristaux à ramasser
- if(!IS_MOON&&SAVE.door&&!WS.crys[1]&&Math.hypot(me.p.x-door.crys[0],me.p.z-door.crys[1])<3)getCrystal(1);
+ if(IS_MARS&&SAVE.door&&!WS.crys[1]&&Math.hypot(me.p.x-door.crys[0],me.p.z-door.crys[1])<3)getCrystal(1);
  if(cage.open&&!WS.crys[0]&&Math.hypot(me.p.x-P.camp[0],me.p.z-P.camp[1])<3.2)getCrystal(0);
  animHero(dt,ml>.05?spd:0);
 }
@@ -396,8 +399,8 @@ function openDoor(){SAVE.door=true;save();door.col.off=true;SFX.open();door.scr.
 function getCrystal(i){
  if(WS.crys[i])return;WS.crys[i]=true;SAVE.stars+=10;save();crystals[i].g.visible=false;burst(crystals[i].g.position,CRYS_C[i],50,8);SFX.crystal();bigText('Cristal !');updHUD();
  const n=WS.crys.filter(Boolean).length;checkUnlocks();
- say(n<3?`Super ! Encore ${3-n} cristal${3-n>1?'x':''} à retrouver.`:IS_MOON?'Les trois cristaux de lune ! Le bouclier de la base de Grisaille s’éteint. Vas-y !':'Les trois cristaux ! Retourne au vaisseau pour décoller !');setObjective();
- if(n===3&&!IS_MOON)setTimeout(shortcutHome,3500);
+ say(n<3?`Super ! Encore ${3-n} cristal${3-n>1?'x':''} à retrouver.`:IS_MOON?'Les trois cristaux de lune ! Le bouclier de la base de Grisaille s’éteint. Vas-y !':IS_EARTH?'Les trois cristaux de la Terre ! Retourne au vaisseau : le Capitaine Grisaille va sûrement se montrer…':'Les trois cristaux ! Retourne au vaisseau pour décoller !');setObjective();
+ if(n===3&&IS_MARS)setTimeout(shortcutHome,3500);
 }
 // Raccourci : avec les trois cristaux, loin du vaisseau, Bip ramène le héros (et le glisseur) au vaisseau
 function shortcutHome(tries=0){
@@ -413,6 +416,7 @@ function objTarget(){
  {const mt=monTarget();if(mt&&!race.on&&!boss.on&&(!tour.on||fight.on))return mt}
  {const dt=dailyTarget();if(dt&&!race.on&&!boss.on)return dt}
  if(IS_MOON)return moonTarget();
+ if(IS_EARTH)return earthTarget();
  {const sv=svTarget();if(sv&&!race.on&&!boss.on)return sv}
  {const qt=questTarget();if(qt&&!race.on&&!boss.on)return qt}
  if(race.on&&me.car){const r=rings[race.next]||rings[RING_N-1];const e=RACE_SAMPLES[RACE_SAMPLES.length-1];return race.next>=RING_N?[e.x,e.z,'Fonce vers le cristal doré !']:[r.m.position.x,r.m.position.z,'Passe dans les anneaux d\u2019or']}
