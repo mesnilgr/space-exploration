@@ -576,6 +576,18 @@ const PLANETS=[
  {n:'Mars',c:'#d2622f',s:36,play:1},{n:'Jupiter',c:'#d8a77a',s:70},{n:'Saturne',c:'#e6cf8e',s:60,ring:1},{n:'Uranus',c:'#9fe0e6',s:48},{n:'Neptune',c:'#4b6fe0',s:46}
 ];
 
+/* ---------- Faits sur la Terre ---------- */
+const FACTS_TERRE=[
+ {t:'La planète bleue',e:'🌊',s:'Les océans couvrent environ 71 % de la surface de la Terre.',m:'C’est pour cela que, vue de l’espace, notre planète paraît toute bleue.'},
+ {t:'La seule planète vivante connue',e:'🌱',s:'La Terre est la seule planète où l’on connaît la vie.',m:'Elle a de l’eau liquide, de l’air à respirer et une température douce : ni trop chaud, ni trop froid.'},
+ {t:'Le jour et la nuit',e:'🌍',s:'La Terre tourne sur elle-même en environ 24 heures : c’est ce qui fait le jour et la nuit.',m:'Et elle fait le tour du Soleil en un an, environ 365 jours.'},
+ {t:'L’air qu’on respire',e:'💨',s:'L’air est fait surtout d’azote, à environ 78 %, et d’oxygène, à environ 21 %.',m:'C’est l’oxygène que nos poumons utilisent. Les plantes en fabriquent avec la lumière du Soleil.'},
+ {t:'Le toit du monde',e:'🏔️',s:'Le plus haut sommet de la Terre est l’Everest : il mesure 8 849 mètres.',m:'Mais Olympus Mons, le volcan de Mars, est presque trois fois plus haut !'},
+ {t:'La Station spatiale',e:'🛰️',s:'Des astronautes vivent dans la Station spatiale internationale, à environ 400 kilomètres au-dessus de nous.',m:'Elle fait le tour de la Terre en à peu près une heure et demie.'},
+ {t:'Plus lourd que sur Mars',e:'🏋️',s:'Sur la Terre, la gravité est environ 2,6 fois plus forte que sur Mars.',m:'C’est pour cela que tu sautes moins haut ici que sur Mars, et bien moins haut que sur la Lune.'},
+ {t:'La Lune, notre voisine',e:'🌙',s:'La Lune est à environ 384 000 kilomètres de la Terre.',m:'Les astronautes d’Apollo mettaient environ trois jours pour y aller.'}
+];
+
 /* ---------- Faits sur la Lune ---------- */
 const FACTS_LUNE=[
  {t:'Le silence de la Lune',e:'🤫',s:'Sur la Lune, il n’y a presque pas d’air. Sans air, les sons ne voyagent pas : dehors, tout est silencieux.',m:'C’est pour cela que les astronautes se parlent par radio, même quand ils sont l’un à côté de l’autre.'},
@@ -633,10 +645,13 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const angDiff=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
 let seed=11;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const store={get(k,d){try{const v=localStorage.getItem('etoiles.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('etoiles.'+k,JSON.stringify(v))}catch(e){}}};
-// Le monde à construire (Mars ou la Lune) est choisi au chargement d'après la sauvegarde : un seul monde en mémoire à la fois.
-const WORLD=(((store.get('save',{})||{}).world)==='lune')?'lune':'mars';
-const IS_MOON=WORLD==='lune';
-{const l=document.getElementById('loading');if(l&&IS_MOON){l.textContent='Atterrissage sur la Lune…';l.style.background='linear-gradient(#0d0e1c,#4a4b58)'}}
+// Le monde à construire (Mars, la Lune ou la Terre) est choisi au chargement d'après la sauvegarde : un seul monde en mémoire à la fois.
+const WORLD=(w=>w==='lune'||w==='terre'?w:'mars')((store.get('save',{})||{}).world);
+const IS_MOON=WORLD==='lune',IS_EARTH=WORLD==='terre',IS_MARS=WORLD==='mars';
+const WV=(mars,lune,terre)=>IS_MOON?lune:IS_EARTH?terre:mars;// une valeur par monde
+const WATER=-1.2;// niveau de la mer sur la Terre
+{const l=document.getElementById('loading');if(l&&IS_MOON){l.textContent='Atterrissage sur la Lune…';l.style.background='linear-gradient(#0d0e1c,#4a4b58)'}
+ if(l&&IS_EARTH){l.textContent='Retour sur la Terre…';l.style.background='linear-gradient(#3d8fe0,#bfe6ff)'}}
 
 /* ---------- Rendu ---------- */
 const canvas=$('c');
@@ -645,13 +660,13 @@ const isTouch=matchMedia('(pointer:coarse)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
-const SKY_H=new THREE.Color(IS_MOON?'#0d0e1c':'#f2c9a0'),SKY_T=new THREE.Color(IS_MOON?'#000004':'#c98a5a');
-scene.fog=IS_MOON?new THREE.Fog(0x07070f,260,1300):new THREE.Fog(SKY_H,140,620);
+const SKY_H=new THREE.Color(WV('#f2c9a0','#0d0e1c','#cdeeff')),SKY_T=new THREE.Color(WV('#c98a5a','#000004','#3d8fe0'));
+scene.fog=IS_MOON?new THREE.Fog(0x07070f,260,1300):new THREE.Fog(SKY_H,IS_EARTH?170:140,IS_EARTH?760:620);
 const camera=new THREE.PerspectiveCamera(60,1,.1,2000);
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1.3?70:60;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
-const hemi=IS_MOON?new THREE.HemisphereLight(0xa8b2c8,0x2c2c30,.55):new THREE.HemisphereLight(0xffe6c8,0x8a3b1e,1.7);scene.add(hemi);
+const hemi=IS_MOON?new THREE.HemisphereLight(0xa8b2c8,0x2c2c30,.55):IS_EARTH?new THREE.HemisphereLight(0xe4f4ff,0x4f7a36,1.6):new THREE.HemisphereLight(0xffe6c8,0x8a3b1e,1.7);scene.add(hemi);
 const sun=new THREE.DirectionalLight(IS_MOON?0xffffff:0xfff0dc,IS_MOON?2.7:2.4);sun.position.set(60,90,40);sun.castShadow=true;
 sun.shadow.mapSize.set(isTouch?1024:2048,isTouch?1024:2048);
 Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:260});sun.shadow.bias=-.0006;
@@ -664,8 +679,13 @@ scene.add(sun);scene.add(sun.target);
  const sky=new THREE.Mesh(g,m);sky.renderOrder=-1;scene.add(sky);window.__sky=sky;}
 // Soleil (petit, pâle), Phobos et Deimos
 const skyGroup=new THREE.Group();scene.add(skyGroup);
-{const s=new THREE.Mesh(new THREE.CircleGeometry(IS_MOON?22:18,32),new THREE.MeshBasicMaterial({color:IS_MOON?0xffffff:0xfff8ea,fog:false}));s.position.set(480,700,320);s.lookAt(0,0,0);skyGroup.add(s);
- if(!IS_MOON){const mk=(r,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),new THREE.MeshLambertMaterial({color:c,fog:false,flatShading:true}));m.scale.set(1.3,.9,1);m.position.set(x,y,z);skyGroup.add(m);return m};
+{const s=new THREE.Mesh(new THREE.CircleGeometry(WV(18,22,26),32),new THREE.MeshBasicMaterial({color:WV(0xfff8ea,0xffffff,0xfff3b0),fog:false}));s.position.set(480,700,320);s.lookAt(0,0,0);skyGroup.add(s);
+ if(IS_EARTH){// nuages blancs et la Lune pâle, de jour
+  const cm=new THREE.MeshLambertMaterial({color:0xffffff,fog:false,flatShading:true});
+  for(let i=0;i<14;i++){const a=i/14*Math.PI*2+rnd()*.3,R=650+rnd()*250;const cl=new THREE.Group();cl.position.set(Math.cos(a)*R,260+rnd()*180,Math.sin(a)*R);
+   for(let k=0;k<5;k++){const b=new THREE.Mesh(new THREE.DodecahedronGeometry(30+rnd()*25,1),cm);b.position.set((k-2)*38+rnd()*10,rnd()*14,rnd()*20);b.scale.y=.6;cl.add(b)}cl.lookAt(0,cl.position.y,0);skyGroup.add(cl)}
+  const mo=new THREE.Mesh(new THREE.CircleGeometry(16,32),new THREE.MeshBasicMaterial({color:0xf2f6ff,transparent:true,opacity:.75,fog:false}));mo.position.set(-420,520,-640);mo.lookAt(0,0,0);skyGroup.add(mo)}
+ else if(!IS_MOON){const mk=(r,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),new THREE.MeshLambertMaterial({color:c,fog:false,flatShading:true}));m.scale.set(1.3,.9,1);m.position.set(x,y,z);skyGroup.add(m);return m};
   mk(26,-380,420,-600,0x9c8b7e);mk(13,250,520,-700,0xb3a598);}
  else{
   // la Terre dans le ciel noir, avec des continents et des nuages inventés (pas une vraie carte)
@@ -685,19 +705,26 @@ const skyGroup=new THREE.Group();scene.add(skyGroup);
 /* ---------- Terrain ---------- */
 const S=560,N=210,CELL=S/N;
 const HG=new Float32Array((N+1)*(N+1));
-const CRATERS=IS_MOON?[[62,-74,26],[-130,-20,30],[130,20,26],[-20,140,22],[20,-150,18],[-150,120,16],[150,-120,20],[100,140,14],[-100,-140,18],[0,90,9],[-40,-110,10],[95,-5,8],[-30,40,7],[40,30,6],[-70,95,8]]
+const CRATERS=IS_EARTH?[]:IS_MOON?[[62,-74,26],[-130,-20,30],[130,20,26],[-20,140,22],[20,-150,18],[-150,120,16],[150,-120,20],[100,140,14],[-100,-140,18],[0,90,9],[-40,-110,10],[95,-5,8],[-30,40,7],[40,30,6],[-70,95,8]]
  :[[120,40,22],[-60,110,16],[-140,-120,28],[150,-150,18],[40,-140,14],[-170,60,20],[90,170,15]];
 // Points importants (sur la Lune : radio = antenne des messages, plat = cratère aux rochers flottants, boss = base du Capitaine Grisaille)
-const P=IS_MOON?{ship:[0,0],speeder:[300,300],camp:[74,58],door:[-300,-300],start:[300,300],boss:[-62,-56],radio:[-78,30],plat:[62,-74]}
+// Terre : prairie du vaisseau, forêt du camp, plage et mer à l’est (x positif), jardin des abeilles, nid des tortues
+const P=IS_EARTH?{ship:[0,0],speeder:[300,300],camp:[-82,-64],door:[-300,-300],start:[300,300],boss:[-18,24],beach:[128,6],garden:[-58,74],nest:[132,-52],hill:[40,110]}
+ :IS_MOON?{ship:[0,0],speeder:[300,300],camp:[74,58],door:[-300,-300],start:[300,300],boss:[-62,-56],radio:[-78,30],plat:[62,-74]}
  :{ship:[0,0],speeder:[11,14],camp:[78,-62],door:[-92,-38],start:[22,38],boss:[-18,22],base:[-36,-8]};
-const HAS_RACE=!IS_MOON;
+const HAS_RACE=IS_MARS;
 const RACE_PTS=HAS_RACE?[[22,44],[26,80],[46,112],[78,130],[104,158],[100,196],[70,218],[38,232],[10,250]]:[[300,300],[310,310]];
-const FLAT=IS_MOON?[[0,0,24],[74,58,26],[-78,30,14],[-62,-56,22]]:[[0,0,24],[78,-62,26],[-92,-38,20],[22,38,10],[11,14,6],[10,250,10],[-42,-8,20],[-17,-140,19]];// la dernière : l’arène de Bourrasque
+const FLAT=IS_EARTH?[[0,0,24],[-82,-64,24],[-58,74,18],[-18,24,14],[40,110,12]]:IS_MOON?[[0,0,24],[74,58,26],[-78,30,14],[-62,-56,22]]:[[0,0,24],[78,-62,26],[-92,-38,20],[22,38,10],[11,14,6],[10,250,10],[-42,-8,20],[-17,-140,19]];// la dernière : l’arène de Bourrasque
 const NO_ROCKS=IS_MOON?[[62,-74,30]]:[];
+function smoothE(t){return t*t*(3-2*t)}
 function baseH(x,z){
- let h=(IS_MOON?.55:1)*(3.2*Math.sin(x*.021)*Math.cos(z*.017)+1.8*Math.sin(x*.052+1.3)*Math.sin(z*.046+.7))+.7*Math.sin(x*.13+z*.11)+.35*Math.sin(x*.31-z*.27);
+ let h=WV(1,.55,.6)*(3.2*Math.sin(x*.021)*Math.cos(z*.017)+1.8*Math.sin(x*.052+1.3)*Math.sin(z*.046+.7))+.7*Math.sin(x*.13+z*.11)+.35*Math.sin(x*.31-z*.27);
  for(const[cx,cz,r]of CRATERS){const d=Math.hypot(x-cx,z-cz)/r;if(d<1.6){h+=d<1?-(1-d*d)*r*(IS_MOON?.24:.28):0;h+=Math.exp(-((d-1)*(d-1))/(IS_MOON?.025:.04))*r*(IS_MOON?.16:.12)}}
- const R=Math.hypot(x,z);h+=Math.pow(clamp((R-170)/90,0,1),1.6)*(IS_MOON?24:55);
+ const R=Math.hypot(x,z);
+ if(IS_EARTH){// collines vertes, puis la plage qui descend dans la mer, à l’est
+  const sea=smoothE(clamp((x+9*Math.sin(z*.035)-112)/46,0,1));h=h*(1-sea*.8)+3.2-sea*9;
+  h+=Math.pow(clamp((R-170)/90,0,1),1.6)*42*(1-sea);return h}
+ h+=Math.pow(clamp((R-170)/90,0,1),1.6)*(IS_MOON?24:55);
  return h;
 }
 // Chemin de course lissé
@@ -723,12 +750,15 @@ for(const p of RACE_SAMPLES)p.y=H(p.x,p.z);
 {
  const g=new THREE.PlaneGeometry(S,S,N,N);g.rotateX(-Math.PI/2);
  const pos=g.attributes.position;const col=new Float32Array(pos.count*3);const c=new THREE.Color();
- const c1=new THREE.Color(IS_MOON?'#8e8f96':'#c8552b'),c2=new THREE.Color(IS_MOON?'#b9bac0':'#e08a57'),c3=new THREE.Color(IS_MOON?'#5c5e68':'#9a3d1e'),c4=new THREE.Color(IS_MOON?'#c9cad0':'#f0b07c');
+ const c1=new THREE.Color(WV('#c8552b','#8e8f96','#5ea845')),c2=new THREE.Color(WV('#e08a57','#b9bac0','#8cc85a')),c3=new THREE.Color(WV('#9a3d1e','#5c5e68','#3f7f38')),c4=new THREE.Color(WV('#f0b07c','#c9cad0','#9b9b90'));
+ const sand=new THREE.Color('#ecdca6'),wet=new THREE.Color('#c9b27a');
  for(let k=0;k<pos.count;k++){
   const x=pos.getX(k),z=pos.getZ(k);const i=Math.round((x+S/2)/CELL),j=Math.round((z+S/2)/CELL);const h=HG[j*(N+1)+i];pos.setY(k,h);
   const n=.5+.5*Math.sin(x*.09+Math.sin(z*.07)*2)*Math.cos(z*.08);
   c.copy(c1).lerp(c2,n*.8);
-  if(IS_MOON){const mare=.5+.5*Math.sin(x*.011+1.7)*Math.cos(z*.013-.4);if(mare>.62)c.lerp(c3,clamp((mare-.62)*2.4,0,.75));if(h>14)c.lerp(c4,clamp((h-14)/30,0,.6))}
+  if(IS_EARTH){const fo=.5+.5*Math.sin(x*.017-.6)*Math.cos(z*.019+1.1);if(fo>.6)c.lerp(c3,clamp((fo-.6)*2.2,0,.7));if(h>14)c.lerp(c4,clamp((h-14)/24,0,.8));
+   if(h<WATER+2.4)c.copy(h<WATER+.3?wet:sand)}
+  else if(IS_MOON){const mare=.5+.5*Math.sin(x*.011+1.7)*Math.cos(z*.013-.4);if(mare>.62)c.lerp(c3,clamp((mare-.62)*2.4,0,.75));if(h>14)c.lerp(c4,clamp((h-14)/30,0,.6))}
   else{if(h>12)c.lerp(c3,clamp((h-12)/30,0,.7));if(h<-1.5)c.lerp(c3,.35);
    let near=1e9;for(let q=0;q<RACE_SAMPLES.length;q+=4){const p=RACE_SAMPLES[q];near=Math.min(near,(x-p.x)**2+(z-p.z)**2)}if(near<36)c.lerp(c4,.35)}
   col[k*3]=c.r;col[k*3+1]=c.g;col[k*3+2]=c.b;
@@ -737,7 +767,7 @@ for(const p of RACE_SAMPLES)p.y=H(p.x,p.z);
  const t=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));t.receiveShadow=true;scene.add(t);
 }
 // Olympus Mons au loin
-if(!IS_MOON){const g=new THREE.ConeGeometry(220,70,40,4,true);const p=g.attributes.position;for(let k=0;k<p.count;k++){const y=p.getY(k);if(y>30)p.setY(k,30+(y-30)*.15)}g.computeVertexNormals();
+if(IS_MARS){const g=new THREE.ConeGeometry(220,70,40,4,true);const p=g.attributes.position;for(let k=0;k<p.count;k++){const y=p.getY(k);if(y>30)p.setY(k,30+(y-30)*.15)}g.computeVertexNormals();
  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xb2603a,flatShading:true}));m.position.set(-360,30,-460);scene.add(m);}
 
 /* ---------- Collisions ---------- */
@@ -756,10 +786,10 @@ function mesh(g,m,x=0,y=0,z=0,par){const o=new THREE.Mesh(g,m);o.position.set(x,
 
 /* ---------- Rochers ---------- */
 {
- const g=new THREE.DodecahedronGeometry(1,0);const im=new THREE.InstancedMesh(g,lam(IS_MOON?0x75767e:0x8e3a1c,{flatShading:true}),340);im.castShadow=true;im.receiveShadow=true;
+ const g=new THREE.DodecahedronGeometry(1,0);const ROCK_N=IS_EARTH?110:340;const im=new THREE.InstancedMesh(g,lam(WV(0x8e3a1c,0x75767e,0x8f8f86),{flatShading:true}),ROCK_N);im.castShadow=true;im.receiveShadow=true;
  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=new THREE.Vector3(),v=new THREE.Vector3();let n=0;
  const avoid=(x,z)=>{for(const[fx,fz,r]of FLAT.concat(NO_ROCKS))if(Math.hypot(x-fx,z-fz)<r+4)return true;for(let k=0;k<RACE_SAMPLES.length;k+=3){const p=RACE_SAMPLES[k];if(Math.hypot(x-p.x,z-p.z)<11)return true}return false};
- while(n<340){const x=(rnd()-.5)*400,z=(rnd()-.5)*400;if(Math.hypot(x,z)>200||avoid(x,z))continue;
+ while(n<ROCK_N){const x=(rnd()-.5)*400,z=(rnd()-.5)*400;if(Math.hypot(x,z)>200||avoid(x,z)||IS_EARTH&&H(x,z)<WATER+2.6)continue;
   const sc=rnd()<.12?2+rnd()*2.6:.3+rnd()*1.1;e.set(rnd()*3,rnd()*3,rnd()*3);q.setFromEuler(e);s.set(sc*(1+rnd()*.5),sc*(.6+rnd()*.5),sc);v.set(x,H(x,z)+sc*.25,z);
   m.compose(v,q,s);im.setMatrixAt(n++,m);if(sc>1.6)addCol(x,z,sc*1.05)}
  scene.add(im);
@@ -858,6 +888,11 @@ function makeBoss(){
  const pu=new THREE.Mesh(new THREE.CircleGeometry(.2,16),new THREE.MeshBasicMaterial({color:0x26214d}));pu.position.set(.35,.35,1.45);b.add(pu);
  mesh(new THREE.SphereGeometry(.18,10,8),lam(0x3b2f7a),-.45,.4,1.36,b);
  for(const s of[-1,1]){const m=mesh(new THREE.TorusGeometry(.45,.09,6,16,Math.PI),lam(0xffc23d),.4*s,-.25,1.3,b);m.rotation.z=s>0?Math.PI:0;m.rotation.y=0}
+ // sur la Terre, le Capitaine est en vacances : grand chapeau de paille et bouée canard
+ if(IS_EARTH){mesh(new THREE.CylinderGeometry(2.1,2.1,.08,24),lam(0xf2d27a),0,1.32,0,b);
+  const ring=new THREE.Group();ring.position.y=-1.25;b.add(ring);mesh(new THREE.TorusGeometry(1.75,.38,10,28),lam(0xffd23d),0,0,0,ring).rotation.x=Math.PI/2;
+  mesh(new THREE.SphereGeometry(.5,12,10),lam(0xffd23d),0,.55,1.85,ring);mesh(new THREE.ConeGeometry(.22,.45,8),lam(0xff8a3d),0,.5,2.35,ring).rotation.x=Math.PI/2;
+  for(const s of[-1,1])mesh(new THREE.SphereGeometry(.08,6,6),lam(0x26214d),.2*s,.72,2.25,ring)}
  // chapeau haut-de-forme
  mesh(new THREE.CylinderGeometry(.95,.95,.12,20),lam(0x26214d),0,1.35,0,b);mesh(new THREE.CylinderGeometry(.6,.65,1,20),lam(0x26214d),0,1.9,0,b);mesh(new THREE.CylinderGeometry(.66,.66,.18,20),lam(0xff6f61),0,1.5,0,b);
  const shield=new THREE.Mesh(new THREE.SphereGeometry(3.2,24,16),new THREE.MeshBasicMaterial({color:0x7fe3ff,transparent:true,opacity:.22,depthWrite:false,blending:THREE.AdditiveBlending}));shield.position.y=2.4;g.add(shield);
@@ -926,8 +961,10 @@ const statWeight=o=>{let n=0;for(const k of['sp','m','r'])for(const f of['ok','e
 // Progression propre à chaque monde : Mars garde ses champs à la racine (sauvegardes existantes), la Lune a les siens.
 if(!SAVE.lune||typeof SAVE.lune!=='object')SAVE.lune={};
 SAVE.lune=Object.assign({crys:[false,false,false],camp:false,radio:0,plat:false,boss:false,facts:[],intro:false},SAVE.lune);
-const WS=IS_MOON?SAVE.lune:SAVE;
-const WFACTS=IS_MOON?FACTS_LUNE:FACTS;
+if(!SAVE.terre||typeof SAVE.terre!=='object')SAVE.terre={};
+SAVE.terre=Object.assign({crys:[false,false,false],camp:false,beach:[],garden:[],boss:false,facts:[],intro:false,turtles:[],trees:[]},SAVE.terre);
+const WS=WV(SAVE,SAVE.lune,SAVE.terre);
+const WFACTS=WV(FACTS,FACTS_LUNE,FACTS_TERRE);
 function save(){store.set('save',SAVE);
  // copie des statistiques, seulement si elle n'en perd aucune
  try{const bk=store.get('stats',null);if(!bk||statWeight(SAVE)>=statWeight(bk)){const o={t:Date.now()};for(const k of STAT_KEYS)o[k]=SAVE[k];store.set('stats',o)}}catch(e){}
@@ -983,6 +1020,7 @@ const crystals=[0,1,2].map(i=>{const g=new THREE.Group();const m=new THREE.Mesh(
 function placeCrystals(){
  crystals[0].g.position.set(P.camp[0],CY+1.6,P.camp[1]);
  if(IS_MOON){moonCrystalPos(crystals)}
+ else if(IS_EARTH){earthCrystalPos(crystals)}
  else{crystals[1].g.position.set(door.crys[0],DY+1.6,door.crys[1]);
   const e=RACE_SAMPLES[RACE_SAMPLES.length-1];crystals[2].g.position.set(e.x,e.y+1.8,e.z)}
  crystals.forEach((c,i)=>c.g.visible=!WS.crys[i]);
@@ -1004,7 +1042,7 @@ const rings=[];const RING_N=11;
  const lab2=lab.clone();lab2.rotation.y=Math.PI;lab2.position.z=-.32;a.add(lab2);
 }
 /* ---------- Balises (faits sur Mars) ---------- */
-const BEACON_POS=IS_MOON?[[-26,-22],[30,-30],[-40,70],[110,70],[-120,-80],[120,-120],[10,135],[-140,40]]:[[-24,-30],[40,-22],[-60,40],[60,60],[-120,-90],[130,-90],[-30,130],[118,215]];
+const BEACON_POS=IS_EARTH?[[-22,-26],[34,-14],[-40,40],[70,58],[-110,-20],[96,-90],[10,128],[-120,96]]:IS_MOON?[[-26,-22],[30,-30],[-40,70],[110,70],[-120,-80],[120,-120],[10,135],[-140,40]]:[[-24,-30],[40,-22],[-60,40],[60,60],[-120,-90],[130,-90],[-30,130],[118,215]];
 const beacons=BEACON_POS.map(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,H(x,z),z);scene.add(g);
  mesh(new THREE.CylinderGeometry(.18,.25,2.6),lam(0x3b2f7a),0,1.3,0,g);const top=new THREE.Mesh(new THREE.SphereGeometry(.45,14,10),glowM(0x38d9f5));top.position.y=2.9;g.add(top);
  const h=new THREE.Mesh(new THREE.SphereGeometry(.85,14,10),glowM(0x38d9f5,.25));h.position.y=2.9;g.add(h);addCol(x,z,.5);return{g,top,h,i}});
@@ -1026,7 +1064,7 @@ const H0=new THREE.Vector3(P.ship[0]+13,0,P.ship[1]-10);const YAW0=Math.atan2(P.
 const me={p:H0.clone(),v:new THREE.Vector3(),yaw:0,ground:true,atk:0,atkDur:1,mv:'',chain:0,lastEnd:-9,queued:false,hitSet:new Set(),bossHit:false,diveT:0,force:0,hearts:3,inv:0,walk:0,car:false,land:0};
 me.p.y=H(me.p.x,me.p.z);
 const bip=makeBip();scene.add(bip);
-const sp=makeSpeeder();scene.add(sp.g);if(IS_MOON)sp.g.visible=false;// pas de glisseur sur la Lune (le buggy lunaire viendra plus tard)
+const sp=makeSpeeder();scene.add(sp.g);if(!IS_MARS)sp.g.visible=false;// pas de glisseur sur la Lune (le buggy lunaire viendra plus tard)
 const car={p:new THREE.Vector3(P.speeder[0],0,P.speeder[1]),yaw:0,spd:0,turbo:0,turboCd:0,tilt:0};car.p.y=H(car.p.x,car.p.z);
 car.col=addCol(car.p.x,car.p.z,1.7,'car');// on ne traverse plus le glisseur ; désactivé quand on le pilote
 function setSaberColor(i){hero.glowMat.color.setHex(SABER_COLORS[i].c)}
@@ -1037,7 +1075,7 @@ function spawnRobot(x,z,home,camp){
  const r=makeRobot();scene.add(r.g);const o={...r,p:new THREE.Vector3(x,H(x,z),z),yaw:rnd()*6,state:'patrol',home:home||[x,z],camp,t:rnd()*5,wp:null,cd:0,hop:0,alive:true,dieT:0,spot:0};
  o.g.position.copy(o.p);robots.push(o);return o;
 }
-const ROBO_SPOTS=IS_MOON?[[20,-60],[-30,90],[110,10],[-110,-10],[30,110]]:[[-40,-70],[50,30],[-80,60],[110,-20],[-20,80]];
+const ROBO_SPOTS=IS_EARTH?[[20,-50],[-30,40],[60,40],[-60,10],[30,80]]:IS_MOON?[[20,-60],[-30,90],[110,10],[-110,-10],[30,110]]:[[-40,-70],[50,30],[-80,60],[110,-20],[-20,80]];
 function resetRobots(){
  for(const r of robots)scene.remove(r.g);robots.length=0;
  if(!WS.camp){const n=[3,3,4,5,5,5,5][clamp(AGE()-5,0,6)];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;spawnRobot(P.camp[0]+Math.sin(a)*9,P.camp[1]+Math.cos(a)*9,P.camp,true)}}
@@ -1097,8 +1135,8 @@ function startBoss(){
  if(!bossM){bossM=makeBoss();scene.add(bossM.g)}
  boss.p.set(P.boss[0],H(...P.boss)+30,P.boss[1]);bossM.g.visible=true;bossM.dizzy.visible=false;bossM.shield.visible=true;
  $('bossbar').classList.remove('hide');updBossBar();cut=true;SFX.boss();Music.boss(true);
- say(IS_MOON?'Le voilà ! Le Capitaine Grisaille sort de sa base, dans un scaphandre bien trop grand !':'Oh non ! Voici le Capitaine Grisaille, le chef des Ronchonbots !');
- setTimeout(()=>{say(IS_MOON?'« Encore toi ?! Ici, il n’y a même pas de vent pour me décoiffer… Tu ne m’attraperas jamais ! »':'« Ho ho ho ! Ces cristaux sont à moi ! »',true);},4200);
+ say(WV('Oh non ! Voici le Capitaine Grisaille, le chef des Ronchonbots !','Le voilà ! Le Capitaine Grisaille sort de sa base, dans un scaphandre bien trop grand !','Le Capitaine Grisaille atterrit dans la prairie… avec un chapeau de paille et une bouée canard !'));
+ setTimeout(()=>{say(WV('« Ho ho ho ! Ces cristaux sont à moi ! »','« Encore toi ?! Ici, il n’y a même pas de vent pour me décoiffer… Tu ne m’attraperas jamais ! »','« Je voulais juste des vacances à la plage ! Mais ces cristaux feront de jolis glaçons pour ma limonade ! »'),true);},4200);
  setTimeout(()=>{cut=false;say(AGE()<=6?'Touche son bouclier avec ton épée, puis réponds à la question pour le casser !':'Frappe son bouclier avec ton épée : une bonne réponse le fera éclater !');setObjective()},8600);
 }
 function updBossBar(){$('bossHp').textContent='💜'.repeat(boss.hp)+'🤍'.repeat(3-boss.hp)}
@@ -1130,7 +1168,7 @@ function bossSaberHit(){
 function bossWin(){
  boss.phase='flee';boss.t=0;bossM.dizzy.visible=false;WS.boss=true;SAVE.stars+=20;save();$('bossbar').classList.add('hide');Music.boss(false);
  for(const r of robots)if(r.alive){r.state='poof';r.dieT=0}
- say(IS_MOON?'« Pfff… Je file sur Saturne ! Là-bas, j’ai des anneaux pour faire du toboggan ! » Le Capitaine Grisaille s’enfuit encore !':'« Je reviendrai… peut-être ! » Le Capitaine Grisaille s’enfuit dans sa soucoupe !',true);bigText('Victoire !');SFX.win();
+ say(WV('« Je reviendrai… peut-être ! » Le Capitaine Grisaille s’enfuit dans sa soucoupe !','« Pfff… Je file sur Saturne ! Là-bas, j’ai des anneaux pour faire du toboggan ! » Le Capitaine Grisaille s’enfuit encore !','« Bon, bon… je vais trier mes déchets, promis ! » Le Capitaine Grisaille s’envole, sa bouée canard sous le bras !'),true);bigText('Victoire !');SFX.win();
  setTimeout(()=>{showVictory()},4500);
 }
 
@@ -1173,15 +1211,15 @@ function act(a){
 
 /* ---------- Interactions ---------- */
 const ITEMS=[
- {pos:()=>car.p,r:4,icon:'🛵',label:'Monter',cond:()=>!IS_MOON&&!me.car,act:()=>mountAsk()},
+ {pos:()=>car.p,r:4,icon:'🛵',label:'Monter',cond:()=>IS_MARS&&!me.car,act:()=>mountAsk()},
  {pos:()=>car.p,r:99,icon:'⬇️',label:'Descendre',cond:()=>me.car&&car.spd<4&&!race.on,act:()=>dismountAsk()},
  {pos:()=>new THREE.Vector3(P.camp[0],CY,P.camp[1]),r:4.4,icon:'🔒',label:'Cadenas',cond:()=>!WS.crys[0]&&!me.car,act:()=>{
   if(!WS.camp){say('Le cadenas est gardé ! Fais d’abord disparaître tous les Ronchonbots du camp.');return}
   openSpell(spellCount(),'Le cadenas magique','Écris le mot magique pour ouvrir la cage !',()=>{SAVE.stars+=5;openCage()})}},
- {pos:()=>new THREE.Vector3(door.console[0],DY,door.console[1]),r:3.4,icon:'🤖',label:'Programmer',cond:()=>!IS_MOON&&!SAVE.door&&!me.car,act:()=>openDroid(()=>{openDoor()})},
+ {pos:()=>new THREE.Vector3(door.console[0],DY,door.console[1]),r:3.4,icon:'🤖',label:'Programmer',cond:()=>IS_MARS&&!SAVE.door&&!me.car,act:()=>openDroid(()=>{openDoor()})},
  ...beacons.map(b=>({pos:()=>b.g.position,r:3.2,icon:'💬',label:'Lire',cond:()=>!me.car,act:()=>openFact(b.i)})),
  {pos:()=>shipG.position,r:9,icon:'🚀',label:'Vaisseau',cond:()=>!me.car&&!boss.on,act:()=>{
-  if(WS.boss||IS_MOON&&!boss.on&&WS.crys.filter(Boolean).length<3){showGalaxy(true);return}
+  if(WS.boss||(IS_MOON||IS_EARTH)&&!boss.on&&WS.crys.filter(Boolean).length<3){showGalaxy(true);return}
   if(IS_MOON){say('Les trois cristaux de lune ! Va à la base du Capitaine Grisaille, son bouclier est éteint.');return}
   const n=WS.crys.filter(Boolean).length;if(n<3){say(`Il nous manque encore ${3-n} cristal${3-n>1?'x':''} pour faire décoller la Comète !`);return}startBoss()}}
 ];
@@ -1219,7 +1257,7 @@ function updRace(dt){
 }
 
 /* ---------- Mise à jour du héros ---------- */
-const GRAV=IS_MOON?6.5:15;// gravité lunaire bien plus faible : on saute beaucoup plus haut
+const GRAV=WV(15,6.5,22);// Terre : la gravité la plus forte des trois, on saute moins haut// gravité lunaire bien plus faible : on saute beaucoup plus haut
 function updHero(dt){
  const iv=inputVec();me.inv-=dt;me.force=Math.max(0,me.force-dt);
  $('forceCd').style.transform=`scaleY(${Math.min(1,me.force/forceCd())})`;
@@ -1242,7 +1280,7 @@ function updHero(dt){
  // étoiles
  for(const s of pickups){if(!s.m.visible)continue;if(Math.abs(s.m.position.x-me.p.x)<1.5&&Math.abs(s.m.position.z-me.p.z)<1.5&&Math.abs(s.m.position.y-1.2-me.p.y)<2){takeStar(s)}}
  // cristaux à ramasser
- if(!IS_MOON&&SAVE.door&&!WS.crys[1]&&Math.hypot(me.p.x-door.crys[0],me.p.z-door.crys[1])<3)getCrystal(1);
+ if(IS_MARS&&SAVE.door&&!WS.crys[1]&&Math.hypot(me.p.x-door.crys[0],me.p.z-door.crys[1])<3)getCrystal(1);
  if(cage.open&&!WS.crys[0]&&Math.hypot(me.p.x-P.camp[0],me.p.z-P.camp[1])<3.2)getCrystal(0);
  animHero(dt,ml>.05?spd:0);
 }
@@ -1312,8 +1350,8 @@ function openDoor(){SAVE.door=true;save();door.col.off=true;SFX.open();door.scr.
 function getCrystal(i){
  if(WS.crys[i])return;WS.crys[i]=true;SAVE.stars+=10;save();crystals[i].g.visible=false;burst(crystals[i].g.position,CRYS_C[i],50,8);SFX.crystal();bigText('Cristal !');updHUD();
  const n=WS.crys.filter(Boolean).length;checkUnlocks();
- say(n<3?`Super ! Encore ${3-n} cristal${3-n>1?'x':''} à retrouver.`:IS_MOON?'Les trois cristaux de lune ! Le bouclier de la base de Grisaille s’éteint. Vas-y !':'Les trois cristaux ! Retourne au vaisseau pour décoller !');setObjective();
- if(n===3&&!IS_MOON)setTimeout(shortcutHome,3500);
+ say(n<3?`Super ! Encore ${3-n} cristal${3-n>1?'x':''} à retrouver.`:IS_MOON?'Les trois cristaux de lune ! Le bouclier de la base de Grisaille s’éteint. Vas-y !':IS_EARTH?'Les trois cristaux de la Terre ! Retourne au vaisseau : le Capitaine Grisaille va sûrement se montrer…':'Les trois cristaux ! Retourne au vaisseau pour décoller !');setObjective();
+ if(n===3&&IS_MARS)setTimeout(shortcutHome,3500);
 }
 // Raccourci : avec les trois cristaux, loin du vaisseau, Bip ramène le héros (et le glisseur) au vaisseau
 function shortcutHome(tries=0){
@@ -1329,6 +1367,7 @@ function objTarget(){
  {const mt=monTarget();if(mt&&!race.on&&!boss.on&&(!tour.on||fight.on))return mt}
  {const dt=dailyTarget();if(dt&&!race.on&&!boss.on)return dt}
  if(IS_MOON)return moonTarget();
+ if(IS_EARTH)return earthTarget();
  {const sv=svTarget();if(sv&&!race.on&&!boss.on)return sv}
  {const qt=questTarget();if(qt&&!race.on&&!boss.on)return qt}
  if(race.on&&me.car){const r=rings[race.next]||rings[RING_N-1];const e=RACE_SAMPLES[RACE_SAMPLES.length-1];return race.next>=RING_N?[e.x,e.z,'Fonce vers le cristal doré !']:[r.m.position.x,r.m.position.z,'Passe dans les anneaux d\u2019or']}
@@ -1734,7 +1773,7 @@ function updCine(dt){
 }
 function travel(to){
  closeModal();state='play';if(me.car)mount(false);
- say(to==='lune'?'Cap sur la Lune ! Attache bien ta ceinture.':'On rentre sur Mars !');
+ say(to==='lune'?'Cap sur la Lune ! Attache bien ta ceinture.':to==='terre'?'Cap sur la Terre ! On rentre à la maison.':'On rentre sur Mars !');
  setTimeout(()=>askQ({title:'🚀 Compte à rebours : réponds pour décoller !',done:first=>{SAVE.stars+=first?3:1;save();
   startCine('takeoff',()=>{SAVE.world=to;SAVE.justTraveled=true;save();fadeTo(()=>{try{location.reload()}catch(e){}})})}}),600);
 }
@@ -1746,7 +1785,7 @@ const SV=SAVE.sv;
 // Les sauvegardes déjà avancées sautent l'étape des panneaux
 if(!SV.panels&&(SAVE.camp||SAVE.crys.some(Boolean)||SAVE.boss)){SV.panels=true;SV.dust=[0,0,0,0]}
 const svMode=()=>SV.on==null?(AGE()<=6?'douce':'normale'):SV.on;// 'off' | 'douce' | 'normale'
-const svOn=()=>!IS_MOON&&svMode()!=='off'&&SV.panels;
+const svOn=()=>IS_MARS&&svMode()!=='off'&&SV.panels;
 const O2_TIME={douce:420,normale:220};// secondes dehors pour une réserve pleine
 const TECH=[
  {id:'solaire',t:'L’énergie du Soleil',e:'☀️',s:'La base marche grâce à des panneaux solaires. Quand la poussière les recouvre, ils fabriquent beaucoup moins d’électricité.',m:'Sur Mars, de vrais robots comme Spirit et Opportunity ont perdu de l’énergie à cause de la poussière… et parfois un coup de vent a nettoyé leurs panneaux !'},
@@ -1755,7 +1794,7 @@ const TECH=[
 ];
 const base={};
 const panels=[];
-if(!IS_MOON){
+if(IS_MARS){
  const bx=P.base[0],bz=P.base[1],BY=H(bx,bz);const g=new THREE.Group();g.position.set(bx,BY,bz);scene.add(g);base.g=g;base.p=[bx,bz];
  // dôme de verre
  const dome=new THREE.Mesh(new THREE.SphereGeometry(8,32,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0xcfefff,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));g.add(dome);
@@ -1788,13 +1827,13 @@ if(!IS_MOON){
  });
 }
 const cleanPanels=()=>SV.dust.filter(d=>d<.3).length;
-const basePowered=()=>!IS_MOON&&cleanPanels()>=2;
-const inDome=()=>!IS_MOON&&Math.hypot(me.p.x-base.p[0],me.p.z-base.p[1])<7.6;
+const basePowered=()=>IS_MARS&&cleanPanels()>=2;
+const inDome=()=>IS_MARS&&Math.hypot(me.p.x-base.p[0],me.p.z-base.p[1])<7.6;
 function svPanelsDisplay(){panels.forEach(p=>{p.dust.material.opacity=SV.dust[p.i]*.95;p.dust.visible=SV.dust[p.i]>.02})}
 // L'Élan souffle la poussière des panneaux proches, en confettis
 const CONFETTI=[0xff6f9f,0xffc23d,0x38d9f5,0x52f06b,0xc77dff];
 function svForce(pos){
- if(IS_MOON)return;let n=0;
+ if(!IS_MARS)return;let n=0;
  for(const p of panels){if(SV.dust[p.i]>.02&&Math.hypot(pos.x-p.x,pos.z-p.z)<8.5){SV.dust[p.i]=0;n++;for(const c of CONFETTI)burst(new THREE.Vector3(p.x,p.y+2,p.z),c,10,5)}}
  if(!n)return;svPanelsDisplay();SFX.star();save();
  const left=4-cleanPanels();
@@ -1815,7 +1854,7 @@ function openTech(id,then){
 // Jauge d'oxygène
 let svWarnT=0;
 function updSurvival(dt,t){
- if(IS_MOON)return;
+ if(!IS_MARS)return;
  // décor : lampes, ventilateur, voyant
  const on=basePowered();base.lamps.forEach(l=>l.material.color.setHex(on?0xfff1b8:0x444455));base.fan.rotation.y+=dt*(on?9:0);base.oxLight.material.color.setHex(on?0x52f06b:(Math.sin(t*4)>0?0xff6f61:0x552222));
  const hud=$('o2');
@@ -1836,20 +1875,20 @@ function svRescue(){
  fadeTo(()=>{if(me.car)mount(false);me.p.set(base.p[0]+2,0,base.p[1]+2);me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);SV.o2=1;SV.warned=false;save();
   for(const r of robots)if(r.state==='chase')r.state='back'},()=>say('Ouf ! Ta réserve d’oxygène était vide : Bip t’a ramené dans le dôme. Elle est de nouveau pleine !'));
 }
-if(!IS_MOON){
+if(IS_MARS){
  ITEMS.push({pos:()=>new THREE.Vector3(base.oxPos[0],0,base.oxPos[1]),r:3,icon:'🫁',label:'Oxygène',cond:()=>!me.car,act:()=>{
   if(!basePowered()){say('L’oxygénateur n’a pas d’électricité : la poussière couvre les panneaux solaires. Nettoie-les avec ton Élan !');return}
   openTech('oxygene')}});
  ITEMS.push({pos:()=>{let b=panels[0],bd=1e9;for(const p of panels){const d=Math.hypot(me.p.x-p.x,me.p.z-p.z);if(d<bd){bd=d;b=p}}return new THREE.Vector3(b.x,0,b.z)},r:4,icon:'☀️',label:'Panneau',cond:()=>!me.car&&cleanPanels()<4,act:()=>say('Les panneaux sont couverts de poussière. Touche le bouton Élan tout près d’eux pour la souffler !')});
 }
 function svTarget(){
- if(IS_MOON)return null;
+ if(!IS_MARS)return null;
  if(!SV.panels){let b=null,bd=1e9;for(const p of panels){if(SV.dust[p.i]<.02)continue;const d=Math.hypot(me.p.x-p.x,me.p.z-p.z);if(d<bd){bd=d;b=p}}
   if(b)return[b.x,b.z,'Nettoie les panneaux solaires de la base avec ton Élan'];}
  if(svOn()&&SV.o2<.25)return[base.p[0],base.p[1],'Ton oxygène baisse : retourne au dôme de la base'];
  return null;
 }
-function techAlbumHTML(){return IS_MOON?'':`<h2 style="font-size:22px;margin-top:12px">Carnet de survie</h2><div class="album">${TECH.map(T=>SV.tech.includes(T.id)?`<div><em>${T.e}</em><b>${T.t}</b>${T.s}</div>`:`<div class="lock"><em>❔</em><b>Fiche cachée</b>Découvre-la à la base.</div>`).join('')}</div>`}
+function techAlbumHTML(){return !IS_MARS?'':`<h2 style="font-size:22px;margin-top:12px">Carnet de survie</h2><div class="album">${TECH.map(T=>SV.tech.includes(T.id)?`<div><em>${T.e}</em><b>${T.t}</b>${T.s}</div>`:`<div class="lock"><em>❔</em><b>Fiche cachée</b>Découvre-la à la base.</div>`).join('')}</div>`}
 /* ================= QUÊTES ET COLLECTIONS : CARNET DE MISSION, PIP, COFFRES, DÉGUISEMENTS, TREMPLINS ================= */
 if(!SAVE.q||typeof SAVE.q!=='object')SAVE.q={};
 SAVE.q=Object.assign({wheels:[false,false,false],pip:0,chests:[],cos:{own:[],hat:null,back:null,face:null},seenBrief:false},SAVE.q);
@@ -1888,7 +1927,7 @@ function showWardrobe(){
 /* ---------- Pip, le petit rover qui a perdu ses roues (Mars) ---------- */
 const pip={};const wheels=[];
 const WHEEL_POS=[[30,-30],[-62,-22],[16,58]];
-if(!IS_MOON){
+if(IS_MARS){
  const g=new THREE.Group();scene.add(g);pip.g=g;pip.home=[-22,-22];pip.p=new THREE.Vector3(pip.home[0],H(...pip.home),pip.home[1]);g.position.copy(pip.p);
  mesh(new THREE.BoxGeometry(1.3,.55,1.7),lam(0xf5efe3),0,.75,0,g);mesh(new THREE.BoxGeometry(1.32,.12,1.72),lam(0xf08a3c),0,.55,0,g);
  const head=new THREE.Group();head.position.set(0,1.45,.55);g.add(head);mesh(new THREE.CylinderGeometry(.05,.05,.6),lam(0x3b2f7a),0,-.25,0,head);
@@ -1901,7 +1940,7 @@ if(!IS_MOON){
   mesh(new THREE.CylinderGeometry(.18,.18,.26,10),lam(0xffc23d),0,0,0,w).rotation.z=Math.PI/2;const h=new THREE.Mesh(new THREE.SphereGeometry(.9,12,8),glowM(0xffc23d,.22));w.add(h);wheels.push({g:w,i})});
 }
 const pipWheels=()=>Q.wheels.filter(Boolean).length;
-function pipShow(){if(IS_MOON)return;const n=pipWheels()+(Q.pip>=2?3:0);pip.wheelM.forEach((w,i)=>w.visible=Q.pip>=2||i<3||i<3+pipWheels());wheels.forEach(w=>w.g.visible=Q.pip>=1&&!Q.wheels[w.i]&&Q.pip<2)}
+function pipShow(){if(!IS_MARS)return;const n=pipWheels()+(Q.pip>=2?3:0);pip.wheelM.forEach((w,i)=>w.visible=Q.pip>=2||i<3||i<3+pipWheels());wheels.forEach(w=>w.g.visible=Q.pip>=1&&!Q.wheels[w.i]&&Q.pip<2)}
 function talkPip(){
  if(Q.pip===0){Q.pip=1;save();pipShow();say('Pip le petit rover : « Bip-bop… La tempête m’a arraché trois roues ! Je ne peux plus rouler. Tu veux bien les retrouver ? Elles brillent en doré ! »');setObjective();return}
  if(Q.pip===1){const n=pipWheels();
@@ -1911,7 +1950,7 @@ function talkPip(){
  say(pick(['Pip : « Bip-bop ! On fait la course ? »','Pip : « Tu savais ? Les vrais rovers roulent très lentement pour ne pas se coincer. »','Pip : « J’adore tes déguisements ! »','Pip : « Sur Mars, une journée dure 24 heures et 37 minutes. Bip ! »']));
 }
 function updPip(dt,t){
- if(IS_MOON)return;
+ if(!IS_MARS)return;
  for(const w of wheels){if(!w.g.visible)continue;w.g.rotation.y+=dt*2;w.g.position.y+=Math.sin(t*3+w.i)*.004;
   if(state==='play'&&Math.hypot(me.p.x-w.g.position.x,me.p.z-w.g.position.z)<1.8&&Math.abs(me.p.y-w.g.position.y)<2.5){Q.wheels[w.i]=true;save();SFX.crystal();burst(w.g.position,0xffc23d,24,5);w.g.visible=false;
    const n=pipWheels();toast(`🛞 Roue de Pip : ${n}/3`);if(n===3)say('Les trois roues ! Rapporte-les à Pip, près de la base.');setObjective()}}
@@ -1925,7 +1964,7 @@ function updPip(dt,t){
 /* ---------- Coffres au trésor ---------- */
 const chests=[];
 function chestSpots(){
- if(IS_MOON)return[];
+ if(!IS_MARS)return[];
  const m=MESAS.slice().sort((a,b)=>a.h-b.h)[0];
  return[{id:'vaisseau',x:-7,z:-15,c:'casque'},{id:'cratere',x:120,z:40,c:'couronne'},{id:'falaise',x:-104,z:-18,c:'lunettes'},
   m?{id:'mesa',x:m.x,z:m.z,y:m.top,c:'cape',mesa:m}:{id:'mesa',x:60,z:120,c:'cape'},{id:'camp',x:92,z:-74,c:'echarpe'}];
@@ -1949,7 +1988,7 @@ function addPad(x,z,target){const y=H(x,z);const g=new THREE.Group();g.position.
  mesh(new THREE.CylinderGeometry(1.4,1.6,.35,20),lam(0x3b2f7a),0,.17,0,g);const top=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,.08,20),glowM(0x52f06b));top.position.y=.38;g.add(top);
  for(let i=0;i<3;i++){const r=new THREE.Mesh(new THREE.TorusGeometry(.9+i*.25,.04,6,24),glowM(0x52f06b,.4));r.rotation.x=Math.PI/2;r.position.y=.6+i*.5;g.add(r)}
  pads.push({x,z,y,g,top,target,cd:0})}
-if(!IS_MOON){
+if(IS_MARS){
  const mc=chests.find(c=>c.mesa);if(mc){const m=mc.mesa;const a=Math.atan2(-m.x,-m.z);addPad(m.x+Math.sin(a)*(m.r+5),m.z+Math.cos(a)*(m.r+5),{x:m.x,z:m.z,y:m.top})}
  addPad(-20,-36,null);addPad(60,-40,null);addPad(-70,10,null);
 }
@@ -1965,13 +2004,18 @@ function updPads(dt,t){
  if(me.padFly>0){me.padFly-=dt;if(me.ground)me.padFly=0}
 }
 /* ---------- Interactions ---------- */
-if(!IS_MOON){
+if(IS_MARS){
  ITEMS.push({pos:()=>pip.p,r:3.4,icon:'🤖',label:'Pip',cond:()=>!me.car,act:talkPip});
  for(const c of chests)ITEMS.push({pos:()=>new THREE.Vector3(c.x,0,c.z),r:2.6,icon:'🧰',label:'Coffre',cond:()=>!me.car&&!Q.chests.includes(c.id)&&Math.abs(me.p.y-c.y)<2.5,act:()=>openChest(c)});
 }
 /* ---------- Carnet de mission ---------- */
 function missionSteps(){
- if(IS_MOON)return[
+ if(IS_EARTH)return[
+  {d:WS.crys[0],t:'Libère le camp des Ronchonbots dans la forêt et ouvre le cadenas (cristal bleu)',e:'🌲'},
+  {d:WS.crys[1],t:'Nettoie la plage : ramasse les 9 déchets et trie-les dans la bonne poubelle (cristal rose)',e:'♻️'},
+  {d:WS.crys[2],t:'Plante 5 fleurs pour faire revenir les abeilles (cristal doré)',e:'🐝'},
+  {d:WS.boss,t:'Fais partir le Capitaine Grisaille, en vacances près du vaisseau',e:'🏖️'}];
+ if(!IS_MARS)return[
   {d:WS.crys[0],t:'Libère le camp des Rebondobots et ouvre le cadenas',e:'💎'},{d:WS.crys[1],t:'Répare l’antenne en lisant les messages radio',e:'📻'},
   {d:WS.crys[2],t:'Saute de rocher en rocher jusqu’au cristal',e:'🪨'},{d:WS.boss,t:'Rattrape le Capitaine Grisaille dans sa base',e:'🛡️'}];
  return[
@@ -1983,24 +2027,28 @@ function missionSteps(){
 }
 function showMission(first){
  const steps=missionSteps(),cur=steps.findIndex(s=>!s.d);
- let story=IS_MOON?'Le Capitaine Grisaille s’est caché sur la Lune, dans une base protégée par un bouclier. Trois cristaux de lune alimentent ce bouclier : trouve-les pour l’éteindre !'
+ let story=IS_EARTH?'Retour à la maison ! Mais les Ronchonbots ont suivi la Comète jusqu’à la Terre : ils ont caché trois cristaux, sali la plage et fait fuir les abeilles. Répare tout ça !'
+  :!IS_MARS?'Le Capitaine Grisaille s’est caché sur la Lune, dans une base protégée par un bouclier. Trois cristaux de lune alimentent ce bouclier : trouve-les pour l’éteindre !'
   :'Pendant une tempête, les Ronchonbots ont volé les trois cristaux de la Comète. Sans eux, impossible de redécoller ! Retrouve-les, un par un.';
- const lq=IS_MOON?'':`<div class="step${lumiCount(2)>=lumis.length?' done':''}${WS.boss&&lumiCount(2)<lumis.length?' cur':''}"><em>✨</em><span>Retrouve les ${lumis.length} Lumis perdus et ramène-les au nid doré (réponds à leur question pour les rassurer)</span><b>${lumiCount(2)}/${lumis.length}</b></div>`;
- if(cur<0&&!IS_MOON)story='Mars est libre ! Mais la tempête a dispersé les Lumis, de petites créatures de lumière. Ils ont peur et se cachent partout : à toi de les rassurer et de les ramener chez eux.';
- const side=IS_MOON?'':`<h2 style="font-size:22px;margin-top:10px">${WS.boss?'Nouvelles quêtes':'Quêtes bonus'}</h2><div class="steps">${lq}
+ const lq=!IS_MARS?'':`<div class="step${lumiCount(2)>=lumis.length?' done':''}${WS.boss&&lumiCount(2)<lumis.length?' cur':''}"><em>✨</em><span>Retrouve les ${lumis.length} Lumis perdus et ramène-les au nid doré (réponds à leur question pour les rassurer)</span><b>${lumiCount(2)}/${lumis.length}</b></div>`;
+ if(cur<0&&IS_MARS)story='Mars est libre ! Mais la tempête a dispersé les Lumis, de petites créatures de lumière. Ils ont peur et se cachent partout : à toi de les rassurer et de les ramener chez eux.';
+ const side=IS_EARTH?`<h2 style="font-size:22px;margin-top:10px">${WS.boss?'Nouvelles missions':'Missions bonus'}</h2><div class="steps">
+  <div class="step${turtleN()>=4?' done':''}"><em>🐢</em><span>Guide les bébés tortues jusqu’à la mer</span><b>${turtleN()}/4</b></div>
+  <div class="step${treeN()>=4?' done':''}"><em>🌳</em><span>Plante les arbres de la colline</span><b>${treeN()}/4</b></div>
+  <div class="step${WS.facts.length>=WFACTS.length?' done':''}"><em>💬</em><span>Lis les balises bleues</span><b>${WS.facts.length}/${WFACTS.length}</b></div></div>`:!IS_MARS?'':`<h2 style="font-size:22px;margin-top:10px">${WS.boss?'Nouvelles quêtes':'Quêtes bonus'}</h2><div class="steps">${lq}
   <div class="step${Q.pip>=2?' done':''}"><em>🛞</em><span>Aide Pip, le petit rover, à retrouver ses roues${Q.pip===1?` (${pipWheels()}/3)`:''}</span><b>${Q.pip>=2?'✓':Q.pip===1?'En cours':'Va le voir près de la base'}</b></div>
   <div class="step${Q.chests.length>=chests.length?' done':''}"><em>🧰</em><span>Trouve les coffres au trésor cachés</span><b>${Q.chests.length}/${chests.length}</b></div>
   <div class="step${WS.facts.length>=WFACTS.length?' done':''}"><em>💬</em><span>Lis les balises bleues</span><b>${WS.facts.length}/${WFACTS.length}</b></div></div>`;
  const m=openModal(`<div class="card mission"><div class="ctop"><span class="tag">Carnet de mission</span><div style="display:flex;gap:8px"><button class="say" id="mSay">🔊</button><button class="x" id="mX">✕</button></div></div>
-  <h2>${IS_MOON?'Mission Lune':'Mission Mars'}</h2>${monJournalHTML()}<p class="instr">${story}</p>${dailyJournalHTML()}
+  <h2>${WV('Mission Mars','Mission Lune','Mission Terre')}</h2>${monJournalHTML()}<p class="instr">${story}</p>${dailyJournalHTML()}
   ${cur<0?`<div class="steps"><div class="step done"><em>🏆</em><span>Mission principale terminée : bravo !</span><b>✓</b></div></div>`:''}<div class="steps"${cur<0?' style="display:none"':''}>${steps.map((s,i)=>`<div class="step${s.d?' done':''}${i===cur?' cur':''}"><em>${s.d?'✅':s.e}</em><span>${s.t}</span><b>${s.d?'✓':i===cur?'Maintenant':''}</b></div>`).join('')}</div>
   ${side}<div class="btns"><button class="btn" id="mW">👕 Ma garde-robe</button><button class="btn" id="mB">🐾 Bestiaire</button><button class="btn main" id="mOk">${first?'C’est parti !':'OK'}</button></div></div>`,'mission');
  const dtx=dailyOn()&&DLY.day===today()&&!DLY.boss?`Mission du jour : trouve les trois cristaux verts, puis bats ${pickDailySkin()?pickDailySkin().daily.n:'le Professeur Tourbillon'}.`:'';const mtx=monJournalSay();
- const txt=mtx?mtx+(dtx?' '+dtx:''):dtx?dtx:cur>=0?story+' Maintenant : '+steps[cur].t+'.':(IS_MOON?'Mission terminée, bravo !':'Mission principale terminée, bravo ! Nouvelle quête : retrouve les Lumis perdus. Ils ont peur : réponds à leur question pour les rassurer.');speak(txt);m.querySelector('#mSay').onclick=()=>speak(txt);
+ const txt=mtx?mtx+(dtx?' '+dtx:''):dtx?dtx:cur>=0?story+' Maintenant : '+steps[cur].t+'.':(IS_EARTH?'La Terre est libre ! Missions bonus : guide les bébés tortues jusqu’à la mer et plante les arbres de la colline.':!IS_MARS?'Mission terminée, bravo !':'Mission principale terminée, bravo ! Nouvelle quête : retrouve les Lumis perdus. Ils ont peur : réponds à leur question pour les rassurer.');speak(txt);m.querySelector('#mSay').onclick=()=>speak(txt);
  const close=()=>{SFX.tap();closeModal()};m.querySelector('#mX').onclick=close;m.querySelector('#mOk').onclick=close;m.querySelector('#mW').onclick=()=>{SFX.tap();closeModal();state='play';showWardrobe()};m.querySelector('#mB').onclick=()=>{SFX.tap();closeModal();state='play';showBestiaire()};
 }
 function questTarget(){
- if(IS_MOON)return null;
+ if(!IS_MARS)return null;
  if(Q.pip===1&&pipWheels()===3)return[pip.p.x,pip.p.z,'Rapporte les trois roues à Pip, près de la base'];
  if(lumiCount(1))return lumiTarget();// des Lumis te suivent : le rayon montre le nid
  if(!WS.boss)return null;
@@ -2012,7 +2060,7 @@ function questTarget(){
  if(c)return[c.x,c.z,`Quête : trouve les coffres au trésor (${Q.chests.length}/${chests.length})`];
  return null;
 }
-function updQuests(dt,t){updFlash(dt);if(IS_MOON)return;updPip(dt,t);updPads(dt,t);updLumis(dt,t);for(const c of chests)if(c.glow.visible)c.glow.scale.setScalar(1+Math.sin(t*3)*.12)}
+function updQuests(dt,t){updFlash(dt);if(!IS_MARS)return;updPip(dt,t);updPads(dt,t);updLumis(dt,t);for(const c of chests)if(c.glow.visible)c.glow.scale.setScalar(1+Math.sin(t*3)*.12)}
 
 /* ================= QUESTION ÉCLAIR : au moins une petite question par minute de jeu ================= */
 const FLASH_EVERY=75;// secondes de jeu actif entre deux questions (jamais plus d’une minute)
@@ -2051,7 +2099,7 @@ function updFlash(dt){
 if(!Array.isArray(Q.lumi))Q.lumi=[];// 0 perdu, 1 te suit, 2 rentré au nid
 const lumis=[];const nest={x:-30,z:-2};
 const LUMI_SPOTS=[[48,-12],[-48,38],[110,-20],[-85,-60],[70,95],[150,60]];
-if(!IS_MOON){
+if(IS_MARS){
  // un des Lumis est perché sur une seconde mesa, avec son propre tremplin
  const ms=MESAS.slice().sort((a,b)=>a.h-b.h);const m2=ms[1];
  if(m2){LUMI_SPOTS[5]=[m2.x,m2.z,m2.top];const a=Math.atan2(-m2.x,-m2.z);addPad(m2.x+Math.sin(a)*(m2.r+5),m2.z+Math.cos(a)*(m2.r+5),{x:m2.x,z:m2.z,y:m2.top})}
@@ -2091,7 +2139,7 @@ function updLumis(dt,t){
  }
  if(state==='play'&&lumiCount(1)&&Math.hypot(me.p.x-nest.x,me.p.z-nest.z)<4.5)lumiHomeAll();
 }
-if(!IS_MOON){
+if(IS_MARS){
  for(const l of lumis)ITEMS.push({pos:()=>l.home,r:3,icon:'✨',label:'Lumi',cond:()=>!me.car&&lumiSt(l.i)===0&&Math.abs(me.p.y+1.1-l.home.y)<2.6,act:()=>calmLumi(l)});
  COSTUMES.push({id:'aureole',slot:'hat',n:'Auréole des Lumis',e:'😇'});
  const au=new THREE.Mesh(new THREE.TorusGeometry(.26,.05,8,24),glowM(0xfff27a));au.rotation.x=Math.PI/2;au.position.y=.62;hero.head.add(au);cosParts.aureole=au;
@@ -2118,18 +2166,18 @@ function dailyRoll(){// nouveau jour : nouveaux cristaux, Tourbillon revient
 }
 function seeded(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}
  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);h^=h>>>16;return(h>>>0)/4294967296}}
-const DAILY_CAND=IS_MOON?[[40,-30],[-50,-60],[90,40],[-90,60],[30,80],[-20,-90],[120,-60],[-120,20],[70,-110],[-60,120],[100,100],[-140,-80]]
+const DAILY_CAND=IS_EARTH?[[40,-30],[-50,-30],[60,60],[-90,20],[30,90],[-20,-90],[90,-60],[-110,-80],[-40,120],[70,20],[-130,40],[10,-140]]:IS_MOON?[[40,-30],[-50,-60],[90,40],[-90,60],[30,80],[-20,-90],[120,-60],[-120,20],[70,-110],[-60,120],[100,100],[-140,-80]]
  :[[40,-20],[-60,30],[90,20],[-30,-60],[60,-90],[-100,10],[120,60],[-70,-100],[30,70],[140,-40],[-130,-60],[0,-110]];
 const tour={on:false,phase:'',hp:0,t:0,balls:[]};
 const dcrys=[];
-const ARENA=IS_MOON?[25,-25]:[P.boss[0],P.boss[1]];
+const ARENA=IS_MOON?[25,-25]:IS_EARTH?[30,-24]:[P.boss[0],P.boss[1]];
 {
  // trois cristaux (couleurs du jour)
  const geo=new THREE.OctahedronGeometry(.6);
  for(let i=0;i<3;i++){const g=new THREE.Group();scene.add(g);g.visible=false;
   const c=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x8affc1,emissive:0x1f8a5a}));c.scale.set(1,1.5,1);c.position.y=1.3;g.add(c);
   const bub=new THREE.Mesh(new THREE.SphereGeometry(1.3,18,12),new THREE.MeshLambertMaterial({color:0xbff7ff,transparent:true,opacity:.28,emissive:0x2a6a7a}));bub.position.y=1.3;g.add(bub);
-  mesh(new THREE.CylinderGeometry(.9,1.1,.35,12),lam(IS_MOON?0x8c8ca0:0x7a3a1c),0,.17,0,g);
+  mesh(new THREE.CylinderGeometry(.9,1.1,.35,12),lam(WV(0x7a3a1c,0x8c8ca0,0x6b4423)),0,.17,0,g);
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,30,8,1,true),glowM(0x8affc1,.18));beam.position.y=15;g.add(beam);
   dcrys.push({i,g,c,bub,beam,x:0,z:0,y:0})}
 }
@@ -2198,7 +2246,7 @@ function tourWin(){
  tour.phase='flee';tour.t=0;tm.dizzy.visible=false;for(const b of tour.balls)scene.remove(b.m);tour.balls=[];
  DLY.boss=true;const prev=DLY.last;DLY.streak=prev===yesterdayOf(today())?(DLY.streak||0)+1:prev===today()?(DLY.streak||1):1;DLY.last=today();
  SAVE.stars+=15;save();updHUD();Music.boss(false);SFX.win();
- setTimeout(()=>{bigText('Planète libérée !');say(`${tourD()?tourD().win:'Le Professeur Tourbillon s’envole en tournoyant !'} ${IS_MOON?'La Lune':'Mars'} est libérée pour aujourd’hui. ${DLY.streak>1?`Ça fait ${DLY.streak} jours de suite, bravo !`:''} Reviens demain : de nouveaux cristaux apparaîtront !`)},500);
+ setTimeout(()=>{bigText('Planète libérée !');say(`${tourD()?tourD().win:'Le Professeur Tourbillon s’envole en tournoyant !'} ${WV('Mars','La Lune','La Terre')} est libérée pour aujourd’hui. ${DLY.streak>1?`Ça fait ${DLY.streak} jours de suite, bravo !`:''} Reviens demain : de nouveaux cristaux apparaîtront !`)},500);
  setTimeout(()=>{tour.on=false;tm.g.visible=false;tourBar();setObjective()},3500);
 }
 function tourStrike(R,f){// appelé par les coups d’épée
@@ -2540,7 +2588,7 @@ const GG=makeGlouglou();scene.add(GG.g);GG.g.visible=false;
 
 /* ---------- Le décor : réservoir, fondoir, serre, grotte, cratères ---------- */
 const GLW={};// positions et objets
-if(!IS_MOON){
+if(IS_MARS){
  const B=P.base;GLW.tank=[-38,-24];GLW.melt=[-30,-30];GLW.gh=[-47,10];GLW.lp=[-128,42];
  // réservoir d’eau de la base
  {const[x,z]=GLW.tank,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);GLW.tankG=g;GLW.tankY=y;
@@ -2587,7 +2635,7 @@ if(!IS_MOON){
 // les blocs de glace des cratères
 const ICE=[];
 const labelTex=txt=>{const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.font='700 84px Fredoka,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=14;x.strokeStyle='#3b2f7a';x.strokeText(txt,128,66);x.fillStyle='#fff';x.fillText(txt,128,66);return new THREE.CanvasTexture(c)};
-if(!IS_MOON){
+if(IS_MARS){
  [[-60,110],[120,40],[40,-140]].forEach(([cx,cz],i)=>{const blocks=[];
   for(let k=0;k<3;k++){const x=cx-4.5+k*4.5,z=cz+5,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
    const mat=new THREE.MeshLambertMaterial({color:0xdff8ff,emissive:0x2a6a8a,transparent:true,opacity:.9,flatShading:true});
@@ -2720,18 +2768,18 @@ function glouglouIntro(){
  ],()=>{for(const b of filmBubbles)scene.remove(b.m);filmBubbles.length=0;GG.sil(false);GLW.seed.visible=false;GLW.water.scale.y=.04;
   GL.s.film=true;save();GL.start();setObjective();setTimeout(()=>{if(state==='play'&&!cut)say('Il faut refaire de l’eau pour la base ! Épreuve 1 : casse les blocs de glace dans les cratères. Suis le rayon !')},300)});
 }
-GL.ready=()=>!IS_MOON&&SV.panels&&WS.intro;
+GL.ready=()=>IS_MARS&&SV.panels&&WS.intro;
 GL.intro=()=>glouglouIntro();
 
 /* ---------- Placement selon l’avancée ---------- */
 function ggPlace(){
- if(IS_MOON)return;const L=GLW.lair;
+ if(!IS_MARS)return;const L=GLW.lair;
  if(GL.s.friend){GG.g.visible=true;GG.mood(true);GG.scT=GG.sc=.8;GG.seed.visible=false;GG.p.set(GLW.home[0],0,GLW.home[1]);GG.p.y=H(GG.p.x,GG.p.z);GG.stars.visible=false;GG.flip(false)}
  else if(GL.s.film){GG.g.visible=true;GG.mood(false);GG.scT=GG.sc=1.15;GG.seed.visible=true;GG.p.set(L.x+L.fwd.x*4.6,0,L.z+L.fwd.z*4.6);GG.p.y=L.y;GG.yaw=L.face}
  else GG.g.visible=false;
 }
 GL.start=()=>{
- if(IS_MOON)return;const L=GLW.lair;
+ if(!IS_MARS)return;const L=GLW.lair;
  GLW.water.scale.y=!GL.s.film||GL.s.crys[1]||GL.s.friend?1:Math.max(.04,GT.melt/4*.9);GLW.seed.visible=!GL.s.film;
  GLW.meltIce.visible=GL.s.crys[0]&&!GL.s.crys[1];GLW.plants.forEach((p,i)=>p.scale.setScalar(GT.serre>i||GL.s.crys[2]?1:.01));
  GLW.lamp.material.color.setHex(GT.needs?0xfff1b8:0x555566);GLW.heat.material.emissive.setHex(GT.needs?0xff5a1f:0x000000);
@@ -2767,7 +2815,7 @@ GL.strike=R=>{
 };
 
 /* ---------- Interactions ---------- */
-if(!IS_MOON){
+if(IS_MARS){
  ITEMS.push({pos:()=>new THREE.Vector3(GLW.melt[0],0,GLW.melt[1]),r:3.6,icon:'⚙️',label:'Fondoir',cond:()=>!me.car&&GL.s.film&&!GL.s.friend,act:()=>{
   if(GL.s.crys[1]){say('Le réservoir de la base est plein d’eau. Bravo !');return}
   if(!GL.s.crys[0]){say('Le fondoir est vide ! Il faut d’abord de la glace : casse les blocs de glace dans les cratères.');return}
@@ -2880,7 +2928,7 @@ function rewardFilm(done){
 /* ---------- Mise à jour ---------- */
 let ggZ=0,ggIdle=0;
 GL.upd=(dt,t)=>{
- if(IS_MOON)return;
+ if(!IS_MARS)return;
  // eau du réservoir, plantes, tomate
  const wt=!GL.s.film?1:GL.s.crys[1]||GL.s.friend?1:Math.max(.04,GT.melt/4*.9);if(!film.on)GLW.water.scale.y+=(wt-GLW.water.scale.y)*Math.min(1,dt*1.5);
  GLW.plants.forEach((p,i)=>{const tg=GT.serre>i||GL.s.crys[2]?1:.01;const s=p.scale.x+(tg-p.scale.x)*Math.min(1,dt*2.5);p.scale.setScalar(s)});
@@ -3031,12 +3079,12 @@ const BT=BR.s.tr;
 /* ---------- La tempête (brouillard, poussière qui vole, vent) ---------- */
 const brStorm={k:0,tg:0,fog0:scene.fog?{near:scene.fog.near,far:scene.fog.far,col:scene.fog.color.clone()}:null,
  skyH:window.__sky.material.uniforms.h.value.clone(),skyT:window.__sky.material.uniforms.t.value.clone(),col:new THREE.Color(0xa8714a)};
-if(!IS_MOON){window.__sky.material.uniforms.h.value=brStorm.skyH.clone();window.__sky.material.uniforms.t.value=brStorm.skyT.clone()}
+if(IS_MARS){window.__sky.material.uniforms.h.value=brStorm.skyH.clone();window.__sky.material.uniforms.t.value=brStorm.skyT.clone()}
 {const n=900,p=new Float32Array(n*3);for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*70;p[i*3+1]=Math.random()*30;p[i*3+2]=(Math.random()-.5)*70}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));
  brStorm.pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xd9a066,size:.32,transparent:true,opacity:0,depthWrite:false}));brStorm.pts.frustumCulled=false;scene.add(brStorm.pts);brStorm.pts.visible=false}
 function updStorm(dt){
- if(IS_MOON||!brStorm.fog0)return;const S=brStorm;S.k+=(S.tg-S.k)*Math.min(1,dt*.8);if(Math.abs(S.k-S.tg)<.002)S.k=S.tg;const k=S.k;
+ if(!IS_MARS||!brStorm.fog0)return;const S=brStorm;S.k+=(S.tg-S.k)*Math.min(1,dt*.8);if(Math.abs(S.k-S.tg)<.002)S.k=S.tg;const k=S.k;
  scene.fog.near=lerp(S.fog0.near,16,k);scene.fog.far=lerp(S.fog0.far,95,k);scene.fog.color.copy(S.fog0.col).lerp(S.col,k);
  const u=window.__sky.material.uniforms;u.h.value.copy(S.skyH).lerp(S.col,k*.9);u.t.value.copy(S.skyT).lerp(S.col,k*.9);
  S.pts.visible=k>.02;S.pts.material.opacity=k*.85;
@@ -3067,7 +3115,7 @@ function clearFakeKites(list){for(const k of list){scene.remove(k.r.g);scene.rem
 const BRW={};
 // (rayon de collision ≥ 2,5 : la caméra les contourne au lieu de passer dedans)
 const brRock=(x,z,h,r)=>{const m=mesh(new THREE.CylinderGeometry(r*.8,r*1.1,h,7),lam(Math.random()<.5?0xa8471f:0xb9562a,{flatShading:true}),x,H(x,z)+h/2-.6,z,scene);m.rotation.y=Math.random()*3;addCol(x,z,Math.max(2.5,r*1.02));return m};
-if(!IS_MOON){
+if(IS_MARS){
  BRW.cp=[-8,-34];BRW.bea=[[-52,-94],[74,14],[-8,100]];BRW.rel=[[-58,-38],[-4,40],[-68,30]];BRW.lp=[-20,-162];
  // aire d’atterrissage
  {const[x,z]=BRW.cp,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);BRW.padG=g;
@@ -3287,12 +3335,12 @@ function bourrasqueIntro(){
  ],()=>{clearFakeKites(brFilmKites);DR.sil(false);DR.g.visible=false;bipGog.visible=false;brStorm.tg=0;
   BR.s.film=true;save();BR.start();setObjective();setTimeout(()=>{if(state==='play'&&!cut)say('Épreuve 1 : va sur l’aire d’atterrissage, près de la base, et aide la capsule de ravitaillement à se poser. Suis le rayon !')},300)});
 }
-BR.ready=()=>!IS_MOON&&SV.panels&&WS.intro&&monAfter(GL)&&!tour.on;
+BR.ready=()=>IS_MARS&&SV.panels&&WS.intro&&monAfter(GL)&&!tour.on;
 BR.intro=()=>bourrasqueIntro();
 
 /* ---------- Placement selon l’avancée ---------- */
 BR.start=()=>{
- if(IS_MOON)return;const fr=BR.s.friend;
+ if(!IS_MARS)return;const fr=BR.s.friend;
  bipGog.visible=!BR.s.film||fr;
  BRW.cap.visible=BR.s.crys[0]||fr;BRW.chute.visible=false;BRW.flame.visible=false;BRW.cap.position.set(BRW.cp[0],BRW.capY,BRW.cp[1]);BRW.capCol.off=!BRW.cap.visible;
  for(const b of BRW.beaG){const ok=BT.bea[b.i]||BR.s.crys[1]||fr||!BR.s.film;b.pole.rotation.z=ok?0:1.25;b.lamp.material.color.setHex(ok&&BR.s.film?0xffa23d:0x553322);b.beam.visible=false}
@@ -3331,7 +3379,7 @@ BR.map=(c,tx,tz)=>{
  c.fillText(BR.s.friend?'🐉':monSession(BR)===2?'🐉':'💤',tx(BRW.lp[0]),tz(BRW.lp[1]));
 };
 BR.strike=R=>{
- if(IS_MOON||monSession(BR)!==2||fight.on||me.monHit)return false;
+ if(!IS_MARS||monSession(BR)!==2||fight.on||me.monHit)return false;
  for(const G of BRW.gates){if(G.open||G.asking)continue;if(Math.hypot(G.x-me.p.x,G.z-me.p.z)>R+4)continue;
   me.monHit=true;G.hits++;MSFX.puff();burst(new THREE.Vector3(G.x,G.y+2.5,G.z),0xd9a066,30,6);floatText(['Fffft !','Zouuu !','Pfiou !'][G.hits%3],new THREE.Vector3(G.x,G.y+5,G.z),'#ffd6a0');camShake=.2;
   if(G.hits>=3){G.asking=true;say('La porte du vent ralentit ! Réponds pour l’arrêter.');
@@ -3343,12 +3391,12 @@ BR.strike=R=>{
  return false;
 };
 BR.force=p=>{
- if(IS_MOON)return;
+ if(!IS_MARS)return;
  if(brTrial()===3)for(const o of BRW.relG){if(BT.relay[o.i])continue;if(Math.hypot(o.x-p.x,o.z-p.z)<7){straightenRelay(o);return}}
 };
 
 /* ---------- Interactions ---------- */
-if(!IS_MOON){
+if(IS_MARS){
  ITEMS.push({pos:()=>new THREE.Vector3(BRW.cp[0],0,BRW.cp[1]),r:5,icon:'🛬',label:'Capsule',cond:()=>!me.car&&brTrial()===1&&monCur()===BR,act:()=>openLanding()});
  for(const b of BRW.beaG)ITEMS.push({pos:()=>new THREE.Vector3(b.x,0,b.z),r:3.8,icon:'🧭',label:'Balise',cond:()=>!me.car&&brTrial()===2&&!BT.bea[b.i]&&monCur()===BR,act:()=>fixBeacon(b)});
  for(const o of BRW.relG)ITEMS.push({pos:()=>new THREE.Vector3(o.x,0,o.z),r:4,icon:'📡',label:'Antenne',cond:()=>!me.car&&brTrial()===3&&!BT.rdone[o.i]&&monCur()===BR,act:()=>{if(BT.relay[o.i]){brRadioPend=null;openRadioMsg(o)}else say('Le vent l’a tordue ! Souffle dessus avec ton Élan pour la redresser.')}});
@@ -3466,7 +3514,7 @@ function rideFilm(done){
 /* ---------- Mise à jour ---------- */
 let brKiteT=8;
 BR.upd=(dt,t)=>{
- if(IS_MOON)return;
+ if(!IS_MARS)return;
  updStorm(dt);updKites(dt,t);updCompass(dt);
  if(brRadioPend){brRadioT-=dt;if(brRadioT<=0&&state==='play'&&!cut&&$('modal').classList.contains('hide')){const o=brRadioPend;brRadioPend=null;if(!BT.rdone[o.i])openRadioMsg(o)}}
  // nuage du nid
@@ -3615,8 +3663,8 @@ const pipRadar=new THREE.Group();
  mesh(new THREE.CylinderGeometry(.04,.04,.4,6),lam(0x3b2f7a),0,.2,0,pipRadar);
  const d=mesh(new THREE.SphereGeometry(.38,14,8,0,Math.PI*2,0,Math.PI/2.6),dishM,0,.42,0,pipRadar);d.rotation.x=-1.1;pipRadar.userData.dish=d;
  const tip=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),glowM(0x7fe3ff));tip.position.set(0,.62,.2);pipRadar.add(tip);pipRadar.userData.tip=tip;
- if(!IS_MOON&&pip.head){pipRadar.position.set(.28,.3,-.05);pip.head.add(pipRadar)}}
-function pipRadarLook(){if(IS_MOON)return;const fr=CR.s.friend;pipRadar.visible=!CR.s.film||fr;pipRadar.userData.dishM.color.setHex(fr?0xffd23d:0xe9edf5);pipRadar.userData.dishM.emissive.setHex(fr?0x5a3a00:0x000000);pipRadar.scale.setScalar(fr?1.35:1)}
+ if(IS_MARS&&pip.head){pipRadar.position.set(.28,.3,-.05);pip.head.add(pipRadar)}}
+function pipRadarLook(){if(!IS_MARS)return;const fr=CR.s.friend;pipRadar.visible=!CR.s.film||fr;pipRadar.userData.dishM.color.setHex(fr?0xffd23d:0xe9edf5);pipRadar.userData.dishM.emissive.setHex(fr?0x5a3a00:0x000000);pipRadar.scale.setScalar(fr?1.35:1)}
 
 /* ---------- Le décor : tas de ferraille, cage, arches de course, casse, tours, poteaux ---------- */
 const CRW={};
@@ -3627,7 +3675,7 @@ function makeJunk(par,n,r){// un petit tas de ferraille : boîtes, tuyaux, roues
   else if(i%4===2)o=mesh(new THREE.TorusGeometry(.42,.14,6,12),lam(0x2a2540),0,0,0,par);else o=mesh(new THREE.CylinderGeometry(.35,.35,.5,6),c,0,0,0,par);
   o.position.set(Math.sin(a)*d,.3+(1-d/r)*1.1*Math.random()+.1,Math.cos(a)*d);o.rotation.y=a;o.rotation.x+=Math.random()*.6}
 }
-if(!IS_MOON){
+if(IS_MARS){
  CRW.piles=[[58,-22],[104,-4],[84,30]];CRW.cage=[36,-14];CRW.lp=[132,-36];
  CRW.arches=[[50,-4],[66,12],[92,18],[112,-6],[104,-32],[80,-28],[58,-12]];// 0 = départ, la dernière = la ligne d’arrivée
  // trois tas de ferraille (un cache la pièce : on ne sait pas lequel !)
@@ -3808,19 +3856,19 @@ function croqIntro(){
 }
 let crHoldPip=null;// pendant le film et la course, Pip est placé ici
 function crReleasePip(){crHoldPip=null;if(Q.pip<2&&pip.home){pip.p.set(pip.home[0],H(...pip.home),pip.home[1]);pip.g.position.copy(pip.p)}}
-CR.ready=()=>!IS_MOON&&SV.panels&&WS.intro&&monAfter(BR)&&!tour.on;
+CR.ready=()=>IS_MARS&&SV.panels&&WS.intro&&monAfter(BR)&&!tour.on;
 CR.intro=()=>croqIntro();
 
 /* ---------- Placement selon l’avancée ---------- */
 function crPlace(){
- if(IS_MOON)return;const L=CRW.lair,fr=CR.s.friend;
+ if(!IS_MARS)return;const L=CRW.lair,fr=CR.s.friend;
  if(fr){CRM.g.visible=true;CRM.mood(true);CRM.g.scale.setScalar(1);const h=L.front;CRM.g.position.set(h[0]+L.fwd.x*2,0,h[1]+L.fwd.z*2);CRM.g.position.y=H(CRM.g.position.x,CRM.g.position.z);CRM.g.rotation.y=L.face}
  else if(CR.s.film){CRM.g.visible=true;CRM.mood(false);CRM.g.scale.setScalar(1);CRM.g.position.set(L.x+L.fwd.x*4.8,L.y,L.z+L.fwd.z*4.8);CRM.g.rotation.y=L.face}
  else CRM.g.visible=false;
  CRM.stars.visible=false;CRM.body.rotation.set(0,0,0);
 }
 CR.start=()=>{
- if(IS_MOON)return;const fr=CR.s.friend,L=CRW.lair;
+ if(!IS_MARS)return;const fr=CR.s.friend,L=CRW.lair;
  pipRadarLook();
  for(const o of CRW.pileG){const op=CT.pile[o.i]||CR.s.crys[0]||fr||!CR.s.film;o.lid.visible=!op;o.heap.scale.set(1,op&&CR.s.film?.45:1,1);o.hits=0;o.asking=false}
  const cOpen=CT.cage>=2||CR.s.crys[1]||fr||!CR.s.film;CRW.bars.visible=!cOpen;CRW.bars.position.y=0;CRW.bars.rotation.y=0;CRW.cageCol.off=cOpen;
@@ -3857,7 +3905,7 @@ CR.map=(c,tx,tz)=>{
  c.fillText(CR.s.friend||monSession(CR)===2?'🔩':'💤',tx(CRW.lp[0]),tz(CRW.lp[1]));
 };
 CR.strike=R=>{
- if(IS_MOON||me.monHit||fight.on)return false;
+ if(!IS_MARS||me.monHit||fight.on)return false;
  if(crTrial()===1)for(const o of CRW.pileG){if(CT.pile[o.i]||o.asking)continue;if(Math.hypot(o.x-me.p.x,o.z-me.p.z)>R+2.2)continue;
   me.monHit=true;o.hits++;o.wob=.6;MSFX.clonk();burst(new THREE.Vector3(o.x,o.y+1.4,o.z),0xb7bfcc,20,5);floatText(['Clonk !','Bing !','Dzoing !'][o.hits%3],new THREE.Vector3(o.x,o.y+3.2,o.z),'#ffd27a');camShake=.15;
   if(o.hits>=2)openPile(o);else say('Le tas a bougé ! Encore un coup d’épée.');return true}
@@ -3872,7 +3920,7 @@ CR.strike=R=>{
 };
 
 /* ---------- Interactions ---------- */
-if(!IS_MOON){
+if(IS_MARS){
  ITEMS.push({pos:()=>new THREE.Vector3(CRW.con[0],0,CRW.con[1]),r:3.4,icon:'🔐',label:'Console',cond:()=>!me.car&&crTrial()===2&&CT.cage<2&&monCur()===CR,act:openCage2});
  for(const o of CRW.pileG)ITEMS.push({pos:()=>new THREE.Vector3(o.x,0,o.z),r:3.6,icon:'🔍',label:'Ferraille',cond:()=>!me.car&&crTrial()===1&&!CT.pile[o.i]&&!o.asking&&monCur()===CR,act:()=>say('Frappe le tas de ferraille deux fois avec ton épée pour voir ce qu’il cache !')});
  ITEMS.push({pos:()=>new THREE.Vector3(CRW.lair.front[0],0,CRW.lair.front[1]),r:6,icon:'🔩',label:'Casse',cond:()=>!me.car&&CR.s.film&&!CR.s.friend&&!fight.on,act:()=>{
@@ -3997,7 +4045,7 @@ function crRewardFilm(done){
 /* ---------- Mise à jour ---------- */
 let crZ=0,crIdle=0,crHonkT=20;
 CR.upd=(dt,t)=>{
- if(IS_MOON)return;
+ if(!IS_MARS)return;
  updDetector(dt);updRace3(dt,t);
  const tr=crTrial();
  // le détecteur remplace le rayon pendant le cache-cache (sauf pour les plus petits, qui gardent la flèche)
@@ -4139,7 +4187,7 @@ const mgTrial=()=>!MG.s.film||MG.s.friend?0:!MG.s.crys[0]?1:!MG.s.crys[1]?2:!MG.
 
 /* ---------- Le décor : tunnel de lave (rivière, portes, salle du coffre), salle chaude, grotte froide ---------- */
 const MGW={stones:[],lamps:[],doors:[],cracks:[],ices:[],perches:[]};
-if(!IS_MOON){
+if(IS_MARS){
  MGW.zone=[144,200,-32,38];
  // on enlève les rochers naturels de la zone
  {const[x0,x1,z0,z1]=MGW.zone;const inZ=(x,z)=>x>x0&&x<x1&&z>z0&&z<z1;
@@ -4431,19 +4479,19 @@ function magmaIntro(){
    ()=>{setTimeout(()=>{if(state==='play'&&!cut)say('Épreuve 1 : frappe le cristal lumineux sur la pierre avec ton épée. Attention : la lave, ça chauffe les fesses !')},300)});
   setTimeout(()=>{if(mgYarnBip){burst(mgYarnBip.position,0xffa04d,16,3);scene.remove(mgYarnBip);mgYarnBip=null}},9000)});
 }
-MG.ready=()=>!IS_MOON&&SV.panels&&WS.intro&&monAfter(CR)&&!tour.on;
+MG.ready=()=>IS_MARS&&SV.panels&&WS.intro&&monAfter(CR)&&!tour.on;
 MG.intro=()=>magmaIntro();
 
 /* ---------- Placement selon l’avancée ---------- */
 function mgPlace(){
- if(IS_MOON)return;const L=MGW.lair,fr=MG.s.friend;
+ if(!IS_MARS)return;const L=MGW.lair,fr=MG.s.friend;
  MGM.setCool(0);MGM.g.scale.setScalar(1);MGM.stars.visible=false;MGM.body.rotation.set(0,0,0);
  if(fr){MGM.g.visible=true;MGM.mood(true);MGM.sil(false);const h=L.front;MGM.g.position.set(h[0]+L.fwd.x*2,0,h[1]+L.fwd.z*2);MGM.g.position.y=H(MGM.g.position.x,MGM.g.position.z);MGM.g.rotation.y=L.face}
  else if(MG.s.film){MGM.g.visible=true;MGM.mood(false);MGM.sil(false);MGM.g.position.set(L.x+L.fwd.x*4.8,L.y,L.z+L.fwd.z*4.8);MGM.g.rotation.y=L.face}
  else MGM.g.visible=false;
 }
 MG.start=()=>{
- if(IS_MOON)return;const fr=MG.s.friend,L=MGW.lair,done1=MG.s.crys[0]||fr||!MG.s.film;
+ if(!IS_MARS)return;const fr=MG.s.friend,L=MGW.lair,done1=MG.s.crys[0]||fr||!MG.s.film;
  const nUp=done1?MGW.stones.length:mgStonesFor(MT.lamp);
  MGW.stones.forEach((S,i)=>{S.up=0;S.pl.top=-999;S.g.position.y=MGW.lavaY-1.7;S.g.visible=false;if(i<nUp)mgStoneUp(i,true)});
  MGW.lamps.forEach(Lp=>{Lp.asking=false;Lp.lit=done1||MT.lamp>Lp.i;Lp.mat.color.setHex(Lp.lit?0xffe9a8:0x8a6a7a);Lp.mat.emissive.setHex(Lp.lit?0xff9a2a:0x221018);Lp.halo.material.opacity=Lp.lit?.3:0});
@@ -4480,7 +4528,7 @@ MG.map=(c,tx,tz)=>{
  c.fillText(MG.s.friend||monSession(MG)===2?'🐈':'💤',tx(MGW.lp[0]),tz(MGW.lp[1]));
 };
 MG.strike=R=>{
- if(IS_MOON||me.monHit||fight.on)return false;
+ if(!IS_MARS||me.monHit||fight.on)return false;
  if(mgYarnStrike(R))return true;
  const tr=mgTrial();
  if(tr===1){const Lp=MGW.lamps[MT.lamp];if(Lp&&!Lp.asking){const p=Lp.g.getWorldPosition(new THREE.Vector3());if(Math.hypot(p.x-me.p.x,p.z-me.p.z)<R+1.7&&Math.abs(me.p.y-(p.y))<2.5){me.monHit=true;lightLamp(Lp);return true}}}
@@ -4497,7 +4545,7 @@ MG.strike=R=>{
 };
 
 /* ---------- Interactions ---------- */
-if(!IS_MOON){
+if(IS_MARS){
  ITEMS.push({pos:()=>new THREE.Vector3(MGW.chest[0],0,MGW.chest[1]+4.5),r:5,icon:'🧰',label:'Coffre',cond:()=>!me.car&&mgTrial()===3&&monCur()===MG&&!mgSimon.on,act:()=>mgSimonStart()});
  ITEMS.push({pos:()=>new THREE.Vector3(MGW.lair.front[0],0,MGW.lair.front[1]),r:6,icon:'🐈',label:'Repaire',cond:()=>!me.car&&MG.s.film&&!MG.s.friend&&!fight.on,act:()=>{
   const se=monSession(MG);if(se===2){say(mgIceNext()?'Il fait trop chaud ici ! Ramasse d’abord la neige carbonique de la grotte froide.':'Entre dans la salle chaude : Magmatou arrive !');return}
@@ -4520,7 +4568,7 @@ function mgTangle(){
 function mgSnow(p){// l’Élan souffle de la neige carbonique (une fois le sac rempli)
  for(let k=0;k<3;k++)burst(p.clone().add(new THREE.Vector3(0,.8+k*.4,0)),0xeefaff,18,6+k);MSFX.cold();
 }
-MG.forceAny=p=>{if(!IS_MOON&&MT.ice.every(Boolean)&&!MG.s.friend&&fight.on&&fight.m===MG)mgSnow(p)};
+MG.forceAny=p=>{if(IS_MARS&&MT.ice.every(Boolean)&&!MG.s.friend&&fight.on&&fight.m===MG)mgSnow(p)};
 MG.fight={
  pos:()=>MF.p,rad:()=>1.8,
  hint:()=>fight.mode==='stun'?'Vite, frappe Magmatou avec ton épée !':fight.mode==='q'?'Réponds pour recharger ton épée':fight.mode==='intro'?'Magmatou sort de son repaire !':MG.fight.phases[fight.ph].hint,
@@ -4602,7 +4650,7 @@ function mgRewardFilm(done){
 /* ---------- Mise à jour ---------- */
 let mgZ=0,mgIdle=0,mgBubT=0;
 MG.upd=(dt,t)=>{
- if(IS_MOON)return;
+ if(!IS_MARS)return;
  const tr=mgTrial();
  if(!film.on)mgLava(dt);
  // la lave bouillonne
@@ -4638,6 +4686,231 @@ MG.daily={n:'Magmatou',e:'🐈',ball:0xff7a1a,
  upd(dt,t,phase){const C=this.G;if(!C)return;C.anim(dt,t,{dizzy:phase==='dizzy',run:phase==='spin'||phase==='flee'?1:0,hop:phase==='flee'});
   if(phase==='spin')C.g.rotation.y+=dt*10;else C.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z);
   if(phase==='dizzy'&&Math.random()<dt*1){MSFX.meow();floatText('Miaou ?',tm.p.clone().add(new THREE.Vector3(0,4.5,0)),'#ffa04d')}}};
+/* ================= LA TERRE : NOTRE MAISON =================
+   Mission principale (3 cristaux de la Terre, puis le Capitaine Grisaille en vacances) :
+   1. le camp des Ronchonbots dans la forêt et son cadenas magique (système commun) ;
+   2. la plage à nettoyer : ramasser 9 déchets et les trier dans la bonne poubelle (jaune, verte, marron) ;
+   3. le jardin des abeilles : planter 5 fleurs pour que les abeilles reviennent butiner.
+   Missions bonus : les bébés tortues à guider jusqu’à la mer, les arbres à planter sur la colline, les balises de faits.
+   Les poubelles suivent le tri français le plus courant : jaune = emballages et papiers, vert = verre, marron = restes de repas. */
+const earth={carry:null,bees:[],turtles:[],trash:[],beds:[],saplings:[],bins:[]};
+const BINS=[{id:'jaune',n:'jaune',c:0xffd23d,what:'les emballages et les papiers'},{id:'vert',n:'verte',c:0x3fae4a,what:'le verre'},{id:'marron',n:'marron',c:0x8a5a32,what:'les restes de repas, pour le compost'}];
+const TRASH=[
+ {n:'la bouteille en plastique',e:'🧴',bin:'jaune',f:'Une bouteille en plastique jetée dans la nature peut mettre des centaines d’années à disparaître. Recyclée, elle devient de nouveaux objets !'},
+ {n:'la canette',e:'🥫',bin:'jaune',f:'Une canette en métal recyclée peut redevenir une nouvelle canette.'},
+ {n:'la brique de jus',e:'🧃',bin:'jaune',f:'Les briques en carton se recyclent pour fabriquer du nouveau carton.'},
+ {n:'le journal',e:'📰',bin:'jaune',f:'Le vieux papier se recycle pour fabriquer du nouveau papier.'},
+ {n:'le bocal en verre',e:'🫙',bin:'vert',f:'Le verre se recycle encore et encore, sans s’abîmer : un bocal peut redevenir un bocal.'},
+ {n:'la bouteille en verre',e:'🍾',bin:'vert',f:'Le verre recyclé est fondu dans un grand four, puis on refait des bouteilles.'},
+ {n:'le trognon de pomme',e:'🍎',bin:'marron',f:'Les restes de fruits deviennent du compost : un engrais naturel pour les plantes.'},
+ {n:'la peau de banane',e:'🍌',bin:'marron',f:'Dans le compost, des petits vers de terre et des microbes transforment les restes en terre riche.'},
+ {n:'les épluchures',e:'🥕',bin:'marron',f:'Avec le compost, on nourrit le jardin sans produits chimiques.'}
+];
+const FLOWER_C=[0xff6f9f,0xffd23d,0xc77dff,0xff8a3d,0x7fe3ff];
+const emojiTex={};
+function emojiSprite(e,size=1.4){
+ if(!emojiTex[e]){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.font='100px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,64,72);emojiTex[e]=new THREE.CanvasTexture(c)}
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:emojiTex[e],depthTest:true}));s.scale.set(size,size,size);return s;
+}
+/* ---------- Déguisement gagné sur la Terre (masque et tuba) : existe dans tous les mondes pour la garde-robe ---------- */
+{COSTUMES.push({id:'tuba',slot:'face',n:'Masque et tuba',e:'🤿'});
+ const g=new THREE.Group();const blue=lam(0x38d9f5);
+ mesh(new THREE.BoxGeometry(.5,.2,.08),new THREE.MeshLambertMaterial({color:0xbff7ff,transparent:true,opacity:.7}),0,.06,.3,g);mesh(new THREE.BoxGeometry(.54,.06,.06),blue,0,.06,.32,g);
+ const t=mesh(new THREE.CylinderGeometry(.04,.04,.6),lam(0xffd23d),.26,.3,.1,g);t.rotation.z=-.15;hero.head.add(g);cosParts.tuba=g;g.visible=Q.cos.face==='tuba';}
+
+function earthCrystalPos(cr){
+ cr[1].g.position.set(P.beach[0]-4,H(P.beach[0]-4,P.beach[1]-9)+2.6,P.beach[1]-9);
+ cr[2].g.position.set(P.garden[0],H(...P.garden)+5.4,P.garden[1]);
+}
+if(IS_EARTH){
+ /* --- La mer --- */
+ {const w=new THREE.Mesh(new THREE.PlaneGeometry(1800,1800),new THREE.MeshLambertMaterial({color:0x3f9fe6,transparent:true,opacity:.86}));w.rotation.x=-Math.PI/2;w.position.y=WATER;scene.add(w);earth.water=w;
+  // vagues : des bandes d’écume qui vont et viennent sur la plage
+  earth.foam=[];for(let i=0;i<3;i++){const f=new THREE.Mesh(new THREE.PlaneGeometry(14,600),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.35,depthWrite:false}));f.rotation.x=-Math.PI/2;f.position.set(150,WATER+.05,0);scene.add(f);earth.foam.push(f)}}
+ /* --- Arbres, fleurs et phare --- */
+ {const trunkG=new THREE.CylinderGeometry(.35,.5,3,7),leafG=new THREE.IcosahedronGeometry(2.2,0),pineG=new THREE.ConeGeometry(2,5.2,8);
+  const T=170,trunks=new THREE.InstancedMesh(trunkG,lam(0x7a4e2c),T),leaves=new THREE.InstancedMesh(leafG,lam(0x3f9a3c,{flatShading:true}),T),pines=new THREE.InstancedMesh(pineG,lam(0x2f7a3a,{flatShading:true}),T);
+  for(const im of[trunks,leaves,pines]){im.castShadow=true;im.receiveShadow=true}
+  const m4=new THREE.Matrix4(),q=new THREE.Quaternion(),sc=new THREE.Vector3(),v=new THREE.Vector3();let n=0,nl=0,np=0;
+  const free=(x,z)=>{for(const[fx,fz,r]of FLAT)if(Math.hypot(x-fx,z-fz)<r+5)return false;for(const b of BEACON_POS)if(Math.hypot(x-b[0],z-b[1])<5)return false;
+   if(Math.hypot(x-P.beach[0],z-P.beach[1])<40||Math.hypot(x-P.nest[0],z-P.nest[1])<14)return false;return H(x,z)>WATER+2.8};
+  let guard=0;while(n<T&&guard++<6000){const forest=rnd()<.55;let x,z;if(forest){x=P.camp[0]+(rnd()-.5)*110;z=P.camp[1]+(rnd()-.5)*90}else{x=(rnd()-.5)*360;z=(rnd()-.5)*360}
+   if(Math.hypot(x,z)>190||!free(x,z))continue;const s=.8+rnd()*.7,y=H(x,z);
+   q.identity();sc.set(s,s,s);v.set(x,y+1.5*s,z);m4.compose(v,q,sc);trunks.setMatrixAt(n,m4);
+   if(rnd()<.45){v.set(x,y+(3+2.4)*s,z);m4.compose(v,q,sc);pines.setMatrixAt(np++,m4)}else{v.set(x,y+(3+1.4)*s,z);sc.set(s,s*.9,s);m4.compose(v,q,sc);leaves.setMatrixAt(nl++,m4)}
+   addCol(x,z,.55*s);n++}
+  trunks.count=n;leaves.count=nl;pines.count=np;scene.add(trunks,leaves,pines);
+  // fleurs sauvages dans les prés (décor)
+  const fg=new THREE.SphereGeometry(.16,6,4),fl=new THREE.InstancedMesh(fg,new THREE.MeshLambertMaterial(),500);const col=new THREE.Color();let k=0;
+  while(k<500){const x=(rnd()-.5)*320,z=(rnd()-.5)*320;if(Math.hypot(x,z)>170||H(x,z)<WATER+3)continue;v.set(x,H(x,z)+.18,z);sc.set(1,1,1);m4.compose(v,q,sc);fl.setMatrixAt(k,m4);fl.setColorAt(k,col.setHex(FLOWER_C[k%5]));k++}
+  scene.add(fl);
+  // un phare rayé au bout de la plage : un repère qu’on voit de loin
+  const lh=new THREE.Group();const lx=126,lz=96;lh.position.set(lx,H(lx,lz),lz);scene.add(lh);
+  for(let i=0;i<5;i++)mesh(new THREE.CylinderGeometry(1.5-i*.12,1.62-i*.12,2.4,14),lam(i%2?0xffffff:0xe23b4e),0,1.2+i*2.4,0,lh);
+  mesh(new THREE.CylinderGeometry(1.1,1.1,1.6,10),new THREE.MeshLambertMaterial({color:0xfff3b0,emissive:0xffd23d}),0,13,0,lh);mesh(new THREE.ConeGeometry(1.4,1.4,10),lam(0xe23b4e),0,14.5,0,lh);addCol(lx,lz,1.8);
+ }
+ /* --- La plage : déchets et poubelles --- */
+ {const bx=P.beach[0],bz=P.beach[1];
+  BINS.forEach((b,i)=>{const x=bx-8,z=bz-5+i*5;const g=new THREE.Group();g.position.set(x,H(x,z),z);g.rotation.y=Math.PI/2;scene.add(g);
+   mesh(new THREE.BoxGeometry(2,2.4,1.6),lam(b.c),0,1.2,0,g);mesh(new THREE.BoxGeometry(2.2,.3,1.8),lam(0x3b2f7a),0,2.5,0,g);
+   const sp=emojiSprite(b.id==='jaune'?'♻️':b.id==='vert'?'🍾':'🍂',1.3);sp.position.set(0,3.6,0);g.add(sp);addCol(x,z,1.2);earth.bins.push({...b,x,z,g})});
+  // les déchets éparpillés sur le sable (le sel du hasard est fixe : toujours les mêmes places)
+  const SPOTS=[[118,-30],[127,-14],[122,22],[128,40],[114,58],[126,-40],[124,72],[112,-52],[129,8]];
+  TRASH.forEach((t,i)=>{const[x,z]=SPOTS[i];const g=new THREE.Group();g.position.set(x,Math.max(H(x,z),WATER+.1),z);scene.add(g);
+   mesh(new THREE.BoxGeometry(.6,.4,.6),lam(t.bin==='vert'?0x6fcf7a:t.bin==='marron'?0xa8743c:0xbfc6d6),0,.2,0,g);const sp=emojiSprite(t.e,1.5);sp.position.y=1.4;g.add(sp);
+   const ring=new THREE.Mesh(new THREE.RingGeometry(.9,1.15,20),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.6,side:THREE.DoubleSide}));ring.rotation.x=-Math.PI/2;ring.position.y=.08;g.add(ring);
+   earth.trash.push({i,...t,x,z,g,sp})});
+  // socle du cristal : un château de sable !
+  const cx=bx-4,cz=bz-9,cy=H(cx,cz);const cs=new THREE.Group();cs.position.set(cx,cy,cz);scene.add(cs);const sand=lam(0xe8cf8a);
+  mesh(new THREE.CylinderGeometry(1.8,2,1.2,8),sand,0,.6,0,cs);for(const a of[0,1,2,3]){const t=mesh(new THREE.CylinderGeometry(.45,.5,1.6,8),sand,Math.cos(a*Math.PI/2)*1.6,1.6,Math.sin(a*Math.PI/2)*1.6,cs);mesh(new THREE.ConeGeometry(.55,.6,8),sand,0,1.1,0,t)}
+ }
+ /* --- Le jardin des abeilles --- */
+ {const gx=P.garden[0],gz=P.garden[1],gy=H(gx,gz);
+  const hive=new THREE.Group();hive.position.set(gx,gy,gz);scene.add(hive);
+  mesh(new THREE.CylinderGeometry(.25,.25,2.2),lam(0x7a4e2c),0,1.1,0,hive);
+  for(let i=0;i<4;i++)mesh(new THREE.CylinderGeometry(1.3-i*.18,1.35-i*.18,.62,14),lam(i%2?0xffc23d:0xf0a020),0,2.5+i*.6,0,hive);
+  mesh(new THREE.CircleGeometry(.3,12),lam(0x3b2f7a),0,2.6,1.32,hive);addCol(gx,gz,1.4);earth.hive=hive;
+  for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.3,x=gx+Math.cos(a)*8,z=gz+Math.sin(a)*8;const g=new THREE.Group();g.position.set(x,H(x,z),z);scene.add(g);
+   mesh(new THREE.CylinderGeometry(1.4,1.5,.3,14),lam(0x6b4423),0,.15,0,g);
+   const fl=new THREE.Group();fl.position.y=.3;g.add(fl);mesh(new THREE.CylinderGeometry(.06,.08,1.6),lam(0x3f9a3c),0,.8,0,fl);
+   for(let p=0;p<6;p++){const pa=p/6*Math.PI*2;mesh(new THREE.SphereGeometry(.32,8,6),lam(FLOWER_C[i]),Math.cos(pa)*.42,1.7,Math.sin(pa)*.42,fl)}mesh(new THREE.SphereGeometry(.26,8,6),lam(0xffd23d),0,1.72,0,fl);
+   fl.scale.setScalar(.01);fl.visible=false;earth.beds.push({i,x,z,g,fl,grow:0})}
+  // les abeilles (elles reviennent quand les 5 fleurs sont plantées)
+  const bg=new THREE.SphereGeometry(.18,8,6);for(let i=0;i<14;i++){const b=new THREE.Mesh(bg,lam(0xffd23d));const st=new THREE.Mesh(new THREE.BoxGeometry(.38,.06,.2),lam(0x26214d));b.add(st);b.visible=false;scene.add(b);earth.bees.push({m:b,ph:i*.7,r:3+rnd()*7})}
+ }
+ /* --- Les bébés tortues --- */
+ {const nx=P.nest[0],nz=P.nest[1];const nest=mesh(new THREE.CylinderGeometry(2.2,2.6,.3,16),lam(0xd9c28a),nx,H(nx,nz)+.1,nz,scene);
+  for(let i=0;i<4;i++){const g=new THREE.Group();scene.add(g);const shell=mesh(new THREE.SphereGeometry(.42,12,8,0,Math.PI*2,0,Math.PI/2),lam(0x3f8a5a),0,.1,0,g);shell.scale.set(1,.7,1.2);
+   mesh(new THREE.SphereGeometry(.17,8,6),lam(0x8fd18a),0,.18,.55,g);for(const s of[-1,1])for(const f of[-1,1])mesh(new THREE.BoxGeometry(.3,.06,.14),lam(0x8fd18a),s*.42,.06,f*.32,g);
+   const p=new THREE.Vector3(nx+Math.cos(i*1.6)*1.2,0,nz+Math.sin(i*1.6)*1.2);earth.turtles.push({i,g,p,home:p.clone(),swim:0})}}
+ /* --- La colline aux arbres --- */
+ {const hx=P.hill[0],hz=P.hill[1];for(let i=0;i<4;i++){const a=i/4*Math.PI*2,x=hx+Math.cos(a)*6,z=hz+Math.sin(a)*6;const g=new THREE.Group();g.position.set(x,H(x,z),z);scene.add(g);
+   mesh(new THREE.CylinderGeometry(.9,1,.25,12),lam(0x6b4423),0,.12,0,g);const sap=mesh(new THREE.ConeGeometry(.3,.8,6),lam(0x6fcf7a),0,.6,0,g);
+   const tree=new THREE.Group();g.add(tree);mesh(new THREE.CylinderGeometry(.35,.5,3),lam(0x7a4e2c),0,1.5,0,tree);mesh(new THREE.IcosahedronGeometry(2.3,0),lam(0x4fae4a,{flatShading:true}),0,4.4,0,tree);tree.scale.setScalar(.01);tree.visible=false;
+   earth.saplings.push({i,x,z,g,sap,tree,grow:0})}}
+}
+/* ---------- État des missions ---------- */
+const beachN=()=>WS.beach?WS.beach.length:0;
+const gardenN=()=>WS.garden?WS.garden.length:0;
+const turtleN=()=>(WS.turtles||[]).filter(v=>v===2).length;
+const treeN=()=>(WS.trees||[]).length;
+function earthShow(){
+ if(!IS_EARTH)return;
+ for(const t of earth.trash)t.g.visible=!WS.beach.includes(t.i)&&!(earth.carry&&earth.carry.i===t.i);
+ for(const b of earth.beds){const on=WS.garden.includes(b.i);b.fl.visible=on;if(on){b.fl.scale.setScalar(1);b.grow=1}}
+ for(const s of earth.saplings){const on=WS.trees.includes(s.i);s.tree.visible=on;s.sap.visible=!on;if(on){s.tree.scale.setScalar(1);s.grow=1}}
+ for(const t of earth.turtles){const st=WS.turtles[t.i]||0;t.g.visible=st!==2;if(st!==2)t.p.copy(t.home)}
+ const back=gardenN()>=5;earth.bees.forEach(b=>b.m.visible=back);
+}
+/* ---------- Plage : ramasser et trier ---------- */
+function pickTrash(t){
+ if(earth.carry)return;earth.carry=t;t.g.visible=false;SFX.tap();
+ const sp=emojiSprite(t.e,1.3);scene.add(sp);earth.carrySp=sp;
+ say(`Tu as ramassé ${t.n}. Dans quelle poubelle va-t-elle ? La jaune, la verte ou la marron ?`);setObjective();
+}
+function throwTrash(bin){
+ const t=earth.carry;if(!t)return;
+ if(t.bin!==bin.id){SFX.no();const ok=BINS.find(b=>b.id===t.bin);floatText('Oups !',new THREE.Vector3(bin.x,H(bin.x,bin.z)+4,bin.z),'#ff6f61');
+  say(`Pas dans la poubelle ${bin.n} ! Réfléchis : ${t.n}, c’est du verre, un emballage, ou un reste de repas ?`);return}
+ earth.carry=null;scene.remove(earth.carrySp);earth.carrySp=null;WS.beach.push(t.i);SAVE.stars+=2;save();updHUD();SFX.ok();
+ burst(new THREE.Vector3(bin.x,H(bin.x,bin.z)+3,bin.z),bin.c,26,5);floatText('Bien trié !',new THREE.Vector3(bin.x,H(bin.x,bin.z)+4,bin.z),'#52f06b');
+ const n=beachN();toast(`♻️ Plage : ${n}/9`);
+ const next=()=>{if(n>=9){bigText('Plage propre !');SFX.win();say('Bravo ! La plage est toute propre ! Regarde : un cristal brille sur le château de sable.');setObjective()}else setObjective()};
+ if(n%3===0)askQ({title:'♻️ Bravo pour le tri ! Une question de Bip',done:first=>{SAVE.stars+=first?2:1;save();updHUD();say(t.f);next()}});
+ else{say(`Bravo ! ${t.f}`);next()}
+}
+/* ---------- Jardin : planter les fleurs ---------- */
+function plantFlower(b){
+ askQ({title:'🌸 Plante une fleur : réponds pour qu’elle pousse !',done:first=>{WS.garden.push(b.i);SAVE.stars+=first?3:1;save();updHUD();
+  b.fl.visible=true;b.grow=.01;SFX.unlock();burst(new THREE.Vector3(b.x,H(b.x,b.z)+1.5,b.z),FLOWER_C[b.i],30,5);
+  const n=gardenN();toast(`🌸 Fleurs : ${n}/5`);
+  if(n>=5){setTimeout(()=>{bigText('Les abeilles reviennent !');SFX.win();earth.bees.forEach((x,k)=>{x.m.visible=true;x.m.position.set(P.garden[0]+60,30+k,P.garden[1]-40);x.arrive=1});
+   say('Bzzz ! Les abeilles reviennent butiner tes fleurs ! Elles transportent le pollen de fleur en fleur : c’est la pollinisation. Grâce à elles, beaucoup de fruits et de légumes peuvent pousser. Le cristal brille au-dessus de la ruche !');setObjective()},900)}
+  else{say(n===1?'Une belle fleur ! Il en faut cinq pour faire revenir les abeilles.':`Encore ${5-n} fleur${5-n>1?'s':''} !`);setObjective()}}});
+}
+/* ---------- Bonus : les bébés tortues et les arbres ---------- */
+function takeTurtle(t){WS.turtles[t.i]=1;save();SFX.tap();say(t.i===0&&turtleN()===0?'Un bébé tortue ! Il veut aller dans la mer. Il te suit : guide-le jusqu’à l’eau, en bas de la plage.':'Il te suit ! Emmène-le jusqu’à la mer.');setObjective()}
+function turtleSwims(t){
+ WS.turtles[t.i]=2;t.swim=1;SAVE.stars+=3;save();updHUD();SFX.ok();burst(t.p.clone().add(new THREE.Vector3(0,.5,0)),0x7fe3ff,24,4);
+ const n=turtleN();toast(`🐢 Tortues : ${n}/4`);
+ if(n>=4){setTimeout(()=>{bigText('Bon voyage, les tortues !');SFX.win();giveCostume('tuba');
+  say('Les quatre bébés tortues nagent dans la mer ! Dans la vraie vie, les bébés tortues de mer naissent dans le sable et filent vers l’eau, attirés par la lumière de l’horizon. Pour te remercier : un masque et un tuba ! Regarde ta garde-robe.')},600)}
+ else if(n===2)askQ({title:'🐢 Une tortue nage ! Une question de Bip',done:first=>{SAVE.stars+=first?2:1;updHUD();say('Il reste encore des bébés tortues au nid !')}});
+ else say('Plouf ! Le bébé tortue nage vers le large. Va chercher les autres au nid !');
+ setObjective();
+}
+function plantTree(s){
+ WS.trees.push(s.i);save();SFX.unlock();s.sap.visible=false;s.tree.visible=true;s.grow=.01;burst(new THREE.Vector3(s.x,H(s.x,s.z)+1,s.z),0x6fcf7a,24,4);
+ const n=treeN();toast(`🌳 Arbres : ${n}/4`);
+ if(n>=4)askQ({title:'🌳 Une forêt toute neuve ! Une question de Bip',done:first=>{SAVE.stars+=first?6:3;save();updHUD();bigText('Une nouvelle forêt !');
+  say('Bravo ! Les arbres respirent avec leurs feuilles : ils absorbent le gaz carbonique et rejettent de l’oxygène, celui que nous respirons.')}});
+ else say(n===1?'Un arbre pousse ! Plante les autres jeunes pousses de la colline.':'Encore un arbre !');
+ setObjective();
+}
+/* ---------- Interactions ---------- */
+if(IS_EARTH){
+ for(const t of earth.trash)ITEMS.push({pos:()=>t.g.position,r:2.6,icon:t.e,label:'Ramasser',cond:()=>!earth.carry&&!WS.beach.includes(t.i)&&WS.crys[0],act:()=>pickTrash(t)});
+ for(const b of earth.bins)ITEMS.push({pos:()=>new THREE.Vector3(b.x,0,b.z),r:3.2,icon:'🗑️',label:`Poubelle ${b.n}`,cond:()=>!!earth.carry,act:()=>throwTrash(b)});
+ for(const b of earth.beds)ITEMS.push({pos:()=>new THREE.Vector3(b.x,0,b.z),r:2.8,icon:'🌱',label:'Planter',cond:()=>WS.crys[1]&&!WS.garden.includes(b.i),act:()=>plantFlower(b)});
+ for(const t of earth.turtles)ITEMS.push({pos:()=>t.p,r:2.4,icon:'🐢',label:'Bébé tortue',cond:()=>!(WS.turtles[t.i]),act:()=>takeTurtle(t)});
+ for(const s of earth.saplings)ITEMS.push({pos:()=>new THREE.Vector3(s.x,0,s.z),r:2.6,icon:'🌳',label:'Planter un arbre',cond:()=>!WS.trees.includes(s.i),act:()=>plantTree(s)});
+}
+let earthSafe=null;
+function updEarth(dt,t){
+ if(!IS_EARTH)return;
+ // la mer : on ne va pas plus loin que là où l’eau monte aux genoux
+ if(H(me.p.x,me.p.z)<WATER-.7&&!me.car){if(earthSafe){me.p.x=earthSafe.x;me.p.z=earthSafe.z}}else earthSafe={x:me.p.x,z:me.p.z};
+ earth.foam.forEach((f,i)=>{const k=(t*.12+i/3)%1;f.position.x=146-k*16;f.material.opacity=.4*(1-k)});
+ for(const tr of earth.trash)if(tr.g.visible){tr.sp.position.y=1.4+Math.sin(t*2.5+tr.i)*.15;tr.g.children[2].material.opacity=.35+.3*Math.sin(t*3+tr.i)}
+ if(earth.carrySp)earth.carrySp.position.set(me.p.x,me.p.y+3.3+Math.sin(t*4)*.08,me.p.z);
+ // fleurs et arbres qui poussent
+ for(const b of earth.beds)if(b.grow>0&&b.grow<1){b.grow=Math.min(1,b.grow+dt*1.2);b.fl.scale.setScalar(.01+b.grow*(1+.2*Math.sin(b.grow*9)*(1-b.grow)))}
+ for(const s of earth.saplings)if(s.grow>0&&s.grow<1){s.grow=Math.min(1,s.grow+dt*.7);s.tree.scale.setScalar(.01+s.grow)}
+ // abeilles : elles arrivent de loin, puis tournent de fleur en fleur
+ earth.bees.forEach((b,i)=>{if(!b.m.visible)return;const bed=earth.beds[i%5];const a=t*1.6+b.ph;
+  const tx=bed.x+Math.cos(a)*1.4,tz=bed.z+Math.sin(a*1.3)*1.4,ty=H(bed.x,bed.z)+2+Math.sin(a*2)*.6;
+  if(b.arrive){b.m.position.x+=(tx-b.m.position.x)*dt*1.2;b.m.position.z+=(tz-b.m.position.z)*dt*1.2;b.m.position.y+=(ty-b.m.position.y)*dt*1.2;if(b.m.position.distanceTo(new THREE.Vector3(tx,ty,tz))<1)b.arrive=0}
+  else b.m.position.set(tx,ty,tz);b.m.rotation.y=a});
+ // tortues : elles suivent le héros, puis nagent vers le large
+ let k=0;for(const tu of earth.turtles){const st=WS.turtles[tu.i]||0;
+  if(tu.swim>0){tu.swim+=dt;tu.p.x+=dt*4;tu.g.position.set(tu.p.x,WATER+.05,tu.p.z);if(tu.swim>5){tu.g.visible=false;tu.swim=0}continue}
+  if(st===1){k++;const tx=me.p.x-Math.sin(me.yaw)*(1.6+k*.9),tz=me.p.z-Math.cos(me.yaw)*(1.6+k*.9);const d=Math.hypot(tx-tu.p.x,tz-tu.p.z);
+   if(d>25){tu.p.set(tx,0,tz)}else if(d>.3){const sp=Math.min(7,d*2.2);tu.p.x+=(tx-tu.p.x)/d*sp*dt;tu.p.z+=(tz-tu.p.z)/d*sp*dt;tu.g.rotation.y=Math.atan2(tx-tu.p.x,tz-tu.p.z)}
+   if(H(tu.p.x,tu.p.z)<WATER+.15&&state==='play')turtleSwims(tu)}
+  if(st!==2){tu.p.y=Math.max(H(tu.p.x,tu.p.z),WATER);tu.g.position.set(tu.p.x,tu.p.y+Math.abs(Math.sin(t*8+tu.i))*.05,tu.p.z)}}
+ // cristaux 2 et 3 : ils apparaissent quand la mission est finie
+ crystals[1].g.visible=!WS.crys[1]&&beachN()>=9;crystals[2].g.visible=!WS.crys[2]&&gardenN()>=5;
+ if(state==='play'){for(const i of[1,2]){const c=crystals[i].g;if(c.visible&&Math.hypot(me.p.x-c.position.x,me.p.z-c.position.z)<2.4&&Math.abs(me.p.y-c.position.y)<4)getCrystal(i)}}
+}
+function earthTarget(){
+ if(boss.on&&boss.phase!=='flee')return[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille'];
+ if(!WS.crys[0]){if(WS.camp)return[P.camp[0],P.camp[1],'Ouvre le cadenas de la cage avec le mot magique'];
+  const left=robots.filter(r=>r.camp&&r.alive&&r.state!=='poof');let near=null,nd=1e9;for(const r of left){const d=Math.hypot(r.p.x-me.p.x,r.p.z-me.p.z);if(d<nd){nd=d;near=r}}
+  if(near&&Math.hypot(me.p.x-P.camp[0],me.p.z-P.camp[1])<45)return[near.p.x,near.p.z,left.length>1?`Libère le camp de la forêt : encore ${left.length} Ronchonbots`:'Plus qu’un Ronchonbot ! Suis le rayon de lumière'];
+  return[P.camp[0],P.camp[1],'Libère le camp des Ronchonbots, dans la forêt']}
+ if(!WS.crys[1]){
+  if(earth.carry)return[P.beach[0]-8,P.beach[1],`Trouve la bonne poubelle pour ${earth.carry.n}`];
+  if(beachN()>=9)return[crystals[1].g.position.x,crystals[1].g.position.z,'Prends le cristal sur le château de sable'];
+  let best=null,bd=1e9;for(const t of earth.trash)if(!WS.beach.includes(t.i)){const d=Math.hypot(t.x-me.p.x,t.z-me.p.z);if(d<bd){bd=d;best=t}}
+  return[best.x,best.z,`Nettoie la plage : ramasse les déchets et trie-les (${beachN()}/9)`]}
+ if(!WS.crys[2]){if(gardenN()>=5)return[P.garden[0],P.garden[1],'Prends le cristal au-dessus de la ruche'];
+  const b=earth.beds.find(b=>!WS.garden.includes(b.i));return[b.x,b.z,`Jardin des abeilles : plante les fleurs (${gardenN()}/5)`]}
+ if(!WS.boss)return[P.ship[0],P.ship[1],'Retourne au vaisseau avec les trois cristaux de la Terre'];
+ if(earth.carry)return[P.beach[0]-8,P.beach[1],'Trie le déchet'];
+ if((WS.turtles||[]).some(v=>v===1)){// des tortues te suivent : direction la mer
+  return[150,me.p.z,'Emmène les bébés tortues jusqu’à la mer']}
+ if(turtleN()<4)return[P.nest[0],P.nest[1],`La Terre est libre ! Aide les bébés tortues à rejoindre la mer (${turtleN()}/4)`];
+ if(treeN()<4)return[P.hill[0],P.hill[1],`Plante les arbres de la colline (${treeN()}/4)`];
+ for(const b of beacons)if(!WS.facts.includes(b.i))return[b.g.position.x,b.g.position.z,`Trouve les balises bleues (${WS.facts.length}/${WFACTS.length})`];
+ return[P.ship[0],P.ship[1],'La Terre est libre ! Monte dans la Comète pour voir ta galaxie'];
+}
+function earthMap(c,tx,tz){
+ if(!IS_EARTH)return;c.font='18px sans-serif';
+ if(WS.crys[0]&&!WS.crys[1])for(const t of earth.trash)if(t.g.visible)c.fillText(t.e,tx(t.x),tz(t.z));
+ c.fillText('🗑️',tx(P.beach[0]-8),tz(P.beach[1]));c.fillText('🐝',tx(P.garden[0]),tz(P.garden[1]));
+ if(turtleN()<4)c.fillText('🐢',tx(P.nest[0]),tz(P.nest[1]));if(treeN()<4)c.fillText('🌱',tx(P.hill[0]),tz(P.hill[1]));
+ c.fillText('🗼',tx(126),tz(96));c.font='22px sans-serif';
+}
 /* ================= SONS, VOIX, INTERFACE, ÉPREUVES ================= */
 let AC=null,master=null,eng=null,humN=null,rumN=null;
 function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);Music.start()}catch(e){}}
@@ -4704,7 +4977,7 @@ for(const tr of Object.values(TRACKS)){
  tr.bassP=tr.bass?parseScore(tr.bass):null;
 }
 const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,mode='explore',speed=1,lastAnn='';
- const playlist=()=>mode==='boss'?['roi']:state==='menu'?['printemps']:IS_MOON?['bach','nuit']:['matin','nuit','printemps'];
+ const playlist=()=>mode==='boss'?['roi']:state==='menu'?['printemps']:IS_MOON?['bach','nuit']:IS_EARTH?['printemps','matin']:['matin','nuit','printemps'];
  function voice(dest,f,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(v*.55,t+Math.min(.2,d*.5));g.gain.exponentialRampToValueAtTime(.0001,t+d+.05);
   o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.08)}
@@ -4879,27 +5152,27 @@ function openFact(i){
  speak(txt);m.querySelector('#fSay').onclick=()=>speak(txt);m.querySelector('#fOk').onclick=()=>{SFX.tap();closeModal();setObjective()};
 }
 function albumHTML(){return`<div class="album">${WFACTS.map((F,i)=>WS.facts.includes(i)?`<div><em>${F.e}</em><b>${F.t}</b>${F.s}</div>`:`<div class="lock"><em>❔</em><b>Balise cachée</b>Trouve-la sur Mars !</div>`).join('')}</div>`}
-function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album ${IS_MOON?'de la Lune':'de Mars'} · ${WS.facts.length}/${WFACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}${techAlbumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
+function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album ${WV('de Mars','de la Lune','de la Terre')} · ${WS.facts.length}/${WFACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}${techAlbumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
 
 /* ---------- Galaxie ---------- */
 function showGalaxy(fromShip){
- const here=IS_MOON?'Lune':'Mars';
- const st={Mars:{open:true,done:!!SAVE.boss},Lune:{open:!!SAVE.boss,done:!!SAVE.lune.boss}};
- const lab=p=>{const w=st[p.n];if(p.home)return'Maison';if(!w)return'Bientôt';if(p.n===here)return'Tu es ici';if(!w.open)return'🔒 Libère Mars';return w.done?'Libérée ✓':'À explorer'};
+ const here=WV('Mars','Lune','Terre');
+ const st={Mars:{open:true,done:!!SAVE.boss},Lune:{open:!!SAVE.boss,done:!!SAVE.lune.boss},Terre:{open:!!SAVE.boss,done:!!SAVE.terre.boss}};
+ const lab=p=>{const w=st[p.n];if(!w)return'Bientôt';if(p.n===here)return'Tu es ici';if(!w.open)return'🔒 Libère Mars';return w.done?'Libérée ✓':'À explorer'};
  const can=p=>fromShip&&st[p.n]&&st[p.n].open&&p.n!==here;
  const m=openModal(`<div class="card" style="width:min(980px,100%)"><div class="ctop"><span class="tag">Ma galaxie</span><button class="x" id="gX">✕</button></div>
-  <h2>Le système solaire</h2><p class="instr">${fromShip&&SAVE.boss?'Touche une planète pour y voyager avec la Comète.':SAVE.lune.boss?'Mars et la Lune sont libérées ! Saturne arrive bientôt.':SAVE.boss?'Mars est libérée ! Monte dans la Comète pour aller sur la Lune.':'Libère Mars pour commencer ton voyage !'}</p>
-  <div class="gal">${PLANETS.map(p=>{const w=st[p.n];return`<${can(p)?'button':'div'} class="pl${w?(w.done?' done':' play'):''}${p.ring?' ring':''}${can(p)?' go':''}"${can(p)?` data-go="${p.n==='Lune'?'lune':'mars'}"`:''}><i style="width:${p.s*1.3}px;height:${p.s*1.3}px;background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${lab(p)}</small></${can(p)?'button':'div'}>`}).join('')}</div>
-  <div class="btns"><button class="btn main" id="gOk">${fromShip?(IS_MOON?'Rester sur la Lune':'Rester sur Mars'):'OK'}</button></div></div>`,'gal');
+  <h2>Le système solaire</h2><p class="instr">${fromShip&&SAVE.boss?'Touche une planète pour y voyager avec la Comète.':SAVE.lune.boss?'Mars et la Lune sont libérées ! Va aussi sur la Terre : plein de missions t’y attendent.':SAVE.boss?'Mars est libérée ! Monte dans la Comète pour aller sur la Lune ou rentrer sur la Terre.':'Libère Mars pour commencer ton voyage !'}</p>
+  <div class="gal">${PLANETS.map(p=>{const w=st[p.n];return`<${can(p)?'button':'div'} class="pl${w?(w.done?' done':' play'):''}${p.ring?' ring':''}${can(p)?' go':''}"${can(p)?` data-go="${p.n==='Lune'?'lune':p.n==='Terre'?'terre':'mars'}"`:''}><i style="width:${p.s*1.3}px;height:${p.s*1.3}px;background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${lab(p)}</small></${can(p)?'button':'div'}>`}).join('')}</div>
+  <div class="btns"><button class="btn main" id="gOk">${fromShip?WV('Rester sur Mars','Rester sur la Lune','Rester sur la Terre'):'OK'}</button></div></div>`,'gal');
  const c=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()};m.querySelector('#gX').onclick=c;m.querySelector('#gOk').onclick=c;
  m.querySelector('.gal').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.ok();travel(b.dataset.go)};
 }
 function showVictory(){
- const m=openModal(`<div class="card" style="overflow:hidden"><div class="emo">🏆</div><h2>${IS_MOON?'La Lune est libérée !':'Mars est libérée !'}</h2>
-  <p class="instr">${SAVE.name?SAVE.name+', tu':'Tu'} as retrouvé les 3 cristaux${IS_MOON?' de lune':''} et fait fuir le Capitaine Grisaille${IS_MOON?' : il file vers Saturne… Prochaine aventure bientôt !':' !'}</p>
+ const m=openModal(`<div class="card" style="overflow:hidden"><div class="emo">🏆</div><h2>${WV('Mars est libérée !','La Lune est libérée !','La Terre est libérée !')}</h2>
+  <p class="instr">${SAVE.name?SAVE.name+', tu':'Tu'} as retrouvé les 3 cristaux${WV('',' de lune',' de la Terre')} et fait fuir le Capitaine Grisaille${WV(' !',' : il file vers Saturne… Prochaine aventure bientôt !',' ! Il reste des missions : les bébés tortues et les arbres de la colline.')}</p>
   <p class="instr">⭐ ${SAVE.stars} étoiles · 📖 ${WS.facts.length}/${WFACTS.length} balises</p>
-  <div class="btns"><button class="btn" id="vG">🪐 Ma galaxie</button><button class="btn main" id="vOk">${IS_MOON?'Explorer la Lune':'Explorer Mars'}</button></div></div>`,'vic');
- speak(IS_MOON?'La Lune est libérée ! Bravo, chevalier des étoiles !':'Mars est libérée ! Bravo, chevalier des étoiles ! La Lune t’attend.');
+  <div class="btns"><button class="btn" id="vG">🪐 Ma galaxie</button><button class="btn main" id="vOk">${WV('Explorer Mars','Explorer la Lune','Explorer la Terre')}</button></div></div>`,'vic');
+ speak(WV('Mars est libérée ! Bravo, chevalier des étoiles ! La Lune et la Terre t’attendent.','La Lune est libérée ! Bravo, chevalier des étoiles !','La Terre est libérée ! Bravo, chevalier des étoiles ! Les bébés tortues ont encore besoin de toi.'));
  m.querySelector('#vOk').onclick=()=>{SFX.tap();closeModal();setObjective();checkUnlocks(false,true)};m.querySelector('#vG').onclick=()=>{SFX.tap();closeModal();checkUnlocks(false,true);showGalaxy(true)};
 }
 
@@ -4920,8 +5193,8 @@ function showMenu(){
  state='menu';$('menu').classList.remove('hide');$('bParents').classList.remove('hide');$('hud').classList.add('hide');$('acts').classList.add('hide');$('stickHint').classList.add('hide');$('bubble').classList.add('hide');$('quiz').classList.add('hide');
  const w=$('who');if(SAVE.age){w.classList.remove('hide');w.textContent=`${SAVE.name||'Chevalier'} · ${SAVE.age} ans · ⭐ ${SAVE.stars}`}else w.classList.add('hide');
  $('play').textContent=WS.intro?'Continuer':'C’est parti !';
- document.querySelector('#menu .title p').textContent=IS_MOON?'Mission Lune : rattrape le Capitaine Grisaille !':'Mission Mars : libère la planète rouge !';
- document.title=IS_MOON?'Chevaliers des Étoiles : Mission Lune':'Chevaliers des Étoiles : Mission Mars';
+ document.querySelector('#menu .title p').textContent=WV('Mission Mars : libère la planète rouge !','Mission Lune : rattrape le Capitaine Grisaille !','Mission Terre : protège notre maison !');
+ document.title='Chevaliers des Étoiles : '+WV('Mission Mars','Mission Lune','Mission Terre');
 }
 $('play').addEventListener('click',()=>{audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()});
 $('mGal').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showGalaxy()});
@@ -4983,8 +5256,9 @@ function parents(){
   <p>Mars : cristaux ${SAVE.crys.filter(Boolean).length}/3 · boss ${SAVE.boss?'vaincu':'pas encore'} · balises ${SAVE.facts.length}/${FACTS.length}</p>
   <p>Lune : ${SAVE.boss?`cristaux ${SAVE.lune.crys.filter(Boolean).length}/3 · boss ${SAVE.lune.boss?'vaincu':'pas encore'} · balises ${SAVE.lune.facts.length}/${FACTS_LUNE.length}`:'s’ouvre quand Mars est libérée'}</p>
   <p>Monstres devenus amis (Bestiaire) : ${monFriends().map(m=>m.e+' '+m.n).join(', ')||'aucun pour l’instant'}${monCur()&&monCur().s.film?` · en cours : ${monCur().n} (cristaux ${monCrys(monCur())}/3, session ${monSession(monCur())>=2?'2':'1'})`:''}</p>
-  <p>Monde actuel : <b>${IS_MOON?'la Lune':'Mars'}</b>.${SAVE.boss?` <button class="seg" id="pW">Aller ${IS_MOON?'sur Mars':'sur la Lune'}</button>`:''}</p>
-  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${IS_MOON?'de la Lune':'de Mars'}</button><span class="phint">La mission et ses monstres recommencent, les uns à la suite des autres. Les étoiles, coups et déguisements gagnés sont gardés.</span><button class="btn" id="pRes">Recommencer tout le jeu</button><span class="phint">Les statistiques de mots et de calculs ne sont jamais effacées.</span><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
+  <p>Terre : ${SAVE.boss?`cristaux ${SAVE.terre.crys.filter(Boolean).length}/3 · boss ${SAVE.terre.boss?'vaincu':'pas encore'} · plage ${SAVE.terre.beach.length}/9 · fleurs ${SAVE.terre.garden.length}/5 · tortues ${SAVE.terre.turtles.filter(v=>v===2).length}/4 · arbres ${SAVE.terre.trees.length}/4 · balises ${SAVE.terre.facts.length}/${FACTS_TERRE.length}`:'s’ouvre quand Mars est libérée'}</p>
+  <p>Monde actuel : <b>${WV('Mars','la Lune','la Terre')}</b>.${SAVE.boss?' '+[['mars','sur Mars'],['lune','sur la Lune'],['terre','sur la Terre']].filter(w=>w[0]!==WORLD).map(w=>`<button class="seg pW" data-w="${w[0]}">Aller ${w[1]}</button>`).join(' '):''}</p>
+  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${WV('de Mars','de la Lune','de la Terre')}</button><span class="phint">La mission et ses monstres recommencent, les uns à la suite des autres. Les étoiles, coups et déguisements gagnés sont gardés.</span><button class="btn" id="pRes">Recommencer tout le jeu</button><span class="phint">Les statistiques de mots et de calculs ne sont jamais effacées.</span><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
  m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.m.idx=-1;SAVE.p.lv=-1;save();parents()};
  m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;SAVE.sp.lv=+b.dataset.l;save();parents()};
  m.querySelector('#pM').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.m.idx=M_CONCEPTS.findIndex(c=>c.lv>=+b.dataset.m);save();parents()};
@@ -4992,9 +5266,9 @@ function parents(){
  m.querySelector('#pHurt').onchange=e=>{SAVE.hurt=e.target.checked;save()};
  m.querySelector('#pSv').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SV.on=b.dataset.s;save();parents()};
  m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
- m.querySelector('#pMis').onclick=()=>{if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});monResetPlanet(WORLD);save();location.reload()};
+ m.querySelector('#pMis').onclick=()=>{if(IS_EARTH)Object.assign(SAVE.terre,{crys:[false,false,false],camp:false,beach:[],garden:[],boss:false,turtles:[],trees:[]});else if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});monResetPlanet(WORLD);save();location.reload()};
  m.querySelector('#pR').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;rLv();SAVE.r.lv=+b.dataset.l;save();parents()};
- const pw2=m.querySelector('#pW');if(pw2)pw2.onclick=()=>{SAVE.world=IS_MOON?'mars':'lune';save();location.reload()};
+ m.querySelectorAll('.pW').forEach(b=>b.onclick=()=>{SAVE.world=b.dataset.w;save();location.reload()});
  m.querySelector('#pRes').onclick=e=>{if(e.target.dataset.c){// on recommence le jeu, mais on garde l'enfant et ses statistiques
   const keep={name:SAVE.name,age:SAVE.age,color:SAVE.color};for(const k of STAT_KEYS)keep[k]=SAVE[k];store.set('save',keep);location.reload()}else{e.target.dataset.c=1;e.target.textContent='Touchez encore pour confirmer'}};
  m.querySelector('#pB').onclick=()=>{closeModal();showMenu()};
@@ -5160,18 +5434,20 @@ function updCam(dt,snap){
 const mapC=$('map').getContext('2d');
 function drawMap(){
  const c=mapC,W=264,R=W/2,sc=R/110;const o=me.car?car.p:me.p;
- c.clearRect(0,0,W,W);c.save();c.beginPath();c.arc(R,R,R,0,Math.PI*2);c.clip();c.fillStyle=IS_MOON?'#a9aab2':'#e9a777';c.fillRect(0,0,W,W);
+ c.clearRect(0,0,W,W);c.save();c.beginPath();c.arc(R,R,R,0,Math.PI*2);c.clip();c.fillStyle=WV('#e9a777','#a9aab2','#8cc85a');c.fillRect(0,0,W,W);
  const tx=x=>R+(x-o.x)*sc,tz=z=>R+(z-o.z)*sc;
+ if(IS_EARTH){c.fillStyle='#ecdca6';c.fillRect(tx(104),0,W,W);c.fillStyle='#3f9fe6';c.fillRect(tx(140),0,W,W)}
  if(HAS_RACE){c.strokeStyle='rgba(255,236,200,.9)';c.lineWidth=10;c.beginPath();RACE_SAMPLES.forEach((p,i)=>i?c.lineTo(tx(p.x),tz(p.z)):c.moveTo(tx(p.x),tz(p.z)));c.stroke()}
  c.fillStyle='#6c5a8e';c.beginPath();c.arc(tx(P.ship[0]),tz(P.ship[1]),14,0,7);c.fill();c.font='22px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('🚀',tx(P.ship[0]),tz(P.ship[1]));
  c.strokeStyle='#5b4a8f';c.lineWidth=4;c.beginPath();c.arc(tx(P.camp[0]),tz(P.camp[1]),20*sc,0,7);c.stroke();
  c.font='20px sans-serif';for(const d of dcrys)if(d.g.visible)c.fillText('💠',tx(d.x),tz(d.z));if(tour.on)c.fillText(tourD()?tourD().e:'🌪️',tx(tm.p.x),tz(tm.p.z));monMap(c,tx,tz);c.font='22px sans-serif';
- if(!IS_MOON){c.font='20px sans-serif';if(Q.pip<2)c.fillText('🤖',tx(pip.p.x),tz(pip.p.z));for(const w of wheels)if(w.g.visible)c.fillText('🛞',tx(w.g.position.x),tz(w.g.position.z));
+ earthMap(c,tx,tz);
+ if(IS_MARS){c.font='20px sans-serif';if(Q.pip<2)c.fillText('🤖',tx(pip.p.x),tz(pip.p.z));for(const w of wheels)if(w.g.visible)c.fillText('🛞',tx(w.g.position.x),tz(w.g.position.z));
   for(const l of lumis)if(lumiSt(l.i)===0)c.fillText('✨',tx(l.home.x),tz(l.home.z));if(lumiCount(1))c.fillText('🪺',tx(nest.x),tz(nest.z));
   for(const ch of chests)if(!Q.chests.includes(ch.id)&&Math.hypot(ch.x-o.x,ch.z-o.z)<60)c.fillText('🧰',tx(ch.x),tz(ch.z));c.font='22px sans-serif'}
  for(const b of beacons)if(!WS.facts.includes(b.i)){c.fillStyle='#38d9f5';c.beginPath();c.arc(tx(b.g.position.x),tz(b.g.position.z),6,0,7);c.fill()}
  for(const r of robots)if(r.alive){c.fillStyle='#fff';c.beginPath();c.arc(tx(r.p.x),tz(r.p.z),5,0,7);c.fill();c.strokeStyle='#3b2f7a';c.lineWidth=2;c.stroke()}
- if(!me.car&&!IS_MOON){c.fillText('🛵',tx(car.p.x),tz(car.p.z))}
+ if(!me.car&&IS_MARS){c.fillText('🛵',tx(car.p.x),tz(car.p.z))}
  const ob=objTarget();const ox=tx(ob[0]),oz=tz(ob[1]);const t=performance.now()/300;
  const inside=Math.hypot(ox-R,oz-R)<R-14;const px=inside?ox:R+(ox-R)/Math.hypot(ox-R,oz-R)*(R-14),pz=inside?oz:R+(oz-R)/Math.hypot(ox-R,oz-R)*(R-14);
  c.fillStyle='#ff6f9f';c.beginPath();c.arc(px,pz,9+Math.sin(t)*2,0,7);c.fill();c.strokeStyle='#fff';c.lineWidth=3;c.stroke();
@@ -5199,7 +5475,7 @@ function loop(now){
  if(state==='play'||state==='modal'&&!$('quiz').classList.contains('hide')&&race.on){
   if(state==='play'||race.on){updHero(dt);updRobots(dt);updBoss(dt);updRace(dt)}
  }
- if(state!=='menu'){updWorld(dt,t);updFX(dt);updMoon(dt,t);updSurvival(dt,t);updQuests(dt,t);updTour(dt,t);updMonsters(dt,t);updMoves(state==='play'?dt:0);updUnlockQueue();mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}objT-=dt;if(objT<=0){objT=.5;setObjective()}}
+ if(state!=='menu'){updWorld(dt,t);updFX(dt);updMoon(dt,t);updEarth(dt,t);updSurvival(dt,t);updQuests(dt,t);updTour(dt,t);updMonsters(dt,t);updMoves(state==='play'?dt:0);updUnlockQueue();mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}objT-=dt;if(objT<=0){objT=.5;setObjective()}}
  else{ // menu : caméra qui tourne autour du vaisseau
   camYaw+=dt*.08;const d=34;camera.position.set(Math.sin(camYaw)*d,H(0,0)+12,Math.cos(camYaw)*d);camera.lookAt(0,H(0,0)+8,0);
   animHero(dt,0);updFX(dt);for(const c of crystals)c.m.rotation.y+=dt*1.5;
@@ -5215,13 +5491,22 @@ function startGame(){
  $('menu').classList.add('hide');$('bParents').classList.add('hide');
  fadeTo(()=>{
   state='play';$('hud').classList.remove('hide');$('acts').classList.remove('hide');if(isTouch)$('stickHint').classList.remove('hide');
-  me.hearts=maxHearts();setSaberColor(SAVE.color||0);if(!IS_MOON)svPanelsDisplay();applyCostumes();pipShow();chestShow();lumiShow();monStart();if(dailyStart())setTimeout(()=>{if(state==='play')say(`Nouveau jour sur ${IS_MOON?'la Lune':'Mars'} ! Trois cristaux du jour sont apparus, et ${pickDailySkin()?pickDailySkin().daily.n+' veut jouer au boss du jour':'le Professeur Tourbillon prépare un mauvais coup'}. Suis le rayon vert !`)},IS_MOON?9000:7500);checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
-  if(!IS_MOON&&SAVE.door){door.g.position.y=-5.4;door.col.off=true;door.scr.material.color.setHex(0x52f06b)}
+  me.hearts=maxHearts();setSaberColor(SAVE.color||0);if(IS_MARS)svPanelsDisplay();applyCostumes();pipShow();chestShow();lumiShow();earthShow();monStart();if(dailyStart())setTimeout(()=>{if(state==='play')say(`Nouveau jour sur ${WV('Mars','la Lune','la Terre')} ! Trois cristaux du jour sont apparus, et ${pickDailySkin()?pickDailySkin().daily.n+' veut jouer au boss du jour':'le Professeur Tourbillon prépare un mauvais coup'}. Suis le rayon vert !`)},IS_MOON?9000:7500);checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
+  if(IS_MARS&&SAVE.door){door.g.position.y=-5.4;door.col.off=true;door.scr.material.color.setHex(0x52f06b)}
   if(WS.crys[0]){cage.open=true;cage.bars.position.y=4.2;cage.col.off=true}
-  me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.yaw=YAW0;camYaw=YAW0+Math.PI;camPitch=.32;me.car=false;car.col.off=IS_MOON;car.col.x=car.p.x;car.col.z=car.p.z;document.body.classList.remove('car');updCam(0,true);updHUD();setObjective();
+  me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.yaw=YAW0;camYaw=YAW0+Math.PI;camPitch=.32;me.car=false;car.col.off=!IS_MARS;car.col.x=car.p.x;car.col.z=car.p.z;document.body.classList.remove('car');updCam(0,true);updHUD();setObjective();
  },()=>{
   SFX.ignite();
   const arrived=SAVE.justTraveled;if(arrived){SAVE.justTraveled=false;save()}
+  if(IS_EARTH){
+   const talk=()=>{if(!WS.intro){WS.intro=true;save();cut=true;
+     say(`Bip bip ! Bienvenue sur la Terre${SAVE.name?', '+SAVE.name:''}, notre maison ! Ici, la gravité est plus forte que sur Mars : tu sautes moins haut. Essaie !`);
+     setTimeout(()=>{cut=false;say('Oh non ! Les Ronchonbots ont suivi la Comète jusqu’ici. Ils ont caché trois cristaux, sali la plage et fait fuir les abeilles. Suis le rayon de lumière !');setTimeout(()=>showMission(),6000)},6000);
+    }else say(WS.boss?'La Terre est libre ! Les bébés tortues et les arbres de la colline t’attendent.':'On continue sur la Terre ! Suis le rayon de lumière.')};
+   const landQ=()=>askQ({title:'🛬 Atterrissage réussi ! Question du contrôle au sol',done:first=>{SAVE.stars+=first?3:1;save();updHUD();talk()}});
+   if(arrived||!WS.intro)startCine('land',landQ);else talk();
+   return;
+  }
   if(IS_MOON){
    const talk=()=>{if(!WS.intro){WS.intro=true;save();cut=true;
      say(`Bip bip ! Bienvenue sur la Lune${SAVE.name?', '+SAVE.name:''} ! Ici, tu sautes six fois plus haut que sur la Terre. Essaie !`);
@@ -5248,6 +5533,6 @@ publishShared(true);
 $('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
 // après un voyage, on reprend directement la partie sur le nouveau monde
 if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
-window.__game={get ask(){return askCur},MG,MT,MGW,MGM,MF,mgSimon,mgYarn,get mgTrial(){return mgTrial()},lightLamp,mgStoneUp,mgSeq,get droidWin(){return droidCur},CR,CT,CRW,CRM,CF,crRace,crPiece,get crTrial(){return crTrial()},get crHoldPip(){return crHoldPip},pipRadar,crRaceStart,openCage2,parents,MONS_:MONS,monReplay,BR,BT,BRW,DR,BF,brLand,brStorm,twisters,kiteRobot,get brTrial(){return brTrial()},travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},GL,GG,GLW,GT,ICE,ig,F3,iceHit,openMelter,openSerre,makeFlashQ,today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},Q,pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
+window.__game={get ask(){return askCur},WS,Q,earth,earthTarget,crystals,getCrystal,MG,MT,MGW,MGM,MF,mgSimon,mgYarn,get mgTrial(){return mgTrial()},lightLamp,mgStoneUp,mgSeq,get droidWin(){return droidCur},CR,CT,CRW,CRM,CF,crRace,crPiece,get crTrial(){return crTrial()},get crHoldPip(){return crHoldPip},pipRadar,crRaceStart,openCage2,parents,MONS_:MONS,monReplay,BR,BT,BRW,DR,BF,brLand,brStorm,twisters,kiteRobot,get brTrial(){return brTrial()},travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},GL,GG,GLW,GT,ICE,ig,F3,iceHit,openMelter,openSerre,makeFlashQ,today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},Q,pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
 }
 </script></body></html>

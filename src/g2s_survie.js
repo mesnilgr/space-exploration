@@ -6,7 +6,7 @@ const SV=SAVE.sv;
 // Les sauvegardes déjà avancées sautent l'étape des panneaux
 if(!SV.panels&&(SAVE.camp||SAVE.crys.some(Boolean)||SAVE.boss)){SV.panels=true;SV.dust=[0,0,0,0]}
 const svMode=()=>SV.on==null?(AGE()<=6?'douce':'normale'):SV.on;// 'off' | 'douce' | 'normale'
-const svOn=()=>!IS_MOON&&svMode()!=='off'&&SV.panels;
+const svOn=()=>IS_MARS&&svMode()!=='off'&&SV.panels;
 const O2_TIME={douce:420,normale:220};// secondes dehors pour une réserve pleine
 const TECH=[
  {id:'solaire',t:'L’énergie du Soleil',e:'☀️',s:'La base marche grâce à des panneaux solaires. Quand la poussière les recouvre, ils fabriquent beaucoup moins d’électricité.',m:'Sur Mars, de vrais robots comme Spirit et Opportunity ont perdu de l’énergie à cause de la poussière… et parfois un coup de vent a nettoyé leurs panneaux !'},
@@ -15,7 +15,7 @@ const TECH=[
 ];
 const base={};
 const panels=[];
-if(!IS_MOON){
+if(IS_MARS){
  const bx=P.base[0],bz=P.base[1],BY=H(bx,bz);const g=new THREE.Group();g.position.set(bx,BY,bz);scene.add(g);base.g=g;base.p=[bx,bz];
  // dôme de verre
  const dome=new THREE.Mesh(new THREE.SphereGeometry(8,32,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0xcfefff,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));g.add(dome);
@@ -48,13 +48,13 @@ if(!IS_MOON){
  });
 }
 const cleanPanels=()=>SV.dust.filter(d=>d<.3).length;
-const basePowered=()=>!IS_MOON&&cleanPanels()>=2;
-const inDome=()=>!IS_MOON&&Math.hypot(me.p.x-base.p[0],me.p.z-base.p[1])<7.6;
+const basePowered=()=>IS_MARS&&cleanPanels()>=2;
+const inDome=()=>IS_MARS&&Math.hypot(me.p.x-base.p[0],me.p.z-base.p[1])<7.6;
 function svPanelsDisplay(){panels.forEach(p=>{p.dust.material.opacity=SV.dust[p.i]*.95;p.dust.visible=SV.dust[p.i]>.02})}
 // L'Élan souffle la poussière des panneaux proches, en confettis
 const CONFETTI=[0xff6f9f,0xffc23d,0x38d9f5,0x52f06b,0xc77dff];
 function svForce(pos){
- if(IS_MOON)return;let n=0;
+ if(!IS_MARS)return;let n=0;
  for(const p of panels){if(SV.dust[p.i]>.02&&Math.hypot(pos.x-p.x,pos.z-p.z)<8.5){SV.dust[p.i]=0;n++;for(const c of CONFETTI)burst(new THREE.Vector3(p.x,p.y+2,p.z),c,10,5)}}
  if(!n)return;svPanelsDisplay();SFX.star();save();
  const left=4-cleanPanels();
@@ -75,7 +75,7 @@ function openTech(id,then){
 // Jauge d'oxygène
 let svWarnT=0;
 function updSurvival(dt,t){
- if(IS_MOON)return;
+ if(!IS_MARS)return;
  // décor : lampes, ventilateur, voyant
  const on=basePowered();base.lamps.forEach(l=>l.material.color.setHex(on?0xfff1b8:0x444455));base.fan.rotation.y+=dt*(on?9:0);base.oxLight.material.color.setHex(on?0x52f06b:(Math.sin(t*4)>0?0xff6f61:0x552222));
  const hud=$('o2');
@@ -96,17 +96,17 @@ function svRescue(){
  fadeTo(()=>{if(me.car)mount(false);me.p.set(base.p[0]+2,0,base.p[1]+2);me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);SV.o2=1;SV.warned=false;save();
   for(const r of robots)if(r.state==='chase')r.state='back'},()=>say('Ouf ! Ta réserve d’oxygène était vide : Bip t’a ramené dans le dôme. Elle est de nouveau pleine !'));
 }
-if(!IS_MOON){
+if(IS_MARS){
  ITEMS.push({pos:()=>new THREE.Vector3(base.oxPos[0],0,base.oxPos[1]),r:3,icon:'🫁',label:'Oxygène',cond:()=>!me.car,act:()=>{
   if(!basePowered()){say('L’oxygénateur n’a pas d’électricité : la poussière couvre les panneaux solaires. Nettoie-les avec ton Élan !');return}
   openTech('oxygene')}});
  ITEMS.push({pos:()=>{let b=panels[0],bd=1e9;for(const p of panels){const d=Math.hypot(me.p.x-p.x,me.p.z-p.z);if(d<bd){bd=d;b=p}}return new THREE.Vector3(b.x,0,b.z)},r:4,icon:'☀️',label:'Panneau',cond:()=>!me.car&&cleanPanels()<4,act:()=>say('Les panneaux sont couverts de poussière. Touche le bouton Élan tout près d’eux pour la souffler !')});
 }
 function svTarget(){
- if(IS_MOON)return null;
+ if(!IS_MARS)return null;
  if(!SV.panels){let b=null,bd=1e9;for(const p of panels){if(SV.dust[p.i]<.02)continue;const d=Math.hypot(me.p.x-p.x,me.p.z-p.z);if(d<bd){bd=d;b=p}}
   if(b)return[b.x,b.z,'Nettoie les panneaux solaires de la base avec ton Élan'];}
  if(svOn()&&SV.o2<.25)return[base.p[0],base.p[1],'Ton oxygène baisse : retourne au dôme de la base'];
  return null;
 }
-function techAlbumHTML(){return IS_MOON?'':`<h2 style="font-size:22px;margin-top:12px">Carnet de survie</h2><div class="album">${TECH.map(T=>SV.tech.includes(T.id)?`<div><em>${T.e}</em><b>${T.t}</b>${T.s}</div>`:`<div class="lock"><em>❔</em><b>Fiche cachée</b>Découvre-la à la base.</div>`).join('')}</div>`}
+function techAlbumHTML(){return !IS_MARS?'':`<h2 style="font-size:22px;margin-top:12px">Carnet de survie</h2><div class="album">${TECH.map(T=>SV.tech.includes(T.id)?`<div><em>${T.e}</em><b>${T.t}</b>${T.s}</div>`:`<div class="lock"><em>❔</em><b>Fiche cachée</b>Découvre-la à la base.</div>`).join('')}</div>`}
