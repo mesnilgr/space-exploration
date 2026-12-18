@@ -13,6 +13,7 @@ function mathText(M){
  return M.txt.includes('?')?M.txt:M.txt+' = ?';
 }
 function eqSay(M){// phrase complète lue après la réponse : « 7 fois 8, ça fait 56 »
+ if(M.full)return M.full;// petits problèmes (bidons, robots…) : la phrase complète est fournie
  const s=(M.say||'').replace(/\s*\?\s*$/,'').replace(/^Combien (font|fait)\s*/i,'');
  return s&&!/combien/i.test(s)?`${s}, ça fait ${fr(M.ans)}.`:`La réponse est ${fr(M.ans)}.`;
 }

@@ -296,7 +296,7 @@ function updRace(dt){
  if(SAVE.race){rings.forEach(r=>r.m.visible=false);return}
  rings.forEach((r,i)=>{r.m.rotation.z+=dt*(r.q?2:.6);if(r.q&&!r.done)r.m.material.emissive.setHex(Math.sin(performance.now()/150)>0?0xff6f9f:0xb87a00)});
  if(!me.car)return;
- const s=RACE_SAMPLES[2];if(!race.on&&Math.hypot(car.p.x-s.x,car.p.z-s.z)<7&&!SAVE.race)startRace();
+ const s=RACE_SAMPLES[2];if(!race.on&&Math.hypot(car.p.x-s.x,car.p.z-s.z)<7&&!SAVE.race&&!monRaceHold())startRace();// pas pendant la course de Méga-Ronchon
  if(!race.on)return;
  const r=rings[race.next];if(!r)return;
  if(Math.hypot(car.p.x-r.m.position.x,car.p.z-r.m.position.z)<6){r.done=true;r.m.visible=false;burst(r.m.position,0xffc23d,24);SFX.ring();SAVE.stars++;updHUD();race.next++;
@@ -359,7 +359,7 @@ function updCar(dt,iv){
  let want=car.yaw,thr=0;
  if(hasIn){const r=carRef;const mx=-Math.sin(r)*iv.y+Math.cos(r)*iv.x,mz=-Math.cos(r)*iv.y-Math.sin(r)*iv.x;want=Math.atan2(mx,mz);thr=Math.min(1,iv.m*1.15)}
  // pendant la course : si l'on va à peu près dans le bon sens, la piste guide le glisseur (plus fort pour les petits)
- let ra=null;if(race.on){ra=raceAhead();const d=angDiff(want,ra.yaw);if(hasIn&&Math.abs(d)<1.2)want+=d*[.85,.75,.6,.45,.35,.3,.25][clamp(AGE()-5,0,6)]}
+ let ra=null;if(race.on||monRaceGuide()){ra=raceAhead();const d=angDiff(want,ra.yaw);if(hasIn&&Math.abs(d)<1.2)want+=d*[.85,.75,.6,.45,.35,.3,.25][clamp(AGE()-5,0,6)]}
  if(car.turbo>0){thr=1;if(!hasIn&&ra)want=ra.yaw}
  const diff=angDiff(car.yaw,want);
  car.yaw+=clamp(diff,-3.4*dt,3.4*dt);
@@ -375,7 +375,7 @@ function updCar(dt,iv){
  car.chk=(car.chk||0)+dt;if(!car.lastP)car.lastP=car.p.clone();
  if(car.chk>=.5){const moved=Math.hypot(car.p.x-car.lastP.x,car.p.z-car.lastP.z);car.stuck=(hasIn&&thr>.3&&moved<1.2)?(car.stuck||0)+car.chk:0;car.chk=0;car.lastP.copy(car.p)}
  if(car.stuck>=1.5){car.stuck=0;
-  if(race.on&&ra){const p=RACE_SAMPLES[ra.bi],n=RACE_SAMPLES[Math.min(RACE_SAMPLES.length-1,ra.bi+3)];car.p.set(p.x,H(p.x,p.z)+.6,p.z);car.yaw=Math.atan2(n.x-p.x,n.z-p.z);say('Hop ! Je te remets sur la piste.')}
+  if(ra){const p=RACE_SAMPLES[ra.bi],n=RACE_SAMPLES[Math.min(RACE_SAMPLES.length-1,ra.bi+3)];car.p.set(p.x,H(p.x,p.z)+.6,p.z);car.yaw=Math.atan2(n.x-p.x,n.z-p.z);say('Hop ! Je te remets sur la piste.')}
   else{car.p.x-=Math.sin(car.yaw)*3;car.p.z-=Math.cos(car.yaw)*3;car.yaw+=Math.PI;say('Hop ! On fait demi-tour.')}
   car.spd=0;carRef=null;burst(car.p.clone(),0x9ff3ff,20,4);SFX.mount()}
  const gy=H(car.p.x,car.p.z);car.p.y=lerp(car.p.y,gy+.6+Math.sin(performance.now()/300)*.08,Math.min(1,dt*10));if(car.p.y<gy+.4)car.p.y=gy+.4;

@@ -117,8 +117,10 @@ function fightHit(){
  const last=fight.hits>=fightNeed();
  if(last&&fight.ph>=2){fightWin();return true}
  if(last){setTimeout(()=>{if(!fight.on)return;fight.ph++;say(pick(m.nextT||['Bravo ! Attention, elle change de truc !','Super ! Phase suivante !']));setTimeout(()=>{if(fight.on)fightPhase()},1600)},900);return true}
- setTimeout(()=>{if(!fight.on)return;flashQuestion('mon',()=>{if(!fight.on)return;
-  fight.mode='act';fight.t=0;m.fight.phases[fight.ph].again();say(pick(['Ton épée est rechargée ! Encore une fois !','Super ! Recommence le même truc !']))})},800);
+ // un monstre peut poser sa propre question (au niveau normal de l’enfant) : m.fightAsk(onOk)
+ setTimeout(()=>{if(!fight.on)return;const ok=()=>{if(!fight.on)return;
+  fight.mode='act';fight.t=0;m.fight.phases[fight.ph].again();say(pick(['Ton épée est rechargée ! Encore une fois !','Super ! Recommence le même truc !']))};
+  if(m.fightAsk)m.fightAsk(ok);else flashQuestion('mon',ok)},800);
  return true;
 }
 function fightWin(){const m=fight.m;fight.mode='win';Music.boss(false);SFX.win();fightBar();m.s.ph=0;save();m.fight.win(()=>{fight.on=false;fight.m=null;fightBar();setObjective()})}

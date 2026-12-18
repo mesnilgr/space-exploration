@@ -91,7 +91,7 @@ const RF=addMonster({id:'ronflor',day:6,planet:'mars',n:'Ronflor',e:'😴',where
  fightT:'Réveille Ronflor en douceur au sommet du volcan : 3 phases (la berceuse, les ronflements, les Z)',
  wakeT:'Oh non, il s’est rendormi ! Recommence le même truc.',
  nextT:['Bravo ! Il bâille… mais il dort encore un peu !','Super ! Encore un effort pour le réveiller !'],
- next:{id:'megaronchon',e:'🗼',where:'Mars · le camp des Ronchonbots',txt:'Une tour géante, faite de Ronchonbots empilés les uns sur les autres… elle vacille… ATCHOUM ! C’est Méga-Ronchon…'}});
+ next:{id:'megaronchon',e:'🤖',where:'Mars · le camp des Ronchonbots',txt:'Une tour géante, faite de Ronchonbots empilés les uns sur les autres… elle vacille… ATCHOUM ! C’est Méga-Ronchon…'}});
 RF.s.tr=Object.assign({pads:0,top:false,shards:0,sis:0,notes:[false,false,false],shakeSaid:false,eyeSaid:false},RF.s.tr||{});
 const RT=RF.s.tr;
 const rfTrial=()=>!RF.s.film||RF.s.friend?0:!RF.s.crys[0]?1:!RF.s.crys[1]?2:!RF.s.crys[2]?3:0;
