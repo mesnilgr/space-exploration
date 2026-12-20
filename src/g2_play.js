@@ -113,7 +113,7 @@ const H0=new THREE.Vector3(P.ship[0]+13,0,P.ship[1]-10);const YAW0=Math.atan2(P.
 const me={p:H0.clone(),v:new THREE.Vector3(),yaw:0,ground:true,atk:0,atkDur:1,mv:'',chain:0,lastEnd:-9,queued:false,hitSet:new Set(),bossHit:false,diveT:0,force:0,hearts:3,inv:0,walk:0,car:false,land:0};
 me.p.y=H(me.p.x,me.p.z);
 const bip=makeBip();scene.add(bip);
-const sp=makeSpeeder();scene.add(sp.g);if(!IS_MARS)sp.g.visible=false;// pas de glisseur sur la Lune (le buggy lunaire viendra plus tard)
+const sp=makeSpeeder();scene.add(sp.g);if(!IS_MARS)sp.g.visible=false;// pas de glisseur sur la Lune : le buggy lunaire de Cratator (m09) l’habille et le montre
 const car={p:new THREE.Vector3(P.speeder[0],0,P.speeder[1]),yaw:0,spd:0,turbo:0,turboCd:0,tilt:0};car.p.y=H(car.p.x,car.p.z);
 car.col=addCol(car.p.x,car.p.z,1.7,'car');// on ne traverse plus le glisseur ; désactivé quand on le pilote
 function setSaberColor(i){hero.glowMat.color.setHex(SABER_COLORS[i].c)}
@@ -261,7 +261,7 @@ function act(a){
 /* ---------- Interactions ---------- */
 const ITEMS=[
  {pos:()=>car.p,r:4,icon:'🛵',label:'Monter',cond:()=>IS_MARS&&!me.car,act:()=>mountAsk()},
- {pos:()=>car.p,r:99,icon:'⬇️',label:'Descendre',cond:()=>me.car&&car.spd<4&&!race.on,act:()=>dismountAsk()},
+ {pos:()=>car.p,r:99,icon:'⬇️',label:'Descendre',cond:()=>me.car&&car.spd<4&&!race.on&&!car.air&&!cxLockCar(),act:()=>dismountAsk()},
  {pos:()=>new THREE.Vector3(P.camp[0],CY,P.camp[1]),r:4.4,icon:'🔒',label:'Cadenas',cond:()=>!WS.crys[0]&&!me.car,act:()=>{
   if(!WS.camp){say('Le cadenas est gardé ! Fais d’abord disparaître tous les Ronchonbots du camp.');return}
   openSpell(spellCount(),'Le cadenas magique','Écris le mot magique pour ouvrir la cage !',()=>{SAVE.stars+=5;openCage()})}},
@@ -282,7 +282,8 @@ function mount(on){
  me.atk=0;me.mv='';
  car.col.off=on;
  if(on){me.car=true;document.body.classList.add('car');car.spd=0;car.yaw=Math.atan2(Math.sin(me.yaw),Math.cos(me.yaw));SFX.mount();
-  if(!SAVE.race&&!race.on)say('Vroum ! Pousse vers où tu veux aller, lâche pour t’arrêter. Va jusqu’à l’arche orange pour la course !');}
+  if(IS_MARS&&!SAVE.race&&!race.on)say('Vroum ! Pousse vers où tu veux aller, lâche pour t’arrêter. Va jusqu’à l’arche orange pour la course !');
+  else if(IS_MOON)say('Vroum ! Le buggy lunaire démarre. Pousse vers où tu veux aller, lâche pour t’arrêter. Le bouton Turbo fait foncer !');}
  else{me.car=false;document.body.classList.remove('car');me.p.set(car.p.x+Math.cos(car.yaw)*2.6,0,car.p.z-Math.sin(car.yaw)*2.6);me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);SFX.mount()}
  $('jumpI').textContent=on?'🔥':'⤒';$('jumpL').textContent=on?'Turbo':'Sauter';
 }
@@ -361,27 +362,29 @@ function updCar(dt,iv){
  // pendant la course : si l'on va à peu près dans le bon sens, la piste guide le glisseur (plus fort pour les petits)
  let ra=null;if(race.on||monRaceGuide()){ra=raceAhead();const d=angDiff(want,ra.yaw);if(hasIn&&Math.abs(d)<1.2)want+=d*[.85,.75,.6,.45,.35,.3,.25][clamp(AGE()-5,0,6)]}
  if(car.turbo>0){thr=1;if(!hasIn&&ra)want=ra.yaw}
- const diff=angDiff(car.yaw,want);
- car.yaw+=clamp(diff,-3.4*dt,3.4*dt);
+ const diff=angDiff(car.yaw,want);const air=!!car.air;// en l'air (tremplin du buggy lunaire) : on tourne à peine, la vitesse reste
+ car.yaw+=clamp(diff,-3.4*dt,3.4*dt)*(air?.25:1);
  const align=Math.max(0,Math.cos(diff));// on ralentit pour tourner serré ou faire demi-tour
  const max=(car.turbo>0?30:20)*(race.slow?.3:1);
  const target=max*thr*(.25+.75*align);
- car.spd=lerp(car.spd,target,Math.min(1,dt*(target>car.spd?1.8:3.4)));
+ if(!air)car.spd=lerp(car.spd,target,Math.min(1,dt*(target>car.spd?1.8:3.4)));
  const steer=clamp(-diff,-1,1);
  car.p.x+=Math.sin(car.yaw)*car.spd*dt;car.p.z+=Math.cos(car.yaw)*car.spd*dt;
- car.p.hit=false;pushOut(car.p,1.6);if(car.p.hit){car.spd*=.6;if(Math.abs(car.spd)>8){SFX.boing();burst(car.p.clone(),0xe08a57,8,3)}}
+ car.p.hit=false;if(!air)pushOut(car.p,1.6);if(car.p.hit){car.spd*=.6;if(Math.abs(car.spd)>8){SFX.boing();burst(car.p.clone(),0xe08a57,8,3)}}
  // coincé contre un obstacle : on remet le glisseur sur la piste (pendant la course) ou on le recule
  // on regarde si le glisseur avance vraiment : poussé contre un rocher, il peut garder de la vitesse sans bouger
  car.chk=(car.chk||0)+dt;if(!car.lastP)car.lastP=car.p.clone();
- if(car.chk>=.5){const moved=Math.hypot(car.p.x-car.lastP.x,car.p.z-car.lastP.z);car.stuck=(hasIn&&thr>.3&&moved<1.2)?(car.stuck||0)+car.chk:0;car.chk=0;car.lastP.copy(car.p)}
+ if(car.chk>=.5&&!air){const moved=Math.hypot(car.p.x-car.lastP.x,car.p.z-car.lastP.z);car.stuck=(hasIn&&thr>.3&&moved<1.2)?(car.stuck||0)+car.chk:0;car.chk=0;car.lastP.copy(car.p)}
  if(car.stuck>=1.5){car.stuck=0;
   if(ra){const p=RACE_SAMPLES[ra.bi],n=RACE_SAMPLES[Math.min(RACE_SAMPLES.length-1,ra.bi+3)];car.p.set(p.x,H(p.x,p.z)+.6,p.z);car.yaw=Math.atan2(n.x-p.x,n.z-p.z);say('Hop ! Je te remets sur la piste.')}
   else{car.p.x-=Math.sin(car.yaw)*3;car.p.z-=Math.cos(car.yaw)*3;car.yaw+=Math.PI;say('Hop ! On fait demi-tour.')}
   car.spd=0;carRef=null;burst(car.p.clone(),0x9ff3ff,20,4);SFX.mount()}
- const gy=H(car.p.x,car.p.z);car.p.y=lerp(car.p.y,gy+.6+Math.sin(performance.now()/300)*.08,Math.min(1,dt*10));if(car.p.y<gy+.4)car.p.y=gy+.4;
+ const gy=H(car.p.x,car.p.z);
+ if(air){car.vy-=GRAV*.75*dt;car.p.y+=car.vy*dt;if(car.vy<0&&car.p.y<=gy+.6){car.air=false;car.p.y=gy+.6;car.onLand&&car.onLand(car.vy)}}
+ else{car.p.y=lerp(car.p.y,gy+.6+Math.sin(performance.now()/300)*.08,Math.min(1,dt*10));if(car.p.y<gy+.4)car.p.y=gy+.4}
  const ahead=H(car.p.x+Math.sin(car.yaw)*2,car.p.z+Math.cos(car.yaw)*2);
  car.tilt=lerp(car.tilt,-steer*.3*Math.min(1,Math.abs(car.spd)/10),dt*5);
- sp.g.position.copy(car.p);sp.g.rotation.set(0,car.yaw,0);sp.body.rotation.set(Math.atan2(gy-ahead,2)*.8,0,car.tilt);
+ sp.g.position.copy(car.p);sp.g.rotation.set(0,car.yaw,0);sp.body.rotation.set(air?clamp(-car.vy*.06,-.5,.5):Math.atan2(gy-ahead,2)*.8,0,car.tilt);
  sp.under.material.opacity=.35+Math.sin(performance.now()/90)*.1+(car.turbo>0?.3:0);
  me.p.copy(car.p);me.yaw=car.yaw;car.col.x=car.p.x;car.col.z=car.p.z;
  // héros assis
