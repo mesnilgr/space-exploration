@@ -495,7 +495,8 @@ CU.fight={
   // le bocal s’ouvre : tous les sons s’envolent… et le rire de Bip revient !
   setTimeout(()=>{CUM.jarSnd(0);CUM.laugh.visible=false;[0,1,2].forEach(i=>setTimeout(()=>{CU_SND[i]();burst(hp.clone().add(new THREE.Vector3(0,1+i*.5,0)),CU_COL[i],40,7)},i*450))},1500);
   setTimeout(()=>{MSFX.haha();burst(bip.position.clone(),0xfff27a,50,5);floatText('HA HA HA !',bip.position.clone().add(new THREE.Vector3(0,.8,0)),'#fff27a');cuBipShake=3},3200);
-  CU.s.friend=true;CU.s.date=today();SAVE.stars+=25;giveCostume('casqueradio');save();updHUD();
+  CU.s.friend=true;CU.s.date=today();SAVE.stars+=25;{const prevHat=Q.cos.hat;giveCostume('casqueradio');Q.cos.hat=prevHat;applyCostumes()}// le casque va dans la garde-robe, sans être mis d'office
+  save();updHUD();
   say('Chut (tout poussiéreux) : « Atchou… Pardon, Chevalier ! Dehors, sur la Lune, je n’entends jamais rien. Je voulais juste écouter de jolis sons… Tiens, je te les rends tous ! »',true);
   setTimeout(()=>say('Bip : « HA HA HA ! Hi hi hi ! Mon rire est revenu ! Ha ha… je n’arrive plus à m’arrêter ! HA HA HA ! »'),5200);
   setTimeout(()=>fadeTo(()=>{const A=cuA();me.p.copy(A.clone().addScaledVector(CUW.fwd,3));me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);me.yaw=Math.atan2(-CUW.fwd.x,-CUW.fwd.z);hero.g.position.copy(me.p);hero.g.rotation.y=me.yaw},()=>cuRewardFilm(done)),10500);
@@ -512,6 +513,8 @@ COSTUMES.push({id:'casqueradio',slot:'hat',n:'Casque radio de Chut (voix rigolot
  const mic=mesh(new THREE.CylinderGeometry(.015,.015,.32),lam(0x3b2f7a),-.3,-.12,.14,g);mic.rotation.x=1.2;mesh(new THREE.SphereGeometry(.045,8,6),lam(0x26214d),-.22,-.15,.29,g);
  hero.head.add(g);cosParts.casqueradio=g;g.visible=Q.cos.hat==='casqueradio'}
 const cuFunnyVoice=()=>Q.cos&&Q.cos.hat==='casqueradio';
+// déc. 2026 : le casque avait été mis d'office et rendait toute la voix aiguë ; on l'enlève une fois (il reste dans la garde-robe)
+if(!Q.voiceFix){if(Q.cos.hat==='casqueradio'){Q.cos.hat=null;save()}Q.voiceFix=true}
 
 /* ---------- La récompense : le rire de Bip revient, le casque radio ---------- */
 function cuRewardFilm(done){
