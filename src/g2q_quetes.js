@@ -21,7 +21,7 @@ const cosParts={};
  const ech=new THREE.Group();ech.position.set(.1,.74,-.18);const cols=[0xff6f61,0xffc23d,0x52f06b,0x38d9f5,0xc77dff];cols.forEach((c,i)=>mesh(new THREE.BoxGeometry(.16,.04,.16),lam(c),0,0,-.08-i*.15,ech));hero.torso.add(ech);cosParts.echarpe=ech;
 }
 function applyCostumes(){
- for(const c of COSTUMES)cosParts[c.id].visible=Q.cos.hat===c.id||Q.cos.back===c.id||Q.cos.face===c.id;
+ for(const c of COSTUMES)cosParts[c.id].visible=Q.cos[c.slot]===c.id;// emplacements : hat, back, face, hand (raquette-épée)
  hero.tail.visible=Q.cos.back!=='echarpe';
 }
 function giveCostume(id){if(!Q.cos.own.includes(id)){Q.cos.own.push(id);const c=COSTUMES.find(x=>x.id===id);Q.cos[c.slot]=id;applyCostumes();save()}}
