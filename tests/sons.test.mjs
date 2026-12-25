@@ -126,6 +126,20 @@ test('une erreur ramène le mot vite, sans effacer ce qui est acquis ailleurs', 
   assert.equal(E.spInit().ok.mouche, undefined);
 });
 
+test('le son attend l’enfant : peu joué → une semaine de plus, pas davantage ; les plus jeunes ne font pas avancer les semaines', () => {
+  const w = monde({ age: 8 }), S = w.E.spInit();
+  for (let k = 0; k < 3; k++) { const p = w.E.spPick(false); w.E.spNote(p.m.w, true, p.flash); }   // trois mots seulement dans la semaine
+  for (let d = 0; d < 8; d++) w.demain();
+  assert.equal(w.E.sonCur().id, 'ou', 'après 8 jours et trois mots vus, on reste sur « ou »');
+  for (let d = 0; d < 6; d++) w.demain();
+  assert.equal(w.E.sonCur().id, 'ch', 'après 14 jours, on passe quand même au son suivant');
+  for (let d = 0; d < 30; d++) w.demain();
+  assert.equal(w.E.sonCur().id, 'on', 'après une longue pause : un seul son de plus');
+  const j = monde({ age: 5, sp: { lv: 0, ok: {}, err: {} } }); j.E.spInit();
+  for (let d = 0; d < 40; d++) { j.E.spNoteJeune('first', j.E.spPickJeune('first').w, true); j.demain(); }
+  assert.equal(j.E.sonCur().id, 'ou', 'à « première lettre », la première semaine n’a pas commencé');
+});
+
 test('médailles du son, « à venir » et réglage par les parents', () => {
   const { E } = monde(); const S = E.spInit();
   let ev = {}; for (const m of E.SON_MOTS.ou.slice(0, 10)) ev = E.spNote(m.w, true, false);

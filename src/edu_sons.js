@@ -44,11 +44,16 @@ function spInit(){
   if(S.b[k])continue;const ok=S.ok[k]||0,er=S.err[k]||0;n++;
   S.b[k]=ok>=2&&er*2<=ok?[3,t+1+n%10,ok+er,t-8,0]:ok>er?[2,t+n%4,ok+er,t-8,0]:[1,t,ok+er,t-8,er>ok?1:0]}
  S.last=[];S.v=3;return S}
-// Le son de la semaine. Il avance tout seul 7 jours après avoir commencé (jamais de deux sons d'un coup).
+// Le son de la semaine. Il avance tout seul 7 jours après avoir commencé, jamais de deux sons d'un coup,
+// et seulement si l'enfant a vu au moins 12 mots du son (ou tous) : sinon il reste une semaine de plus, pas davantage.
+// Tant que l'enfant en est à « première lettre » ou « syllabes », la première semaine n'a pas commencé.
 function sonTick(){const S=spInit(),t=dayIdx();
  if(S.w.i>=SONS.length)S.w.i=SONS.length-1;if(S.w.i<0)S.w.i=0;
- if(S.w.auto!==false&&t-S.w.d0>=7&&S.w.i<SONS.length-1){S.w.i++;S.w.d0=t;S.w.ann=0;return true}
- return false}
+ if(S.lv===0||S.lv===1){S.w.d0=t;return false}
+ if(S.w.auto===false||S.w.i>=SONS.length-1||t-S.w.d0<7)return false;
+ if(t-S.w.d0<14){const c=spCeil();let n=0,tot=0;for(const m of SON_MOTS[SONS[S.w.i].id])if(m.d<=c){tot++;const x=S.b[m.w];if(x&&x[2])n++}
+  if(n<Math.min(12,tot))return false}
+ S.w.i++;S.w.d0=t;S.w.ann=0;return true}
 function sonCur(){sonTick();return SONS[SAVE.sp.w.i]}
 function sonSet(i){const S=spInit();S.w.i=Math.max(0,Math.min(SONS.length-1,i));S.w.d0=dayIdx();S.w.ann=0}
 const sonJour=()=>Math.min(7,dayIdx()-spInit().w.d0+1); // 1er, 2e… jour de la semaine en cours

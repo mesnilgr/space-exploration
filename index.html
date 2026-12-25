@@ -3332,11 +3332,16 @@ function spInit(){
   if(S.b[k])continue;const ok=S.ok[k]||0,er=S.err[k]||0;n++;
   S.b[k]=ok>=2&&er*2<=ok?[3,t+1+n%10,ok+er,t-8,0]:ok>er?[2,t+n%4,ok+er,t-8,0]:[1,t,ok+er,t-8,er>ok?1:0]}
  S.last=[];S.v=3;return S}
-// Le son de la semaine. Il avance tout seul 7 jours après avoir commencé (jamais de deux sons d'un coup).
+// Le son de la semaine. Il avance tout seul 7 jours après avoir commencé, jamais de deux sons d'un coup,
+// et seulement si l'enfant a vu au moins 12 mots du son (ou tous) : sinon il reste une semaine de plus, pas davantage.
+// Tant que l'enfant en est à « première lettre » ou « syllabes », la première semaine n'a pas commencé.
 function sonTick(){const S=spInit(),t=dayIdx();
  if(S.w.i>=SONS.length)S.w.i=SONS.length-1;if(S.w.i<0)S.w.i=0;
- if(S.w.auto!==false&&t-S.w.d0>=7&&S.w.i<SONS.length-1){S.w.i++;S.w.d0=t;S.w.ann=0;return true}
- return false}
+ if(S.lv===0||S.lv===1){S.w.d0=t;return false}
+ if(S.w.auto===false||S.w.i>=SONS.length-1||t-S.w.d0<7)return false;
+ if(t-S.w.d0<14){const c=spCeil();let n=0,tot=0;for(const m of SON_MOTS[SONS[S.w.i].id])if(m.d<=c){tot++;const x=S.b[m.w];if(x&&x[2])n++}
+  if(n<Math.min(12,tot))return false}
+ S.w.i++;S.w.d0=t;S.w.ann=0;return true}
 function sonCur(){sonTick();return SONS[SAVE.sp.w.i]}
 function sonSet(i){const S=spInit();S.w.i=Math.max(0,Math.min(SONS.length-1,i));S.w.d0=dayIdx();S.w.ann=0}
 const sonJour=()=>Math.min(7,dayIdx()-spInit().w.d0+1); // 1er, 2e… jour de la semaine en cours
@@ -13783,7 +13788,7 @@ function spResult(w,first,info){
  const k=w[0],lv=w.lv??spLv(),mode=SPELL_LV[lv].mode;
  if(mode!=='letters'){// les plus jeunes : on compte à part, et on passe à l'étape suivante quand c'est solide
   spNoteJeune(mode,k,first);const S=SAVE.sp,bons=Object.values(mode==='first'?S.pl:S.sy).filter(x=>x[0]>0).length;
-  if(lv===spLv()&&lv<2&&bons>=14&&S.last.length>=10&&S.last.filter(Boolean).length>=8){S.lv=lv+1;S.last=[];setTimeout(()=>toast('🎉 Bravo ! '+(S.lv===1?'On passe aux syllabes.':'On passe aux mots entiers.')),900)}
+  if(lv===spLv()&&lv<2&&bons>=14&&S.last.length>=10&&S.last.filter(Boolean).length>=8){S.lv=lv+1;S.last=[];if(S.lv===2)sonSet(S.w.i);setTimeout(()=>toast('🎉 Bravo ! '+(S.lv===1?'On passe aux syllabes.':'On passe aux mots entiers.')),900)}
   save();return}
  const ev=spNote(k,first,!!(info&&info.flash));
  if(ev.med){const s=SON_BY[ev.med[0]],n=ev.med[1];SAVE.stars+=[0,5,10,20][n];setTimeout(()=>{toast(`${['','🥉','🥈','🥇'][n]} Médaille du son « ${s.t} » !`);SFX.win();updHUD()},1300)}
@@ -13988,7 +13993,7 @@ function parents(){
   <div class="row" id="pSon"><button class="seg" data-d="-1">◀ Son précédent</button><button class="seg" data-d="1">Son suivant ▶</button><button class="seg${S.w.auto!==false?' sel':''}" data-a="1">${S.w.auto!==false?'✓ ':''}Change tout seul chaque semaine</button></div>
   <p>Mots nouveaux par jour :</p><div class="row" id="pCap">${[6,8,12,16,20].map(n=>`<button class="seg${n===cap?' sel':''}" data-c="${n}">${n}</button>`).join('')}</div>
   <p>Mots les plus difficiles montrés :</p><div class="row" id="pNiv">${[1,2,3,4,5].map(n=>`<button class="seg${n===spCeil()?' sel':''}" data-n="${n}">${D_NIV[n]}</button>`).join('')}</div>
-  <p style="font-size:14px;color:#7a6a9e">Les mots nouveaux sont ceux du son de la semaine, les plus simples d'abord. Un mot qui a une difficulté est d'abord montré, son colorié, puis caché : l'enfant l'écrit de mémoire (copie flash). Il revient ensuite sans modèle le jour même, le lendemain, puis 3, 7, 21 et 60 jours après. La difficulté part de l'âge et suit l'enfant : elle monte quand il réussit 85 % des mots les plus difficiles, redescend s'il en rate deux sur trois. La banque compte ${MOTS.size} mots, dont tous ceux des évaluations nationales de CP, CE1 et début de CE2.</p>`})():`<p style="font-size:14px;color:#7a6a9e">${sl===0?'L’enfant trouve la première lettre d’un mot simple.':'L’enfant écrit un mot simple, syllabe par syllabe.'} Le jeu passe à l’étape suivante quand c’est solide.</p>`}
+  <p style="font-size:14px;color:#7a6a9e">Le son change après 7 jours si l'enfant a vu au moins 12 de ses mots, sinon après 14 jours. Les mots nouveaux sont ceux du son de la semaine, les plus simples d'abord. Un mot qui a une difficulté est d'abord montré, son colorié, puis caché : l'enfant l'écrit de mémoire (copie flash). Il revient ensuite sans modèle le jour même, le lendemain, puis 3, 7, 21 et 60 jours après. La difficulté part de l'âge et suit l'enfant : elle monte quand il réussit 85 % des mots les plus difficiles, redescend s'il en rate deux sur trois. La banque compte ${MOTS.size} mots, dont tous ceux des évaluations nationales de CP, CE1 et début de CE2.</p>`})():`<p style="font-size:14px;color:#7a6a9e">${sl===0?'L’enfant trouve la première lettre d’un mot simple.':'L’enfant écrit un mot simple, syllabe par syllabe.'} Le jeu passe à l’étape suivante quand c’est solide.</p>`}
   <h3>🔢 Calcul : course du canyon et boss</h3><p>Étape en cours : <b>${M_CONCEPTS[mi].name}</b> (${M_LV[M_CONCEPTS[mi].lv]}). Plafond pour ${age} ans : ${M_LV[Math.min(5,M_CEIL[age]+1)]}.</p>
   <div class="row" id="pM">${M_LV.map((l,i)=>`<button class="seg${M_CONCEPTS[mi].lv===i?' sel':''}" data-m="${i}">${l}</button>`).join('')}</div>
   ${mWeak.length?`<p>Calculs ratés au premier essai :</p><div class="chips">${mWeak.map(w=>`<b>${w}</b>`).join('')}</div>`:''}
@@ -14010,7 +14015,7 @@ function parents(){
   <p>Monde actuel : <b>${WV('Mars','la Lune','la Terre','les anneaux de Saturne')}</b>.${SAVE.boss?' '+[['mars','sur Mars'],['lune','sur la Lune'],['terre','sur la Terre'],...(satOpen()?[['saturne','sur Saturne']]:[])].filter(w=>w[0]!==WORLD).map(w=>`<button class="seg pW" data-w="${w[0]}">Aller ${w[1]}</button>`).join(' '):''}</p>
   <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${WV('de Mars','de la Lune','de la Terre','de Saturne')}</button><span class="phint">La mission et ses monstres recommencent, les uns à la suite des autres. Les étoiles, coups et déguisements gagnés sont gardés.</span><button class="btn" id="pRes">Recommencer tout le jeu</button><span class="phint">Les statistiques de mots et de calculs ne sont jamais effacées.</span><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
  m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.m.idx=-1;SAVE.p.lv=-1;save();parents()};
- m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;spInit().lv=+b.dataset.l;SAVE.sp.last=[];save();parents()};
+ m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit(),av=S.lv;S.lv=+b.dataset.l;S.last=[];if(S.lv===2&&av!==2)sonSet(S.w.i);save();parents()};// (la semaine du son commence quand on passe aux mots entiers)
  const pSon=m.querySelector('#pSon');if(pSon)pSon.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit();if(b.dataset.d)sonSet(S.w.i+ +b.dataset.d);else S.w.auto=S.w.auto===false;save();parents()};
  const pCap=m.querySelector('#pCap');if(pCap)pCap.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;spInit().cap=+b.dataset.c;save();parents()};
  // le parent choisit la difficulté maximale : le jeu repart de là (et attend deux semaines avant de remonter tout seul si on a baissé)
