@@ -263,7 +263,7 @@ body.boot #play{animation:none}
 .psum b{display:block;font:700 30px Fredoka,sans-serif;color:var(--indigo)}
 .ptabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}.pbody{overflow-y:auto;flex:1;min-height:120px;background:#fff;border-radius:16px;padding:6px 10px}
 .ptab{width:100%;border-collapse:collapse;font:600 16px Andika,sans-serif;color:#3b2f7a}.ptab th{position:sticky;top:0;background:#fff;text-align:left;font:700 14px Fredoka,sans-serif;color:#7a6a9e;padding:6px 4px;border-bottom:2px solid #eee}
-.ptab td,.ptab th{text-align:left}.ptab td{padding:5px 4px;border-bottom:1px solid #f1ebff}.ptab .say{font-size:14px;padding:2px 6px}.ptab tr.et-acquis td:first-child b{color:#1d7a3b}.ptab tr.et-revoir td:first-child b{color:#c0392b}
+.ptab td,.ptab th{text-align:left}.ptab td{padding:5px 4px;border-bottom:1px solid #f1ebff}.ptab .say{width:34px;height:34px;font-size:15px;padding:0;margin:0 0 0 4px;box-shadow:0 2px 0 #d2c6ee;vertical-align:middle}.ptab td small{color:#9a8fbf}.ptab tr.et-acquis td:first-child b{color:#1d7a3b}.ptab tr.et-revoir td:first-child b{color:#c0392b}
 .ptab.lv td small{color:#9a8fbf}.pbar{height:12px;border-radius:8px;background:#f1ebff;min-width:120px}.pbar i{display:block;height:100%;border-radius:8px;background:var(--green)}
 .phr{list-style:none;padding:0;margin:0;font:600 18px/1.5 Andika,sans-serif;color:#3b2f7a}.phr li{padding:6px 2px;border-bottom:1px solid #f1ebff}.phr b{color:var(--pink)}.phr .say{font-size:14px;padding:2px 6px;margin-right:6px}
 @media (max-width:640px){.psum{grid-template-columns:repeat(2,1fr)}}
@@ -358,6 +358,16 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 .krow{display:flex;justify-content:center;gap:6px}.kb .key{flex:1 1 0;max-width:62px;height:clamp(46px,7vh,58px);font-size:clamp(20px,3vw,28px);border-radius:12px;padding:0}
 .kb .key.del{max-width:80px}.kb .key.wide{max-width:260px;flex:3 1 0;font-size:clamp(18px,2.6vw,24px)}
 @media (max-height:520px){.pad .key{height:46px;font-size:26px}.kb .key{height:38px;font-size:19px}.abox{height:44px;width:36px;font-size:26px}.ask .emo{font-size:40px}.ask .qq{font-size:34px}}
+/* la carte d'orthographe tient toujours dans l'écran : sur téléphone, « Vérifier » passe à côté de la touche effacer */
+.kb .key.ok.inl{display:none}
+@media (max-height:800px){.ask .emo{font-size:clamp(44px,8vh,72px)}.ask.copy .emo{font-size:40px}.ask .clue{margin:0 0 4px}}
+@media (max-height:520px){
+ .card.ask{padding:6px 14px 6px}.ask .sonl{display:none}.ask .emo{font-size:30px;margin:0;line-height:1.15}.ask .sonb{font-size:20px;padding:0 10px;margin-left:8px;box-shadow:0 3px 0 #e8c64a;border-radius:12px}
+ .ask .clue{font-size:15px;margin:0 0 2px}.ask .aboxes{margin:2px 0 5px;gap:5px}.ask .abox{height:40px;width:34px;font-size:24px;border-width:3px;border-radius:10px}
+ .ask .acopy{font-size:24px;margin:0 0 2px;padding:0 14px;border-radius:12px}.ask.copy .emo{display:none}
+ .ask .kb{gap:5px;padding:6px}.ask .kb .key{height:35px}.ask .krow.okrow{display:none}.ask .kb .key.ok.inl{display:block;max-width:120px;flex:1.8 1 0;font-size:22px}
+ .ask .amsg{margin:3px 0 0;font-size:14px;min-height:1.2em}
+}
 .ropts.txt .ropt{min-height:72px;font:700 clamp(17px,2.3vw,21px)/1.25 Andika,sans-serif;color:#0b4f66}
 .ropt:active{transform:translateY(5px);box-shadow:0 2px 0 #9fd9ea}
 .ropt.no{animation:shake .45s;opacity:.35;filter:grayscale(1);pointer-events:none}

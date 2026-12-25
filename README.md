@@ -25,7 +25,9 @@ Le jeu est écrit en plusieurs fichiers dans `src/`, assemblés en un seul `inde
 | Fichier | Contenu |
 | --- | --- |
 | `src/head.html` | Styles et structure de la page |
-| `src/edu.js` | Contenu pédagogique : mots, calculs, puzzles du droïde, faits sur Mars |
+| `src/edu.js` | Contenu pédagogique : étapes d'orthographe, calculs, puzzles du droïde, faits sur Mars |
+| `src/edu_mots.js` | La banque de mots « un son par semaine » : 2 504 mots rangés par son, avec difficulté, phrase et image (fichier généré, voir `outils/mots/`) |
+| `src/edu_sons.js` | Le moteur d'orthographe : son de la semaine, choix du prochain mot, révisions espacées, copie flash, niveau qui suit l'enfant |
 | `src/g1_world.js` | Rendu, terrain, modèles 3D, effets |
 | `src/g2_play.js` | Lieux, robots, boss, course, héros, mission |
 | `src/g2b_moves.js` | Coups d'épée, pouvoirs, boomerang, traînée |
@@ -121,8 +123,36 @@ Plus de réponses à choisir au premier essai : toutes les questions s'écrivent
 - **Calcul** : pavé numérique, comme dans la Course des Dragons. Trois essais au clavier ; ensuite seulement 4 choix, puis 2 ; au 5e raté, la réponse est montrée et lue.
 - **Orthographe** : une case par lettre et un clavier AZERTY avec accents, comme dans Spelling Empire. Les bonnes lettres restent en vert ; après 3 essais, le mot est montré et il faut le recopier.
 - Le clavier ne s'allume qu'après la lecture de la question ; taper au hasard donne le tournis 2 secondes.
-- Juste milieu (12 déc.) : question éclair toutes les 75 s ; au plus une question « moment » (glisseur, robots) par minute ; plus de question en descendant du glisseur ni après chaque coup sur Grisaille ; Tourbillon une question un coup sur deux. Questions rapides un niveau plus bas avec des mots courts ; 2 essais au clavier puis l'aide ; première lettre donnée jusqu'à 8 ans ; on redescend d'un niveau après 3 erreurs sur 5.
+- Juste milieu (12 déc.) : question éclair toutes les 75 s ; au plus une question « moment » (glisseur, robots) par minute ; plus de question en descendant du glisseur ni après chaque coup sur Grisaille ; Tourbillon une question un coup sur deux. Questions rapides avec des mots courts ; 2 essais au clavier puis le modèle à recopier.
+- Depuis le 25 déc. : le choix des mots et les aides (première lettre, bulle du son, copie flash) sont décrits dans « Orthographe : un son par semaine ». Sur téléphone, la touche « Vérifier » passe à côté de la touche effacer pour que la carte tienne dans l'écran.
 - Messages radio de la Lune : les réponses n'apparaissent qu'après le temps de lecture, et une erreur bloque 2,5 secondes.
+
+## Orthographe : un son par semaine (25 déc. 2026)
+
+**La banque** (`src/edu_mots.js`, 2 504 mots) : 407 mots « de base » (petits mots, mots sans son difficile) et 32 sons, un par semaine, dans cet ordre : ou, ch, on/om, oi, lettre muette, an/am, en/em, lettres doubles, er/ez, verbes en er, è, ê â î ô û, e = è, elle/ette/erre, ai/ei, au/eau, h, in/ain/ein/un, eu/œu, eur/œur, qu/k, ce/ci/ç, s = z, ss, ge/gi, gu, gn, ill/il/y, ph, ien/oin, tion, x/y/w. Un mot est rangé dans la semaine du **dernier** son qu'il demande (« chat » en semaine ch, « cochon » en semaine on) : à sa semaine, tous ses sons ont été vus. Chaque mot a une difficulté de 1 à 5, une phrase d'exemple et, souvent, une image.
+
+D'où viennent les mots (rien n'est laissé de côté) :
+- tous les mots et syllabes dictés dans les évaluations nationales trouvées : Repères CP (point d'étape), CE1 et CE2, évaluations des acquis de CE1 de 2009 à 2012, fiche Éduscol « écrire des mots dictés » de début de CE2 (marqués `e`) ;
+- toute la « liste de fréquence lexicale » d'Éduscol (É. Brunet, environ 1 500 entrées), référence des programmes pour « les mots les plus fréquents » ;
+- l'échelle d'orthographe Dubois-Buyse jusqu'à l'échelon 15 (CP à CE2) ;
+- les mots les plus fréquents des manuels de lecture de CP et CE1 (base Manulex) ;
+- les anciens mots du jeu et ceux de Spelling Empire.
+
+Les listes des tests d'orthophonie (BALE, ODEDYS…) ne sont pas recopiées : leur licence l'interdit, et s'entraîner sur les mots exacts d'un bilan le fausserait. Leurs mots sont du même type (mots réguliers, mots à lettre muette, mots irréguliers) et la banque marque `p` ses 68 mots « pièges » (femme, monsieur, sept, août, fusil…).
+
+**Le moteur** (`src/edu_sons.js`, expliqué en tête du fichier) :
+- le son change tout seul 7 jours après avoir commencé ; les parents peuvent revenir en arrière, avancer, ou arrêter le changement automatique ;
+- une question est un mot nouveau du son de la semaine (les plus simples et les plus fréquents d'abord ; les deux premiers jours, seulement les plus simples), une révision, un mot « en retard » d'un son déjà vu, ou un mot de base ;
+- **copie flash** : un mot nouveau qui a une difficulté est montré, son colorié, puis caché ; l'enfant l'écrit de mémoire. Il revient sans modèle le jour même, le lendemain, puis 3, 7, 21 et 60 jours après. Un mot réussi d'emblée, sans l'avoir vu, saute à 7 ou 21 jours ;
+- **acquis** = écrit en entier, de mémoire, sans modèle, deux jours différents (ou réussi d'emblée). La première lettre n'est donnée que comme aide : toujours jusqu'à 6 ans ; à 7 et 8 ans, seulement pour un mot difficile pas encore su ;
+- **jamais trop dur** : la difficulté maximale part de l'âge (5-6 ans : 1, 7 ans : 2, 8 ans : 3, 9 ans : 4, 10 ans et plus : 5), monte quand l'enfant réussit 85 % des mots de son niveau, redescend s'il en rate deux sur trois ; les parents peuvent la régler. Un mot « moyen » ou plus, raté avant que son son ait été étudié, attend la semaine de ce son ;
+- rien n'est jamais effacé : `SAVE.sp.ok` et `SAVE.sp.err` restent comme avant, les boîtes de révision (`SAVE.sp.b`) s'y ajoutent, et tout est recopié dans `etoiles.stats`.
+
+Les plus jeunes commencent par « première lettre » puis « syllabes » (mots simples avec image, comptés à part), et passent aux mots entiers quand c'est solide.
+
+**Pour un monstre ou une mission** : ne pas écrire de liste de mots. `askQ({kind:'sp', easy:false})` demande le prochain mot au moteur (`spNext`). Si une épreuve a vraiment besoin de ses propres mots (les légumes de Glouglou), les passer dans `w` : ceux qui sont dans la banque ont droit à leur copie flash et sont comptés.
+
+**Ajouter ou corriger un mot** : `outils/mots/` (voir son `LISEZMOI.md`). On écrit la phrase du mot dans `outils/mots/phr/`, on relance les scripts, et `src/edu_mots.js` est réécrit. `node outils/mots/simule.mjs 8 28 10` compare l'ancien choix des mots et le nouveau sur un enfant simulé.
 
 ## La Terre (16 déc. 2026)
 
@@ -134,11 +164,18 @@ Troisième monde, ouvert dès que Mars est libérée (galaxie depuis le vaisseau
 
 ## Tests
 
-`./build.sh` lance aussi des tests légers sans navigateur (`node --test`, moins d'une seconde, dossier `tests/`) et échoue si l'un d'eux échoue. Ils vérifient que chaque mot du jeu (niveaux, monstres, mondes) se tape avec le clavier du jeu, que la « première lettre » attendue n'a pas d'accent (île → i), que les mots venus de Spelling Empire sont filtrés, que chaque calcul se tape sur le pavé et que chaque fiche de science est complète ; `tests/anneaurex.test.mjs` vérifie le monstre du jour 15 (arrivée après Glissouille, carte du Bestiaire, questions au clavier, sauvegardes anciennes). Ajouter un test ici à chaque bug corrigé.
+`./build.sh` lance aussi des tests légers sans navigateur (`node --test`, environ une seconde, dossier `tests/`) et échoue si l'un d'eux échoue. Ils vérifient que chaque mot du jeu se tape avec le clavier du jeu, que la « première lettre » attendue n'a pas d'accent (île → i), que chaque calcul se tape sur le pavé et que chaque fiche de science est complète ; `tests/mots.test.mjs` vérifie la banque (32 sons, chaque mot une seule fois, phrase et son à colorier, mots simples d'abord, tous les mots des évaluations nationales et de la liste d'Éduscol) ; `tests/sons.test.mjs` fait jouer un enfant simulé pendant quatre semaines (on explore, jamais au-dessus du niveau, un son par semaine, révisions, anciennes parties gardées, Spelling Empire) ; `tests/anneaurex.test.mjs` vérifie le monstre du jour 15. Ajouter un test ici à chaque bug corrigé.
 
 ## Espace parents : tableau détaillé
 
-Bouton « 📊 Tableau détaillé » (fin de `src/g3_ui.js`) : résumé, liste des mots (réussis du premier coup, ratés, état acquis / en cours / à revoir, jeu d'origine), progression par niveau, calculs, et une phrase d'exemple simple pour chaque mot acquis (dictionnaire `PHRASES`, un mot = une phrase, lue à voix haute). Export de la note : copier, télécharger en .txt ou partager. Les mots et calculs de Spelling Empire et de la Course des Dragons sont inclus. Un mot est acquis quand il a été réussi du premier coup au moins 2 fois, avec au plus une erreur pour deux réussites. Tout nouveau mot à écrire doit avoir sa phrase dans `PHRASES` (un test le vérifie).
+Bouton « 📊 Tableau détaillé » (fin de `src/g3_ui.js`), cinq onglets :
+- **Sons** : les 32 sons dans l'ordre, avec une barre acquis / en cours / à revoir ; toucher un son montre tous ses mots, coloriés selon leur état (les mots des évaluations nationales sont soulignés) ;
+- **Mots** : acquis, en cours, à revoir (combien de fois vu, réussi, raté, quand il revient, dans quel jeu) et « à venir » (les prochains mots nouveaux, dans l'ordre) ;
+- **Suivi** : mots montrés chaque jour depuis 14 jours, nombre de mots différents, difficulté des mots montrés, et la liste jour par jour ;
+- **Phrases** : une phrase à lire ou à dicter pour chaque mot acquis ;
+- **Calculs**.
+
+Export de la note : copier, télécharger en .txt ou partager. Les mots de Spelling Empire et les calculs de la Course des Dragons sont inclus. Réglages dans l'espace parents : étape (première lettre, syllabes, un son par semaine), son précédent ou suivant, mots nouveaux par jour, difficulté maximale. L'enfant a sa page « 🔤 Mes sons » (menu pause) avec ses médailles : 🥉 10 mots acquis dans un son, 🥈 25, 🥇 presque tous.
 
 ## Démarrage
 

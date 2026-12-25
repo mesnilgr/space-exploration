@@ -1,0 +1,181 @@
+père|Mon père me porte sur ses épaules.
+mère|Ma mère me fait un bisou.
+frère|Mon frère joue avec moi.
+après|Je joue après le goûter.
+très|Je suis très content.
+là|Pose ton sac là.
+voilà|Voilà mon chat !
+près|L'école est près de la maison.
+déjà|J'ai déjà fini mon dessin.
+lumière|J'allume la lumière.|💡
+zèbre|Le zèbre a des rayures.|🦓
+modèle|Je recopie le modèle.
+mètre|Ce mur mesure un mètre.
+poème|Je récite un poème.
+règle|Je trace un trait avec ma règle.|📏
+lièvre|Le lièvre court très vite.
+élève|Chaque élève a un cahier.
+fidèle|Le chien est un ami fidèle.
+matière|Le bois est une matière.
+prière|Il fait une prière en silence.
+chèvre|La chèvre mange de l'herbe.|🐐
+colère|Le dragon est en colère.
+dès|Je me lève dès que le réveil sonne.
+crème|Je mets de la crème sur ma tarte.
+là-bas|Regarde là-bas, un bateau !
+manière|Il y a une autre manière de faire.
+arrière|Je m'assois à l'arrière de la voiture.
+problème|J'ai résolu le problème.
+grand-mère|Ma grand-mère fait des crêpes.
+grand-père|Mon grand-père jardine.
+après-midi|Cet après-midi, je vais au parc.
+hélicoptère|Un hélicoptère passe dans le ciel.|🚁
+confrère|Le docteur parle à son confrère.
+être|Je veux être pompier.
+même|Nous avons le même pull.
+tête|J'ai un chapeau sur la tête.
+côté|Assieds-toi à côté de moi.
+fête|C'est la fête de mon école.|🎉
+drôle|Ce clown est très drôle.
+âne|L'âne a de longues oreilles.|🫏
+pâte|Je prépare la pâte à crêpes.
+âme|Il n'y a pas une âme dans la rue.
+bête|La vache est une grosse bête.
+fantôme|Le fantôme dit bouh !|👻
+allô|Allô, c'est mamie ?
+rêve|J'ai fait un beau rêve.
+bâton|Le chien rapporte le bâton.
+arête|Il y a une arête dans mon poisson.
+prêt|Je suis prêt à partir.
+arrêter|Le bus va s'arrêter.
+sûr|Je suis sûr de ma réponse.
+pêche|Je mange une pêche bien mûre.|🍑
+rôti|Papa prépare un rôti.
+rêver|J'aime rêver les yeux ouverts.
+tempête|La tempête secoue les arbres.
+chêne|Le chêne donne des glands.
+dîner|Le dîner est servi.
+tôt|Je me lève tôt le matin.
+plutôt|Je préfère plutôt le chocolat.
+flûte|Je joue de la flûte.
+crêpe|Je fais sauter une crêpe.|🥞
+brûler|Attention, le feu peut brûler.
+prêter|Je vais te prêter mon vélo.
+vêtement|Je range chaque vêtement dans l'armoire.
+sûrement|Il va sûrement pleuvoir.
+pêcher|Papi aime pêcher dans la rivière.
+bûcheron|Le bûcheron coupe du bois.
+empêcher|La pluie ne va pas nous empêcher de jouer.
+reste|Il reste une part de tarte.
+caramel|J'adore la crème au caramel.
+vert|Le sapin est vert.
+verbe|Le mot chanter est un verbe.
+mer|Je nage dans la mer.|🌊
+rester|Je veux rester avec toi.
+servir|Je vais servir le repas.
+perdre|Je ne veux pas perdre mon doudou.
+dernier|C'est le dernier jour de la semaine.
+lecture|J'aime la lecture.
+bec|L'oiseau tient un ver dans son bec.
+ferme|Il y a des vaches à la ferme.
+pluriel|Les chats est au pluriel.
+sel|Je mets du sel dans la soupe.|🧂
+miel|Les abeilles font le miel.|🍯
+veste|Je mets ma veste.|🧥
+fer|Le portail est en fer.
+fier|Je suis fier de mon dessin.
+sec|Mon linge est sec.
+merle|Le merle est un oiseau noir.
+liberté|L'oiseau retrouve sa liberté.
+caverne|L'ours dort dans une caverne.
+superbe|Ce feu d'artifice est superbe.
+perle|Elle porte un collier de perle.
+moderne|Cette maison est moderne.
+avertir|Je vais avertir la maîtresse.
+perte|La perte de mon doudou me rend triste.
+verdure|J'aime me promener dans la verdure.
+vernir|Papa va vernir la table.
+terme|Le voyage arrive à son terme.
+herbe|Le lapin mange de l'herbe.|🌿
+fermer|Il faut fermer la porte.
+espoir|J'ai l'espoir de gagner.
+personne|Il n'y a personne dans la cour.
+vers|Je marche vers la plage.
+sujet|Quel est le sujet de la phrase ?
+adjectif|Le mot petit est un adjectif.
+objet|Quel est cet objet ?
+fermier|Le fermier nourrit ses poules.
+secret|Je te confie un secret.|🤫
+spectacle|Nous allons voir un spectacle.
+cher|Ce jouet est trop cher.
+chef|Le chef prépare un bon plat.|🧑‍🍳
+robinet|Je ferme le robinet.|🚰
+filet|Le ballon entre dans le filet.
+violet|Mon stylo est violet.
+jet|Le jet d'eau monte très haut.
+carnet|J'écris dans mon carnet.
+perche|Il saute avec une perche.
+proverbe|Papi connaît un proverbe.
+estrade|La maîtresse monte sur l'estrade.
+éternel|Un diamant est presque éternel.
+serviable|Mon voisin est serviable.
+esclave|Autrefois, un esclave n'était pas libre.
+traverser|Je regarde avant de traverser.
+escalier|Je monte l'escalier.
+cabestan|Les marins tournent le cabestan.
+chercher|Je vais chercher mon ballon.
+observer|J'aime observer les fourmis.
+terminer|Je dois terminer mon travail.
+jouet|Je range chaque jouet.
+mercredi|Le mercredi, je fais du judo.
+travers|Je passe à travers le bois.
+poulet|Je mange du poulet.|🍗
+hier|Hier, j'ai vu un arc-en-ciel.
+serpent|Le serpent glisse dans l'herbe.|🐍
+bonnet|Je mets mon bonnet.
+matériel|Je prépare mon matériel de peinture.
+verser|Je vais verser le lait.
+clef|J'ai perdu la clef de la maison.
+envers|Ton pull est à l'envers.
+percher|L'oiseau va se percher sur la branche.
+couverture|Je me glisse sous la couverture.
+découverte|J'ai fait une belle découverte.
+ouverture|L'ouverture du magasin est à neuf heures.
+esprit|Il a l'esprit vif.
+complet|Le bus est complet.
+recherche|Je fais une recherche sur les dinosaures.
+déterminant|Le mot le est un déterminant.
+septembre|L'école reprend en septembre.
+directement|Je rentre directement à la maison.
+correspondre|J'aime correspondre avec mon cousin.
+mettre|Je vais mettre mon manteau.
+lettre|J'écris une lettre à mamie.|✉️
+terre|Je plante une graine dans la terre.
+belle|Quelle belle fleur !
+elles|Mes sœurs chantent, elles sont gaies.
+verre|Je bois un verre d'eau.|🥛
+pierre|Je ramasse une pierre.|🪨
+pelle|Je creuse avec ma pelle.
+galette|Je mange la galette des rois.
+miette|Il reste une miette de pain.
+ruelle|Le chat passe dans la ruelle.
+chienne|La chienne garde ses chiots.
+derrière|Le chat se cache derrière le rideau.
+remettre|Je dois remettre mes chaussures.
+échelle|Je monte sur l'échelle.|🪜
+terrible|J'ai entendu un bruit terrible.
+devinette|Je te pose une devinette.
+promettre|Tu dois promettre de revenir.
+violette|La violette est une petite fleur.
+nouvelle|J'ai une bonne nouvelle.
+tellement|Je suis tellement content !
+permettre|Maman va me permettre de sortir.
+chouette|La chouette vit la nuit.|🦉
+toilette|Le chat fait sa toilette.
+tonnerre|J'entends le tonnerre.
+effet|Ce tour de magie fait de l'effet.
+sonnette|J'appuie sur la sonnette.
+roulette|Ma valise a une roulette cassée.
+chapelle|Il y a une chapelle sur la colline.
+clochette|Le chat a une clochette.
+naturellement|Naturellement, je viens avec toi.

@@ -1,0 +1,165 @@
+rouge|La tomate est rouge.
+page|Je tourne la page du livre.
+fromage|La souris aime le fromage.|🧀
+nuage|Un nuage cache le soleil.|☁️
+cage|Le hamster dort dans sa cage.
+garage|La voiture est au garage.
+plage|Je joue sur la plage.|🏖️
+large|Cette rivière est large.
+image|Je colle une image dans mon cahier.
+orage|J'entends l'orage gronder.|⛈️
+sage|Je suis sage comme une image.
+gorge|J'ai mal à la gorge.
+tige|La fleur a une longue tige.
+rage|Le dragon crie de rage.
+régime|Le singe tient un régime de bananes.
+mariage|Je vais au mariage de ma tante.
+plumage|Le perroquet a un beau plumage.
+étalage|Les fruits sont rangés sur l'étalage.
+ramage|J'écoute le ramage des oiseaux.
+juge|Le juge écoute tout le monde.
+forge|Le forgeron travaille dans sa forge.
+manger|J'aime manger des fraises.
+passage|Je laisse le passage aux piétons.
+nager|Je sais nager.|🏊
+visage|Elle a un visage souriant.
+geai|Le geai est un oiseau des bois.
+nageur|Le nageur plonge dans la piscine.
+gens|Les gens attendent le bus.
+village|J'habite dans un petit village.
+voyage|Nous partons en voyage.
+magique|La fée a une baguette magique.|🪄
+singe|Le singe mange une banane.|🐒
+âge|Quel âge as-tu ?
+étrange|J'entends un bruit étrange.
+sauvage|Le lion est un animal sauvage.
+courage|Le chevalier a du courage.
+diriger|Le chef sait diriger son équipe.
+région|J'habite dans une belle région.
+horloge|L'horloge sonne midi.|🕰️
+linge|Je plie le linge propre.
+obliger|Personne ne peut t'obliger à sauter.
+genre|J'aime ce genre de jeu.
+mélange|Je fais un mélange de couleurs.
+ange|Le bébé dort comme un ange.|👼
+ménagerie|Il y a un lion dans la ménagerie du cirque.
+gibier|Le renard cherche du gibier.
+ouvrage|Mamie termine son ouvrage de tricot.
+usage|Je fais bon usage de mon temps.
+vierge|Je prends une page vierge.
+gerbe|Le fermier lie une gerbe de blé.
+belge|Mon ami belge habite à Bruxelles.
+charge|Le camion porte une lourde charge.
+ranger|Je dois ranger ma chambre.
+orangeade|Je bois une orangeade bien fraîche.
+personnage|Le héros est mon personnage préféré.
+imaginer|J'aime imaginer des histoires.
+argent|La cuillère est en argent.
+léger|Ce sac est léger.
+bouger|Il ne faut pas bouger.
+géant|Le géant fait trembler le sol.
+protéger|Le casque sert à protéger la tête.
+manège|Je fais un tour de manège.|🎠
+plonger|J'aime plonger dans la piscine.
+danger|Attention, danger !|⚠️
+agir|Il faut agir vite.
+neiger|Il va neiger demain.
+voyager|J'aime voyager en train.
+agiter|Il faut agiter la bouteille.
+agent|Un agent règle la circulation.
+siège|Je m'assois sur mon siège.
+verger|Je cueille des pommes dans le verger.
+ombrage|Ce grand arbre donne de l'ombrage.
+engager|Je vais m'engager dans l'équipe.
+religion|Chaque religion a ses fêtes.
+forgeron|Le forgeron tape sur le fer.
+plongeon|Il fait un beau plongeon.
+bourgeon|Un bourgeon pousse sur la branche.
+chauffage|J'allume le chauffage.
+changer|Je vais me changer.
+dangereux|Ce chemin est dangereux.
+boulanger|Le boulanger fait du pain.|🥖
+courageux|Le pompier est courageux.
+allonger|Je vais m'allonger sur l'herbe.
+voyageur|Le voyageur porte une valise.
+boulangerie|J'achète du pain à la boulangerie.
+voisinage|Tout le voisinage vient à la fête.
+soulagement|Quel soulagement, j'ai retrouvé mon chat !
+vague|Une vague arrive sur la plage.|🌊
+fatigué|Je suis fatigué ce soir.
+fatigue|Je tombe de fatigue.
+ligue|Les héros forment une ligue.
+langue|Je tire la langue.|👅
+catalogue|Je choisis un jouet dans le catalogue.
+gueule|Le lion ouvre sa grande gueule.
+naviguer|Le marin sait naviguer.
+marguerite|Je cueille une marguerite.|🌼
+muguet|J'offre du muguet à maman.
+déguiser|Je vais me déguiser en pirate.
+conjuguer|Je sais conjuguer le verbe chanter.
+signe|Je fais un signe de la main.
+signal|Le train attend le signal.
+vigne|Le raisin pousse sur la vigne.
+épargne|Je mets mon épargne dans ma tirelire.
+grogner|J'entends l'ours grogner.
+agneau|L'agneau suit sa maman.|🐑
+peigne|Je me coiffe avec un peigne.
+guignol|Guignol fait rire les enfants.
+signature|J'écris ma signature en bas.
+indigne|Tricher est indigne d'un chevalier.
+besogne|Le fermier finit sa besogne.
+gagner|Je veux gagner la course.
+magnifique|Ce coucher de soleil est magnifique.
+soigner|Le docteur va te soigner.
+mignon|Ce chaton est mignon.
+grignoter|La souris aime grignoter du fromage.
+rossignol|Le rossignol chante la nuit.
+compagnie|Mon chien me tient compagnie.
+compagne|Elle joue avec sa compagne de classe.
+clignotant|La voiture met son clignotant.
+souligner|Il faut souligner le verbe.
+désigner|Je vais désigner un capitaine.
+vignette|Je colle une vignette dans mon album.
+compagnon|Le chien est un bon compagnon.
+accompagner|Je vais t'accompagner à l'école.
+renseignement|Je demande un renseignement.
+fille|Cette fille court vite.
+famille|J'aime ma famille.|👨‍👩‍👧
+bille|J'ai gagné une bille.
+paille|Je bois avec une paille.
+taille|Quelle est ta taille ?
+vanille|J'aime la glace à la vanille.
+œil|Je ferme un œil.|👁️
+maillot|Je mets mon maillot de bain.
+quille|J'ai renversé une quille.|🎳
+bataille|On fait une bataille de boules de neige.
+muraille|Une muraille entoure le château.
+travailler|Je vais travailler à l'école.
+tuyau|L'eau coule dans le tuyau.
+briller|Je vois une étoile briller.
+sommeil|J'ai sommeil.
+ennuyer|Je ne vais pas m'ennuyer.
+cueillir|Je vais cueillir des fleurs.
+conseil|Papi me donne un bon conseil.
+grille|La grille du parc est ouverte.
+caillou|J'ai un caillou dans ma chaussure.
+aiguille|Mamie coud avec une aiguille.|🪡
+appuyer|Il faut appuyer sur le bouton.
+billet|J'ai un billet de train.|🎫
+coquille|L'escargot a une coquille.|🐚
+juillet|Je pars en vacances en juillet.
+corbeille|Je mets les fruits dans la corbeille.
+yeux|J'ai les yeux marron.|👀
+réveiller|Le coq va me réveiller.
+fauteuil|Papi dort dans son fauteuil.
+meilleur|Tu es mon meilleur ami.
+fillette|La fillette saute à la corde.
+appareil|Je prends mon appareil photo.|📷
+mouiller|La pluie va mouiller mes cheveux.
+ailleurs|Je cherche ailleurs.
+oreiller|Je pose ma tête sur l'oreiller.
+habiller|Je sais m'habiller tout seul.
+essuyer|Je vais essuyer la table.
+surveiller|Le berger doit surveiller ses moutons.
+merveille|Ce gâteau est une merveille.
+merveilleux|J'ai fait un rêve merveilleux.

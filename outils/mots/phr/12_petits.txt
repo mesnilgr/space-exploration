@@ -1,0 +1,9 @@
+a|Mon frère a un vélo.
+du|Je mange du pain.
+la|La lune brille dans la nuit.
+ma|Voici ma maison.
+ni|Je n'ai ni faim ni soif.
+sa|Il met sa veste.
+ta|Où est ta trousse ?
+tu|Tu es mon ami.
+va|Mon chat va bien.

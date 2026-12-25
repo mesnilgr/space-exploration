@@ -3,19 +3,26 @@
 
    Chaque semaine a son son (SONS, dans edu_mots.js). Une question d'orthographe est :
      - un mot NOUVEAU du son de la semaine (les plus simples et les plus fréquents d'abord) ;
-     - ou une RÉVISION d'un mot déjà vu, au bon moment : le jour même, le lendemain, puis 3, 7, 21 et 60 jours après ;
+     - ou une RÉVISION d'un mot déjà vu, au bon moment : le jour même, le lendemain, puis 3, 7, 21 et 60 jours après
+       (un mot réussi d'emblée, sans l'avoir vu, saute directement à 7 ou 21 jours) ;
      - ou un mot nouveau « de base » (petits mots, mots sans son difficile) pour les questions rapides.
    On explore : un mot déjà vu ne revient que lorsqu'il est dû, et les mots jamais vus passent devant.
-   Jamais trop dur : la difficulté maximale dépend de l'âge, monte quand l'enfant réussit (90 % sur 16 mots)
-   et redescend s'il peine (55 %).
+   Jamais trop dur : la difficulté maximale (le « niveau ») dépend de l'âge. Les deux premiers jours d'un son,
+   on le découvre avec ses mots les plus simples ; ensuite on mélange des mots simples et des mots du niveau
+   de l'enfant, dont la part suit ses réussites (5 à 25 % des mots nouveaux). Le niveau monte quand l'enfant
+   réussit du premier coup, sans modèle, 85 % des mots de son niveau (sur 10 au moins), et redescend s'il en rate deux sur trois.
    Copie flash : la première fois, un mot qui ne s'écrit pas « comme il se prononce » est montré quelques
    secondes, son colorié, puis caché ; l'enfant l'écrit de mémoire. Il revient ensuite sans modèle.
+   Un mot « moyen » ou plus difficile, raté avant que son son ait été étudié, attend la semaine de ce son
+   (spAttend) : il reviendra alors montré, son colorié, au lieu de revenir « à froid ».
 
    Ce que le jeu retient (dans SAVE.sp, recopié dans 'etoiles.stats', jamais effacé) :
      ok[mot], err[mot]  réussites du premier coup sans modèle, et erreurs (comme avant)
      b[mot] = [boîte 0-6, jour où il est dû, nombre de fois montré, dernier jour, 1 si la dernière réponse était fausse]
      w = { i: numéro du son de la semaine, d0: jour où il a commencé, auto: avancer tout seul, ann: déjà annoncé }
      act[jour] = [mots montrés, réussis du premier coup]   (le suivi des 90 derniers jours)
+     dc = niveau gagné ou perdu par rapport à l'âge (-2 à +2) ; top = [réussis, montrés] pour les mots du niveau ;
+     bas = jour de la dernière descente ; last = dernières réponses ; nd = [jour, mots nouveaux ce jour-là]
      pl[mot], sy[mot] = [réussites, erreurs] pour « première lettre » et « syllabes » (les plus jeunes)
    « Acquis » = boîte 3 ou plus : écrit de mémoire, sans modèle, deux jours différents (ou réussi d'emblée). */
 const SP_INT=[0,0,1,3,7,21,60];                    // jours avant la prochaine révision, selon la boîte
@@ -32,9 +39,10 @@ function spInit(){
  S.ok=S.ok||{};S.err=S.err||{};S.b=S.b||{};S.act=S.act||{};S.med=S.med||{};S.pl=S.pl||{};S.sy=S.sy||{};
  S.w=S.w||{i:0,d0:t,auto:true,ann:0};
  if(S.lv>2)S.lv=2;
- for(const k of new Set([...Object.keys(S.ok),...Object.keys(S.err)])){
-  if(S.b[k])continue;const ok=S.ok[k]||0,er=S.err[k]||0;
-  S.b[k]=ok>=2&&er*2<=ok?[3,t,ok+er,t-1,0]:ok>er?[2,t,ok+er,t-1,0]:[1,t,ok+er,t-1,er>ok?1:0]}
+ // les mots déjà rencontrés reviennent peu à peu (les mots sus : étalés sur dix jours), pas tous le premier jour
+ let n=0;for(const k of[...new Set([...Object.keys(S.ok),...Object.keys(S.err)])].sort()){
+  if(S.b[k])continue;const ok=S.ok[k]||0,er=S.err[k]||0;n++;
+  S.b[k]=ok>=2&&er*2<=ok?[3,t+1+n%10,ok+er,t-8,0]:ok>er?[2,t+n%4,ok+er,t-8,0]:[1,t,ok+er,t-8,er>ok?1:0]}
  S.last=[];S.v=3;return S}
 // Le son de la semaine. Il avance tout seul 7 jours après avoir commencé (jamais de deux sons d'un coup).
 function sonTick(){const S=spInit(),t=dayIdx();
@@ -49,50 +57,58 @@ const spCap=()=>spInit().cap||SP_NEW[AGE()]||12;
 const wSt=w=>spInit().b[w]||null;
 // état d'un mot : 'nouveau' (jamais montré), 'cours', 'acquis', 'revoir' (dernière réponse fausse)
 function wEtat(w){const s=wSt(w);if(!s||!s[2])return'nouveau';return s[4]?'revoir':s[0]>=3?'acquis':'cours'}
+// Un mot « moyen » ou plus, pas encore acquis, dont le son vient plus tard : il attend la semaine de ce son.
+function spAttend(w){const S=spInit(),m=MOTS.get(w),s=S.b[w];if(!m||m.d<3||m.son==='base'||s&&s[0]>=3)return null;const x=SON_BY[m.son];return x&&x.i>S.w.i?x:null}
 // Mots déjà sus dans un autre jeu de la famille (Spelling Empire…) : on ne les montre pas d'abord, on vérifie.
-let seCache=null,seAt=0;
-function seSet(){const n=Date.now();if(seCache&&n-seAt<15000)return seCache;seAt=n;seCache=new Set();
- try{for(const[id,g]of otherGames())for(const s of Object.values(g.mots||{}))if(s&&s.mot&&(s.ok||0)>=2&&(s.rate||0)*2<=(s.ok||0))seCache.add(String(s.mot).toLowerCase())}catch(e){}
- return seCache}
+let seCache=null,seRates=null,seAt=0;
+function seLire(){const n=Date.now();if(seCache&&n-seAt<15000)return;seAt=n;seCache=new Set();seRates=new Set();
+ try{for(const[id,g]of otherGames())for(const s of Object.values(g.mots||{})){if(!s||!s.mot)continue;const k=String(s.mot).toLowerCase(),ok=s.ok||0,er=s.rate||0;
+  if(ok>=2&&er*2<=ok)seCache.add(k);else if(er>ok)seRates.add(k)}}catch(e){}}
+function seSet(){seLire();return seCache}
+// mots plus souvent ratés que réussis dans un autre jeu : une seule réussite ici ne suffit pas à les dire acquis
+function seRate(){seLire();return seRates}
 const pickTop=(a,k)=>a[Math.floor(Math.random()*Math.min(k,a.length))];
-/** Le prochain mot de la banque. easy : question rapide (décollage, glisseur…) → mots courts et simples. */
+// Part des mots nouveaux pris au niveau maximal de l'enfant : elle suit ses dernières réponses (sans modèle).
+function spPart(){const L=spInit().last||[];if(L.length<8)return .15;const r=L.reduce((x,y)=>x+y,0)/L.length;return r>=.85?.25:r>=.7?.15:.05}
+// Un mot nouveau du son. pool : mots jamais vus, du plus simple au plus difficile, tous permis.
+// Jours 1 et 2 du son : pas encore de mots du niveau maximal, on découvre le son. Les grands ne commencent pas par les mots de CP.
+function spNeuf(pool,ceil){const p=sonJour()<=2?0:spPart(),r=Math.random();
+ const H=pool.filter(m=>m.d===ceil),M=pool.filter(m=>m.d===ceil-1);
+ if(ceil>=2&&H.length&&r<p)return pickTop(H,3);
+ if(ceil>=3&&M.length&&r<p+.3)return pickTop(M,3);
+ const bas=pool.filter(m=>m.d>=ceil-2);return pickTop(bas.length?bas:pool,3)}
+/** Le prochain mot de la banque. easy : question rapide (décollage, glisseur…) → mots courts, sans copie flash. */
 function spPick(easy){
  const S=spInit();sonTick();
- const t=dayIdx(),ceil=spCeil(),cur=SONS[S.w.i],cap=spCap();
+ const t=dayIdx(),ceil=spCeil(),cur=SONS[S.w.i],debut=sonJour()<=2;
  const seen=w=>{const s=S.b[w];return!!(s&&s[2])};
- const fresh=m=>m.d<=ceil&&!seen(m.w)&&!spRecent.includes(m.w);
- const nd=S.nd&&S.nd[0]===t?S.nd[1]:0,canNew=nd<cap;
- const due=[];for(const k in S.b){const s=S.b[k];if(!s[2]||s[1]>t||spRecent.includes(k))continue;const m=MOTS.get(k);if(m&&m.d<=ceil)due.push(m)}
- due.sort((a,b)=>S.b[a.w][1]-S.b[b.w][1]||S.b[a.w][0]-S.b[b.w][0]);
- const week=SON_MOTS[cur.id]||[],newW=week.filter(fresh);
- const back=[];for(let i=0;i<S.w.i&&back.length<8;i++)for(const m of SON_MOTS[SONS[i].id])if(fresh(m)){back.push(m);if(back.length>=8)break}
- const baseN=SON_MOTS.base.filter(fresh).slice(0,10);
- let m=null,why='';const r=Math.random();
- if(easy){
-  const maxL=AGE()<=7?6:8,short=x=>x.w.length<=maxL&&x.d<=Math.min(2,ceil);
-  const d2=due.filter(short),b2=baseN.filter(short),n2=newW.filter(x=>short(x)&&x.d===1);
-  if(d2.length&&(r<.5||!canNew)){m=pickTop(d2,4);why='rev'}
-  else if(canNew&&b2.length&&(r<.85||!n2.length)){m=pickTop(b2,5);why='base'}
-  else if(canNew&&n2.length){m=pickTop(n2,3);why='son'}
-  else if(d2.length){m=pickTop(d2,4);why='rev'}
- }
- if(!m){
-  const anyNew=newW.length||back.length||baseN.length;
-  if(due.length&&(r<.45||!canNew||!anyNew)){m=pickTop(due,3);why='rev'}
-  else if(canNew&&newW.length&&(r<.9||!back.length)){m=pickTop(newW,3);why='son'}
-  else if(canNew&&back.length){m=pickTop(back,3);why='retard'}
-  else if(canNew&&baseN.length){m=pickTop(baseN,4);why='base'}
-  else if(due.length){m=pickTop(due,3);why='rev'}
- }
+ const maxL=AGE()<=7?6:8,court=m=>m.w.length<=maxL&&m.d<=Math.min(2,ceil);
+ const va=m=>m.d<=ceil&&!spRecent.includes(m.w)&&(!easy||court(m));   // le mot convient à cette question
+ const neuf=m=>va(m)&&!seen(m.w)&&(!easy||m.d===1);
+ const nd=S.nd&&S.nd[0]===t?S.nd[1]:0,canNew=nd<spCap();
+ // révisions dues : d'abord les mots en cours d'apprentissage (boîtes 1 et 2), puis les autres ; les plus anciens d'abord
+ const appr=[],long=[];
+ for(const k in S.b){const s=S.b[k];if(!s[2]||s[1]>t)continue;const m=MOTS.get(k);if(!m||!va(m)||spAttend(k))continue;(s[0]<=2?appr:long).push(m)}
+ const parDu=(a,b)=>S.b[a.w][1]-S.b[b.w][1]||S.b[a.w][0]-S.b[b.w][0];appr.sort(parDu);long.sort(parDu);
+ const week=canNew?(SON_MOTS[cur.id]||[]).filter(neuf):[];
+ const back=[];if(canNew)for(let i=0;i<S.w.i&&back.length<8;i++)for(const m of SON_MOTS[SONS[i].id])if(neuf(m)){back.push(m);if(back.length>=8)break}
+ const base=canNew?SON_MOTS.base.filter(neuf).slice(0,10):[];
+ // On tire au sort parmi ce qui existe. Les deux premiers jours d'un son : surtout ses mots, peu de vieilles révisions.
+ const rien=!week.length&&!back.length;
+ const src=[['appr',appr,easy?30:35],['long',long,debut?8:15],['son',week,easy?(debut?45:30):(debut?60:45)],
+  ['retard',back,week.length?(easy?0:5):40],['base',base,easy?25:rien?40:5]].filter(x=>x[1].length&&x[2]>0);
+ let m=null,why='';
+ if(src.length){let r=Math.random()*src.reduce((a,x)=>a+x[2],0);const x=src.find(x=>(r-=x[2])<0)||src[src.length-1];
+  why=x[0]==='appr'||x[0]==='long'?'rev':x[0];m=x[0]==='son'?spNeuf(x[1],ceil):pickTop(x[1],x[0]==='base'?5:3)}
  if(!m){// rien de nouveau aujourd'hui et rien de dû : on consolide les mots les moins sûrs, les plus anciens d'abord
-  const known=[];for(const k in S.b){const s=S.b[k];if(!s[2]||spRecent.includes(k))continue;const x=MOTS.get(k);if(x&&x.d<=ceil&&(!easy||x.w.length<=8))known.push(x)}
+  const known=[];for(const k in S.b){const s=S.b[k];if(!s[2])continue;const x=MOTS.get(k);if(x&&va(x)&&!spAttend(k))known.push(x)}
   known.sort((a,b)=>S.b[a.w][0]-S.b[b.w][0]||S.b[a.w][3]-S.b[b.w][3]);
   if(known.length){m=pickTop(known,6);why='rev'}}
- if(!m){m=pickTop(SON_MOTS.base.filter(x=>!spRecent.includes(x.w)),20);why='base'}
+ if(!m){m=pickTop(SON_MOTS.base.filter(x=>!spRecent.includes(x.w)&&x.d<=Math.max(1,ceil)),20);why='base'}
  spRecent.push(m.w);if(spRecent.length>6)spRecent.shift();
- const isNew=!seen(m.w),known=seSet().has(m.w);
- // copie flash : seulement pour un mot nouveau qui ne s'écrit pas « comme il se prononce »
- const flash=isNew&&!known&&(m.d>=2||m.fl.includes('p'));
+ const isNew=!seen(m.w),known=seSet().has(m.w),s0=S.b[m.w],oublie=!!(s0&&s0[2]&&s0[0]<=1&&t-s0[3]>=7);
+ // copie flash : pour un mot nouveau qui ne s'écrit pas « comme il se prononce », ou jamais su et pas revu depuis une semaine
+ const flash=!easy&&(isNew||oublie)&&!known&&(m.d>=2||m.fl.includes('p'));
  return{m,why,flash,isNew,known}}
 /** Note une réponse. first : réussi du premier coup. flash : le mot venait d'être montré. Rend les événements à fêter. */
 function spNote(word,first,flash){
@@ -102,13 +118,18 @@ function spNote(word,first,flash){
  const a=S.act[t]||(S.act[t]=[0,0]);a[0]++;if(first)a[1]++;
  if(wasNew)S.nd=S.nd&&S.nd[0]===t?[t,S.nd[1]+1]:[t,1];
  if(first&&flash){s[0]=Math.max(s[0],1);s[1]=t;s[4]=0}// recopié de mémoire juste après l'avoir vu : il reviendra sans modèle
- else if(first){S.ok[word]=(S.ok[word]||0)+1;s[0]=wasNew?(seSet().has(word)?4:3):Math.min(6,s[0]+1);s[4]=0;s[1]=t+SP_INT[s[0]]}
+ else if(first){S.ok[word]=(S.ok[word]||0)+1;s[4]=0;
+  // réussi d'emblée, sans l'avoir vu : le mot est su. On le revérifie dans 7 jours, ou 21 s'il est bien en dessous du niveau de l'enfant.
+  s[0]=wasNew?(seRate().has(word)?2:seSet().has(word)||m&&m.d<=spCeil()-2?5:4):Math.min(6,s[0]+1);s[1]=t+SP_INT[s[0]]}
  else{S.err[word]=(S.err[word]||0)+1;s[0]=s[0]>=3?s[0]-2:1;s[4]=1;s[1]=t}
  if(m&&!flash){// la difficulté suit l'enfant
   S.last=(S.last||[]).concat(first?1:0).slice(-20);
-  if(S.last.length>=16){const r=S.last.reduce((x,y)=>x+y,0)/S.last.length,c=spCeil();
-   if(r>=.9&&c<5&&(S.dc||0)<2){S.dc=(S.dc||0)+1;S.last=[];ev.plus=spCeil()}
-   else if(r<=.55&&c>1&&(S.dc||0)>-2){S.dc=(S.dc||0)-1;S.last=[];ev.moins=spCeil()}}}
+  const c=spCeil();
+  if(m.d>=c){const T=S.top||(S.top=[0,0]);T[1]++;if(first)T[0]++;
+   // (après une descente, on attend deux semaines avant de remonter : pas de va-et-vient)
+   if(T[1]>=10&&T[0]/T[1]>=.85&&c<5&&(S.dc||0)<2&&t-(S.bas??-99)>=14){S.dc=(S.dc||0)+1;S.top=[0,0];ev.plus=spCeil()}
+   else if(T[1]>=6&&T[0]*3<=T[1]&&c>1&&(S.dc||0)>-2){S.dc=(S.dc||0)-1;S.top=[0,0];S.bas=t;ev.moins=spCeil()}
+   else if(T[1]>=20)S.top=[Math.round(T[0]/2),Math.round(T[1]/2)]}}
  if(m&&m.son!=='base'&&box0<3&&s[0]>=3){// un mot de plus est acquis : médaille du son ?
   const st=sonStats(m.son),lvl=st.acq>=Math.max(SP_MED[2]+1,Math.ceil(st.tot*.6))?3:st.acq>=SP_MED[2]?2:st.acq>=SP_MED[1]?1:0;
   if(lvl>(S.med[m.son]||0)){S.med[m.son]=lvl;ev.med=[m.son,lvl]}}

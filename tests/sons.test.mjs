@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const read = f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
-const API = ';({SONS,MOTS,SON_MOTS,SON_BY,spInit,sonTick,sonCur,sonSet,spCeil,spCap,spPick,spNote,spPickJeune,spNoteJeune,sonStats,spAVenir,spActivite,wEtat,wSt,dayIdx,spRecent})';
+const API = ';({SONS,MOTS,SON_MOTS,SON_BY,spInit,sonTick,sonCur,sonSet,spCeil,spCap,spPick,spNote,spPickJeune,spNoteJeune,sonStats,spAVenir,spActivite,spAttend,wEtat,wSt,dayIdx,spRecent})';
 // un monde de test : une sauvegarde, un âge, une date qu'on fait avancer, d'autres jeux éventuels
 function monde({ age = 8, sp = { lv: -1, ok: {}, err: {} }, autres = [], seed = 1 } = {}) {
   let jour = Date.UTC(2026, 11, 25) / 864e5, x = seed;
@@ -61,7 +61,7 @@ test('enfant de 8 ans, 4 semaines : on explore, jamais trop dur, un son par sema
   assert.ok(neufs.filter(x => x.son === 'ou').length / neufs.length >= .8, 'semaine « ou » : trop peu de mots nouveaux de ce son');
   // un petit son (« ch », 36 mots) est vu en entier pendant sa semaine ; ensuite on explore les mots en retard et les mots de base
   const chVus = new Set(Q.filter(x => x.d >= 7 && x.d < 14).map(x => x.w));
-  for (const m of w.E.SON_MOTS.ch) if (m.d <= 3) assert.ok(chVus.has(m.w), `« ${m.w} » (son ch) n’a pas été montré pendant la semaine ch`);
+  for (const m of w.E.SON_MOTS.ch) if (m.d <= 2) assert.ok(chVus.has(m.w), `« ${m.w} » (son ch) n’a pas été montré pendant la semaine ch`);
   // pas plus de mots nouveaux par jour que prévu
   for (const f of log.filter(x => x.fin)) assert.ok(f.neufs <= f.cap, `jour ${f.d} : ${f.neufs} mots nouveaux pour une limite de ${f.cap}`);
   // un même mot ne revient pas tout de suite
@@ -71,17 +71,29 @@ test('enfant de 8 ans, 4 semaines : on explore, jamais trop dur, un son par sema
   const acquis = [...mots].filter(k => w.E.wEtat(k) === 'acquis').length;
   assert.ok(acquis >= 120, `seulement ${acquis} mots acquis`);
   assert.ok(Q.filter(x => x.why === 'rev').length / Q.length >= .25, 'pas assez de révisions');
-  // la copie flash ne sert que pour un mot nouveau qui a une difficulté
-  for (const x of Q) if (x.flash) assert.ok(x.isNew && x.D >= 2 || x.isNew && w.E.MOTS.get(x.w).fl.includes('p'), `copie flash inattendue pour ${x.w}`);
+  // la copie flash ne sert que pour un mot qui a une difficulté (nouveau, ou jamais su et pas revu depuis une semaine)
+  for (const x of Q) if (x.flash) assert.ok(x.D >= 2 || w.E.MOTS.get(x.w).fl.includes('p'), `copie flash inattendue pour ${x.w}`);
+  assert.ok(Q.filter(x => x.flash && !x.isNew).length < Q.filter(x => x.flash).length / 4, 'la copie flash sert surtout aux mots nouveaux');
   // le suivi : 28 jours d'activité
   assert.equal(w.E.spActivite(28).filter(a => a[1] === 24).length, 27);
 });
 
-test('les mots trop durs d’une ancienne partie ne reviennent pas tant que l’enfant n’est pas prêt', () => {
-  const sp = { lv: 6, v: 2, ok: {}, err: { bibliothèque: 3, printemps: 2, perroquet: 4, trottoir: 3, différent: 2, chat: 1 } };
-  const w = monde({ age: 8, sp }), log = jouer(w, { jours: 5, parJour: 30 }).filter(x => !x.fin);
-  for (const k of ['bibliothèque', 'printemps', 'perroquet', 'différent']) assert.ok(!log.some(x => x.w === k && x.ceil < w.E.MOTS.get(k).d), `${k} est revenu trop tôt`);
-  assert.ok(log.some(x => x.w === 'chat'), 'un mot simple raté doit revenir');
+test('les mots durs d’une ancienne partie attendent : au-dessus de la difficulté du moment, ou jusqu’à la semaine de leur son', () => {
+  const sp = { lv: 6, v: 2, ok: { fourmi: 2, moteur: 3, robe: 2, lapin: 4 }, err: { bibliothèque: 3, printemps: 2, perroquet: 4, trottoir: 3, différent: 2, chat: 1, poule: 1 } };
+  const w = monde({ age: 8, sp }), S = w.E.spInit();
+  // rien n'est effacé, et les révisions des mots déjà sus sont étalées
+  assert.deepEqual(S.err, sp.err); assert.equal(Object.keys(S.b).length, 11);
+  const dus = ['fourmi', 'moteur', 'robe', 'lapin'].map(k => S.b[k][1] - w.E.dayIdx());
+  assert.ok(dus.every(d => d >= 1 && d <= 10) && new Set(dus).size > 1, 'les mots sus ne doivent pas tous revenir le premier jour');
+  assert.equal(w.E.spAttend('différent').id, 'en'); assert.equal(w.E.spAttend('trottoir').id, 'oi');
+  assert.equal(w.E.spAttend('chat'), null); assert.equal(w.E.spAttend('poule'), null); assert.equal(w.E.spAttend('moteur'), null);
+  const log = jouer(w, { jours: 6, parJour: 30 }).filter(x => !x.fin);
+  for (const k of ['bibliothèque', 'printemps', 'perroquet', 'différent', 'trottoir']) assert.ok(!log.some(x => x.w === k), `${k} est revenu trop tôt`);
+  assert.ok(log.some(x => x.w === 'chat') && log.some(x => x.w === 'poule'), 'un mot simple raté doit revenir');
+  // la semaine du son « oi » : trottoir revient, montré d'abord (copie flash), puisqu'il n'a jamais été su
+  w.E.sonSet(w.E.SON_BY.oi.i); assert.equal(w.E.spAttend('trottoir'), null);
+  let vu = null; for (let k = 0; k < 60 && !vu; k++) { const p = w.E.spPick(false); if (p.m.w === 'trottoir') vu = p; else w.E.spNote(p.m.w, true, p.flash); }
+  assert.ok(vu && vu.flash && !vu.isNew, 'trottoir doit revenir avec une copie flash');
 });
 
 test('un mot déjà su dans Spelling Empire n’est pas montré d’abord, et compte comme connu s’il est réussi', () => {
@@ -91,15 +103,19 @@ test('un mot déjà su dans Spelling Empire n’est pas montré d’abord, et co
   let vu = null; for (let k = 0; k < 400 && !vu; k++) { const p = E.spPick(false); if (p.m.w === 'beau') vu = p; else E.spNote(p.m.w, true, p.flash); }
   assert.ok(vu, 'beau devrait arriver pendant la semaine au/eau'); assert.equal(vu.flash, false);
   E.spNote('beau', true, false); assert.ok(E.wSt('beau')[0] >= 4);
+  // « gamin », raté trois fois dans Spelling Empire : une réussite ici ne suffit pas, il revient le lendemain
+  E.spNote('gamin', true, false); assert.equal(E.wEtat('gamin'), 'cours'); assert.equal(E.wSt('gamin')[1], E.dayIdx() + 1);
 });
 
-test('la difficulté suit l’enfant : elle monte quand tout est réussi, redescend quand c’est trop dur', () => {
-  const a = monde({ age: 8 }); a.E.spInit();
-  for (let k = 0; k < 40; k++) { const p = a.E.spPick(false); a.E.spNote(p.m.w, true, false); }
-  assert.ok(a.E.spCeil() >= 4);
-  const b = monde({ age: 8 }); b.E.spInit();
-  for (let k = 0; k < 40; k++) { const p = b.E.spPick(false); b.E.spNote(p.m.w, false, false); }
-  assert.ok(b.E.spCeil() <= 2);
+test('le niveau suit l’enfant : il monte quand les mots de son niveau sont réussis, redescend quand ils sont ratés', () => {
+  const partie = bon => { const w = monde({ age: 8 }); w.E.spInit(); const vus = [];
+    for (let d = 0; d < 14; d++) { for (let k = 0; k < 24; k++) { const p = w.E.spPick(false); vus.push({ d, D: p.m.d, why: p.why, isNew: p.isNew }); w.E.spNote(p.m.w, bon(p.m), p.flash); } w.demain(); }
+    return { w, vus }; };
+  const a = partie(() => true); assert.ok(a.w.E.spCeil() >= 4, 'tout réussi : des mots plus difficiles arrivent');
+  const b = partie(m => m.d < 3); assert.ok(b.w.E.spCeil() <= 2, 'les mots de son niveau ratés : on redescend');
+  // les deux premiers jours d'un son, on le découvre avec des mots simples : aucun mot nouveau du niveau maximal
+  assert.ok(!a.vus.some(x => x.d < 2 && x.isNew && x.why === 'son' && x.D >= 3));
+  assert.ok(a.vus.some(x => x.d >= 2 && x.d < 7 && x.isNew && x.D >= 3), 'ensuite, des mots de son niveau arrivent');
 });
 
 test('une erreur ramène le mot vite, sans effacer ce qui est acquis ailleurs', () => {
