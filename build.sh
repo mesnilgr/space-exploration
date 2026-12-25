@@ -9,3 +9,6 @@ cd "$(dirname "$0")"
   echo "}"
   echo "</script></body></html>"
 } > index.html
+# tests légers (sans navigateur, moins d'une seconde) : la construction échoue si un test échoue
+( cd "$(dirname "$0")" && node --test ) >/tmp/tests-etoiles.txt 2>&1 || { grep -E '^not ok|absente|invalide|trop long' /tmp/tests-etoiles.txt; echo 'TESTS EN ÉCHEC'; exit 1; }
+echo "tests : $(grep -c '^ok' /tmp/tests-etoiles.txt) ok"

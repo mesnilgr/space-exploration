@@ -129,3 +129,7 @@ Troisième monde, ouvert dès que Mars est libérée (galaxie depuis le vaisseau
 - Mission principale : camp des Ronchonbots dans la forêt (cadenas), plage à nettoyer (9 déchets à trier : poubelle jaune = emballages et papiers, verte = verre, marron = compost), jardin des abeilles (5 fleurs à planter, chacune avec une question), puis le Capitaine Grisaille en vacances (chapeau de paille, bouée canard).
 - Missions bonus : 4 bébés tortues à guider jusqu'à la mer (récompense : masque et tuba), 4 arbres à planter sur la colline, 8 balises de faits sur la Terre, mission du jour avec le Professeur Tourbillon.
 - Dans le code : `IS_MARS`, `IS_MOON`, `IS_EARTH` et `WV(mars, lune, terre)` ; les fonctions propres à Mars (base de survie, Pip, coffres, Lumis, monstres) testent `IS_MARS`.
+
+## Tests
+
+`./build.sh` lance aussi des tests légers sans navigateur (`node --test`, moins d'une seconde, dossier `tests/`) et échoue si l'un d'eux échoue. Ils vérifient que chaque mot du jeu (niveaux, monstres, mondes) se tape avec le clavier du jeu, que la « première lettre » attendue n'a pas d'accent (île → i), que les mots venus de Spelling Empire sont filtrés, que chaque calcul se tape sur le pavé et que chaque fiche de science est complète. Ajouter un test ici à chaque bug corrigé.
