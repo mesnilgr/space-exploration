@@ -139,3 +139,7 @@ Troisième monde, ouvert dès que Mars est libérée (galaxie depuis le vaisseau
 ## Espace parents : tableau détaillé
 
 Bouton « 📊 Tableau détaillé » (fin de `src/g3_ui.js`) : résumé, liste des mots (réussis du premier coup, ratés, état acquis / en cours / à revoir, jeu d'origine), progression par niveau, calculs, et une phrase d'exemple simple pour chaque mot acquis (dictionnaire `PHRASES`, un mot = une phrase, lue à voix haute). Export de la note : copier, télécharger en .txt ou partager. Les mots et calculs de Spelling Empire et de la Course des Dragons sont inclus. Un mot est acquis quand il a été réussi du premier coup au moins 2 fois, avec au plus une erreur pour deux réussites. Tout nouveau mot à écrire doit avoir sa phrase dans `PHRASES` (un test le vérifie).
+
+## Démarrage
+
+Le bouton « C'est parti » est actif avant la 3D : un petit script en ligne dans `src/head.html` (`window.__boot`) retient l'appui, et la partie part dès que `__boot.ready` passe à vrai. `build.sh` insère `await rest()` entre certains fichiers pour rendre la main au navigateur pendant la construction. Derrière le menu, l'image est fixe (`menuStill`) : rien ne se dessine en continu.
