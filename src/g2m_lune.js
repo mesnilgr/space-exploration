@@ -140,15 +140,15 @@ function updCine(dt){
  cine.t+=dt;const t=cine.t;hero.g.visible=false;bip.visible=false;
  flame.scale.set(1+Math.sin(t*40)*.08,1+Math.sin(t*33)*.15,1+Math.sin(t*40)*.08);
  const sx=P.ship[0],sz=P.ship[1];let end=false;
- if(cine.kind==='takeoff'){const k=Math.max(0,t-.6);shipG.position.y=cine.y0+k*k*5;if(t<1.4&&Math.random()<.5)burst(new THREE.Vector3(sx+(Math.random()-.5)*8,cine.y0+.5,sz+(Math.random()-.5)*8),IS_MOON?0xb9bac0:0xe08a57,6,4);end=t>4.2}
- else{const k=Math.min(1,t/4.2),e=1-Math.pow(1-k,3);shipG.position.y=cine.y0+70*(1-e);if(k>.85&&Math.random()<.5)burst(new THREE.Vector3(sx+(Math.random()-.5)*8,cine.y0+.5,sz+(Math.random()-.5)*8),IS_MOON?0xb9bac0:0xe08a57,6,4);end=t>4.8}
+ if(cine.kind==='takeoff'){const k=Math.max(0,t-.6);shipG.position.y=cine.y0+k*k*5;if(t<1.4&&Math.random()<.5)burst(new THREE.Vector3(sx+(Math.random()-.5)*8,cine.y0+.5,sz+(Math.random()-.5)*8),IS_MOON?0xb9bac0:IS_SAT?0xe3f3ff:0xe08a57,6,4);end=t>4.2}
+ else{const k=Math.min(1,t/4.2),e=1-Math.pow(1-k,3);shipG.position.y=cine.y0+70*(1-e);if(k>.85&&Math.random()<.5)burst(new THREE.Vector3(sx+(Math.random()-.5)*8,cine.y0+.5,sz+(Math.random()-.5)*8),IS_MOON?0xb9bac0:IS_SAT?0xe3f3ff:0xe08a57,6,4);end=t>4.8}
  const look=new THREE.Vector3(sx,shipG.position.y+8,sz);camera.position.set(sx+26+Math.sin(t*.2)*3,cine.y0+9+(cine.kind==='takeoff'?Math.min(30,t*6):0),sz+24);
  camera.position.x+=(Math.random()-.5)*.25;camera.lookAt(look);
  if(end){cine.on=false;flame.visible=false;shipG.position.y=cine.y0;document.body.classList.remove('cine');cut=false;hero.g.visible=true;bip.visible=true;SFX.rumble&&SFX.rumble(0);const d=cine.done;cine.done=null;d&&d()}
 }
 function travel(to){
  closeModal();state='play';if(me.car)mount(false);
- say(to==='lune'?'Cap sur la Lune ! Attache bien ta ceinture.':to==='terre'?'Cap sur la Terre ! On rentre à la maison.':'On rentre sur Mars !');
+ say(to==='lune'?'Cap sur la Lune ! Attache bien ta ceinture.':to==='saturne'?'Cap sur Saturne ! C’est très loin : la Comète va faire le plus long voyage de sa vie !':to==='terre'?'Cap sur la Terre ! On rentre à la maison.':'On rentre sur Mars !');
  setTimeout(()=>askQ({title:'🚀 Compte à rebours : réponds pour décoller !',done:first=>{SAVE.stars+=first?3:1;save();
   startCine('takeoff',()=>{SAVE.world=to;SAVE.justTraveled=true;save();fadeTo(()=>{try{location.reload()}catch(e){}})})}}),600);
 }

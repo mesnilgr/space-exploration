@@ -12,8 +12,11 @@ if(!SAVE.lune||typeof SAVE.lune!=='object')SAVE.lune={};
 SAVE.lune=Object.assign({crys:[false,false,false],camp:false,radio:0,plat:false,boss:false,facts:[],intro:false},SAVE.lune);
 if(!SAVE.terre||typeof SAVE.terre!=='object')SAVE.terre={};
 SAVE.terre=Object.assign({crys:[false,false,false],camp:false,beach:[],garden:[],boss:false,facts:[],intro:false,turtles:[],trees:[]},SAVE.terre);
-const WS=WV(SAVE,SAVE.lune,SAVE.terre);
-const WFACTS=WV(FACTS,FACTS_LUNE,FACTS_TERRE);
+// Les anneaux de Saturne (jour 14) : pas de camp ni de cristaux de mission, ce sont les monstres des anneaux qui font l’aventure.
+if(!SAVE.saturne||typeof SAVE.saturne!=='object')SAVE.saturne={};
+SAVE.saturne=Object.assign({crys:[true,true,true],camp:true,boss:false,facts:[],intro:false},SAVE.saturne);
+const WS=WV(SAVE,SAVE.lune,SAVE.terre,SAVE.saturne);
+const WFACTS=WV(FACTS,FACTS_LUNE,FACTS_TERRE,FACTS_SAT);
 function save(){store.set('save',SAVE);
  // copie des statistiques, seulement si elle n'en perd aucune
  try{const bk=store.get('stats',null);if(!bk||statWeight(SAVE)>=statWeight(bk)){const o={t:Date.now()};for(const k of STAT_KEYS)o[k]=SAVE[k];store.set('stats',o)}}catch(e){}
@@ -25,6 +28,7 @@ const hurtOn=()=>SAVE.hurt==null?AGE()>=7:SAVE.hurt;
 const campG=new THREE.Group();scene.add(campG);
 const CY=H(...P.camp);campG.position.set(P.camp[0],CY,P.camp[1]);
 const cage={};
+if(IS_SAT)campG.visible=false;// pas de camp sur les anneaux
 {
  for(let i=0;i<22;i++){const a=i/22*Math.PI*2;if(Math.abs(angDiff(a,Math.PI*1.25))<.35)continue;const x=Math.sin(a)*20,z=Math.cos(a)*20;
   mesh(new THREE.BoxGeometry(.4,2.2,.4),lam(0x5b4a8f),x,1.1,z,campG);const bar=mesh(new THREE.BoxGeometry(5.6,.25,.2),lam(0x9a8fbf),x,1.7,z,campG);bar.rotation.y=a+Math.PI/2}
@@ -91,7 +95,7 @@ const rings=[];const RING_N=11;
  const lab2=lab.clone();lab2.rotation.y=Math.PI;lab2.position.z=-.32;a.add(lab2);
 }
 /* ---------- Balises (faits sur Mars) ---------- */
-const BEACON_POS=IS_EARTH?[[-22,-26],[34,-14],[-40,40],[70,58],[-110,-20],[96,-90],[10,128],[-120,96]]:IS_MOON?[[-26,-22],[30,-30],[-40,70],[110,70],[-120,-80],[120,-120],[10,135],[-140,40]]:[[-24,-30],[40,-22],[-60,40],[60,60],[-120,-90],[130,-90],[-30,130],[118,215]];
+const BEACON_POS=IS_SAT?[[-22,-24],[30,-26],[-50,30],[70,40],[-120,-60],[140,-60],[10,140],[-150,70]]:IS_EARTH?[[-22,-26],[34,-14],[-40,40],[70,58],[-110,-20],[96,-90],[10,128],[-120,96]]:IS_MOON?[[-26,-22],[30,-30],[-40,70],[110,70],[-120,-80],[120,-120],[10,135],[-140,40]]:[[-24,-30],[40,-22],[-60,40],[60,60],[-120,-90],[130,-90],[-30,130],[118,215]];
 const beacons=BEACON_POS.map(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,H(x,z),z);scene.add(g);
  mesh(new THREE.CylinderGeometry(.18,.25,2.6),lam(0x3b2f7a),0,1.3,0,g);const top=new THREE.Mesh(new THREE.SphereGeometry(.45,14,10),glowM(0x38d9f5));top.position.y=2.9;g.add(top);
  const h=new THREE.Mesh(new THREE.SphereGeometry(.85,14,10),glowM(0x38d9f5,.25));h.position.y=2.9;g.add(h);addCol(x,z,.5);return{g,top,h,i}});
@@ -124,7 +128,7 @@ function spawnRobot(x,z,home,camp){
  const r=makeRobot();scene.add(r.g);const o={...r,p:new THREE.Vector3(x,H(x,z),z),yaw:rnd()*6,state:'patrol',home:home||[x,z],camp,t:rnd()*5,wp:null,cd:0,hop:0,alive:true,dieT:0,spot:0};
  o.g.position.copy(o.p);robots.push(o);return o;
 }
-const ROBO_SPOTS=IS_EARTH?[[20,-50],[-30,40],[60,40],[-60,10],[30,80]]:IS_MOON?[[20,-60],[-30,90],[110,10],[-110,-10],[30,110]]:[[-40,-70],[50,30],[-80,60],[110,-20],[-20,80]];
+const ROBO_SPOTS=IS_SAT?[[60,-10],[-60,10],[-90,60],[-130,-100],[20,150]]:IS_EARTH?[[20,-50],[-30,40],[60,40],[-60,10],[30,80]]:IS_MOON?[[20,-60],[-30,90],[110,10],[-110,-10],[30,110]]:[[-40,-70],[50,30],[-80,60],[110,-20],[-20,80]];
 function resetRobots(){
  for(const r of robots)scene.remove(r.g);robots.length=0;
  if(!WS.camp){const n=[3,3,4,5,5,5,5][clamp(AGE()-5,0,6)];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;spawnRobot(P.camp[0]+Math.sin(a)*9,P.camp[1]+Math.cos(a)*9,P.camp,true)}}
@@ -261,14 +265,14 @@ function act(a){
 /* ---------- Interactions ---------- */
 const ITEMS=[
  {pos:()=>car.p,r:4,icon:'🛵',label:'Monter',cond:()=>IS_MARS&&!me.car,act:()=>mountAsk()},
- {pos:()=>car.p,r:99,icon:'⬇️',label:'Descendre',cond:()=>me.car&&car.spd<4&&!race.on&&!car.air&&!cxLockCar(),act:()=>dismountAsk()},
+ {pos:()=>car.p,r:99,icon:'⬇️',label:'Descendre',cond:()=>me.car&&car.spd<4&&!race.on&&!car.air&&!cxLockCar()&&!gsLockCar(),act:()=>dismountAsk()},
  {pos:()=>new THREE.Vector3(P.camp[0],CY,P.camp[1]),r:4.4,icon:'🔒',label:'Cadenas',cond:()=>!WS.crys[0]&&!me.car,act:()=>{
   if(!WS.camp){say('Le cadenas est gardé ! Fais d’abord disparaître tous les Ronchonbots du camp.');return}
   openSpell(spellCount(),'Le cadenas magique','Écris le mot magique pour ouvrir la cage !',()=>{SAVE.stars+=5;openCage()})}},
  {pos:()=>new THREE.Vector3(door.console[0],DY,door.console[1]),r:3.4,icon:'🤖',label:'Programmer',cond:()=>IS_MARS&&!SAVE.door&&!me.car,act:()=>openDroid(()=>{openDoor()})},
  ...beacons.map(b=>({pos:()=>b.g.position,r:3.2,icon:'💬',label:'Lire',cond:()=>!me.car,act:()=>openFact(b.i)})),
  {pos:()=>shipG.position,r:9,icon:'🚀',label:'Vaisseau',cond:()=>!me.car&&!boss.on,act:()=>{
-  if(WS.boss||(IS_MOON||IS_EARTH)&&!boss.on&&WS.crys.filter(Boolean).length<3){showGalaxy(true);return}
+  if(IS_SAT||WS.boss||(IS_MOON||IS_EARTH)&&!boss.on&&WS.crys.filter(Boolean).length<3){showGalaxy(true);return}
   if(IS_MOON){say('Les trois cristaux de lune ! Va à la base du Capitaine Grisaille, son bouclier est éteint.');return}
   const n=WS.crys.filter(Boolean).length;if(n<3){say(`Il nous manque encore ${3-n} cristal${3-n>1?'x':''} pour faire décoller la Comète !`);return}startBoss()}}
 ];
@@ -283,6 +287,7 @@ function mount(on){
  car.col.off=on;
  if(on){me.car=true;document.body.classList.add('car');car.spd=0;car.yaw=Math.atan2(Math.sin(me.yaw),Math.cos(me.yaw));SFX.mount();
   if(IS_MARS&&!SAVE.race&&!race.on)say('Vroum ! Pousse vers où tu veux aller, lâche pour t’arrêter. Va jusqu’à l’arche orange pour la course !');
+  else if(IS_SAT)say('Wiii ! La luge glisse sur la glace. Pousse vers où tu veux aller, le bouton Turbo fait foncer !');
   else if(IS_MOON)say('Vroum ! Le buggy lunaire démarre. Pousse vers où tu veux aller, lâche pour t’arrêter. Le bouton Turbo fait foncer !');}
  else{me.car=false;document.body.classList.remove('car');me.p.set(car.p.x+Math.cos(car.yaw)*2.6,0,car.p.z-Math.sin(car.yaw)*2.6);me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);SFX.mount()}
  $('jumpI').textContent=on?'🔥':'⤒';$('jumpL').textContent=on?'Turbo':'Sauter';
@@ -318,9 +323,10 @@ function updHero(dt){
  if(cut){mx=mz=0}
  const ml=Math.hypot(mx,mz);
  if(ml>.05){mx/=ml;mz/=ml;me.yaw+=angDiff(me.yaw,Math.atan2(mx,mz))*Math.min(1,dt*12)}
- const ctl=me.ground?1:(IS_MOON?.75:.35);// sur la Lune, on se dirige mieux en l'air pour viser les rochers flottants
+ const ctl=me.ground?1:(IS_MOON||IS_SAT?.75:.35);// sur la Lune, on se dirige mieux en l'air pour viser les rochers flottants
  if(!(me.padFly>0)){// pendant un saut de tremplin, la trajectoire reste balistique pour atterrir pile au sommet
- me.v.x=lerp(me.v.x,mx*spd,Math.min(1,dt*(me.ground?10:3)*ctl+ (me.inv>0.8?0:0)));me.v.z=lerp(me.v.z,mz*spd,Math.min(1,dt*(me.ground?10:3)*ctl));}
+ const grip=me.ground?(IS_SAT&&me.p.y<H(me.p.x,me.p.z)+.4?4.2:10):3;// sur la glace des anneaux, ça glisse un peu
+ me.v.x=lerp(me.v.x,mx*spd,Math.min(1,dt*grip*ctl));me.v.z=lerp(me.v.z,mz*spd,Math.min(1,dt*grip*ctl));}
  me.v.y-=GRAV*dt;me.p.addScaledVector(me.v,dt);
  if(!(me.padFly>0))pushOut(me.p,.45);// le vol du tremplin passe au-dessus des rochers
  const gy=groundAt(me.p.x,me.p.z,me.p.y);
@@ -418,6 +424,8 @@ function shortcutHome(tries=0){
 function objTarget(){
  {const mt=monTarget();if(mt&&!race.on&&!boss.on&&(!tour.on||fight.on))return mt}
  {const dt=dailyTarget();if(dt&&!race.on&&!boss.on)return dt}
+ {const sh=satShipHint();if(sh&&!race.on&&!boss.on)return sh}
+ if(IS_SAT)return satTarget();
  if(IS_MOON)return moonTarget();
  if(IS_EARTH)return earthTarget();
  {const sv=svTarget();if(sv&&!race.on&&!boss.on)return sv}
