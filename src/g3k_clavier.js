@@ -2,11 +2,13 @@
    Calcul : pavé numérique comme dans la Course des Dragons. On écrit la réponse ;
      après 3 essais ratés seulement, 4 choix ; puis 2 choix ; au 5e raté, la réponse est montrée et expliquée.
    Orthographe : une case par lettre et un clavier AZERTY comme dans Spelling Empire.
-     3 essais (les bonnes lettres restent en vert), puis le mot est montré et il faut le recopier.
+     2 essais (les bonnes lettres restent en vert), puis le mot est montré et il faut le recopier.
+     Copie flash : un mot nouveau qui a un son difficile est d'abord montré (son colorié), puis caché ;
+     on l'écrit de mémoire. La phrase d'exemple est lue et affichée avec un trou à la place du mot.
    Le clavier ne s’allume qu’une fois la question lue : on écoute avant de répondre.
    Taper très vite au hasard donne le tournis 2 secondes. */
 let askCur=null;
-const KB_ROWS=['azertyuiop','qsdfghjklm','wxcvbn','éèêàâùûîôç'];
+const KB_ROWS=['azertyuiop','qsdfghjklm','wxcvbn','éèêëàâîïôùûçœ'];
 const normL=s=>s.toLowerCase().replace(/’/g,"'");
 function mathText(M){
  if(M.dots&&M.txt==='Combien ?')return'Combien ? ?';
@@ -80,44 +82,70 @@ function askMath(o){
  addEventListener('keydown',kh);
 }
 /* ---------- Orthographe : les cases et le clavier ---------- */
+// La phrase d'exemple avec un trou à la place du mot : « Je mets mon ＿＿＿. »
+function phraseTrou(ph,word){
+ const re=new RegExp('(^|[^a-zàâäçéèêëîïôöùûüœ])('+word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![a-zàâäçéèêëîïôöùûüœ])','i');
+ const m=re.exec(ph);if(!m)return'';const i=m.index+m[1].length;
+ return esc(ph.slice(0,i))+'<u>'+'＿'.repeat(Math.min(6,Math.max(3,Math.round(word.length/2))))+'</u>'+esc(ph.slice(i+word.length))}
 function askSpell(o){
- const w=o.w||spNext(o.easy!==false);const lv=w.lv??spLv(),L=SPELL_LV[lv];const word=normL(w[0]);const first=L.mode==='first';
+ const w=o.w||spNext(o.easy!==false);const lv=w.lv??spLv(),L=SPELL_LV[lv];const word=normL(w[0]);const first=L.mode==='first',letters=L.mode==='letters';
+ // M : la fiche du mot dans la banque (son, phrase, image) ; flash : mot nouveau qu'on montre avant de le cacher
+ const M=w.m||MOTS.get(word)||null,flash=!!w.flash&&letters;
  // première lettre : la lettre sans accent (île → i, étoile → e), car le clavier des plus jeunes n'a pas d'accents
  const noAcc=c=>c.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
  const target=first?noAcc(word[0]):word;
  // cases : une par lettre ; espaces, apostrophes et tirets sont déjà écrits
- const cells=[...target].map(ch=>/[a-zàâäéèêëîïôöùûüç]/.test(ch)?{ch,v:'',lock:false}:{ch,v:ch,lock:true,fixed:true});
+ const cells=[...target].map(ch=>/[a-zàâäéèêëîïôöùûüçœ]/.test(ch)?{ch,v:'',lock:false}:{ch,v:ch,lock:true,fixed:true});
  const groups=L.mode==='syl'&&w[2]?w[2].split('|').map(s=>s.length):null;
  if(!first&&AGE()<=8&&cells.length>2&&!cells[0].fixed){cells[0].v=cells[0].ch;cells[0].lock=true;cells[0].given=true}
- const sayW=()=>speak(first?`Par quelle lettre commence le mot : ${w[0]} ?`:`Écris le mot : ${w[0]}`);
- const boxes=()=>{let k=0,g=0,gi=0;return cells.map((c,i)=>{let sep='';if(groups){if(gi>=groups[g]){g++;gi=0;sep='<i class="sylsep"></i>'}gi++}
+ // le son du mot : colorié pendant la copie flash, et rappelé dans une bulle tant que le mot n'est pas encore su
+ const st=M&&letters?wSt(M.w):null,son=M&&letters&&M.son!=='base'?SON_BY[M.son]:null;
+ const hl=M&&M.hl&&letters?M.hl:null,inHl=i=>!!hl&&i>=hl[0]&&i<hl[0]+hl[1];
+ const aide=!!hl&&(!st||st[0]<=1);
+ const S0=letters?spInit():null,nouveauSon=!!(son&&w.why==='son'&&S0&&!S0.w.ann);
+ if(nouveauSon){S0.w.ann=1;save()}
+ const phr=M&&M.ph&&!first?M.ph:'';
+ const sonLine=!M||!letters?'':w.why==='ext'?`📝 Un mot à revoir de ${esc(w.from||'un autre jeu')}`
+  :w.isNew&&son?`🔤 ${nouveauSon?'Nouveau son de la semaine':son.id===sonCur().id?'Son de la semaine':'Le son'} : <b>${esc(son.t)}</b>`
+  :w.isNew?'✨ Un mot nouveau':w.why?'🔁 Un mot que tu as déjà vu':'';
+ const sayW=()=>speak(first?`Par quelle lettre commence le mot : ${w[0]} ?`:`${flash&&!S.shown?'Regarde bien le mot':'Écris le mot'} : ${w[0]}.${phr?' '+phr:''}`);
+ const boxes=()=>{let g=0,gi=0;return cells.map((c,i)=>{let sep='';if(groups){if(gi>=groups[g]){g++;gi=0;sep='<i class="sylsep"></i>'}gi++}
   return sep+`<div class="abox${c.fixed?' fixed':''}" data-i="${i}">${c.v}</div>`}).join('')+(first?`<span class="arest">${esc(w[0].slice(1))}</span>`:'')};
- const m=askShell(o,`<div class="emo">${w[1]||'📝'}</div>${w[2]&&L.mode!=='syl'&&!first?`<p class="clue">${w[2]}</p>`:''}
+ const bulle=aide?`<span class="sonb">${esc(word.slice(hl[0],hl[0]+hl[1]))}</span>`:'';
+ const clue=w[2]&&L.mode!=='syl'&&!first?`<p class="clue">${w[2]}</p>`:phr?`<p class="clue">${phraseTrou(phr,word)}</p>`:'';
+ const m=askShell(o,`${sonLine?`<p class="sonl">${sonLine}</p>`:''}<div class="emo">${w[1]||(bulle?'':'✏️')}${bulle}</div>${clue}
   <div class="acopy hide" id="aCopy"></div><div class="aboxes" id="aB">${boxes()}</div>
-  <div class="kb wait" id="aKb">${KB_ROWS.map((r,ri)=>ri===3&&(first||!/[éèêàâùûîôç]/.test(word)&&lv<5)?'':`<div class="krow">${[...r].map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}${ri===2?'<button class="key del" data-k="⌫">⌫</button>':''}</div>`).join('')}
+  <div class="kb wait" id="aKb">${KB_ROWS.map((r,ri)=>ri===3&&(first||!/[^a-z' -]/.test(word))?'':`<div class="krow">${[...r].map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}${ri===2?'<button class="key del" data-k="⌫">⌫</button>':''}</div>`).join('')}
    <div class="krow"><button class="key ok wide" data-k="✓" disabled>✓ Vérifier</button></div></div>`);
  const card=m.querySelector('.card.ask');const $a=s=>card.querySelector(s)||document.createElement('div');
- const S={tries:0,copy:false,shown:false,busy:false,done:false,taps:[],dizzy:0};
- askCur={kind:'sp',ans:target,w};
- const draw=()=>{card.querySelectorAll('.abox').forEach(b=>{const c=cells[+b.dataset.i];b.textContent=c.v;b.classList.toggle('on',!!c.v&&!c.fixed);b.classList.toggle('good',!!c.given)});
-  const nx=cells.findIndex(c=>!c.v);card.querySelectorAll('.abox').forEach(b=>b.classList.toggle('next',+b.dataset.i===nx));$a('.key.ok').disabled=nx>=0};
- const show=()=>{if(S.shown||!card.isConnected)return;S.shown=true;$a('#aKb').classList.remove('wait');draw()};
- sayW();setTimeout(show,first?1600:1900);$a('#aSay').onclick=()=>{SFX.tap();sayW()};
+ const S={tries:0,copy:false,shown:false,busy:false,done:false,taps:[],dizzy:0,peek:false};
+ askCur={kind:'sp',ans:target,w,flash,get shown(){return S.shown}};
+ const draw=()=>{card.querySelectorAll('.abox').forEach(b=>{const i=+b.dataset.i,c=cells[i];b.textContent=c.v;b.classList.toggle('on',!!c.v&&!c.fixed);b.classList.toggle('good',!!c.given&&!S.peek);b.classList.toggle('hl',S.peek&&inHl(i));b.classList.toggle('peek',S.peek&&!c.fixed)});
+  const nx=S.peek?-1:cells.findIndex(c=>!c.v);card.querySelectorAll('.abox').forEach(b=>b.classList.toggle('next',+b.dataset.i===nx));$a('.key.ok').disabled=S.peek||nx>=0};
+ const show=()=>{if(S.shown||!card.isConnected)return;S.shown=true;
+  if(S.peek){S.peek=false;cells.forEach(c=>{if(!c.fixed&&!c.given)c.v=''});$a('#aMsg').textContent='À toi ! Écris-le de mémoire.';SFX.tap()}
+  $a('#aKb').classList.remove('wait');draw()};
+ // copie flash : le mot est écrit dans les cases, son colorié ; il se cache avant qu'on puisse écrire
+ if(flash){S.peek=true;cells.forEach(c=>{if(!c.fixed)c.v=c.ch});$a('#aMsg').textContent='👀 Regarde bien le mot… il va se cacher !';draw()}
+ if(nouveauSon)speak(`Nouveau son de la semaine : ${son.say}. ${flash?'Regarde bien le mot':'Écris le mot'} : ${w[0]}.${phr?' '+phr:''}`);else sayW();
+ setTimeout(show,(nouveauSon?3200:0)+(flash?Math.min(5600,2500+280*cells.length):first?1600:1900));$a('#aSay').onclick=()=>{SFX.tap();sayW()};
  const spam=()=>{const now=performance.now();if(now<S.dizzy)return true;S.taps=S.taps.filter(t=>now-t<500);S.taps.push(now);
-  if(!S.shown&&S.taps.length>=3){S.dizzy=now+2000;S.taps=[];$a('#aMsg').textContent='😵‍💫 Oh là là, tu as le tournis ! Écoute d’abord le mot…';speak('Écoute d’abord le mot !');setTimeout(()=>{if(card.isConnected)$a('#aMsg').textContent=''},2000);return true}
+  if(!S.shown&&S.taps.length>=3){S.dizzy=now+2000;S.taps=[];$a('#aMsg').textContent=flash?'👀 Regarde d’abord le mot…':'😵‍💫 Oh là là, tu as le tournis ! Écoute d’abord le mot…';if(!flash)speak('Écoute d’abord le mot !');setTimeout(()=>{if(card.isConnected&&!S.shown)$a('#aMsg').textContent=flash?'👀 Regarde bien le mot… il va se cacher !':''},2000);return true}
   return!S.shown};
+ const modele=()=>hl?esc(w[0].slice(0,hl[0]))+'<b>'+esc(w[0].slice(hl[0],hl[0]+hl[1]))+'</b>'+esc(w[0].slice(hl[0]+hl[1])):esc(w[0]);
  const check=()=>{const guess=cells.map(c=>c.v).join('');if(cells.some(c=>!c.v)||S.busy||S.done)return;
-  if(guess===target){S.done=true;card.querySelectorAll('.abox').forEach(b=>b.classList.add('good'));if(first){const b0=card.querySelector('.abox');if(b0)b0.textContent=w[0][0]}// on montre la vraie lettre (î, é…) card.querySelectorAll('.key').forEach(b=>b.disabled=true);SFX.ok();burstDom();
-   const okFirst=S.tries===0&&!S.copy;spResult(w,okFirst);$a('#aMsg').textContent=okFirst?'Bravo !':'Bien joué !';
+  if(guess===target){S.done=true;card.querySelectorAll('.abox').forEach(b=>b.classList.add('good'));if(first){const b0=card.querySelector('.abox');if(b0)b0.textContent=w[0][0]}// on montre la vraie lettre (î, é…)
+   card.querySelectorAll('.key').forEach(b=>b.disabled=true);SFX.ok();burstDom();
+   const okFirst=S.tries===0&&!S.copy;spResult(w,okFirst,{flash});$a('#aMsg').textContent=okFirst?'Bravo !':'Bien joué !';
    speak((okFirst?pick(['Bravo ! ','Parfait ! ','Super ! ']):'Bien joué ! ')+(first?`${w[0]} commence par ${target}${word[0]!==target?', avec un petit accent':''}.`:w[0]));askFinish(m,o,okFirst,{k:'sp',w},kh);return}
   SFX.no();S.busy=true;
   if(S.copy){$a('#aMsg').textContent='Regarde bien le modèle et recopie-le.';setTimeout(()=>{if(!card.isConnected)return;cells.forEach(c=>{if(!c.fixed)c.v=''});S.busy=false;draw()},1300);return}
   S.tries++;
   // les bonnes lettres restent (vertes), les autres partent
   card.querySelectorAll('.abox').forEach(b=>{const c=cells[+b.dataset.i];if(c.fixed)return;const ok=c.v===c.ch;b.classList.add(ok?'good':'bad');if(ok)c.lock=true});
-  if(S.tries>=2||first&&S.tries>=2){S.copy=true;
+  if(S.tries>=2){S.copy=true;
    $a('#aMsg').textContent=first?`C’est la lettre ${target.toUpperCase()} ! Écris-la.`:'Voici le mot. Recopie-le lettre par lettre.';
-   const cp=$a('#aCopy');cp.textContent=first?`${target.toUpperCase()} ${target}`:w[0];cp.classList.remove('hide');speak(first?`${w[0]} commence par la lettre ${target}. Écris-la.`:`Voici le mot ${w[0]}. Recopie-le.`);
+   const cp=$a('#aCopy');if(first)cp.textContent=`${target.toUpperCase()} ${target}`;else cp.innerHTML=modele();cp.classList.remove('hide');speak(first?`${w[0]} commence par la lettre ${target}. Écris-la.`:`Voici le mot ${w[0]}. Recopie-le.`);
    setTimeout(()=>{if(!card.isConnected)return;cells.forEach(c=>{if(!c.fixed&&!c.given){c.v='';c.lock=false}});card.querySelectorAll('.abox').forEach(b=>b.classList.remove('good','bad'));S.busy=false;draw()},1800);return}
   $a('#aMsg').textContent='Les lettres vertes sont justes. Corrige les autres !';
   speak('Presque ! Les lettres vertes sont justes. Écoute bien : '+w[0]);
@@ -129,7 +157,7 @@ function askSpell(o){
   if(first||cells.every(c=>c.v)&&target.length<=3)setTimeout(check,250)};
  $a('#aKb').addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(!b||b.disabled)return;e.preventDefault();key(b.dataset.k)});
  const kh=e=>{if(!card.isConnected||$('modal').dataset.k!=='flash'){removeEventListener('keydown',kh);return}
-  if(e.key==='Backspace'){e.preventDefault();key('⌫')}else if(e.key==='Enter')key('✓');else if(e.key.length===1&&/[a-zàâéèêîôùûç'-]/i.test(e.key))key(normL(e.key))};
+  if(e.key==='Backspace'){e.preventDefault();key('⌫')}else if(e.key==='Enter')key('✓');else if(e.key.length===1&&/[a-zàâéèêëîïôùûçœ'-]/i.test(e.key))key(normL(e.key))};
  addEventListener('keydown',kh);
 }
 

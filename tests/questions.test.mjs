@@ -48,8 +48,8 @@ test('les mots propres aux monstres et aux mondes (ex. légumes de Glouglou) se 
   }
 });
 
-test('les mots venus de Spelling Empire sont filtrés s’ils ne se tapent pas', () => {
-  assert.match(read('g3_ui.js'), /extWords\(\)\.filter\([^;]*\/\^\[a-zéèêàâùûîôç' -\]\+\$\/i\.test\(e\.w\)/);
+test('un mot raté dans un autre jeu ne revient que s’il est dans la banque (donc tapable)', () => {
+  assert.match(read('g3_ui.js'), /extWords\(\)\.filter\(e=>\{const m=MOTS\.get\(e\.w\);return m&&/);
 });
 
 test('chaque calcul a une réponse qu’on peut taper sur le pavé (chiffres, virgule, 6 caractères max)', () => {

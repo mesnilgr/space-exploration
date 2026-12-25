@@ -4,7 +4,7 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- Orthographe ---------- */
-// mode 'first' : trouver la première lettre ; 'syl' : syllabes ; 'letters' : lettres
+// mode 'first' : trouver la première lettre ; 'syl' : syllabes ; 'letters' : le mot entier, lettre par lettre
 const SPELL_LV=[
  {name:'Lettres',lv:'Grande section',mode:'first',words:[
   ['lune','🌙'],['moto','🏍️'],['robot','🤖'],['soleil','☀️'],['fusée','🚀'],['vélo','🚲'],['nez','👃'],['pomme','🍎'],
@@ -12,25 +12,10 @@ const SPELL_LV=[
  {name:'Syllabes',lv:'Grande section · CP',mode:'syl',words:[
   ['lama','🦙','la|ma'],['moto','🏍️','mo|to'],['vélo','🚲','vé|lo'],['robot','🤖','ro|bot'],['kiwi','🥝','ki|wi'],['tomate','🍅','to|ma|te'],
   ['piano','🎹','pi|a|no'],['pirate','🏴‍☠️','pi|ra|te'],['lune','🌙','lu|ne'],['salade','🥗','sa|la|de'],['tulipe','🌷','tu|li|pe'],['domino','🀄','do|mi|no'],['radis','🌱','ra|dis'],['canapé','🛋️','ca|na|pé']]},
- {name:'Premiers mots',lv:'CP',mode:'letters',words:[
-  ['lune','🌙'],['lama','🦙'],['kiwi','🥝'],['moto','🏍️'],['sac','🎒'],['bol','🥣'],['robe','👗'],['pile','🔋'],['tulipe','🌷'],['salade','🥗'],['tomate','🍅'],['vélo','🚲'],['ami','🧑‍🤝‍🧑'],['mur','🧱']]},
- {name:'Les sons',lv:'CP · CE1',mode:'letters',words:[
-  ['loup','🐺'],['mouton','🐑'],['ballon','🎈'],['maison','🏠'],['lion','🦁'],['poisson','🐟'],['chat','🐱'],['roi','👑'],['étoile','⭐'],['lapin','🐰'],
-  ['sapin','🎄'],['bateau','⛵'],['cadeau','🎁'],['chameau','🐫'],['pont','🌉'],['dent','🦷'],['banane','🍌'],['orange','🍊'],['poule','🐔'],['fusée','🚀']]},
- {name:'Sons complexes',lv:'CE1',mode:'letters',words:[
-  ['montagne','⛰️'],['grenouille','🐸'],['feuille','🍃'],['fleur','🌸'],['neige','❄️'],['abeille','🐝'],['soleil','☀️'],['oreille','👂'],['citron','🍋'],['cerise','🍒'],
-  ['girafe','🦒'],['planète','🪐'],['fraise','🍓'],['chaise','🪑'],['lait','🥛'],['parapluie','☂️'],['trompette','🎺'],['fourchette','🍴'],['téléphone','📱'],['araignée','🕷️']]},
- {name:'Accents et pièges',lv:'CE2',mode:'letters',words:[
-  ['forêt','🌲'],['garçon','👦'],['dauphin','🐬'],['éléphant','🐘'],['escargot','🐌'],['tortue','🐢'],['crocodile','🐊'],['papillon','🦋'],['champignon','🍄'],['ordinateur','💻'],
-  ['astronaute','🧑‍🚀'],['télescope','🔭'],['aimant','🧲'],['comète','☄️'],['galaxie','🌌'],['glaçon','🧊'],['hérisson','🦔'],['écureuil','🐿️'],['chocolat','🍫'],['pingouin','🐧']]},
- {name:'Mots de l’espace',lv:'CM1 · CM2',mode:'letters',words:[
-  ['atmosphère','🌍','La couche d’air autour d’une planète.'],['gravité','🍎','La force qui te fait retomber quand tu sautes.'],['satellite','🛰️','Un objet qui tourne autour d’une planète.'],
-  ['volcan','🌋','Une montagne qui peut cracher de la lave.'],['cratère','🕳️','Le trou laissé par une météorite.'],['horizon','🌅','La ligne où le ciel semble toucher le sol.'],
-  ['poussière','💨','De toutes petites miettes de sable.'],['oxygène','🫁','Le gaz que nous respirons.'],['univers','🌌','Tout ce qui existe : étoiles, planètes, galaxies.'],
-  ['explorateur','🧭','Une personne qui part découvrir des endroits inconnus.'],['température','🌡️','Elle dit s’il fait chaud ou froid.'],['scaphandre','🧑‍🚀','La combinaison des astronautes.'],
-  ['orbite','🔄','Le chemin d’un objet qui tourne autour d’un autre.'],['météorite','☄️','Un caillou de l’espace tombé au sol.'],['laboratoire','🧪','Une salle où l’on fait des expériences.']]}
+ // À partir du CP : les mots viennent de la banque (edu_mots.js), un son par semaine (edu_sons.js).
+ {name:'Un son par semaine',lv:'CP · CE1 · CE2',mode:'letters',words:[]}
 ];
-const SPELL_START={5:0,6:1,7:2,8:3,9:4,10:5,11:5};
+const SPELL_START={5:0,6:1,7:2,8:2,9:2,10:2,11:2};
 const CONFUSE={a:'oe',e:'éèa',é:'eè',è:'éeê',ê:'èe',i:'ey',o:'au',u:'ov',b:'dp',d:'bp',p:'bq',q:'pg',m:'n',n:'mu',s:'zc',z:'s',c:'sk',ç:'cs',g:'jq',j:'g',f:'v',v:'f',t:'d',l:'i',r:'l',h:'',k:'c',y:'i',w:'v',x:'s',â:'a',î:'i',ô:'o',û:'u',ë:'e',ï:'i'};
 const ALPHA='abcdefghijlmnoprstuv';
 
