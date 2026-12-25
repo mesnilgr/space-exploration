@@ -454,8 +454,12 @@ function showReport(tab){
  const msg=t=>{m.querySelector('#rMsg').textContent=t};
  m.querySelector('#rCopy').onclick=async()=>{const t=reportText();try{await navigator.clipboard.writeText(t);msg('✅ Note copiée : colle-la dans Notes, un mail ou un message.')}catch(e){
   const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');msg('✅ Note copiée.')}catch(_){msg('Copie impossible ici : utilise « Télécharger ».')}ta.remove()}};
- m.querySelector('#rDl').onclick=()=>{const t=reportText();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));
-  a.download=`Bilan ${SAVE.name||'chevalier'} ${new Date().toISOString().slice(0,10)}.txt`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);msg('✅ Note téléchargée.')};
+ m.querySelector('#rDl').onclick=async()=>{const t=reportText();const fn=`Bilan ${SAVE.name||'chevalier'} ${new Date().toISOString().slice(0,10)}.txt`;
+  // dans la page claude.ai, on passe par le service de téléchargement de la page ; ailleurs (GitHub Pages), un lien classique
+  try{const dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),1500))]):null;
+   if(dl){await dl.save({filename:fn,data:t});msg('✅ Note téléchargée.');return}}catch(e){msg('Téléchargement annulé.');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));
+  a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);msg('✅ Note téléchargée.')};
  const sh=m.querySelector('#rShare');if(sh)sh.onclick=async()=>{try{await navigator.share({title:'Bilan Chevaliers des Étoiles',text:reportText()})}catch(e){}};
  m.querySelector('#rX').onclick=m.querySelector('#rBack').onclick=()=>{SFX.tap();parents()};
 }
