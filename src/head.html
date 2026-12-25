@@ -10,7 +10,8 @@
 <meta name="claude:search" content="Jeu d'aventure 3D pour enfants de 5 à 11 ans : un jeune chevalier des étoiles explore Mars, fait disparaître des robots rigolos en pluie d'étoiles avec son épée de lumière et pilote un glisseur. Pour récupérer trois cristaux, il épelle des mots, programme un petit droïde et résout des calculs dont la difficulté s'adapte à l'âge. Vue à la troisième personne, sans violence, avec faits réels sur Mars et espace parents.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /*
 VOICE: Bip, un petit droïde rieur qui guide un enfant de 5 à 11 ans ; jamais grondeur, toujours encourageant.
@@ -226,6 +227,11 @@ body.car #bSaber,body.car #bForce{display:none}
 .mbtns{display:flex;flex-direction:column;gap:12px;align-items:center}
 .mbtns .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #play{touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:min(340px,80vw);padding:18px 52px;border-radius:40px;background:var(--pink);color:#fff;font:700 clamp(28px,4vw,38px) Fredoka,sans-serif;box-shadow:0 8px 0 #c94a76,0 14px 30px rgba(200,60,110,.35);animation:pulse 1.6s infinite}
+/* pendant que la planète se construit : le bouton est déjà là et répond, le reste du menu attend */
+body.boot #menu{z-index:31;background:none}body.boot #menu .row{visibility:hidden}
+body.boot #loading{place-items:end center;padding-bottom:max(18px,env(safe-area-inset-bottom));font-size:20px}
+body.boot #play{animation:none}
+#play.wait{background:var(--gold);color:var(--ink);box-shadow:0 8px 0 #cf9420}
 #play:active{transform:translateY(6px);box-shadow:0 2px 0 #c94a76}
 #bParents{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));z-index:13;padding:8px 16px;border-radius:18px;background:rgba(255,250,240,.92);font:600 17px Fredoka,sans-serif;color:var(--indigo);box-shadow:0 3px 0 #d8c3a0}
 #who{font:600 18px Andika,sans-serif;color:#fff;background:rgba(38,33,77,.6);padding:4px 14px;border-radius:14px}
@@ -381,7 +387,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 .phint{display:block;flex-basis:100%;font:600 14px Andika,sans-serif;color:#6b5fa0;margin:2px 0 6px}
 </style>
 </head>
-<body>
+<body class="boot">
 <canvas id="c"></canvas>
 <div id="loading">Atterrissage sur Mars…</div>
 <div id="hud" class="hide">
@@ -404,7 +410,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 <div id="big"></div>
 <div id="quiz" class="hide"></div>
 <div id="modal" class="ov hide"></div>
-<div id="menu" class="hide">
+<div id="menu">
  <div class="title"><h1>Chevaliers des Étoiles</h1><p>Mission Mars : libère la planète rouge !</p></div>
  <div id="who" class="hide"></div>
  <div class="mbtns">
@@ -414,4 +420,18 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 </div>
 <button id="bParents" class="hide">Espace parents</button>
 <div id="fade"></div>
+<script>
+/* Départ immédiat : ce petit script tourne avant la 3D. Un appui est retenu, et la partie part toute seule dès que la planète est prête. */
+(function(){
+ var B=window.__boot={ready:false,want:false,go:null,ac:null},b=document.getElementById('play');
+ try{var s=JSON.parse(localStorage.getItem('etoiles.save')||'{}');if(s.justTraveled&&s.age){document.getElementById('menu').classList.add('hide')}}catch(e){}
+ function tap(e){
+  if(B.ready)return; /* ensuite, c'est le jeu qui écoute */
+  B.want=true;b.classList.add('wait');b.textContent='🚀 On décolle…';
+  /* le son ne se débloque que pendant un appui */
+  try{B.ac=B.ac||new (window.AudioContext||window.webkitAudioContext)();if(B.ac.state==='suspended')B.ac.resume()}catch(x){}
+ }
+ b.addEventListener('pointerdown',tap);b.addEventListener('click',tap);
+})();
+</script>
 <div id="rotate"><div><div class="ic">📱</div><div>Tourne ta tablette<br>pour jouer !</div></div></div>
