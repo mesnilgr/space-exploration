@@ -28,7 +28,7 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 .hide{display:none!important}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 @keyframes shake{20%,60%{transform:translateX(-10px) rotate(-4deg)}40%,80%{transform:translateX(10px) rotate(4deg)}}
-@keyframes pulse{50%{transform:scale(1.08)}}
+@keyframes pulse{50%{transform:scale(1.05)}}
 @keyframes up{from{transform:translateY(120%)}}
 
 /* ---------- HUD ---------- */
@@ -219,13 +219,13 @@ body.car #bSaber,body.car #bForce{display:none}
 .album div.lock{opacity:.45}
 .album div em{font-size:34px;font-style:normal;display:block}
 
-#menu{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,18px);padding:16px;overflow-y:auto;background:linear-gradient(rgba(38,33,77,0) 30%,rgba(38,33,77,.45))}
+#menu{touch-action:manipulation;overscroll-behavior:contain;position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,18px);padding:16px;overflow-y:auto;background:linear-gradient(rgba(38,33,77,0) 30%,rgba(38,33,77,.45))}
 .title{text-align:center}
 .title h1{margin:0;font:700 clamp(42px,8vw,90px)/1 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:3px var(--indigo);text-shadow:0 8px 0 var(--indigo),0 16px 30px rgba(40,20,90,.35);text-wrap:balance}
 .title p{margin:12px 0 0;font:600 clamp(17px,2.4vw,23px) Fredoka,sans-serif;color:var(--indigo);background:rgba(255,250,240,.9);display:inline-block;padding:6px 20px;border-radius:20px}
 .mbtns{display:flex;flex-direction:column;gap:12px;align-items:center}
 .mbtns .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-#play{padding:16px 52px;border-radius:40px;background:var(--pink);color:#fff;font:700 clamp(28px,4vw,38px) Fredoka,sans-serif;box-shadow:0 8px 0 #c94a76,0 14px 30px rgba(200,60,110,.35);animation:pulse 1.6s infinite}
+#play{touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:min(340px,80vw);padding:18px 52px;border-radius:40px;background:var(--pink);color:#fff;font:700 clamp(28px,4vw,38px) Fredoka,sans-serif;box-shadow:0 8px 0 #c94a76,0 14px 30px rgba(200,60,110,.35);animation:pulse 1.6s infinite}
 #play:active{transform:translateY(6px);box-shadow:0 2px 0 #c94a76}
 #bParents{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));z-index:13;padding:8px 16px;border-radius:18px;background:rgba(255,250,240,.92);font:600 17px Fredoka,sans-serif;color:var(--indigo);box-shadow:0 3px 0 #d8c3a0}
 #who{font:600 18px Andika,sans-serif;color:#fff;background:rgba(38,33,77,.6);padding:4px 14px;border-radius:14px}

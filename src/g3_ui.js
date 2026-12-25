@@ -284,7 +284,9 @@ function showMenu(){
  document.querySelector('#menu .title p').textContent=WV('Mission Mars : libère la planète rouge !','Mission Lune : rattrape le Capitaine Grisaille !','Mission Terre : protège notre maison !','Mission Saturne : glisse sur les anneaux !');
  document.title='Chevaliers des Étoiles : '+WV('Mission Mars','Mission Lune','Mission Terre','Mission Saturne');
 }
-$('play').addEventListener('click',()=>{audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()});
+// « C'est parti » réagit dès que le doigt touche le bouton (même pendant qu'il « respire »)
+let playGo=0;const playStart=e=>{if(e&&e.preventDefault)e.preventDefault();const n=performance.now();if(n-playGo<800||state!=='menu')return;playGo=n;audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()};
+$('play').addEventListener('pointerdown',playStart);$('play').addEventListener('click',playStart);
 $('mGal').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showGalaxy()});
 $('mAlb').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showAlbum()});
 $('mMov').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showMoves()});
