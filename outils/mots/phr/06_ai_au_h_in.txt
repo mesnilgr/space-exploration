@@ -1,0 +1,161 @@
+faire|Je vais faire un gâteau.
+mais|Je suis petit mais je cours vite.
+aimer|Tu vas aimer ce livre.
+jamais|Je ne mens jamais.
+air|Le ballon monte dans l'air.
+aile|L'oiseau a une aile blanche.
+peine|Mon ami a de la peine.
+semaine|Il y a sept jours dans une semaine.
+clair|Le ciel est clair ce matin.
+laine|Mon pull est en laine.|🧶
+reine|La reine porte une couronne.|👸
+plaire|Ce cadeau va te plaire.
+baleine|La baleine nage dans l'océan.|🐋
+balai|La sorcière vole sur un balai.|🧹
+aide|J'ai besoin de ton aide.
+paire|J'ai une paire de bottes neuves.
+rayure|Mon pull a une rayure rouge.
+taire|Il faut se taire pour écouter.
+aigle|L'aigle vole très haut.|🦅
+prairie|Les vaches broutent dans la prairie.
+mai|Le muguet fleurit en mai.
+j'ai|Regarde, j'ai un nouveau vélo.
+aider|Je vais aider mon frère.
+maître|Le chien suit son maître.
+crayon|J'écris avec un crayon.|✏️
+rayon|Un rayon de soleil entre par la fenêtre.
+palais|Le roi habite dans un palais.
+capitaine|Le capitaine dirige le bateau.
+parfait|Ton dessin est parfait.
+vais|Je vais à l'école.
+vraiment|Ce gâteau est vraiment bon.
+connaître|J'aimerais connaître ton prénom.
+pays|La France est un pays.
+fait|Il fait beau aujourd'hui.
+frais|Le matin, l'air est frais.
+naître|Un poussin va naître.
+payer|Je vais payer avec mes pièces.
+vrai|C'est vrai, je te le promets.
+épais|Ce livre est très épais.
+graine|Je plante une graine.|🌱
+éclair|Un éclair traverse le ciel.|⚡
+affaire|Je range mes affaires, chaque affaire à sa place.
+gai|Ce pinson est gai.
+paraître|Le soleil va paraître.
+laid|Le vilain petit canard n'est pas laid.
+fontaine|Je bois à la fontaine.|⛲
+seize|Ma cousine a seize ans.
+grammaire|Je fais un exercice de grammaire.
+treize|J'ai treize billes.
+affaiblir|Le rhume peut affaiblir le corps.
+disparaître|Le magicien fait disparaître la pièce.
+reconnaître|Je peux reconnaître ta voix.
+contraire|Grand est le contraire de petit.
+anniversaire|C'est mon anniversaire !|🎂
+apparaître|Une étoile vient d'apparaître.
+beau|Il fait beau ce matin.
+beauté|Ce paysage est d'une grande beauté.
+aux|Je donne du pain aux canards.
+autre|Je veux un autre biscuit.
+eau|Je bois de l'eau fraîche.|💧
+jaune|Le citron est jaune.
+pauvre|Le pauvre chat a froid.
+sauter|J'aime sauter dans les flaques.
+autour|Je cours autour de l'arbre.
+nouveau|J'ai un nouveau cartable.
+tableau|La maîtresse écrit au tableau.
+corbeau|Le corbeau est noir.
+peau|J'ai la peau douce.
+seau|Je remplis mon seau de sable.|🪣
+épaule|L'oiseau se pose sur mon épaule.
+autobus|Je prends un autobus pour aller en ville.|🚌
+drapeau|Le drapeau flotte au vent.|🚩
+faute|J'ai corrigé ma faute.
+marteau|Je plante un clou avec un marteau.|🔨
+aube|Le coq chante à l'aube.
+fauve|Le lion est un fauve.
+mauve|Cette fleur est mauve.
+chaud|Le chocolat est chaud.
+haut|L'avion vole très haut.
+sauver|Le pompier va sauver le chat.
+manteau|Je mets mon manteau.|🧥
+taureau|Le taureau est très fort.|🐂
+gauche|J'écris de la main gauche.
+couteau|Je coupe le pain avec un couteau.|🔪
+moineau|Le moineau picore des miettes.
+noyau|La cerise a un noyau.
+râteau|Je ramasse les feuilles avec un râteau.
+aujourd'hui|Aujourd'hui, il fait beau.
+faux|Ce n'est pas vrai, c'est faux.
+mauvais|Il fait mauvais temps.
+autant|J'ai autant de billes que toi.
+anneau|Le pirate porte un anneau.
+sauf|Tout le monde est là, sauf Léo.
+applaudir|Le public va applaudir.
+troupeau|Le berger garde son troupeau.
+chauffer|Je fais chauffer la soupe.
+réchauffer|Je vais me réchauffer près du feu.
+chaufferie|La chaufferie chauffe toute l'école.
+autrefois|Autrefois, il n'y avait pas de voiture.
+restaurant|Nous mangeons au restaurant.
+là-haut|Regarde là-haut, un avion !
+fauvette|La fauvette chante dans le buisson.
+chaudement|Je m'habille chaudement.
+homme|Un homme promène son chien.
+huit|J'ai huit ans.
+huile|Je mets de l'huile dans la salade.
+dehors|Je joue dehors.
+bonhomme|Je fais un bonhomme de neige.|⛄
+habit|Le clown porte un habit rouge.
+habitude|J'ai l'habitude de lire le soir.
+hors|Le poisson saute hors de l'eau.
+hélas|Hélas, il pleut encore.
+demain|Demain, je vais au zoo.
+lundi|Le lundi, je vais à l'école.
+baratin|Le marchand fait son baratin.
+baladin|Le baladin jongle sur la place.
+fin|C'est la fin de l'histoire.
+enfin|Enfin, tu es là !
+féminin|Le mot table est un nom féminin.
+malin|Le renard est malin.
+grain|Je sème un grain de blé.
+nain|Le nain a un bonnet rouge.
+brun|Mon chien est brun.
+brin|Je cueille un brin d'herbe.
+frein|Je serre le frein de mon vélo.
+juin|L'été commence en juin.
+vin|Le vin est fait avec du raisin.
+gamin|Un gamin joue au ballon.
+satin|Sa robe est en satin.
+simple|Ce jeu est très simple.
+chacun|Chacun son tour !
+soudain|Soudain, un lapin sort du chapeau.
+moulin|Le moulin tourne avec le vent.
+masculin|Le mot livre est un nom masculin.
+aucun|Je n'ai aucun doute.
+infinitif|Le verbe chanter est à l'infinitif.
+insecte|La fourmi est un insecte.|🐞
+timbre|Je colle un timbre sur la lettre.
+commun|Nous avons un ami commun.
+saint|Demain, on fête un saint.
+inconnu|Un chien inconnu entre dans le jardin.
+ainsi|Fais ainsi, c'est plus facile.
+lendemain|Le lendemain, il faisait beau.
+faim|J'ai très faim.
+grimper|Le chat aime grimper aux arbres.
+peindre|Je vais peindre un arc-en-ciel.
+singulier|Le chat est au singulier.
+intrus|Cherche l'intrus dans la liste.
+inviter|Je vais inviter mes amis.
+éteindre|Il faut éteindre la lumière.
+patin|J'ai perdu un patin à roulettes.
+prochain|Le prochain train arrive bientôt.
+inscrire|Je vais m'inscrire au judo.
+intervenir|Le pompier doit intervenir vite.
+industrie|Cette usine est une grande industrie.
+inventer|J'aime inventer des histoires.
+installer|Je vais installer ma tente.
+instrument|Le violon est un instrument.|🎻
+instant|Attends un instant.
+important|C'est un jour important.
+printemps|Les fleurs poussent au printemps.|🌸

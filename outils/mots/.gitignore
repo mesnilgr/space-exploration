@@ -1,0 +1,7 @@
+ext
+*.pkl
+tagged.json
+plan.json
+phr.json
+emoji_plus.json
+__pycache__/

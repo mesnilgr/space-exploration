@@ -1,0 +1,265 @@
+dans|Le chat dort dans son panier.
+avec|Je joue avec mon ami.
+joli|Tu as un joli dessin.
+tarte|Mamie prépare une tarte aux pommes.|🥧
+malade|Léa est malade, elle reste au lit.|🤒
+ski|Je fais du ski à la montagne.|⛷️
+rapide|Le guépard est un animal rapide.
+promenade|Nous faisons une promenade dans la forêt.
+avril|Mon anniversaire est en avril.
+barbe|Le pirate a une grande barbe.|🧔
+larme|Une larme coule sur sa joue.|😢
+libre|L'oiseau est libre dans le ciel.
+cru|Je mange une carotte crue ou un légume cru.
+futé|Le renard est très futé.
+uni|Mon pull est uni, tout bleu.
+le|Le chat boit du lait.
+un|J'ai un vélo rouge.
+de|Je bois un verre de lait.
+il|Mon frère rit, il est content.
+les|Les enfants jouent dans la cour.
+une|J'ai vu une étoile filante.
+des|Il y a des fleurs dans le jardin.
+ne|Je ne veux pas partir.
+en|Je vais à l'école en vélo.
+elle|Ma sœur chante, elle est gaie.
+qui|C'est le chat qui miaule.
+je|Demain, je vais à la piscine.
+que|Je sais que tu es là.
+pas|Il ne faut pas courir ici.
+se|Le chat se lave la patte.
+pour|Ce cadeau est pour toi.
+dire|Je veux te dire un secret.
+au|Nous allons au parc.
+sur|Le livre est sur la table.
+ce|J'adore ce gâteau.
+lui|Je lui donne la main.
+par|Le chat passe par la fenêtre.
+ses|Il range ses jouets.
+si|Je viens si tu veux.
+mon|Voici mon cartable.
+écrire|J'apprends à écrire mon prénom.|✏️
+lire|J'aime lire des histoires le soir.|📖
+vite|Le lapin court très vite.
+me|Tu me prêtes ton crayon ?
+venir|Tu peux venir chez moi.
+ton|Où est ton manteau ?
+te|Je te donne une carte.
+partir|Le train va partir.
+rue|Je traverse la rue avec maman.
+sortir|Le chien veut sortir.
+rire|Cette blague me fait rire.|😄
+mes|Je mets mes bottes.
+ordre|Je range ma chambre en ordre.
+tes|Tu as mis tes gants.
+car|Je mets un manteau car il fait froid.
+dormir|Le bébé va dormir.|😴
+mal|J'ai mal au genou.
+vivre|Les poissons ne peuvent pas vivre hors de l'eau.
+suite|Je veux connaître la suite de l'histoire.
+suivre|Tu dois suivre le chemin.
+tenir|Il faut tenir la corde.
+devenir|Je veux devenir pilote.
+votre|Voici votre billet.
+pluie|La pluie tombe sur le toit.|🌧️
+sucre|Je mets du sucre dans le yaourt.
+idée|J'ai une bonne idée !|💡
+revenir|Papa va revenir ce soir.
+madame|Bonjour madame, comment allez-vous ?
+vie|La tortue a une longue vie.
+finir|Je dois finir mon dessin.
+dame|Une dame promène son chien.
+notre|Voici notre maison.
+partie|On fait une partie de cartes.
+or|Le pirate cherche un trésor en or.|🥇
+farine|Il faut de la farine pour le gâteau.
+juste|Ta réponse est juste, bravo !
+plume|L'oiseau a perdu une plume.|🪶
+liste|Maman écrit la liste des courses.|📝
+carte|Je regarde la carte du trésor.|🗺️
+forme|Le carré est une forme.
+camarade|Mon camarade de classe est gentil.
+sol|Le ballon roule sur le sol.
+sable|Je fais un château de sable.|🏖️
+légume|La carotte est un légume.|🥕
+triste|Le clown n'est pas triste.
+fée|La fée a une baguette magique.|🧚
+poste|Je mets ma lettre à la poste.|📮
+futur|Dans le futur, j'irai sur Mars.
+cartable|Je range mon cahier dans mon cartable.|🎒
+énorme|La baleine est un animal énorme.
+carnaval|Je me déguise pour le carnaval.|🎭
+gare|Le train arrive à la gare.|🚉
+propre|Mes mains sont propres, mon pull est propre.
+clé|J'ouvre la porte avec la clé.|🔑
+tigre|Le tigre a des rayures.|🐯
+os|Le chien ronge un os.|🦴
+piste|L'avion roule sur la piste.
+corde|Je saute à la corde.
+pie|La pie est un oiseau noir et blanc.
+diable|Un petit diable sort de la boîte.
+film|Nous regardons un film.|🎬
+cuire|Le gâteau doit cuire au four.
+lac|Les canards nagent sur le lac.
+cave|Il fait frais dans la cave.
+titre|Quel est le titre de ce livre ?
+costume|Il porte un costume de pirate.
+sorte|Le kiwi est une sorte de fruit.
+figure|Je me lave la figure.
+blé|La farine est faite avec du blé.|🌾
+fumée|La fumée sort de la cheminée.
+réunir|La fête va réunir toute la famille.
+nature|J'aime me promener dans la nature.
+mare|Les grenouilles vivent dans la mare.
+parole|Je lève la main pour prendre la parole.
+série|J'ai une série de dix images.
+parc|Nous jouons au parc.|🛝
+navire|Le navire part sur la mer.|🚢
+majuscule|Une phrase commence par une majuscule.
+retenir|Je dois retenir ma leçon.
+nominal|Le chat noir est un groupe nominal.
+total|Le total fait dix.
+mordre|Ce chien ne va pas te mordre.
+sortie|Voici la sortie de l'école.
+ogre|L'ogre a très faim.|👹
+purée|Je mange de la purée.
+corne|La licorne a une corne.
+mamie|Ma mamie me lit une histoire.|👵
+salir|Attention à ne pas salir ton pull.
+grave|Ce n'est pas grave.
+garde|Le chien monte la garde.
+épée|Le chevalier porte une épée.|🗡️
+dictée|J'ai zéro faute à la dictée.
+lis|Je lis une histoire chaque soir.
+repartir|Le bus va repartir.
+vol|Le vol de l'avion dure une heure.
+solide|Ce pont est très solide.
+relire|Je dois relire ma phrase.
+note|Elle chante une note de musique.|🎵
+crabe|Le crabe marche de côté.|🦀
+calme|La mer est calme ce matin.
+formule|Le magicien dit une formule magique.
+vitrine|Je regarde les jouets dans la vitrine.
+cravate|Papa met une cravate.|👔
+litre|J'achète un litre de lait.
+rive|Le bateau arrive sur la rive.
+postal|J'écris une carte postale, un colis postal.
+vide|Mon verre est vide.
+locomotive|La locomotive tire le train.|🚂
+bal|Les invités dansent au bal.
+épine|La rose a une épine.
+écriture|Tu as une belle écriture.
+formidable|Ce spectacle est formidable !
+tirelire|Je mets une pièce dans ma tirelire.
+agréable|Il fait un temps agréable.
+étable|La vache dort dans l'étable.
+tartine|Je mange une tartine de confiture.
+article|Je lis un article du journal.
+utile|Un parapluie est utile sous la pluie.
+cadre|La photo est dans un cadre.|🖼️
+calcul|Je fais un calcul de tête.
+punir|Il ne faut pas punir le chat.
+véritable|C'est un véritable trésor.
+rame|Je prends une rame pour avancer en barque.
+date|Quelle est la date de ton anniversaire ?|📅
+vitre|La pluie tape sur la vitre.
+artiste|L'artiste peint un tableau.|🧑‍🎨
+maladie|Le rhume est une petite maladie.
+mars|Le printemps arrive en mars.
+octobre|Les feuilles tombent en octobre.
+fortune|Le pirate a trouvé une fortune.
+vue|De la tour, la vue est belle.
+écurie|Le cheval dort dans son écurie.
+timide|Le petit lapin est timide.
+rare|Ce papillon bleu est très rare.
+produire|La vache peut produire du lait.
+brave|Le chevalier est brave.
+vif|L'écureuil est vif et rapide.
+tordre|Il ne faut pas tordre le fil.
+sud|Les oiseaux partent vers le sud.
+cuivre|Ce fil est en cuivre.
+pur|L'air de la montagne est pur.
+demi|Il est midi et demi.
+mine|La mine de mon crayon est cassée.
+matinée|J'ai joué toute la matinée.
+duc|Le duc habite dans un château.
+villa|Nous louons une villa au bord de la mer.
+vaste|Le désert est vaste.
+murmure|J'entends le murmure du vent.
+pitié|Le lion a pitié de la souris.
+tenue|Je mets ma tenue de sport.
+cabine|Le pilote est dans la cabine.
+mode|Ce pull est à la mode.
+parvenir|Je veux parvenir au sommet.
+sacré|Ce vieux temple est un lieu sacré.
+durée|La durée du film est une heure.
+armée|Le roi a une armée de chevaliers.
+miracle|La pluie dans le désert, quel miracle !
+redevenir|La grenouille va redevenir un prince.
+brume|Le matin, la brume cache le lac.
+fuite|Il y a une fuite d'eau sous l'évier.
+canal|Le bateau avance sur le canal.
+revue|Je lis une revue sur les animaux.
+bordure|Je marche sur la bordure du trottoir.
+sabre|Le pirate a un sabre.
+nul|Le score est nul : zéro à zéro.
+grive|La grive est un oiseau qui chante.
+provenir|Ce bruit doit provenir de la cave.
+avenir|Je serai astronaute dans l'avenir.
+munir|Il faut se munir d'un parapluie.
+réduire|Il faut réduire le bruit.
+créature|Une drôle de créature vit dans le lac.
+statue|Il y a une statue sur la place.|🗽
+pénible|Ce bruit est pénible.
+astre|Le Soleil est un astre.
+matinal|Le coq est très matinal.
+étude|Après l'école, je reste à l'étude.
+culture|La culture du blé demande du soleil.
+garnir|Je vais garnir la pizza.
+marbre|La statue est en marbre.
+noble|Le chevalier a un cœur noble.
+récolte|La récolte des pommes a lieu en automne.
+victime|Le lapin est la victime d'une farce.
+tricolore|Le drapeau français est tricolore.
+rétablir|Il faut rétablir le calme.
+robuste|Cet arbre est robuste.
+volume|Baisse le volume de la musique.
+acte|Aider un ami est un bel acte.
+établir|Les oiseaux vont établir leur nid ici.
+limite|Voici la limite du terrain.
+multitude|Il y a une multitude d'étoiles.
+prime|Le gagnant reçoit une prime.
+revivre|La pluie fait revivre les plantes.
+borne|Une borne marque le bord de la route.
+rude|L'hiver est rude à la montagne.
+survenir|Un orage peut survenir ce soir.
+volée|Une volée de moineaux passe dans le ciel.
+motif|Mon pull a un joli motif.
+périr|Sans eau, la plante peut périr.
+favorable|Le vent est favorable pour le bateau.
+morne|Le ciel est gris et morne.
+multiple|Dix est un multiple de deux.
+patrie|La France est ma patrie.
+piété|La piété est le respect de sa religion.
+pupitre|L'élève range son livre dans son pupitre.
+relatif|Le mot qui est un pronom relatif.
+suave|Cette fleur a un parfum suave.
+tram|Je prends le tram pour aller en ville.|🚋
+tribunal|Le juge travaille au tribunal.
+utilité|Quelle est l'utilité de cet outil ?
+c'est|Regarde, c'est mon dessin.
+il y a|Dans mon sac, il y a un livre.
+ministre|Le ministre parle à la radio.
+fil|Je couds avec du fil.|🧵
+clown|Le clown fait rire les enfants.|🤡
+cri|J'entends le cri du hibou.
+fils|Le roi a un fils.
+sale|Mon pantalon est sale.
+abri|Nous sommes à l'abri de la pluie.
+bravo|Tu as gagné, bravo !|👏
+parmi|Cherche le chat parmi les chiens.
+dur|Ce caillou est très dur.
+faon|Le faon est le petit de la biche.|🦌
+pétale|Un pétale tombe de la fleur.
+obtenir|Je veux obtenir une médaille.
+décrire|Peux-tu décrire ton chien ?
