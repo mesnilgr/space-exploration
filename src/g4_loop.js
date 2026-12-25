@@ -56,6 +56,7 @@ function updWorld(dt,t){
  const it=nearest();if(it!==curItem){curItem=it;$('bAct').classList.toggle('dim',!it);$('bAct').classList.toggle('ready',!!it);$('actI').textContent=it?it.icon:'✋';$('actL').textContent=it?it.label:'Interagir'}
 }
 let last=performance.now(),lastRender=0;
+addEventListener('resize',()=>{menuStill=3});
 function loop(now){
  requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
  if(state==='play'||state==='modal'&&!$('quiz').classList.contains('hide')&&race.on){
@@ -63,7 +64,8 @@ function loop(now){
  }
  if(state!=='menu'){updWorld(dt,t);updFX(dt);updMoon(dt,t);updEarth(dt,t);updSurvival(dt,t);updQuests(dt,t);updTour(dt,t);updMonsters(dt,t);updMoves(state==='play'?dt:0);updUnlockQueue();mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}objT-=dt;if(objT<=0){objT=.5;setObjective()}}
  else{ // menu : caméra qui tourne autour du vaisseau
-  camYaw+=dt*.08;const d=34;camera.position.set(Math.sin(camYaw)*d,H(0,0)+12,Math.cos(camYaw)*d);camera.lookAt(0,H(0,0)+8,0);
+  if(menuStill<=0)return; // image fixe : rien ne se dessine derrière le menu, la tablette reste entièrement libre pour les boutons
+  menuStill--;const d=34;camera.position.set(Math.sin(camYaw)*d,H(0,0)+12,Math.cos(camYaw)*d);camera.lookAt(0,H(0,0)+8,0);
   animHero(dt,0);updFX(dt);for(const c of crystals)c.m.rotation.y+=dt*1.5;
   skyGroup.position.set(camera.position.x,0,camera.position.z);window.__sky.position.copy(camera.position);sun.position.set(60,90,40);sun.target.position.set(0,0,0);
  }
@@ -72,7 +74,7 @@ function loop(now){
  // menu ou fenêtre ouverte (question, carnet…) : le décor derrière est redessiné moins souvent,
  // pour que la tablette reste libre et que les boutons répondent tout de suite
  const calm=state==='menu'||state==='modal';
- if(calm&&now-lastRender<(state==='menu'?120:140))return;lastRender=now;
+ if(calm&&state!=='menu'&&now-lastRender<140)return;lastRender=now;
  renderer.render(scene,camera);
 }
 
@@ -130,8 +132,13 @@ placeCrystals();
 sp.g.position.copy(car.p);sp.g.position.y+=.6;sp.g.rotation.y=-.6;car.yaw=-.6;
 publishShared(true);
 // on prépare les images avant d'afficher le menu (sinon la tablette se fige juste quand l'enfant veut appuyer)
-try{renderer.compile(scene,camera);renderer.render(scene,camera)}catch(e){}
-$('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
+await rest();
+try{await Promise.race([renderer.compileAsync(scene,camera),new Promise(r=>setTimeout(r,5000))])}catch(e){}
+await rest();
+$('loading').classList.add('hide');document.body.classList.remove('boot');$('play').classList.remove('wait');showMenu();
+requestAnimationFrame(loop);__boot.ready=true;
 // après un voyage, on reprend directement la partie sur le nouveau monde
 if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
+// l'enfant a déjà appuyé pendant la construction : on part tout de suite
+else if(__boot.want)playStart();
 window.__game={get ask(){return askCur},AX,AXT,AXW,AXS,AXV,AXF,get AXM(){return AXM},get axTrial(){return axTrial()},axTakeoff,axLand,axLandNow,axGatePass,axLoop,axFound,axKidPass,axAim,axHeat,axAC,axPad,reportText,showReport,renderer,scene,camera,say,GS,GST,GSW,GSS,GSF,get GSM(){return GSM},get glTrial(){return glTrial()},gl1Q,gl2Hit,gl3Start,glGateHit,glGateNext,glCatch,glLugePark,satOpen,satCall,satShipHint,showGalaxy,get camYaw(){return camYaw},SAT_SLIDE,glFree,EC,ECT,ECW,ECS,ECF,get ECM(){return ECM},get ecTrial(){return ecTrial()},ec1Catch,ec2Open,ec3Act,ec3Catch,ecGateHit,ecGateNext,ecPillarHit,ecExpect,ecShowAlbum,ecReviewWord,ecReviewMath,ecStickers,MX,MXT,MXW,MXS,MXF,get MXM(){return MXM},get mxTrial(){return mxTrial()},mx1Return,mx1Question,mx1Spawn,mxFieldHit,mxFieldNext,mx3Console,mx3Catch,mx3Password,mxGateReturn,mxGateNext,mxFightReturn,mxServe,mxInZone,applyCostumes,COSTUMES,giveCostume,PO,POT,POW,POC,POK,POF,get POM(){return POM},get POKM(){return POKM},poMoundHit,poOpenMsg,poCloudHit,poPlaqueHit,poKidHit,poPadHit,poHopNext,get poTrial(){return poTrial()},get poStuckKid(){return poStuckKid},PH,PHT,PHW,PHC,PHF,get PHM(){return PHM},phStoneHit,phCircHit,phCircSetup,phPageCatch,phMirror,phMirLight,phQ,get phTrial(){return phTrial()},CX,CXT,CXW,CXM,CXF,CXR,cxCatchWheel,cxPincouHit,cxConsole,cxRaceStart,cxRaceFinish,cxShell,cxLaunch,cxQ,cxPark,mount,get cxTrial(){return cxTrial()},CU,CUT,CUW,CUM,CUF,DM,cuCatchBubble,cuDrumOut,cuPadHit,cuRelayWake,cuSilPop,cuPoke,cuFound,cuRadioQ,get cuTrial(){return cuTrial()},MR,MRT,MRW,MRM,MRF,mrRace,mrRaceStart,mrRaceWin,mrCatchMsg,mrSpawnMsg,mrPump,mrShoo,mrMiniHit,mrNoseTry,mrRunnerPoof,mrQ,get mrTrial(){return mrTrial()},get mrMsg(){return MRW.msg},RF,RT,RFW,RFM,RFF,rfFz,get rfShard(){return rfShard},get rfTrial(){return rfTrial()},rfCatch,rfLaunchShard,rfSnore,rfPlant,rfOnTop,WS,Q,earth,earthTarget,crystals,getCrystal,MG,MT,MGW,MGM,MF,mgSimon,mgYarn,get mgTrial(){return mgTrial()},lightLamp,mgStoneUp,mgSeq,get droidWin(){return droidCur},CR,CT,CRW,CRM,CF,crRace,crPiece,get crTrial(){return crTrial()},get crHoldPip(){return crHoldPip},pipRadar,crRaceStart,openCage2,parents,MONS_:MONS,monReplay,BR,BT,BRW,DR,BF,brLand,brStorm,twisters,kiteRobot,get brTrial(){return brTrial()},travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},GL,GG,GLW,GT,ICE,ig,F3,iceHit,openMelter,openSerre,makeFlashQ,today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},Q,pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};

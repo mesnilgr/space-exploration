@@ -1,6 +1,6 @@
 /* ================= SONS, VOIX, INTERFACE, ÉPREUVES ================= */
 let AC=null,master=null,eng=null,humN=null,rumN=null;
-function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);Music.start()}catch(e){}}
+function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=window.__boot&&__boot.ac||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);Music.start()}catch(e){}}
 function tone(f,d=.12,type='sine',v=.25,slide=0,delay=0){if(!AC)return;const t=AC.currentTime+delay;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
 function noise(d=.2,v=.2,f=1200,delay=0){if(!AC)return;const t=AC.currentTime+delay;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate);const a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource();s.buffer=b;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;const g=AC.createGain();g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(master);s.start(t)}
 function sweep(type,fs,ts,v,fb){if(!AC)return;const t=AC.currentTime,d=ts[ts.length-1];const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type=type;f.type='bandpass';f.Q.value=3;
@@ -278,14 +278,14 @@ $('bMenu').addEventListener('click',()=>{audioInit();pause()});
 
 /* ---------- Menu et réglages ---------- */
 function showMenu(){
- state='menu';$('menu').classList.remove('hide');$('bParents').classList.remove('hide');$('hud').classList.add('hide');$('acts').classList.add('hide');$('stickHint').classList.add('hide');$('bubble').classList.add('hide');$('quiz').classList.add('hide');
+ state='menu';menuStill=3;$('menu').classList.remove('hide');$('bParents').classList.remove('hide');$('hud').classList.add('hide');$('acts').classList.add('hide');$('stickHint').classList.add('hide');$('bubble').classList.add('hide');$('quiz').classList.add('hide');
  const w=$('who');if(SAVE.age){w.classList.remove('hide');w.textContent=`${SAVE.name||'Chevalier'}${SAVE.rang==='chevalier'?' · 🎖️ Chevalier des Étoiles':''}${SAVE.rangLune?' · 🌙 Chevalier de la Lune':''} · ${SAVE.age} ans · ⭐ ${SAVE.stars}`}else w.classList.add('hide');
  $('play').textContent=WS.intro?'Continuer':'C’est parti !';
  document.querySelector('#menu .title p').textContent=WV('Mission Mars : libère la planète rouge !','Mission Lune : rattrape le Capitaine Grisaille !','Mission Terre : protège notre maison !','Mission Saturne : glisse sur les anneaux !');
  document.title='Chevaliers des Étoiles : '+WV('Mission Mars','Mission Lune','Mission Terre','Mission Saturne');
 }
 // « C'est parti » réagit dès que le doigt touche le bouton (même pendant qu'il « respire »)
-let playGo=0;const playStart=e=>{if(e&&e.preventDefault)e.preventDefault();const n=performance.now();if(n-playGo<800||state!=='menu')return;playGo=n;audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()};
+let playGo=0;const playStart=e=>{if(e&&e.preventDefault)e.preventDefault();const n=performance.now();if(n-playGo<800||state!=='menu'||!__boot.ready)return;playGo=n;audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()};
 $('play').addEventListener('pointerdown',playStart);$('play').addEventListener('click',playStart);
 $('mGal').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showGalaxy()});
 $('mAlb').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showAlbum()});

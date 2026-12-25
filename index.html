@@ -10,7 +10,8 @@
 <meta name="claude:search" content="Jeu d'aventure 3D pour enfants de 5 à 11 ans : un jeune chevalier des étoiles explore Mars, fait disparaître des robots rigolos en pluie d'étoiles avec son épée de lumière et pilote un glisseur. Pour récupérer trois cristaux, il épelle des mots, programme un petit droïde et résout des calculs dont la difficulté s'adapte à l'âge. Vue à la troisième personne, sans violence, avec faits réels sur Mars et espace parents.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
 <style>
 /*
 VOICE: Bip, un petit droïde rieur qui guide un enfant de 5 à 11 ans ; jamais grondeur, toujours encourageant.
@@ -226,6 +227,11 @@ body.car #bSaber,body.car #bForce{display:none}
 .mbtns{display:flex;flex-direction:column;gap:12px;align-items:center}
 .mbtns .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 #play{touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:min(340px,80vw);padding:18px 52px;border-radius:40px;background:var(--pink);color:#fff;font:700 clamp(28px,4vw,38px) Fredoka,sans-serif;box-shadow:0 8px 0 #c94a76,0 14px 30px rgba(200,60,110,.35);animation:pulse 1.6s infinite}
+/* pendant que la planète se construit : le bouton est déjà là et répond, le reste du menu attend */
+body.boot #menu{z-index:31;background:none}body.boot #menu .row{visibility:hidden}
+body.boot #loading{place-items:end center;padding-bottom:max(18px,env(safe-area-inset-bottom));font-size:20px}
+body.boot #play{animation:none}
+#play.wait{background:var(--gold);color:var(--ink);box-shadow:0 8px 0 #cf9420}
 #play:active{transform:translateY(6px);box-shadow:0 2px 0 #c94a76}
 #bParents{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));z-index:13;padding:8px 16px;border-radius:18px;background:rgba(255,250,240,.92);font:600 17px Fredoka,sans-serif;color:var(--indigo);box-shadow:0 3px 0 #d8c3a0}
 #who{font:600 18px Andika,sans-serif;color:#fff;background:rgba(38,33,77,.6);padding:4px 14px;border-radius:14px}
@@ -381,7 +387,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 .phint{display:block;flex-basis:100%;font:600 14px Andika,sans-serif;color:#6b5fa0;margin:2px 0 6px}
 </style>
 </head>
-<body>
+<body class="boot">
 <canvas id="c"></canvas>
 <div id="loading">Atterrissage sur Mars…</div>
 <div id="hud" class="hide">
@@ -404,7 +410,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 <div id="big"></div>
 <div id="quiz" class="hide"></div>
 <div id="modal" class="ov hide"></div>
-<div id="menu" class="hide">
+<div id="menu">
  <div class="title"><h1>Chevaliers des Étoiles</h1><p>Mission Mars : libère la planète rouge !</p></div>
  <div id="who" class="hide"></div>
  <div class="mbtns">
@@ -414,9 +420,24 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 </div>
 <button id="bParents" class="hide">Espace parents</button>
 <div id="fade"></div>
+<script>
+/* Départ immédiat : ce petit script tourne avant la 3D. Un appui est retenu, et la partie part toute seule dès que la planète est prête. */
+(function(){
+ var B=window.__boot={ready:false,want:false,go:null,ac:null},b=document.getElementById('play');
+ try{var s=JSON.parse(localStorage.getItem('etoiles.save')||'{}');if(s.justTraveled&&s.age){document.getElementById('menu').classList.add('hide')}}catch(e){}
+ function tap(e){
+  if(B.ready)return; /* ensuite, c'est le jeu qui écoute */
+  B.want=true;b.classList.add('wait');b.textContent='🚀 On décolle…';
+  /* le son ne se débloque que pendant un appui */
+  try{B.ac=B.ac||new (window.AudioContext||window.webkitAudioContext)();if(B.ac.state==='suspended')B.ac.resume()}catch(x){}
+ }
+ b.addEventListener('pointerdown',tap);b.addEventListener('click',tap);
+})();
+</script>
 <div id="rotate"><div><div class="ic">📱</div><div>Tourne ta tablette<br>pour jouer !</div></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
+const rest=()=>new Promise(r=>{let ok=0;const f=()=>{if(!ok){ok=1;r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)});let menuStill=3;await rest();
 {
 /* ================= CONTENU PÉDAGOGIQUE (adapté à l'âge) ================= */
 const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1007,6 +1028,7 @@ function updFX(dt){
   else{const s=1+k*12;f.o.scale.set(s,s,s);f.o.material.opacity=.8*(1-k)}
   if(k>=1){scene.remove(f.o);f.o.geometry?.dispose();f.o.material.map&&f.o.material.map!==starTex&&f.o.material.map.dispose();f.o.material.dispose();FX.splice(i,1)}}
 }
+await rest();
 /* ================= LIEUX, ENTITÉS, JEU ================= */
 const SAVE_DEF={name:'',age:0,color:0,stars:0,crys:[false,false,false],camp:false,door:false,race:false,boss:false,facts:[],starsTaken:[],
  sp:{lv:-1,ok:{},err:{}},m:{idx:-1,streak:{},ok:{},err:{}},p:{lv:-1,wins:0},music:true,hurt:null,intro:false};
@@ -1846,6 +1868,7 @@ function travel(to){
  setTimeout(()=>askQ({title:'🚀 Compte à rebours : réponds pour décoller !',done:first=>{SAVE.stars+=first?3:1;save();
   startCine('takeoff',()=>{SAVE.world=to;SAVE.justTraveled=true;save();fadeTo(()=>{try{location.reload()}catch(e){}})})}}),600);
 }
+await rest();
 /* ================= SURVIE SUR MARS : BASE, PANNEAUX SOLAIRES, OXYGÈNE (jour 1) =================
    Seulement sur Mars. Jamais de défaite : si la réserve d'oxygène se vide, Bip ramène l'enfant au dôme. */
 const SV_DEF={on:null,o2:1,panels:false,dust:[1,1,1,1],tech:[],warned:false};
@@ -2605,6 +2628,7 @@ function monStart(){
  SAVE.mon.lastPlay=now;save();
  for(const m of MONS)if(m.planet===WORLD)m.start();
 }
+await rest();
 /* ================= JOUR 2 : GLOUGLOU, LA LIMACE MANGE-GLACE (Mars) =================
    Personnage original. Gag : elle rote des bulles gelées.
    Session 1 : 🧊 casser des blocs de glace dans 3 cratères (frapper le bloc qui porte la bonne réponse),
@@ -6463,6 +6487,7 @@ CU.daily={n:'Chut',e:'🤫',ball:0xc9b8ff,
  upd(dt,t,phase){const C=this.G;if(!C)return;C.anim(dt,t,{dizzy:phase==='dizzy',hop:phase==='spin'||phase==='flee'?5:0,hopH:.9,happy:phase==='dizzy',listen:phase==='spin'});
   if(phase==='spin')C.g.rotation.y+=dt*9;else C.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z);
   if(phase==='dizzy'&&Math.random()<dt*.8){MSFX.hihi();floatText('Hi hi !',tm.p.clone().add(new THREE.Vector3(0,4,0)),'#c9b8ff')}}};
+await rest();
 /* ================= JOUR 9 : CRATATOR, LE CRABE DES CRATÈRES (la Lune) =================
    Personnage original : un gros crabe orange corail, la carapace tachée de petits cratères comme la Lune,
    des yeux au bout de deux tiges, une pince géante (et une toute petite), et un petit derrière tout rond.
@@ -10738,9 +10763,10 @@ function earthMap(c,tx,tz){
  if(turtleN()<4)c.fillText('🐢',tx(P.nest[0]),tz(P.nest[1]));if(treeN()<4)c.fillText('🌱',tx(P.hill[0]),tz(P.hill[1]));
  c.fillText('🗼',tx(126),tz(96));c.font='22px sans-serif';
 }
+await rest();
 /* ================= SONS, VOIX, INTERFACE, ÉPREUVES ================= */
 let AC=null,master=null,eng=null,humN=null,rumN=null;
-function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);Music.start()}catch(e){}}
+function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=window.__boot&&__boot.ac||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);Music.start()}catch(e){}}
 function tone(f,d=.12,type='sine',v=.25,slide=0,delay=0){if(!AC)return;const t=AC.currentTime+delay;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
 function noise(d=.2,v=.2,f=1200,delay=0){if(!AC)return;const t=AC.currentTime+delay;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate);const a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource();s.buffer=b;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;const g=AC.createGain();g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(master);s.start(t)}
 function sweep(type,fs,ts,v,fb){if(!AC)return;const t=AC.currentTime,d=ts[ts.length-1];const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type=type;f.type='bandpass';f.Q.value=3;
@@ -11018,14 +11044,14 @@ $('bMenu').addEventListener('click',()=>{audioInit();pause()});
 
 /* ---------- Menu et réglages ---------- */
 function showMenu(){
- state='menu';$('menu').classList.remove('hide');$('bParents').classList.remove('hide');$('hud').classList.add('hide');$('acts').classList.add('hide');$('stickHint').classList.add('hide');$('bubble').classList.add('hide');$('quiz').classList.add('hide');
+ state='menu';menuStill=3;$('menu').classList.remove('hide');$('bParents').classList.remove('hide');$('hud').classList.add('hide');$('acts').classList.add('hide');$('stickHint').classList.add('hide');$('bubble').classList.add('hide');$('quiz').classList.add('hide');
  const w=$('who');if(SAVE.age){w.classList.remove('hide');w.textContent=`${SAVE.name||'Chevalier'}${SAVE.rang==='chevalier'?' · 🎖️ Chevalier des Étoiles':''}${SAVE.rangLune?' · 🌙 Chevalier de la Lune':''} · ${SAVE.age} ans · ⭐ ${SAVE.stars}`}else w.classList.add('hide');
  $('play').textContent=WS.intro?'Continuer':'C’est parti !';
  document.querySelector('#menu .title p').textContent=WV('Mission Mars : libère la planète rouge !','Mission Lune : rattrape le Capitaine Grisaille !','Mission Terre : protège notre maison !','Mission Saturne : glisse sur les anneaux !');
  document.title='Chevaliers des Étoiles : '+WV('Mission Mars','Mission Lune','Mission Terre','Mission Saturne');
 }
 // « C'est parti » réagit dès que le doigt touche le bouton (même pendant qu'il « respire »)
-let playGo=0;const playStart=e=>{if(e&&e.preventDefault)e.preventDefault();const n=performance.now();if(n-playGo<800||state!=='menu')return;playGo=n;audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()};
+let playGo=0;const playStart=e=>{if(e&&e.preventDefault)e.preventDefault();const n=performance.now();if(n-playGo<800||state!=='menu'||!__boot.ready)return;playGo=n;audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()};
 $('play').addEventListener('pointerdown',playStart);$('play').addEventListener('click',playStart);
 $('mGal').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showGalaxy()});
 $('mAlb').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showAlbum()});
@@ -11404,6 +11430,7 @@ function updWorld(dt,t){
  const it=nearest();if(it!==curItem){curItem=it;$('bAct').classList.toggle('dim',!it);$('bAct').classList.toggle('ready',!!it);$('actI').textContent=it?it.icon:'✋';$('actL').textContent=it?it.label:'Interagir'}
 }
 let last=performance.now(),lastRender=0;
+addEventListener('resize',()=>{menuStill=3});
 function loop(now){
  requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
  if(state==='play'||state==='modal'&&!$('quiz').classList.contains('hide')&&race.on){
@@ -11411,7 +11438,8 @@ function loop(now){
  }
  if(state!=='menu'){updWorld(dt,t);updFX(dt);updMoon(dt,t);updEarth(dt,t);updSurvival(dt,t);updQuests(dt,t);updTour(dt,t);updMonsters(dt,t);updMoves(state==='play'?dt:0);updUnlockQueue();mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}objT-=dt;if(objT<=0){objT=.5;setObjective()}}
  else{ // menu : caméra qui tourne autour du vaisseau
-  camYaw+=dt*.08;const d=34;camera.position.set(Math.sin(camYaw)*d,H(0,0)+12,Math.cos(camYaw)*d);camera.lookAt(0,H(0,0)+8,0);
+  if(menuStill<=0)return; // image fixe : rien ne se dessine derrière le menu, la tablette reste entièrement libre pour les boutons
+  menuStill--;const d=34;camera.position.set(Math.sin(camYaw)*d,H(0,0)+12,Math.cos(camYaw)*d);camera.lookAt(0,H(0,0)+8,0);
   animHero(dt,0);updFX(dt);for(const c of crystals)c.m.rotation.y+=dt*1.5;
   skyGroup.position.set(camera.position.x,0,camera.position.z);window.__sky.position.copy(camera.position);sun.position.set(60,90,40);sun.target.position.set(0,0,0);
  }
@@ -11420,7 +11448,7 @@ function loop(now){
  // menu ou fenêtre ouverte (question, carnet…) : le décor derrière est redessiné moins souvent,
  // pour que la tablette reste libre et que les boutons répondent tout de suite
  const calm=state==='menu'||state==='modal';
- if(calm&&now-lastRender<(state==='menu'?120:140))return;lastRender=now;
+ if(calm&&state!=='menu'&&now-lastRender<140)return;lastRender=now;
  renderer.render(scene,camera);
 }
 
@@ -11478,10 +11506,15 @@ placeCrystals();
 sp.g.position.copy(car.p);sp.g.position.y+=.6;sp.g.rotation.y=-.6;car.yaw=-.6;
 publishShared(true);
 // on prépare les images avant d'afficher le menu (sinon la tablette se fige juste quand l'enfant veut appuyer)
-try{renderer.compile(scene,camera);renderer.render(scene,camera)}catch(e){}
-$('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
+await rest();
+try{await Promise.race([renderer.compileAsync(scene,camera),new Promise(r=>setTimeout(r,5000))])}catch(e){}
+await rest();
+$('loading').classList.add('hide');document.body.classList.remove('boot');$('play').classList.remove('wait');showMenu();
+requestAnimationFrame(loop);__boot.ready=true;
 // après un voyage, on reprend directement la partie sur le nouveau monde
 if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
+// l'enfant a déjà appuyé pendant la construction : on part tout de suite
+else if(__boot.want)playStart();
 window.__game={get ask(){return askCur},AX,AXT,AXW,AXS,AXV,AXF,get AXM(){return AXM},get axTrial(){return axTrial()},axTakeoff,axLand,axLandNow,axGatePass,axLoop,axFound,axKidPass,axAim,axHeat,axAC,axPad,reportText,showReport,renderer,scene,camera,say,GS,GST,GSW,GSS,GSF,get GSM(){return GSM},get glTrial(){return glTrial()},gl1Q,gl2Hit,gl3Start,glGateHit,glGateNext,glCatch,glLugePark,satOpen,satCall,satShipHint,showGalaxy,get camYaw(){return camYaw},SAT_SLIDE,glFree,EC,ECT,ECW,ECS,ECF,get ECM(){return ECM},get ecTrial(){return ecTrial()},ec1Catch,ec2Open,ec3Act,ec3Catch,ecGateHit,ecGateNext,ecPillarHit,ecExpect,ecShowAlbum,ecReviewWord,ecReviewMath,ecStickers,MX,MXT,MXW,MXS,MXF,get MXM(){return MXM},get mxTrial(){return mxTrial()},mx1Return,mx1Question,mx1Spawn,mxFieldHit,mxFieldNext,mx3Console,mx3Catch,mx3Password,mxGateReturn,mxGateNext,mxFightReturn,mxServe,mxInZone,applyCostumes,COSTUMES,giveCostume,PO,POT,POW,POC,POK,POF,get POM(){return POM},get POKM(){return POKM},poMoundHit,poOpenMsg,poCloudHit,poPlaqueHit,poKidHit,poPadHit,poHopNext,get poTrial(){return poTrial()},get poStuckKid(){return poStuckKid},PH,PHT,PHW,PHC,PHF,get PHM(){return PHM},phStoneHit,phCircHit,phCircSetup,phPageCatch,phMirror,phMirLight,phQ,get phTrial(){return phTrial()},CX,CXT,CXW,CXM,CXF,CXR,cxCatchWheel,cxPincouHit,cxConsole,cxRaceStart,cxRaceFinish,cxShell,cxLaunch,cxQ,cxPark,mount,get cxTrial(){return cxTrial()},CU,CUT,CUW,CUM,CUF,DM,cuCatchBubble,cuDrumOut,cuPadHit,cuRelayWake,cuSilPop,cuPoke,cuFound,cuRadioQ,get cuTrial(){return cuTrial()},MR,MRT,MRW,MRM,MRF,mrRace,mrRaceStart,mrRaceWin,mrCatchMsg,mrSpawnMsg,mrPump,mrShoo,mrMiniHit,mrNoseTry,mrRunnerPoof,mrQ,get mrTrial(){return mrTrial()},get mrMsg(){return MRW.msg},RF,RT,RFW,RFM,RFF,rfFz,get rfShard(){return rfShard},get rfTrial(){return rfTrial()},rfCatch,rfLaunchShard,rfSnore,rfPlant,rfOnTop,WS,Q,earth,earthTarget,crystals,getCrystal,MG,MT,MGW,MGM,MF,mgSimon,mgYarn,get mgTrial(){return mgTrial()},lightLamp,mgStoneUp,mgSeq,get droidWin(){return droidCur},CR,CT,CRW,CRM,CF,crRace,crPiece,get crTrial(){return crTrial()},get crHoldPip(){return crHoldPip},pipRadar,crRaceStart,openCage2,parents,MONS_:MONS,monReplay,BR,BT,BRW,DR,BF,brLand,brStorm,twisters,kiteRobot,get brTrial(){return brTrial()},travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},GL,GG,GLW,GT,ICE,ig,F3,iceHit,openMelter,openSerre,makeFlashQ,today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},Q,pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
 }
 </script></body></html>
