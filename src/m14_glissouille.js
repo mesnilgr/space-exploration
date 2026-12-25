@@ -103,8 +103,10 @@ const glV=(x,y,z)=>new THREE.Vector3(x,y,z);
 const glG=(x,z)=>glV(x,H(x,z),z);
 const glNear=(p,r)=>Math.hypot(me.p.x-p[0],me.p.z-p[1])<r;
 const glFree=()=>state==='play'&&!cut&&!me.car&&$('modal').classList.contains('hide');
-// Glissouille vient le lendemain d’Écho (ou aussitôt après lui en mode « Rejouer la mission », sur la Lune comme sur Saturne)
-const glChain=()=>monAfter(EC)||EC.s.friend&&!!(SAVE.mon.replay&&(SAVE.mon.replay.lune||SAVE.mon.replay.saturne));
+// Glissouille vient dès qu’Écho est ami (aussi en mode « Rejouer la mission », sur la Lune comme sur Saturne)
+// Saturne s’ouvre quand Écho devient ami : Glissouille, le premier monstre de Saturne, y attend tout de suite
+// (avant, il n’arrivait que le lendemain : on arrivait sur une Saturne sans monstre)
+const glChain=()=>EC.s.friend;
 // fin de « Rejouer la mission » sur la Lune (Écho de nouveau ami) : les monstres de Saturne suivent aussi, l’un après l’autre
 if(EC.s.friend&&SAVE.mon.replay&&SAVE.mon.replay.lune&&!GS.s.friend)SAVE.mon.replay=Object.assign({},SAVE.mon.replay,{saturne:true});
 function satOpen(){return EC.s.friend||!!SAVE.saturne.intro||monFriends('saturne').length>0}
