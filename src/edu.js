@@ -165,6 +165,18 @@ const PLANETS=[
  {n:'Mars',c:'#d2622f',s:36,play:1},{n:'Jupiter',c:'#d8a77a',s:70},{n:'Saturne',c:'#e6cf8e',s:60,ring:1},{n:'Uranus',c:'#9fe0e6',s:48},{n:'Neptune',c:'#4b6fe0',s:46}
 ];
 
+/* ---------- Faits sur Saturne et ses anneaux (jour 14) ---------- */
+const FACTS_SAT=[
+ {t:'Des milliards de glaçons',e:'🧊',s:'Les anneaux de Saturne sont faits de milliards de morceaux de glace et de roche.',m:'Certains sont petits comme un grain de poussière, d’autres gros comme une maison.'},
+ {t:'Larges mais tout fins',e:'💿',s:'Les grands anneaux de Saturne mesurent plus de 250 000 kilomètres d’un bord à l’autre.',m:'Mais ils sont très fins : souvent une dizaine de mètres d’épaisseur seulement.'},
+ {t:'Une planète géante',e:'🪐',s:'Saturne est la deuxième plus grosse planète du système solaire, après Jupiter.',m:'On pourrait mettre plus de 700 Terres à l’intérieur !'},
+ {t:'Pas de sol pour se poser',e:'☁️',s:'Saturne est une planète géante faite surtout de gaz : il n’y a pas de sol où se poser.',m:'C’est pour cela que, dans le jeu, la Comète se pose sur un gros bloc de glace des anneaux.'},
+ {t:'Une journée très courte',e:'⏱️',s:'Saturne tourne très vite sur elle-même : une journée y dure environ 10 heures et demie.',m:'Sur la Terre, une journée dure 24 heures.'},
+ {t:'Une année très longue',e:'📅',s:'Saturne met environ 29 ans et demi pour faire le tour du Soleil.',m:'Un enfant de 7 ans n’aurait même pas encore un an de Saturne !'},
+ {t:'Plein de lunes',e:'🌙',s:'Saturne a plus de 270 lunes connues.',m:'La plus grande, Titan, est même plus grande que la planète Mercure.'},
+ {t:'La sonde Cassini',e:'🛰️',s:'La sonde Cassini a tourné autour de Saturne pendant 13 ans, de 2004 à 2017.',m:'Elle a pris des milliers de photos des anneaux et des lunes de Saturne.'}
+];
+
 /* ---------- Faits sur la Terre ---------- */
 const FACTS_TERRE=[
  {t:'La planète bleue',e:'🌊',s:'Les océans couvrent environ 71 % de la surface de la Terre.',m:'C’est pour cela que, vue de l’espace, notre planète paraît toute bleue.'},

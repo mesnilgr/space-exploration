@@ -124,6 +124,9 @@ function missionSteps(){
   {d:WS.crys[1],t:'Nettoie la plage : ramasse les 9 déchets et trie-les dans la bonne poubelle (cristal rose)',e:'♻️'},
   {d:WS.crys[2],t:'Plante 5 fleurs pour faire revenir les abeilles (cristal doré)',e:'🐝'},
   {d:WS.boss,t:'Fais partir le Capitaine Grisaille, en vacances près du vaisseau',e:'🏖️'}];
+ if(IS_SAT)return[
+  {d:monFriends('saturne').length>0,t:'Deviens l’ami de Glissouille, le phoque des anneaux',e:'🦭'},
+  {d:WS.facts.length>=WFACTS.length,t:'Lis les balises bleues des anneaux',e:'💬'}];
  if(!IS_MARS)return[
   {d:WS.crys[0],t:'Libère le camp des Rebondobots et ouvre le cadenas',e:'💎'},{d:WS.crys[1],t:'Répare l’antenne en lisant les messages radio',e:'📻'},
   {d:WS.crys[2],t:'Saute de rocher en rocher jusqu’au cristal',e:'🪨'},{d:WS.boss,t:'Rattrape le Capitaine Grisaille dans sa base',e:'🛡️'}];
@@ -136,7 +139,7 @@ function missionSteps(){
 }
 function showMission(first){
  const steps=missionSteps(),cur=steps.findIndex(s=>!s.d);
- let story=IS_EARTH?'Retour à la maison ! Mais les Ronchonbots ont suivi la Comète jusqu’à la Terre : ils ont caché trois cristaux, sali la plage et fait fuir les abeilles. Répare tout ça !'
+ let story=IS_SAT?'Bienvenue sur les anneaux de Saturne : des milliards de blocs de glace qui tournent autour de la planète. Des monstres grognons vivent ici… deviens leur ami !':IS_EARTH?'Retour à la maison ! Mais les Ronchonbots ont suivi la Comète jusqu’à la Terre : ils ont caché trois cristaux, sali la plage et fait fuir les abeilles. Répare tout ça !'
   :!IS_MARS?'Le Capitaine Grisaille s’est caché sur la Lune, dans une base protégée par un bouclier. Trois cristaux de lune alimentent ce bouclier : trouve-les pour l’éteindre !'
   :'Pendant une tempête, les Ronchonbots ont volé les trois cristaux de la Comète. Sans eux, impossible de redécoller ! Retrouve-les, un par un.';
  const lq=!IS_MARS?'':`<div class="step${lumiCount(2)>=lumis.length?' done':''}${WS.boss&&lumiCount(2)<lumis.length?' cur':''}"><em>✨</em><span>Retrouve les ${lumis.length} Lumis perdus et ramène-les au nid doré (réponds à leur question pour les rassurer)</span><b>${lumiCount(2)}/${lumis.length}</b></div>`;
@@ -149,11 +152,11 @@ function showMission(first){
   <div class="step${Q.chests.length>=chests.length?' done':''}"><em>🧰</em><span>Trouve les coffres au trésor cachés</span><b>${Q.chests.length}/${chests.length}</b></div>
   <div class="step${WS.facts.length>=WFACTS.length?' done':''}"><em>💬</em><span>Lis les balises bleues</span><b>${WS.facts.length}/${WFACTS.length}</b></div></div>`;
  const m=openModal(`<div class="card mission"><div class="ctop"><span class="tag">Carnet de mission</span><div style="display:flex;gap:8px"><button class="say" id="mSay">🔊</button><button class="x" id="mX">✕</button></div></div>
-  <h2>${WV('Mission Mars','Mission Lune','Mission Terre')}</h2>${monJournalHTML()}<p class="instr">${story}</p>${dailyJournalHTML()}
+  <h2>${WV('Mission Mars','Mission Lune','Mission Terre','Mission Saturne')}</h2>${monJournalHTML()}<p class="instr">${story}</p>${dailyJournalHTML()}
   ${cur<0?`<div class="steps"><div class="step done"><em>🏆</em><span>Mission principale terminée : bravo !</span><b>✓</b></div></div>`:''}<div class="steps"${cur<0?' style="display:none"':''}>${steps.map((s,i)=>`<div class="step${s.d?' done':''}${i===cur?' cur':''}"><em>${s.d?'✅':s.e}</em><span>${s.t}</span><b>${s.d?'✓':i===cur?'Maintenant':''}</b></div>`).join('')}</div>
   ${side}<div class="btns"><button class="btn" id="mW">👕 Ma garde-robe</button><button class="btn" id="mB">🐾 Bestiaire</button><button class="btn main" id="mOk">${first?'C’est parti !':'OK'}</button></div></div>`,'mission');
  const dtx=dailyOn()&&DLY.day===today()&&!DLY.boss?`Mission du jour : trouve les trois cristaux verts, puis bats ${pickDailySkin()?pickDailySkin().daily.n:'le Professeur Tourbillon'}.`:'';const mtx=monJournalSay();
- const txt=mtx?mtx+(dtx?' '+dtx:''):dtx?dtx:cur>=0?story+' Maintenant : '+steps[cur].t+'.':(IS_EARTH?'La Terre est libre ! Missions bonus : guide les bébés tortues jusqu’à la mer et plante les arbres de la colline.':!IS_MARS?'Mission terminée, bravo !':'Mission principale terminée, bravo ! Nouvelle quête : retrouve les Lumis perdus. Ils ont peur : réponds à leur question pour les rassurer.');speak(txt);m.querySelector('#mSay').onclick=()=>speak(txt);
+ const txt=mtx?mtx+(dtx?' '+dtx:''):dtx?dtx:cur>=0?story+' Maintenant : '+steps[cur].t+'.':(IS_SAT?'Mission des anneaux terminée pour l’instant, bravo !':IS_EARTH?'La Terre est libre ! Missions bonus : guide les bébés tortues jusqu’à la mer et plante les arbres de la colline.':!IS_MARS?'Mission terminée, bravo !':'Mission principale terminée, bravo ! Nouvelle quête : retrouve les Lumis perdus. Ils ont peur : réponds à leur question pour les rassurer.');speak(txt);m.querySelector('#mSay').onclick=()=>speak(txt);
  const close=()=>{SFX.tap();closeModal()};m.querySelector('#mX').onclick=close;m.querySelector('#mOk').onclick=close;m.querySelector('#mW').onclick=()=>{SFX.tap();closeModal();state='play';showWardrobe()};m.querySelector('#mB').onclick=()=>{SFX.tap();closeModal();state='play';showBestiaire()};
 }
 function questTarget(){
