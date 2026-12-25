@@ -149,7 +149,7 @@ function showBestiaire(){
  const m=openModal(`<div class="card" style="width:min(880px,100%)"><div class="ctop"><span class="tag">Mon Bestiaire · ${friends.length} ami${friends.length>1?'s':''}</span><div style="display:flex;gap:8px"><button class="say" id="bSay">🔊</button><button class="x" id="bX">✕</button></div></div>
   <h2>Mes monstres amis</h2><div class="btns" style="margin:0 0 6px"><button class="btn" id="bAlb">🏷️ Mon album de stickers de la Lune</button></div><p class="instr">Chaque monstre était juste grognon. Une fois ton ami, il t’apprend un vrai secret de l’espace.</p><div class="album best">${cards}</div></div>`,'best');
  const txt=friends.length?'Ton Bestiaire. '+friends.map(f=>f.n+' : '+f.fact).join(' '):'Ton Bestiaire est encore vide. Deviens l’ami d’un monstre pour remplir ta première carte !';
- speak(txt);m.querySelector('#bSay').onclick=()=>speak(txt);m.querySelector('#bX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()};
+ parler(txt);m.querySelector('#bSay').onclick=()=>parler(txt);m.querySelector('#bX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()};
  m.querySelector('#bAlb').onclick=()=>{SFX.tap();ecShowAlbum(()=>showBestiaire())};
 }
 function showFriendCard(m,then){
@@ -158,14 +158,14 @@ function showFriendCard(m,then){
   <div class="fcard"><div class="emo">${m.e}</div><h2>${m.n}</h2><div class="who2">${SAVE.name?esc(SAVE.name)+' et '+m.n+' sont amis':'Vous êtes amis'} depuis le ${fmtDay(m.s.date)}</div>
   <p>${m.why}</p><p><b>🔬 Le vrai secret :</b> ${m.fact}</p>${AGE()>=8?`<p class="more">${m.factMore}</p>`:''}<p class="rew">🎁 ${m.reward}</p></div>
   <div class="btns"><button class="btn main" id="cOk">Dans mon Bestiaire ! +10 ⭐</button></div></div>`,'fcard');
- speak(txt);md.querySelector('#cSay').onclick=()=>speak(txt);
+ parler(txt);md.querySelector('#cSay').onclick=()=>parler(txt);
  md.querySelector('#cOk').onclick=()=>{SFX.ok();SAVE.stars+=10;save();updHUD();closeModal();then&&then()};
 }
 function showTeaser(n,then){
  const md=openModal(`<div class="card teaser"><div class="ctop"><span class="tag">Bip a vu quelque chose…</span><button class="say" id="tSay">🔊</button></div>
   <div class="emo shadowE big">${n.e}</div><h2>Demain…</h2><p class="instr">${n.txt}</p>
   <div class="btns"><button class="btn main" id="tOk">J’ai hâte !</button></div></div>`,'teaser');
- const txt='Bip : regarde cette ombre… '+n.txt;speak(txt);MSFX.snore();md.querySelector('#tSay').onclick=()=>speak(txt);
+ const txt='Bip : regarde cette ombre… '+n.txt;parler(txt);MSFX.snore();md.querySelector('#tSay').onclick=()=>parler(txt);
  md.querySelector('#tOk').onclick=()=>{SFX.tap();closeModal();then&&then()};
 }
 $('mBes').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showBestiaire()});
