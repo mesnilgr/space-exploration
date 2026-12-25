@@ -1,0 +1,221 @@
+absolu|Dans la bibliothèque, il faut un silence absolu.
+arme|L'épée est l'arme du chevalier.
+but|Le joueur marque un but.|⚽
+cadavre|En classe, on joue au cadavre exquis avec des dessins.
+capable|Tu es capable de réussir.
+carabine|À la fête foraine, papa tire à la carabine sur des ballons.
+crime|Le détective enquête sur un crime mystérieux.
+drame|Ce n'est pas un drame, on va réparer le vase.
+dual|Dual, une syllabe qui rime avec journal.
+détruire|La vague va détruire le château de sable.
+fine|Maman coupe une tranche très fine.
+folie|Quelle folie de sortir sans manteau en hiver !
+fuir|Le lapin préfère fuir devant le renard.
+inutile|Il est inutile de crier, je t'entends.
+l'une|L'une des deux sœurs joue du piano.
+malgré|Nous sortons malgré la pluie.
+miam|Miam, ce gâteau sent très bon !|😋
+obéir|Le chien apprend à obéir à son maître.
+pal|Pal, comme le début du mot palais.
+parti|Papa est parti au travail ce matin.
+pipe|Le bonhomme de neige a une pipe en bois.
+plaf|Plaf ! Le caillou tombe dans l'eau.
+pli|Je fais un pli dans la feuille de papier.
+pré|Les vaches broutent dans le pré.|🐄
+prévenir|Je vais prévenir la maîtresse.
+public|Le public applaudit les acrobates.
+ruine|Cette vieille tour est en ruine.
+réalité|En réalité, la Terre tourne autour du Soleil.
+solitude|Le berger aime la solitude de la montagne.
+subir|L'île va subir une grosse tempête.
+tra|Tra, comme le début du mot travail.
+vu|J'ai vu un arc-en-ciel ce matin.
+vérité|Je dis toujours la vérité.
+égal|Deux plus deux est égal à quatre.
+accomplir|Le chevalier doit accomplir sa mission.
+blond|Mon frère est blond comme les blés.
+canon|Le canon à neige fabrique des flocons.
+colon|Le colon cultive une terre nouvelle.
+combat|Le combat de judo dure trois minutes.
+compte|Je compte jusqu'à dix.
+conclure|Pour conclure, je vous dis merci.
+honte|Il n'y a pas de honte à se tromper.
+profond|Le lac est très profond.
+rompre|Le fil risque de rompre.
+tombe|La pluie tombe sur le toit.
+volonté|Avec de la volonté, tu vas y arriver.
+art|La peinture est un art.|🎨
+as|Tu as un très beau vélo.
+cas|En cas de pluie, on joue à l'intérieur.
+flot|Un flot de visiteurs entre dans le musée.
+lors|Lors de la fête, tout le monde a dansé.
+mort|Le vieil arbre est mort cet hiver.
+port|Le bateau rentre au port.|⚓
+propos|À propos, as-tu fini ton dessin ?
+état|Mon vélo est en bon état.
+accepter|Je suis content d'accepter ton invitation.
+appel|La maîtresse fait l'appel chaque matin.
+aspect|Ce fruit a un drôle d'aspect.
+bel|Quel bel arbre dans le jardin !
+cabinet|Le docteur reçoit dans son cabinet.
+cruel|L'ogre du conte est cruel.
+divers|Le magasin vend des objets divers.
+eh|Eh bien, quelle surprise !
+enfermer|Il ne faut pas enfermer les oiseaux.
+espérer|Il faut espérer qu'il fera beau demain.
+gouvernement|Le gouvernement dirige le pays.
+hôtel|Nous dormons à l'hôtel pendant les vacances.|🏨
+mortel|Ce champignon est mortel, il ne faut pas le manger.
+muet|Le film muet n'a pas de paroles.
+naturel|Le miel est un produit naturel.
+ouvert|Le magasin est ouvert le dimanche.
+perdu|J'ai perdu mon bonnet.
+projet|Nous avons un projet de cabane.
+renverser|Attention à ne pas renverser ton verre.
+respect|Je parle aux autres avec respect.
+respecter|Il faut respecter les règles du jeu.
+respirer|À la montagne, on peut respirer l'air pur.
+réel|Ce dragon n'est pas réel.
+sommet|Nous arrivons au sommet de la montagne.|🏔️
+tel|Je n'ai jamais vu un tel orage.
+au-delà|Le village est au-delà de la colline.
+auprès|Le chat dort auprès du feu.
+autorité|Le capitaine parle avec autorité.
+autrement|Essaie de faire autrement.
+beaux|Tes dessins sont très beaux.
+défaut|Ce jouet a un petit défaut.
+eaux|Les eaux du lac sont calmes.
+haute|La tour est très haute.
+paupière|Je ferme une paupière pour faire un clin d'œil.
+tombeau|Le tombeau du pharaon est dans la pyramide.
+abandonner|Il ne faut jamais abandonner un animal.
+accorder|Le musicien doit accorder sa guitare.
+achever|Je vais achever mon dessin ce soir.
+affirmer|Je peux affirmer que c'est vrai.
+amener|Tu peux amener ton frère à la fête.
+animer|Le clown vient animer la fête.
+armer|Il faut s'armer de patience.
+avouer|Je dois avouer que j'ai mangé le dernier biscuit.
+calmer|Une chanson douce peut calmer le bébé.
+commander|Nous allons commander une pizza.
+condamner|Le juge peut condamner le voleur.
+confier|Je vais te confier un secret.
+considérer|Il faut considérer toutes les idées.
+consulter|Tu peux consulter le dictionnaire.
+contenter|Il faut se contenter d'une seule part.
+coûter|Ce jouet doit coûter très cher.
+créer|J'aime créer des histoires.
+discuter|Nous aimons discuter à table.
+dominer|Le château semble dominer la vallée.
+douter|Il ne faut pas douter de toi.
+durer|Le film va durer une heure.
+déchirer|Attention à ne pas déchirer la page.
+détacher|Tu peux détacher ta ceinture.
+envelopper|Je vais envelopper le cadeau.
+figurer|Ton nom doit figurer sur la liste.
+fonder|Ils veulent fonder un club de lecture.
+lier|Il faut lier les deux cordes.
+lutter|Les pompiers vont lutter contre le feu.
+manier|Le chevalier sait manier son épée.
+marier|Ma tante va se marier cet été.
+mener|Ce chemin va nous mener au lac.
+mériter|Tu vas mériter une médaille.
+nommer|Peux-tu nommer trois planètes ?
+pencher|Il ne faut pas se pencher par la fenêtre.
+prier|Je vais te prier de parler moins fort.
+profiter|Nous allons profiter du soleil.
+prouver|Je peux prouver que j'ai raison.
+pénétrer|La lumière peut pénétrer dans la grotte.
+ramener|Je vais ramener le livre à la bibliothèque.
+rejeter|Le pêcheur va rejeter le petit poisson à l'eau.
+remonter|Il faut remonter la pente à pied.
+retomber|La balle va retomber par terre.
+réclamer|Le bébé va réclamer son biberon.
+révéler|Je vais te révéler un secret.
+saluer|Je vais saluer mes voisins.
+serrer|Il faut bien serrer tes lacets.
+supporter|Je ne peux pas supporter ce bruit.
+séparer|Il faut séparer le blanc et le jaune de l'œuf.
+tenter|Je vais tenter ma chance.
+troubler|Le bruit peut troubler le sommeil du bébé.
+tuer|Le chevalier refuse de tuer le dragon.
+écarter|Il faut écarter les bras pour garder l'équilibre.
+éprouver|Je viens d'éprouver une grande joie.
+étaler|Je vais étaler la confiture sur ma tartine.
+étonner|Ce tour de magie va vous étonner.
+étouffer|Il faut étouffer le feu avec du sable.
+étudier|J'aime étudier les étoiles.
+abattre|Le bûcheron va abattre un arbre malade.
+attitude|Bravo pour ta belle attitude !
+colline|La maison est en haut de la colline.
+immobile|Le chat reste immobile devant la souris.
+rapport|Ce dessin n'a aucun rapport avec l'histoire.
+somme|Six est la somme de quatre et deux.
+absence|La maîtresse note chaque absence.
+annoncer|J'ai une bonne nouvelle à annoncer.
+apparence|En apparence, tout est calme.
+avance|Nous sommes arrivés en avance.
+ceci|Prends ceci, c'est pour toi.
+celle|Cette robe est celle de ma sœur.
+centre|La fontaine est au centre de la place.
+cependant|Il pleut, cependant nous sortons.
+cercle|Les enfants forment un cercle.|⭕
+certainement|Il va certainement neiger ce soir.
+certes|C'est difficile, certes, mais tu peux réussir.
+cerveau|Le cerveau commande tout le corps.|🧠
+ceux|Ces gants sont ceux de mon frère.
+ci|Je préfère ce livre-ci.
+circonstance|Il sourit en toute circonstance.
+commencement|Au commencement du film, tout est calme.
+confiance|J'ai confiance en toi.
+conscience|J'ai pris conscience de mon erreur.
+céder|Je vais céder ma place à la vieille dame.
+distance|Quelle distance sépare la Terre de la Lune ?
+douceur|Maman me parle avec douceur.
+effacer|Je vais effacer le tableau.
+enfance|Mamie me raconte son enfance.
+enfoncer|Il faut enfoncer le clou avec un marteau.
+espace|La fusée voyage dans l'espace.|🚀
+espèce|Le panda est une espèce protégée.
+face|La boulangerie est en face de l'école.
+forcer|Il ne faut pas forcer la serrure.
+importance|Ce détail a de l'importance.
+justice|Le juge rend la justice.
+menacer|Les nuages noirs semblent menacer le pique-nique.
+mince|Cette feuille de papier est très mince.
+officier|Un officier commande les marins du navire.
+principe|En principe, le train arrive à midi.
+précieux|Le diamant est très précieux.|💎
+précis|Donne-moi l'endroit précis du trésor.
+précéder|L'éclair semble précéder le tonnerre.
+race|Le caniche est une race de chien.
+renoncer|Il ne faut pas renoncer trop vite.
+science|La science explique le monde.
+silencieux|Le chat est silencieux quand il chasse.
+social|L'abeille est un insecte social.
+société|Nous jouons à un jeu de société.|🎲
+souffrance|Le docteur soulage la souffrance des malades.
+source|L'eau de la source est très fraîche.
+trace|Le renard laisse une trace dans la neige.
+tracer|Je vais tracer un trait à la règle.
+violence|La violence ne règle aucun problème.
+absolument|Il faut absolument mettre ton casque.
+accent|Le mot école prend un accent.
+appartement|Nous habitons dans un appartement.|🏢
+consentir|Maman finit par consentir à notre sortie.
+défendre|Le chevalier veut défendre le château.
+empire|L'empereur règne sur un grand empire.
+membre|Je suis membre du club de judo.
+mentir|Il ne faut pas mentir à ses amis.
+pensée|J'ai une pensée pour ma mamie.
+profondément|Le bébé dort profondément.
+prétendre|Il ose prétendre qu'il sait voler.
+semblable|Ton dessin est semblable au mien.
+sentiment|La joie est un beau sentiment.
+surprendre|Je vais surprendre papa avec un gâteau.
+violent|Un vent violent secoue les arbres.
+également|J'aime le rouge et également le bleu.
+élément|L'eau est un élément de la nature.
+étendre|Je vais étendre le linge au soleil.
+étendue|Le désert est une grande étendue de sable.
+événement|La fête de l'école est un grand événement.

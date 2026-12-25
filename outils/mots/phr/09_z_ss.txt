@@ -1,0 +1,122 @@
+poser|Tu peux poser ton sac ici.
+rose|La rose sent bon.|🌹
+cuisine|Papa prépare le repas dans la cuisine.
+case|J'avance mon pion d'une case.
+crise|Le bébé fait une crise de larmes.
+chose|J'ai une chose à te dire.
+valise|Je prépare ma valise.|🧳
+poésie|J'apprends une poésie.
+vase|Je mets les fleurs dans un vase.
+visite|Mamie vient nous rendre visite.
+trésor|Le pirate cache son trésor.|💰
+église|La cloche de l'église sonne.|⛪
+rosée|Le matin, l'herbe est pleine de rosée.
+usine|Cette usine fabrique des voitures.|🏭
+brise|Une brise légère souffle.
+bise|Je fais une bise à mamie.
+visible|La lune est visible ce soir.
+remise|Le vélo est rangé dans la remise.
+reprise|La reprise de l'école est lundi.
+écluse|Le bateau passe par une écluse.
+prison|Dans le conte, le voleur va en prison.
+voisine|Ma voisine a un chat.
+choisir|Tu peux choisir un livre.
+musique|J'écoute de la musique.|🎵
+chemise|Papa repasse sa chemise.|👔
+magasin|J'achète du pain au magasin.
+plaisir|Quel plaisir de te voir !
+cause|Je suis en retard à cause de la pluie.
+pelouse|Je joue sur la pelouse.
+visiter|Je veux visiter le château.
+ardoise|J'écris sur mon ardoise.
+nuisible|Le bruit est nuisible pour les oreilles.
+misérable|La cabane a un air misérable.
+blouse|Le docteur porte une blouse blanche.
+voisin|Mon voisin est gentil.
+rusé|Le renard est rusé.
+télévision|Je regarde la télévision.|📺
+utiliser|Je sais utiliser les ciseaux.
+présent|Tout le monde est présent.
+amuser|Je vais m'amuser au parc.
+surprise|J'ai une surprise pour toi !|🎁
+cousin|Mon cousin vient jouer.
+amusant|Ce jeu est amusant.
+museau|Le chien a le museau humide.
+révision|Je fais une révision avant la dictée.
+proposer|Je vais te proposer un jeu.
+désert|Il fait chaud dans le désert.|🏜️
+reposer|Je vais me reposer un peu.
+raison|Tu as raison.
+oser|Il faut oser demander.
+cuisinier|Le cuisinier prépare le repas.
+creuser|Le chien aime creuser des trous.
+saison|L'été est ma saison préférée.
+raisin|Je mange du raisin.|🍇
+invisible|Le fantôme est invisible.
+désagréable|Ce bruit est désagréable.
+visiteur|Un visiteur arrive au musée.
+division|La division est une opération.
+plusieurs|J'ai plusieurs amis.
+présenter|Je vais te présenter mon ami.
+troisième|Je suis le troisième de la file.
+représenter|Ce dessin va représenter ma famille.
+composer|Je vais composer une chanson.
+heureusement|Heureusement, j'ai mon parapluie.
+mademoiselle|Bonjour mademoiselle !
+aussi|Moi aussi, je veux jouer.
+classe|Je suis dans la classe de CE1.
+passé|Hier, c'est le passé.
+tasse|Je bois dans une tasse.|☕
+brosse|Je prends ma brosse à dents.|🪥
+passer|Je vais passer te voir.
+dessin|J'ai fait un beau dessin.
+asseoir|Tu peux t'asseoir ici.
+laisser|Je vais laisser la porte ouverte.
+pousser|Il faut pousser la porte.
+possible|Tout est possible !
+classer|Je vais classer mes images.
+vitesse|La fusée file à toute vitesse.
+caisse|Je range mes jouets dans une caisse.
+mousse|Mon bain est plein de mousse.
+casserole|L'eau bout dans la casserole.
+chasse|Nous faisons une chasse au trésor.
+buisson|Le lapin se cache dans le buisson.
+adresse|J'écris mon adresse sur l'enveloppe.
+trousse|Je range mes crayons dans ma trousse.
+bassin|Les poissons nagent dans le bassin.
+messe|La messe a lieu à l'église.
+dessiner|J'aime dessiner des animaux.
+casser|Attention à ne pas casser le verre.
+assez|J'ai assez mangé.
+glisser|J'aime glisser sur le toboggan.
+chasser|Le chat aime chasser les souris.
+ramasser|Je vais ramasser des coquillages.
+réussir|Je vais réussir ce puzzle.
+ruisseau|Un ruisseau coule dans le pré.
+dessus|Pose le livre dessus.
+poussin|Le poussin sort de son œuf.|🐥
+tissu|Ce tissu est très doux.
+impossible|Rien n'est impossible.
+coussin|Le chat dort sur un coussin.
+pâtisserie|J'achète un gâteau à la pâtisserie.
+blesser|Attention à ne pas te blesser.
+presser|Je vais presser une orange.
+boisson|L'eau est ma boisson préférée.
+dresser|Il sait dresser son chien.
+politesse|Dire merci est une politesse.
+dessert|Je mange une glace au dessert.
+chausson|Je mets mon chausson droit.
+déchausser|Il faut se déchausser à l'entrée.
+essayer|Je vais essayer encore.
+maîtresse|La maîtresse lit une histoire.
+ressembler|Je veux ressembler à papa.
+aussitôt|Aussitôt levé, je mange.
+assiette|Je finis mon assiette.|🍽️
+au-dessus|L'avion vole au-dessus des nuages.
+embrasser|Je vais embrasser mamie.
+chasseur|Le chasseur d'images photographie les oiseaux.
+puissant|Le moteur de la fusée est puissant.
+vaisselle|Je fais la vaisselle avec papa.
+essence|La voiture a besoin d'essence.
+pâtissier|Le pâtissier fait des gâteaux.
+chaussette|J'ai perdu une chaussette.|🧦

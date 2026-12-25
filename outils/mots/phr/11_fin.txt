@@ -1,0 +1,60 @@
+phare|Le phare éclaire la mer.
+phrase|J'écris une phrase.
+phoque|Le phoque nage dans l'eau froide.|🦭
+téléphoner|Je vais téléphoner à mamie.
+alphabétique|Je range les mots par ordre alphabétique.
+bien|Je vais très bien.
+chien|Le chien remue la queue.|🐶
+rien|Il n'y a rien dans la boîte.
+combien|Combien de billes as-tu ?
+point|Je mets un point à la fin de la phrase.
+loin|La mer est loin d'ici.
+coin|Le chat dort dans un coin.
+gardien|Le gardien arrête le ballon.
+soin|Je prends soin de mon chat.
+pointe|Je marche sur la pointe des pieds.
+pointu|Mon crayon est pointu.
+foin|Le cheval mange du foin.
+bientôt|Je reviens bientôt.
+besoin|J'ai besoin de ton aide.
+indien|Je lis un conte indien.
+moyen|Le vélo est un bon moyen de se déplacer.
+moins|J'ai moins de billes que toi.
+poing|Je serre le poing.|✊
+mien|Ce livre est le mien.
+pharmacien|Le pharmacien me donne un sirop.
+magicien|Le magicien sort un lapin du chapeau.|🎩
+action|Aider un ami est une belle action.
+nation|La France est une nation.
+natation|La natation est mon sport préféré.
+salutation|Il me fait une salutation de la main.
+production|La production de miel est bonne cette année.
+rédaction|J'écris une rédaction sur mes vacances.
+dictionnaire|Je cherche un mot dans le dictionnaire.
+collection|J'ai une collection de cailloux.
+direction|Je marche dans la bonne direction.
+information|Je cherche une information dans un livre.
+respiration|Je retiens ma respiration sous l'eau.
+destination|Nous arrivons à destination.
+proposition|J'ai une proposition de jeu.
+association|Papa aide une association du quartier.
+texte|Je lis un texte.
+six|J'ai six ans.
+dix|J'ai dix doigts.
+boxe|La boxe est un sport.|🥊
+lys|Le lys est une fleur blanche.
+syllabe|Le mot chat a une syllabe.
+wagon|Je monte dans le wagon du train.|🚃
+tramway|Le tramway roule sur des rails.
+exemple|Je donne un exemple.
+exister|Les dragons ne peuvent pas exister.
+exact|Ton calcul est exact.
+extérieur|Je joue à l'extérieur.
+exercice|J'ai fini mon exercice.
+expliquer|Je vais t'expliquer la règle.
+deuxième|Je suis arrivé deuxième.
+bicyclette|Je roule à bicyclette.|🚲
+examiner|Le docteur va examiner mon genou.
+soixante|Papi a soixante ans.
+expression|Avoir un chat dans la gorge est une expression.
+extraordinaire|Ce spectacle est extraordinaire !
