@@ -8947,7 +8947,7 @@ const EC=addMonster({id:'echo',day:13,planet:'lune',n:'Écho',e:'🦜',where:'La
  wakeT:'Oh ! Écho a fini d’avoir le tournis. Écoute sa nouvelle suite !',
  nextT:['Bravo ! Écho s’ébouriffe… et il change de jeu !','Super ! Écho dit : « Super ! Super ! » Phase suivante !'],
  againT:['Ton épée est rechargée ! Écoute la nouvelle suite !','Super ! Écho rejoue : écoute bien !'],
- next:{id:'glissouille',e:'🦭',where:'Saturne · les anneaux',txt:'Une ombre toute ronde qui glisse sur le ventre… elle rate tous ses virages ! C’est Glissouille, le phoque des anneaux de Saturne. Demain, cap sur Saturne !'}});
+ next:{id:'glissouille',e:'🦭',where:'Saturne · les anneaux',txt:'Une ombre toute ronde qui glisse sur le ventre… elle rate tous ses virages ! C’est Glissouille, le phoque des anneaux de Saturne. Cap sur Saturne !'}});
 EC.s.tr=Object.assign({f:0,fq:0,hid:[false,false,false],droid:false,qzQ:0,qzP:0,gate:[false,false,false],rev:0,gold:false},EC.s.tr||{});
 const ECT=EC.s.tr;
 if(SAVE.rangLune==null)SAVE.rangLune=false;
@@ -9554,8 +9554,10 @@ const glV=(x,y,z)=>new THREE.Vector3(x,y,z);
 const glG=(x,z)=>glV(x,H(x,z),z);
 const glNear=(p,r)=>Math.hypot(me.p.x-p[0],me.p.z-p[1])<r;
 const glFree=()=>state==='play'&&!cut&&!me.car&&$('modal').classList.contains('hide');
-// Glissouille vient le lendemain d’Écho (ou aussitôt après lui en mode « Rejouer la mission », sur la Lune comme sur Saturne)
-const glChain=()=>monAfter(EC)||EC.s.friend&&!!(SAVE.mon.replay&&(SAVE.mon.replay.lune||SAVE.mon.replay.saturne));
+// Glissouille vient dès qu’Écho est ami (aussi en mode « Rejouer la mission », sur la Lune comme sur Saturne)
+// Saturne s’ouvre quand Écho devient ami : Glissouille, le premier monstre de Saturne, y attend tout de suite
+// (avant, il n’arrivait que le lendemain : on arrivait sur une Saturne sans monstre)
+const glChain=()=>EC.s.friend;
 // fin de « Rejouer la mission » sur la Lune (Écho de nouveau ami) : les monstres de Saturne suivent aussi, l’un après l’autre
 if(EC.s.friend&&SAVE.mon.replay&&SAVE.mon.replay.lune&&!GS.s.friend)SAVE.mon.replay=Object.assign({},SAVE.mon.replay,{saturne:true});
 function satOpen(){return EC.s.friend||!!SAVE.saturne.intro||monFriends('saturne').length>0}
