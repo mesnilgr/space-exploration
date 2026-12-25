@@ -143,3 +143,8 @@ Bouton « 📊 Tableau détaillé » (fin de `src/g3_ui.js`) : résumé, liste d
 ## Démarrage
 
 Le bouton « C'est parti » est actif avant la 3D : un petit script en ligne dans `src/head.html` (`window.__boot`) retient l'appui, et la partie part dès que `__boot.ready` passe à vrai. `build.sh` insère `await rest()` entre certains fichiers pour rendre la main au navigateur pendant la construction. Derrière le menu, l'image est fixe (`menuStill`) : rien ne se dessine en continu.
+
+## Musique et bruits
+
+- `musique/` : extraits d'enregistrements libres (voir `musique/CREDITS.md`), chargés un par un, seulement quand ils vont jouer. Table `TRACKS` dans `src/g3_ui.js` : `rec` = fichier, `sub` = morceau joué note par note par le jeu si le fichier ne se charge pas.
+- `src/g3b_bruits.js` : `parler(texte)` alterne la voix et de vrais bruits (« Bzzz », « Pouet », « Chut ! », « Bip : »…). `say()` et les fiches passent par `parler()` ; les questions et les mots à écrire restent sur `speak()`. Pour un nouveau bruit de monstre : ajouter le son dans `BRUITS`, son volume dans `BR_VOL` et son écriture dans `BR_MOTS`.
