@@ -6,7 +6,7 @@ import vm from 'node:vm';
 
 const SRC = new URL('../src/', import.meta.url);
 const read = f => readFileSync(new URL(f, SRC), 'utf8');
-const par = read('g3p_parents.js');
+const par = read('g3_ui.js');
 const { PHRASES, P_ACQ } = vm.runInNewContext(
   par.match(/const PHRASES=\{[\s\S]*?\n\};/)[0] + par.match(/const P_ACQ=[^\n]*/)[0] + ';({PHRASES,P_ACQ})');
 const edu = vm.runInNewContext(read('edu.js') + ';({SPELL_LV})', { Math });
