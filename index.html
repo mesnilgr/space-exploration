@@ -28,7 +28,7 @@ button:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
 .hide{display:none!important}
 @keyframes pop{from{transform:scale(.3);opacity:0}}
 @keyframes shake{20%,60%{transform:translateX(-10px) rotate(-4deg)}40%,80%{transform:translateX(10px) rotate(4deg)}}
-@keyframes pulse{50%{transform:scale(1.08)}}
+@keyframes pulse{50%{transform:scale(1.05)}}
 @keyframes up{from{transform:translateY(120%)}}
 
 /* ---------- HUD ---------- */
@@ -219,13 +219,13 @@ body.car #bSaber,body.car #bForce{display:none}
 .album div.lock{opacity:.45}
 .album div em{font-size:34px;font-style:normal;display:block}
 
-#menu{position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,18px);padding:16px;overflow-y:auto;background:linear-gradient(rgba(38,33,77,0) 30%,rgba(38,33,77,.45))}
+#menu{touch-action:manipulation;overscroll-behavior:contain;position:fixed;inset:0;z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2vh,18px);padding:16px;overflow-y:auto;background:linear-gradient(rgba(38,33,77,0) 30%,rgba(38,33,77,.45))}
 .title{text-align:center}
 .title h1{margin:0;font:700 clamp(42px,8vw,90px)/1 Fredoka,sans-serif;color:#fff;-webkit-text-stroke:3px var(--indigo);text-shadow:0 8px 0 var(--indigo),0 16px 30px rgba(40,20,90,.35);text-wrap:balance}
 .title p{margin:12px 0 0;font:600 clamp(17px,2.4vw,23px) Fredoka,sans-serif;color:var(--indigo);background:rgba(255,250,240,.9);display:inline-block;padding:6px 20px;border-radius:20px}
 .mbtns{display:flex;flex-direction:column;gap:12px;align-items:center}
 .mbtns .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
-#play{padding:16px 52px;border-radius:40px;background:var(--pink);color:#fff;font:700 clamp(28px,4vw,38px) Fredoka,sans-serif;box-shadow:0 8px 0 #c94a76,0 14px 30px rgba(200,60,110,.35);animation:pulse 1.6s infinite}
+#play{touch-action:manipulation;-webkit-tap-highlight-color:transparent;min-width:min(340px,80vw);padding:18px 52px;border-radius:40px;background:var(--pink);color:#fff;font:700 clamp(28px,4vw,38px) Fredoka,sans-serif;box-shadow:0 8px 0 #c94a76,0 14px 30px rgba(200,60,110,.35);animation:pulse 1.6s infinite}
 #play:active{transform:translateY(6px);box-shadow:0 2px 0 #c94a76}
 #bParents{position:fixed;right:14px;top:max(14px,env(safe-area-inset-top));z-index:13;padding:8px 16px;border-radius:18px;background:rgba(255,250,240,.92);font:600 17px Fredoka,sans-serif;color:var(--indigo);box-shadow:0 3px 0 #d8c3a0}
 #who{font:600 18px Andika,sans-serif;color:#fff;background:rgba(38,33,77,.6);padding:4px 14px;border-radius:14px}
@@ -10497,7 +10497,9 @@ function showMenu(){
  document.querySelector('#menu .title p').textContent=WV('Mission Mars : libère la planète rouge !','Mission Lune : rattrape le Capitaine Grisaille !','Mission Terre : protège notre maison !','Mission Saturne : glisse sur les anneaux !');
  document.title='Chevaliers des Étoiles : '+WV('Mission Mars','Mission Lune','Mission Terre','Mission Saturne');
 }
-$('play').addEventListener('click',()=>{audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()});
+// « C'est parti » réagit dès que le doigt touche le bouton (même pendant qu'il « respire »)
+let playGo=0;const playStart=e=>{if(e&&e.preventDefault)e.preventDefault();const n=performance.now();if(n-playGo<800||state!=='menu')return;playGo=n;audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()};
+$('play').addEventListener('pointerdown',playStart);$('play').addEventListener('click',playStart);
 $('mGal').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showGalaxy()});
 $('mAlb').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showAlbum()});
 $('mMov').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showMoves()});
@@ -10773,7 +10775,7 @@ function updWorld(dt,t){
  // bouton interagir
  const it=nearest();if(it!==curItem){curItem=it;$('bAct').classList.toggle('dim',!it);$('bAct').classList.toggle('ready',!!it);$('actI').textContent=it?it.icon:'✋';$('actL').textContent=it?it.label:'Interagir'}
 }
-let last=performance.now();
+let last=performance.now(),lastRender=0;
 function loop(now){
  requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;const t=now/1000;
  if(state==='play'||state==='modal'&&!$('quiz').classList.contains('hide')&&race.on){
@@ -10787,6 +10789,10 @@ function loop(now){
  }
  if(state!=='menu'){if(cine.on)updCine(dt);else if(film.on)updFilm(dt);else updCam(dt,false)}
  if(!me.car&&eng&&AC)eng.g.gain.setTargetAtTime(0,AC.currentTime,.1);
+ // menu ou fenêtre ouverte (question, carnet…) : le décor derrière est redessiné moins souvent,
+ // pour que la tablette reste libre et que les boutons répondent tout de suite
+ const calm=state==='menu'||state==='modal';
+ if(calm&&now-lastRender<(state==='menu'?120:140))return;lastRender=now;
  renderer.render(scene,camera);
 }
 
@@ -10843,9 +10849,11 @@ me.p.set(6,H(6,10),10);me.yaw=-.5;hero.g.position.copy(me.p);hero.g.rotation.y=m
 placeCrystals();
 sp.g.position.copy(car.p);sp.g.position.y+=.6;sp.g.rotation.y=-.6;car.yaw=-.6;
 publishShared(true);
+// on prépare les images avant d'afficher le menu (sinon la tablette se fige juste quand l'enfant veut appuyer)
+try{renderer.compile(scene,camera);renderer.render(scene,camera)}catch(e){}
 $('loading').classList.add('hide');showMenu();requestAnimationFrame(loop);
 // après un voyage, on reprend directement la partie sur le nouveau monde
 if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
-window.__game={get ask(){return askCur},say,GS,GST,GSW,GSS,GSF,get GSM(){return GSM},get glTrial(){return glTrial()},gl1Q,gl2Hit,gl3Start,glGateHit,glGateNext,glCatch,glLugePark,satOpen,satCall,satShipHint,showGalaxy,get camYaw(){return camYaw},SAT_SLIDE,glFree,EC,ECT,ECW,ECS,ECF,get ECM(){return ECM},get ecTrial(){return ecTrial()},ec1Catch,ec2Open,ec3Act,ec3Catch,ecGateHit,ecGateNext,ecPillarHit,ecExpect,ecShowAlbum,ecReviewWord,ecReviewMath,ecStickers,MX,MXT,MXW,MXS,MXF,get MXM(){return MXM},get mxTrial(){return mxTrial()},mx1Return,mx1Question,mx1Spawn,mxFieldHit,mxFieldNext,mx3Console,mx3Catch,mx3Password,mxGateReturn,mxGateNext,mxFightReturn,mxServe,mxInZone,applyCostumes,COSTUMES,giveCostume,PO,POT,POW,POC,POK,POF,get POM(){return POM},get POKM(){return POKM},poMoundHit,poOpenMsg,poCloudHit,poPlaqueHit,poKidHit,poPadHit,poHopNext,get poTrial(){return poTrial()},get poStuckKid(){return poStuckKid},PH,PHT,PHW,PHC,PHF,get PHM(){return PHM},phStoneHit,phCircHit,phCircSetup,phPageCatch,phMirror,phMirLight,phQ,get phTrial(){return phTrial()},CX,CXT,CXW,CXM,CXF,CXR,cxCatchWheel,cxPincouHit,cxConsole,cxRaceStart,cxRaceFinish,cxShell,cxLaunch,cxQ,cxPark,mount,get cxTrial(){return cxTrial()},CU,CUT,CUW,CUM,CUF,DM,cuCatchBubble,cuDrumOut,cuPadHit,cuRelayWake,cuSilPop,cuPoke,cuFound,cuRadioQ,get cuTrial(){return cuTrial()},MR,MRT,MRW,MRM,MRF,mrRace,mrRaceStart,mrRaceWin,mrCatchMsg,mrSpawnMsg,mrPump,mrShoo,mrMiniHit,mrNoseTry,mrRunnerPoof,mrQ,get mrTrial(){return mrTrial()},get mrMsg(){return MRW.msg},RF,RT,RFW,RFM,RFF,rfFz,get rfShard(){return rfShard},get rfTrial(){return rfTrial()},rfCatch,rfLaunchShard,rfSnore,rfPlant,rfOnTop,WS,Q,earth,earthTarget,crystals,getCrystal,MG,MT,MGW,MGM,MF,mgSimon,mgYarn,get mgTrial(){return mgTrial()},lightLamp,mgStoneUp,mgSeq,get droidWin(){return droidCur},CR,CT,CRW,CRM,CF,crRace,crPiece,get crTrial(){return crTrial()},get crHoldPip(){return crHoldPip},pipRadar,crRaceStart,openCage2,parents,MONS_:MONS,monReplay,BR,BT,BRW,DR,BF,brLand,brStorm,twisters,kiteRobot,get brTrial(){return brTrial()},travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},GL,GG,GLW,GT,ICE,ig,F3,iceHit,openMelter,openSerre,makeFlashQ,today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},Q,pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
+window.__game={get ask(){return askCur},renderer,scene,camera,say,GS,GST,GSW,GSS,GSF,get GSM(){return GSM},get glTrial(){return glTrial()},gl1Q,gl2Hit,gl3Start,glGateHit,glGateNext,glCatch,glLugePark,satOpen,satCall,satShipHint,showGalaxy,get camYaw(){return camYaw},SAT_SLIDE,glFree,EC,ECT,ECW,ECS,ECF,get ECM(){return ECM},get ecTrial(){return ecTrial()},ec1Catch,ec2Open,ec3Act,ec3Catch,ecGateHit,ecGateNext,ecPillarHit,ecExpect,ecShowAlbum,ecReviewWord,ecReviewMath,ecStickers,MX,MXT,MXW,MXS,MXF,get MXM(){return MXM},get mxTrial(){return mxTrial()},mx1Return,mx1Question,mx1Spawn,mxFieldHit,mxFieldNext,mx3Console,mx3Catch,mx3Password,mxGateReturn,mxGateNext,mxFightReturn,mxServe,mxInZone,applyCostumes,COSTUMES,giveCostume,PO,POT,POW,POC,POK,POF,get POM(){return POM},get POKM(){return POKM},poMoundHit,poOpenMsg,poCloudHit,poPlaqueHit,poKidHit,poPadHit,poHopNext,get poTrial(){return poTrial()},get poStuckKid(){return poStuckKid},PH,PHT,PHW,PHC,PHF,get PHM(){return PHM},phStoneHit,phCircHit,phCircSetup,phPageCatch,phMirror,phMirLight,phQ,get phTrial(){return phTrial()},CX,CXT,CXW,CXM,CXF,CXR,cxCatchWheel,cxPincouHit,cxConsole,cxRaceStart,cxRaceFinish,cxShell,cxLaunch,cxQ,cxPark,mount,get cxTrial(){return cxTrial()},CU,CUT,CUW,CUM,CUF,DM,cuCatchBubble,cuDrumOut,cuPadHit,cuRelayWake,cuSilPop,cuPoke,cuFound,cuRadioQ,get cuTrial(){return cuTrial()},MR,MRT,MRW,MRM,MRF,mrRace,mrRaceStart,mrRaceWin,mrCatchMsg,mrSpawnMsg,mrPump,mrShoo,mrMiniHit,mrNoseTry,mrRunnerPoof,mrQ,get mrTrial(){return mrTrial()},get mrMsg(){return MRW.msg},RF,RT,RFW,RFM,RFF,rfFz,get rfShard(){return rfShard},get rfTrial(){return rfTrial()},rfCatch,rfLaunchShard,rfSnore,rfPlant,rfOnTop,WS,Q,earth,earthTarget,crystals,getCrystal,MG,MT,MGW,MGM,MF,mgSimon,mgYarn,get mgTrial(){return mgTrial()},lightLamp,mgStoneUp,mgSeq,get droidWin(){return droidCur},CR,CT,CRW,CRM,CF,crRace,crPiece,get crTrial(){return crTrial()},get crHoldPip(){return crHoldPip},pipRadar,crRaceStart,openCage2,parents,MONS_:MONS,monReplay,BR,BT,BRW,DR,BF,brLand,brStorm,twisters,kiteRobot,get brTrial(){return brTrial()},travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},GL,GG,GLW,GT,ICE,ig,F3,iceHit,openMelter,openSerre,makeFlashQ,today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},Q,pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,getCrystal,campCleared,startBoss,act,mount,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact};
 }
 </script></body></html>
