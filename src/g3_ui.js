@@ -120,7 +120,7 @@ function spNext(easy){
  const ws0=L.words,ws=easy?(ws0.filter(w=>w[0].length<=maxL).length>=4?ws0.filter(w=>w[0].length<=maxL):ws0):ws0;
  const tag=w=>{const r=[...w];r.lv=lv;return r};
  // Un mot raté dans un autre jeu revient de temps en temps (seulement quand on écrit lettre par lettre).
- if(L.mode==='letters'&&Math.random()<.35){const ex=extWords().filter(e=>!spRecent.includes(e.w));
+ if(L.mode==='letters'&&Math.random()<.35){const ex=extWords().filter(e=>!spRecent.includes(e.w)&&/^[a-zéèêàâùûîôç' -]+$/i.test(e.w));// seulement des mots qu'on peut taper sur le clavier du jeu (pas de œ, ë, ï…)
   if(ex.length&&!easy){const e=pick(ex.slice(0,8));spRecent.push(e.w);if(spRecent.length>5)spRecent.shift();return tag([e.w,'📝',`Un mot à revoir de ${e.from}`,null,e.from])}}
  const cand=ws.filter(w=>!spRecent.includes(w[0]));
  const weak=cand.filter(w=>(SAVE.sp.err[w[0]]||0)>(SAVE.sp.ok[w[0]]||0));
