@@ -133,3 +133,7 @@ Troisième monde, ouvert dès que Mars est libérée (galaxie depuis le vaisseau
 ## Tests
 
 `./build.sh` lance aussi des tests légers sans navigateur (`node --test`, moins d'une seconde, dossier `tests/`) et échoue si l'un d'eux échoue. Ils vérifient que chaque mot du jeu (niveaux, monstres, mondes) se tape avec le clavier du jeu, que la « première lettre » attendue n'a pas d'accent (île → i), que les mots venus de Spelling Empire sont filtrés, que chaque calcul se tape sur le pavé et que chaque fiche de science est complète. Ajouter un test ici à chaque bug corrigé.
+
+## Espace parents : tableau détaillé
+
+Bouton « 📊 Tableau détaillé » (fin de `src/g3_ui.js`) : résumé, liste des mots (réussis du premier coup, ratés, état acquis / en cours / à revoir, jeu d'origine), progression par niveau, calculs, et une phrase d'exemple simple pour chaque mot acquis (dictionnaire `PHRASES`, un mot = une phrase, lue à voix haute). Export de la note : copier, télécharger en .txt ou partager. Les mots et calculs de Spelling Empire et de la Course des Dragons sont inclus. Un mot est acquis quand il a été réussi du premier coup au moins 2 fois, avec au plus une erreur pour deux réussites. Tout nouveau mot à écrire doit avoir sa phrase dans `PHRASES` (un test le vérifie).
