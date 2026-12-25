@@ -173,7 +173,8 @@ const VEG={first:[['tomate','🍅'],['carotte','🥕'],['radis','🌱'],['salade
  l1:[['radis','🌱'],['navet','🌱'],['tomate','🍅'],['salade','🥬'],['patate','🥔'],['chou','🥬']],
  l2:[['carotte','🥕'],['poireau','🥬'],['haricot','🫘'],['poivron','🫑'],['courgette','🥒'],['citrouille','🎃']],
  l3:[['aubergine','🍆'],['concombre','🥒'],['épinard','🥬'],['potiron','🎃'],['betterave','🟣'],['artichaut','🌿']]};
-function vegPicker(){const lv=spLv(),L=SPELL_LV[lv];const list=L.mode==='first'?VEG.first:L.mode==='syl'?VEG.syl:lv<=2?VEG.l1:lv<=4?VEG.l2:VEG.l3;let pool=shuffle(list);return()=>{if(!pool.length)pool=shuffle(list);return pool.pop()}}
+// les légumes à écrire suivent la difficulté des mots de l'enfant (spCeil, edu_sons.js)
+function vegPicker(){const lv=spLv(),L=SPELL_LV[lv];const c=spCeil(),list=L.mode==='first'?VEG.first:L.mode==='syl'?VEG.syl:c<=1?VEG.l1:c<=3?VEG.l2:VEG.l3;let pool=shuffle(list);return()=>{if(!pool.length)pool=shuffle(list);return pool.pop()}}
 function openSerre(){
  if(!GT.needs){
   const OPTS=[['lum','☀️','La lumière',1],['eau','💧','L’eau',1],['chal','🌡️','La chaleur',1],['bon','🍬','Des bonbons',0,'Des bonbons ? Ha ha ! Les plantes ne mangent pas de bonbons !'],['tele','📺','La télé',0,'La télé ? Les plantes ne regardent pas la télé, voyons !'],['chau','🧦','Des chaussettes',0,'Des chaussettes ? Les plantes n’ont pas de pieds !']];
