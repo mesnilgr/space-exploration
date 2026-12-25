@@ -83,7 +83,7 @@ const EC=addMonster({id:'echo',day:13,planet:'lune',n:'Écho',e:'🦜',where:'La
  wakeT:'Oh ! Écho a fini d’avoir le tournis. Écoute sa nouvelle suite !',
  nextT:['Bravo ! Écho s’ébouriffe… et il change de jeu !','Super ! Écho dit : « Super ! Super ! » Phase suivante !'],
  againT:['Ton épée est rechargée ! Écoute la nouvelle suite !','Super ! Écho rejoue : écoute bien !'],
- next:{id:'glissouille',e:'🦭',where:'Saturne · les anneaux',txt:'Une ombre toute ronde qui glisse sur le ventre… elle rate tous ses virages ! C’est Glissouille, le phoque des anneaux de Saturne. Demain, cap sur Saturne !'}});
+ next:{id:'glissouille',e:'🦭',where:'Saturne · les anneaux',txt:'Une ombre toute ronde qui glisse sur le ventre… elle rate tous ses virages ! C’est Glissouille, le phoque des anneaux de Saturne. Cap sur Saturne !'}});
 EC.s.tr=Object.assign({f:0,fq:0,hid:[false,false,false],droid:false,qzQ:0,qzP:0,gate:[false,false,false],rev:0,gold:false},EC.s.tr||{});
 const ECT=EC.s.tr;
 if(SAVE.rangLune==null)SAVE.rangLune=false;
