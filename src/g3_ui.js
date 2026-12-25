@@ -36,21 +36,32 @@ const SFX={
  engine:v=>{if(!AC)return;if(!eng){const o=AC.createOscillator(),g=AC.createGain();o.type='sawtooth';o.frequency.value=60;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=500;o.connect(f);f.connect(g);g.connect(master);g.gain.value=0;o.start();eng={o,g}}
   eng.o.frequency.setTargetAtTime(55+v*120,AC.currentTime,.1);eng.g.gain.setTargetAtTime(me.car?.05+v*.05:0,AC.currentTime,.1)}
 };
-// Musique classique jouée par le jeu lui-même (œuvres du domaine public, arrangement simple ; aucun enregistrement)
+// Musique classique : de vrais enregistrements sous licence libre (rec, crédits dans musique/CREDITS.md).
+// sub = le morceau que le jeu joue lui-même, note par note, si l'enregistrement ne se charge pas.
 // Notation : NOTE:durée, la durée en unités (une croche pour la plupart, une double croche pour Bach) ; r = silence.
 const TRACKS={
- printemps:{t:'Le Printemps',c:'Antonio Vivaldi',w:'Les Quatre Saisons',bpm:220,wave:'triangle',
+ printemps:{rec:'printemps1',p:'John Harrison et les Wichita State University Chamber Players',li:'CC BY-SA 3.0',t:'Le Printemps',c:'Antonio Vivaldi',w:'Les Quatre Saisons',bpm:220,wave:'triangle',
   mel:'E4:2 G#4:2 G#4:2 G#4:2 F#4:1 E4:1 B4:6 B4:1 A4:1 G#4:2 G#4:2 G#4:2 F#4:1 E4:1 B4:6 B4:1 A4:1 G#4:2 A4:1 B4:1 A4:2 G#4:2 F#4:4 D#4:2 B3:2 E4:2 G#4:2 G#4:2 G#4:2 F#4:1 E4:1 B4:6 B4:1 A4:1 G#4:2 A4:2 B4:2 G#4:2 E4:8',
   bass:'E2:8 E2:8 E2:8 E2:8 E2:8 B1:8 E2:8 B1:8 E2:8 E2:8 E2:8 E2:8'},
  matin:{t:'Au matin',c:'Edvard Grieg',w:'Peer Gynt',bpm:170,wave:'sine',
   mel:'B4:2 G#4:1 F#4:1 E4:1 F#4:1 G#4:2 B4:1 G#4:1 F#4:1 E4:1 F#4:1 G#4:1 F#4:1 G#4:1 B4:2 G#4:1 B4:1 C#5:1 G#4:1 C#5:1 B4:1 G#4:1 F#4:1 E4:6 r:2 D#5:2 B4:1 A#4:1 G#4:1 A#4:1 B4:2 D#5:1 B4:1 A#4:1 G#4:1 A#4:1 B4:1 A#4:1 B4:1 D#5:2 B4:1 D#5:1 E5:1 B4:1 E5:1 D#5:1 B4:1 A#4:1 G#4:6 r:2',
   bass:'E2:6 E2:6 E2:6 A1:6 E2:6 E2:6 G#2:6 G#2:6 G#2:6 C#2:6 G#2:6 G#2:4'},
- nuit:{t:'Une petite musique de nuit',c:'Wolfgang Amadeus Mozart',w:'Sérénade n° 13',bpm:240,wave:'triangle',stac:.7,
+ nuit:{rec:'nuit',p:'Advent Chamber Orchestra',li:'CC BY-SA 3.0',t:'Une petite musique de nuit',c:'Wolfgang Amadeus Mozart',w:'Sérénade n° 13',bpm:240,wave:'triangle',stac:.7,
   mel:'G4:2 r:1 D4:1 G4:2 r:1 D4:1 G4:1 D4:1 G4:1 B4:1 D5:4 C5:2 r:1 A4:1 C5:2 r:1 A4:1 C5:1 A4:1 F#4:1 A4:1 D4:4 G4:2 G4:1 B4:1 A4:1 G4:1 G4:1 F#4:1 F#4:2 A4:1 C5:1 F#4:1 A4:1 G4:2 G4:1 B4:1 A4:1 G4:1 G4:1 F#4:1 F#4:2 A4:1 C5:1 F#4:1 A4:1 G4:4 r:4',
   bass:'G2:8 G2:8 D2:8 D2:8 G2:4 D2:4 D2:4 G2:4 G2:4 D2:4 D2:4 G2:4'},
  bach:{t:'Prélude en do majeur',c:'Jean-Sébastien Bach',w:'Le Clavier bien tempéré',bpm:300,wave:'sine',stac:1.6,arp:[
   'C4 E4 G4 C5 E5','C4 D4 A4 D5 F5','B3 D4 G4 D5 F5','C4 E4 G4 C5 E5','C4 E4 A4 E5 A5','C4 D4 F#4 A4 D5','B3 D4 G4 D5 G5','B3 C4 E4 G4 C5',
   'A3 C4 E4 G4 C5','D3 A3 D4 F#4 C5','G3 B3 D4 G4 B4','G3 A#3 E4 G4 C#5','F3 A3 D4 A4 D5','F3 G#3 D4 F4 B4','E3 G3 C4 G4 C5','E3 F3 A3 C4 F4']},
+ printemps3:{rec:'printemps3',p:'John Harrison et les Wichita State University Chamber Players',li:'CC BY-SA 3.0',t:'Le Printemps, danse des bergers',c:'Antonio Vivaldi',w:'Les Quatre Saisons',sub:'printemps'},
+ automne:{rec:'automne1',p:'John Harrison et les Wichita State University Chamber Players',li:'CC BY-SA 3.0',t:'L’Automne',c:'Antonio Vivaldi',w:'Les Quatre Saisons',sub:'printemps'},
+ largo:{rec:'hiver2',p:'John Harrison et les Wichita State University Chamber Players',li:'CC BY-SA 3.0',t:'L’Hiver, au coin du feu',c:'Antonio Vivaldi',w:'Les Quatre Saisons',sub:'bach'},
+ brandebourg:{rec:'brandebourg',p:'Advent Chamber Orchestra',li:'CC BY-SA 3.0',t:'Concerto brandebourgeois n° 3',c:'Jean-Sébastien Bach',sub:'matin'},
+ aria:{rec:'aria',p:'Kimiko Ishizaka, piano',li:'CC0',t:'Aria',c:'Jean-Sébastien Bach',w:'Variations Goldberg',sub:'bach'},
+ poussins:{rec:'poussins',p:'Skidmore College Orchestra',li:'CC0',t:'Ballet des poussins dans leurs coques',c:'Modeste Moussorgski',w:'Tableaux d’une exposition',sub:'matin'},
+ kiev:{rec:'kiev',p:'Skidmore College Orchestra',li:'CC0',t:'La Grande Porte de Kiev',c:'Modeste Moussorgski',w:'Tableaux d’une exposition',sub:'nuit'},
+ baba:{rec:'baba',p:'Skidmore College Orchestra',li:'CC0',t:'La Cabane sur des pattes de poule',c:'Modeste Moussorgski',w:'Tableaux d’une exposition',sub:'roi',boss:1},
+ orage:{rec:'orage',p:'John Harrison et les Wichita State University Chamber Players',li:'CC BY-SA 3.0',t:'L’Été, l’orage',c:'Antonio Vivaldi',w:'Les Quatre Saisons',sub:'roi',boss:1},
+ hiver:{rec:'hiver1',p:'John Harrison et les Wichita State University Chamber Players',li:'CC BY-SA 3.0',t:'L’Hiver',c:'Antonio Vivaldi',w:'Les Quatre Saisons',sub:'roi',boss:1},
  roi:{t:'Dans l’antre du roi de la montagne',c:'Edvard Grieg',w:'Peer Gynt',bpm:280,wave:'square',stac:.55,vol:.045,boss:1,
   mel:'B3:1 C#4:1 D4:1 E4:1 F#4:1 D4:1 F#4:2 F4:1 C#4:1 F4:2 E4:1 C4:1 E4:2 B3:1 C#4:1 D4:1 E4:1 F#4:1 D4:1 F#4:1 B4:1 A4:1 F#4:1 D4:1 F#4:1 A4:4 F#4:1 G#4:1 A#4:1 B4:1 C#5:1 A#4:1 C#5:2 D5:1 A#4:1 D5:2 C#5:1 A#4:1 C#5:2 F#4:1 G#4:1 A#4:1 B4:1 C#5:1 A#4:1 C#5:1 F#5:1 E5:1 C#5:1 A#4:1 C#5:1 E5:4',
   bass:'B1:4 B1:4 B1:4 B1:4 B1:4 B1:4 B1:4 B1:4 F#1:4 F#1:4 F#1:4 F#1:4 F#1:4 F#1:4 F#1:4 F#1:4'}
@@ -60,40 +71,55 @@ function noteF(n){const m=/^([A-G])(#|b)?(-?\d)$/.exec(n);if(!m)return 0;const m
 function parseScore(str){return str.trim().split(/\s+/).map(tok=>{const[n,d]=tok.split(':');return[n==='r'?0:noteF(n),+d||1]})}
 for(const tr of Object.values(TRACKS)){
  if(tr.arp){tr.melP=[];for(const ch of tr.arp){const f=ch.split(' ').map(noteF);for(let r=0;r<2;r++)for(const i of[0,1,2,3,4,2,3,4])tr.melP.push([f[i],1])}}
- else tr.melP=parseScore(tr.mel);
+ else if(tr.mel)tr.melP=parseScore(tr.mel);
  tr.bassP=tr.bass?parseScore(tr.bass):null;
 }
 const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,mode='explore',speed=1,lastAnn='';
- const playlist=()=>mode==='boss'?['roi']:state==='menu'?['printemps']:IS_MOON||IS_SAT?['bach','nuit']:IS_EARTH?['printemps','matin']:['matin','nuit','printemps'];
+ const playlist=()=>mode==='boss'?['baba','orage','hiver']:state==='menu'?['printemps']:IS_SAT?['kiev','largo','aria']:IS_MOON?['aria','largo','nuit']:IS_EARTH?['printemps','printemps3','automne','poussins']:['nuit','printemps','brandebourg','automne','poussins'];
+ const joue=id=>TRACKS[id].melP&&!TRACKS[id].rec||!ko[id]||!TRACKS[id].sub?TRACKS[id]:TRACKS[TRACKS[id].sub];// ce qu'on entend vraiment
  function voice(dest,f,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(v*.55,t+Math.min(.2,d*.5));g.gain.exponentialRampToValueAtTime(.0001,t+d+.05);
   o.connect(g);g.connect(dest);o.start(t);o.stop(t+d+.08)}
- function schedulePass(){const tr=TRACKS[cur];const t0=Math.max(AC.currentTime+.06,passEnd);const g=AC.createGain();g.connect(bus);const u=60/(tr.bpm*speed);let t=t0;
+ function schedulePass(){const tr=joue(cur);const t0=Math.max(AC.currentTime+.06,passEnd);const g=AC.createGain();g.connect(bus);const u=60/(tr.bpm*speed);let t=t0;
   for(const[f,d]of tr.melP){if(f)voice(g,f,t,d*u*(tr.stac||.9),tr.wave,tr.vol||.07);t+=d*u}
   if(tr.bassP){let tb=t0;while(tb<t-.01)for(const[f,d]of tr.bassP){if(tb>=t-.01)break;if(f)voice(g,f,tb,d*u*.9,'sine',.09);tb+=d*u}}
   if(pass){const old=pass;setTimeout(()=>{try{old.disconnect()}catch(e){}},Math.max(0,(t0-AC.currentTime)*1000+400))}
   pass=g;passEnd=t;plays++}
- function switchTo(id){if(pass){const old=pass;old.gain.setTargetAtTime(0,AC.currentTime,.12);setTimeout(()=>{try{old.disconnect()}catch(e){}},900);pass=null}
-  cur=id;plays=0;speed=1;passEnd=AC.currentTime+.25;schedulePass()}
+ // Vrai enregistrement d'orchestre (dossier musique/) : chargé seulement quand il va jouer.
+ // S'il ne se charge pas (hors ligne…), le jeu joue lui-même le morceau, comme avant.
+ const ko={};let essai=0;
+ function playRec(id){const tr=TRACKS[id],no=++essai;if(!tr.rec||ko[id])return false;passEnd=Infinity;
+  const rate=()=>{if(no!==essai)return;essai++;ko[id]=1;passEnd=AC.currentTime+.1;schedulePass()};
+  const lent=setTimeout(rate,15000);
+  fetch('musique/'+tr.rec+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no2)=>AC.decodeAudioData(b,ok,no2))).then(buf=>{clearTimeout(lent);if(no!==essai)return;
+   const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;s.loop=!!tr.boss;g.gain.value=tr.recV||1.7;s.connect(g);g.connect(bus);
+   const t0=AC.currentTime+.05;s.start(t0);pass=g;recSrc=s;passEnd=tr.boss?Infinity:t0+buf.duration+1;plays=9}).catch(()=>{clearTimeout(lent);rate()});
+  return true}
+ let recSrc=null;
+ function switchTo(id){if(recSrc){const s=recSrc;recSrc=null;try{s.stop(AC.currentTime+.9)}catch(e){}}if(pass){const old=pass;old.gain.setTargetAtTime(0,AC.currentTime,.12);setTimeout(()=>{try{old.disconnect()}catch(e){}},900);pass=null}
+  cur=id;plays=0;speed=1;passEnd=AC.currentTime+.25;if(!playRec(id))schedulePass()}
  function tick(){if(!AC||!bus)return;bus.gain.setTargetAtTime(SAVE.music?(state==='menu'?.32:.5):0,AC.currentTime,.25);
-  const list=playlist();if(!list.includes(cur)){switchTo(list[0]);return}
+  if(!SAVE.music&&!cur)return;// musique coupée : on ne télécharge rien
+  const list=playlist();if(!list.includes(cur)){switchTo(list[Math.floor(Math.random()*list.length)]);return}
   // on annonce le morceau (compositeur et titre) dès qu'on est en jeu
-  if(state==='play'&&SAVE.music&&cur!==lastAnn){lastAnn=cur;const tr=TRACKS[cur];toast(`🎵 ${tr.c} : ${tr.t}`)}
+  if(state==='play'&&SAVE.music&&cur!==lastAnn){lastAnn=cur;const tr=joue(cur);toast(`🎵 ${tr.c} : ${tr.t}`)}
   if(AC.currentTime>passEnd-.5){if(TRACKS[cur].boss)speed=Math.min(1.6,speed*1.1);
    if(plays>=2&&list.length>1)switchTo(list[(list.indexOf(cur)+1)%list.length]);else schedulePass()}}
  return{start(){if(timer||!AC)return;bus=AC.createGain();bus.gain.value=0;bus.connect(master);timer=setInterval(tick,200)},
-  boss(b){mode=b?'boss':'explore'},now(){return cur?TRACKS[cur]:null}}})();
+  boss(b){mode=b?'boss':'explore'},now(){return cur?joue(cur):null}}})();
 
 // Voix
 let frVoice=null;
 function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices();frVoice=vs.find(v=>/fr[-_]FR/i.test(v.lang)&&/Amélie|Audrey|Thomas|Marie|Google/i.test(v.name))||vs.find(v=>/fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
-function speak(t,funny){if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,''));u.lang='fr-FR';if(frVoice)u.voice=frVoice;u.rate=AGE()<=6?.88:.95;u.pitch=1.1;if(funny){u.pitch=1.45;u.rate*=1.04}// casque radio de Chut : voix rigolote, seulement pour les bavardages de Bip (jamais pour les questions ni les mots à écrire)
- speechSynthesis.speak(u)}catch(e){}}
+// speak coupe ce qui se disait avant ; dire() ajoute une phrase et prévient quand elle est finie
+function speak(t,funny){parleNo++;if(!window.speechSynthesis)return;try{speechSynthesis.cancel()}catch(e){}if(t)dire(t,funny)}
+function dire(t,funny,fini){if(!window.speechSynthesis)return false;try{const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,''));u.lang='fr-FR';if(frVoice)u.voice=frVoice;u.rate=AGE()<=6?.88:.95;u.pitch=1.1;if(funny){u.pitch=1.45;u.rate*=1.04}// casque radio de Chut : voix rigolote, seulement pour les bavardages de Bip (jamais pour les questions ni les mots à écrire)
+ if(fini)u.onend=u.onerror=fini;speechSynthesis.speak(u);return true}catch(e){return false}}
 
 /* ---------- Bulle, toast, gros texte ---------- */
 let bubT=null;
-function say(t,boss){const b=$('bubble');$('bubT').textContent=t;b.classList.remove('hide');b.querySelector('.bip').style.borderColor=boss?'#7b4bb3':'#38d9f5';b.style.animation='none';b.offsetWidth;b.style.animation='';speak(t,!boss&&typeof cuFunnyVoice==='function'&&cuFunnyVoice());clearTimeout(bubT);bubT=setTimeout(()=>b.classList.add('hide'),Math.max(3800,t.length*75))}
+function say(t,boss){const b=$('bubble');$('bubT').textContent=t;b.classList.remove('hide');b.querySelector('.bip').style.borderColor=boss?'#7b4bb3':'#38d9f5';b.style.animation='none';b.offsetWidth;b.style.animation='';parler(t,!boss&&typeof cuFunnyVoice==='function'&&cuFunnyVoice());clearTimeout(bubT);bubT=setTimeout(()=>b.classList.add('hide'),Math.max(3800,t.length*75))}
 $('bubble').addEventListener('click',()=>$('bubble').classList.add('hide'));
 let toastT=null;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
 function bigText(t){const e=$('big');e.textContent=t;e.classList.remove('go');e.offsetWidth;e.classList.add('go')}
@@ -105,7 +131,7 @@ $('objSay').addEventListener('click',()=>speak($('objT').textContent));
 /* ---------- Modale générique ---------- */
 let state='menu',cut=false,onModalClose=null;
 function openModal(html,k){const m=$('modal');m.innerHTML=html;m.dataset.k=k||'';m.classList.remove('hide');if(state==='play')state='modal';return m}
-function closeModal(){$('modal').classList.add('hide');$('modal').innerHTML='';$('modal').dataset.k='';if(state==='modal')state='play';if(window.speechSynthesis)speechSynthesis.cancel()}
+function closeModal(){$('modal').classList.add('hide');$('modal').innerHTML='';$('modal').dataset.k='';if(state==='modal')state='play';speak('')}
 
 /* ---------- Progression : orthographe ---------- */
 function spLv(){
@@ -343,6 +369,7 @@ function parents(){
   <p style="font-size:14px;color:#7a6a9e">Par défaut : douce jusqu'à 6 ans, normale ensuite. La réserve se remplit dans le dôme de la base ou près du vaisseau.</p>
   <label class="tog"><input type="checkbox" id="pHurt" ${hurtOn()?'checked':''}> Les robots font perdre des cœurs (sinon ils ne font que repousser). Par défaut : à partir de 7 ans.</label>
   <label class="tog"><input type="checkbox" id="pMus" ${SAVE.music?'checked':''}> Musique</label>
+  <details style="font-size:14px;color:#7a6a9e;margin:4px 0 8px"><summary>🎼 Crédits de la musique</summary>${Object.values(TRACKS).filter(x=>x.rec).map(x=>`<div>${x.c}, « ${x.t} »${x.w?' ('+x.w+')':''} · ${x.p} · ${x.li}</div>`).join('')}<div>Extraits raccourcis, via Free Music Archive. Les extraits CC BY-SA restent sous cette licence.</div></details>
   <h3>Progression</h3><p>⭐ ${SAVE.stars} étoiles.</p>
   <p>Mars : cristaux ${SAVE.crys.filter(Boolean).length}/3 · boss ${SAVE.boss?'vaincu':'pas encore'} · balises ${SAVE.facts.length}/${FACTS.length}</p>
   <p>Lune : ${SAVE.boss?`cristaux ${SAVE.lune.crys.filter(Boolean).length}/3 · boss ${SAVE.lune.boss?'vaincu':'pas encore'} · balises ${SAVE.lune.facts.length}/${FACTS_LUNE.length}`:'s’ouvre quand Mars est libérée'}</p>
