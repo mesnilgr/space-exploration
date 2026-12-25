@@ -82,7 +82,9 @@ function askMath(o){
 /* ---------- Orthographe : les cases et le clavier ---------- */
 function askSpell(o){
  const w=o.w||spNext(o.easy!==false);const lv=w.lv??spLv(),L=SPELL_LV[lv];const word=normL(w[0]);const first=L.mode==='first';
- const target=first?word[0]:word;
+ // première lettre : la lettre sans accent (île → i, étoile → e), car le clavier des plus jeunes n'a pas d'accents
+ const noAcc=c=>c.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ const target=first?noAcc(word[0]):word;
  // cases : une par lettre ; espaces, apostrophes et tirets sont déjà écrits
  const cells=[...target].map(ch=>/[a-zàâäéèêëîïôöùûüç]/.test(ch)?{ch,v:'',lock:false}:{ch,v:ch,lock:true,fixed:true});
  const groups=L.mode==='syl'&&w[2]?w[2].split('|').map(s=>s.length):null;
@@ -105,9 +107,9 @@ function askSpell(o){
   if(!S.shown&&S.taps.length>=3){S.dizzy=now+2000;S.taps=[];$a('#aMsg').textContent='😵‍💫 Oh là là, tu as le tournis ! Écoute d’abord le mot…';speak('Écoute d’abord le mot !');setTimeout(()=>{if(card.isConnected)$a('#aMsg').textContent=''},2000);return true}
   return!S.shown};
  const check=()=>{const guess=cells.map(c=>c.v).join('');if(cells.some(c=>!c.v)||S.busy||S.done)return;
-  if(guess===target){S.done=true;card.querySelectorAll('.abox').forEach(b=>b.classList.add('good'));card.querySelectorAll('.key').forEach(b=>b.disabled=true);SFX.ok();burstDom();
+  if(guess===target){S.done=true;card.querySelectorAll('.abox').forEach(b=>b.classList.add('good'));if(first){const b0=card.querySelector('.abox');if(b0)b0.textContent=w[0][0]}// on montre la vraie lettre (î, é…) card.querySelectorAll('.key').forEach(b=>b.disabled=true);SFX.ok();burstDom();
    const okFirst=S.tries===0&&!S.copy;spResult(w,okFirst);$a('#aMsg').textContent=okFirst?'Bravo !':'Bien joué !';
-   speak((okFirst?pick(['Bravo ! ','Parfait ! ','Super ! ']):'Bien joué ! ')+(first?`${w[0]} commence par ${target}.`:w[0]));askFinish(m,o,okFirst,{k:'sp',w},kh);return}
+   speak((okFirst?pick(['Bravo ! ','Parfait ! ','Super ! ']):'Bien joué ! ')+(first?`${w[0]} commence par ${target}${word[0]!==target?', avec un petit accent':''}.`:w[0]));askFinish(m,o,okFirst,{k:'sp',w},kh);return}
   SFX.no();S.busy=true;
   if(S.copy){$a('#aMsg').textContent='Regarde bien le modèle et recopie-le.';setTimeout(()=>{if(!card.isConnected)return;cells.forEach(c=>{if(!c.fixed)c.v=''});S.busy=false;draw()},1300);return}
   S.tries++;
