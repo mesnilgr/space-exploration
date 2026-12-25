@@ -1,0 +1,125 @@
+chaque|Je me brosse les dents chaque soir.
+quoi|À quoi penses-tu ?
+quatre|Le chien a quatre pattes.
+coq|Le coq chante le matin.|🐓
+masque|Je porte un masque de tigre.|🎭
+équipe|Mon équipe a gagné le match.
+puisque|Je rentre puisque la pluie tombe.
+disque|J'écoute un disque de musique.
+flaque|Je saute dans une flaque d'eau.
+marque|Il y a une marque sur le mur.
+barque|Nous pêchons dans une barque.
+liquide|L'eau est un liquide.
+jusque|Je cours jusque chez toi.
+brique|Le mur est en brique.|🧱
+plaque|Il y a une plaque de glace sur la route.
+unique|Chaque flocon de neige est unique.
+brusque|Il fait un geste brusque.
+risque|Il y a un risque de pluie.
+quand|Quand il pleut, je prends mon parapluie.
+quel|Quel beau dessin !
+queue|Le chien remue la queue.
+lorsque|Je souris lorsque je te vois.
+presque|J'ai presque fini.
+piquer|L'abeille peut piquer.
+marquer|Je vais marquer un but.
+remarque|La maîtresse fait une remarque.
+pratique|Ce sac est très pratique.
+banque|Maman va à la banque.
+politique|Le maire fait de la politique.
+fabrique|Cette fabrique produit des jouets.
+pourquoi|Pourquoi le ciel est-il bleu ?
+question|Je pose une question.|❓
+est-ce que|Est-ce que tu viens jouer ?
+quelques|J'ai quelques billes.
+quelque|J'ai vu quelque chose bouger.
+fabriquer|Je vais fabriquer une cabane.
+manquer|Tu vas me manquer.
+quitter|Je dois quitter la maison tôt.
+lequel|Il y a deux gâteaux : lequel veux-tu ?
+paquet|J'ouvre un paquet de biscuits.
+remarquer|Tu vas remarquer la différence.
+moquer|Il ne faut pas se moquer.
+croquer|J'aime croquer une pomme.
+pique-nique|Nous faisons un pique-nique au parc.
+quartier|J'habite dans un quartier calme.
+boutique|J'achète un jouet dans une boutique.
+quinze|Mon cousin a quinze ans.
+quatorze|Il y a quatorze élèves.
+domestique|Le chat est un animal domestique.
+pratiquer|J'aime pratiquer le judo.
+quarante|Papa a quarante ans.
+compliqué|Ce puzzle est compliqué.
+pastèque|Je mange une tranche de pastèque.|🍉
+bouquet|J'offre un bouquet de fleurs.|💐
+indiquer|Peux-tu m'indiquer le chemin ?
+quelqu'un|Quelqu'un frappe à la porte.
+inquiet|Le chien est inquiet pendant l'orage.
+électrique|J'ai un train électrique.
+tandis que|Je lis tandis que tu dessines.
+barquette|J'achète une barquette de fraises.
+tranquillement|Le chat dort tranquillement.
+bibliothèque|J'emprunte un livre à la bibliothèque.|📚
+ciel|Le ciel est plein d'étoiles.
+glace|Je mange une glace à la fraise.|🍦
+facile|Cet exercice est facile.
+place|Je garde une place pour toi.
+voici|Voici mon nouveau vélo.
+ici|Viens ici !
+décider|Tu dois décider tout seul.
+celui|Je prends celui qui est rouge.
+force|Le lion a beaucoup de force.
+police|La police règle la circulation.|🚓
+racine|L'arbre a une grosse racine.
+surface|Le poisson monte à la surface.
+cette|Cette pomme est rouge.
+ces|J'aime ces bonbons.
+ça|J'adore ça !
+cela|Cela me fait plaisir.
+cinq|J'ai cinq doigts.
+cet|Cet arbre est très vieux.
+sorcier|Le sorcier prépare une potion.|🧙
+vacances|Vivement les vacances !
+morceau|Je veux un morceau de gâteau.
+cirque|Nous allons au cirque.|🎪
+prince|Le prince monte un cheval blanc.|🤴
+merci|Merci pour ce cadeau !
+silence|Le silence règne dans la classe.
+médecin|Le médecin soigne les malades.
+celui-ci|Je préfère celui-ci.
+pouce|Je lève le pouce.|👍
+service|Peux-tu me rendre un service ?
+avancer|La file commence à avancer.
+commencer|Le film va commencer.
+parce que|Je ris parce que c'est drôle.
+certain|Je suis certain de ma réponse.
+placer|Il faut placer les pions.
+façon|J'aime ta façon de dessiner.
+recevoir|Je vais recevoir une lettre.
+lancer|Je vais lancer le ballon.
+difficile|Ce calcul est difficile.
+ceinture|J'attache ma ceinture.
+chance|J'ai de la chance !|🍀
+pièce|J'ai trouvé une pièce par terre.|🪙
+recette|Je lis la recette du gâteau.
+scène|Les acteurs montent sur la scène.
+grâce|J'ai réussi grâce à toi.
+pinceau|Je peins avec un pinceau.|🖌️
+ficelle|J'attache le paquet avec une ficelle.
+déplacer|Il faut déplacer la table.
+précipiter|Il ne faut pas se précipiter.
+rhinocéros|Le rhinocéros a une corne.|🦏
+cent|Je sais compter jusqu'à cent.|💯
+remplacer|Je vais remplacer la pile.
+prononcer|Ce mot est dur à prononcer.
+descendre|Je vais descendre l'escalier.
+doucement|Je caresse le chat doucement.
+apercevoir|Je peux apercevoir la mer.
+décembre|Noël est en décembre.
+délicieux|Ce gâteau est délicieux.
+remercier|Je veux te remercier.
+balancer|J'aime me balancer.
+cinquante|Mamie a cinquante ans.
+cerf-volant|Mon cerf-volant monte dans le ciel.|🪁
+français|Je parle français.
+recommencer|Je vais recommencer mon dessin.

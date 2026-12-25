@@ -1,0 +1,118 @@
+regarder|J'aime regarder les étoiles.
+reculer|La voiture doit reculer.
+aller|Je veux aller à la plage.
+trouver|Je dois trouver mes clés.
+jouer|Je veux jouer dehors.
+donner|Je vais donner du pain aux canards.
+parler|Le perroquet sait parler.
+tomber|Attention à ne pas tomber.
+crier|Il ne faut pas crier en classe.
+recopier|Je dois recopier ma leçon.
+marcher|Le bébé apprend à marcher.
+monter|Je veux monter dans l'arbre.
+cacher|Je vais cacher le cadeau.
+lever|Il faut lever la main.
+préparer|Papa va préparer le repas.
+laver|Je vais laver mon vélo.
+acheter|Je veux acheter un livre.
+écouter|J'aime écouter de la musique.
+tirer|Il faut tirer la porte.
+jeter|Je vais jeter ce papier à la poubelle.
+garder|Tu peux garder ce dessin.
+former|Nous allons former un cercle.
+avaler|Il faut bien mâcher avant d'avaler.
+réparer|Papi sait réparer mon vélo.
+relier|Il faut relier les points.
+éclater|Le ballon va éclater.
+deviner|Peux-tu deviner mon secret ?
+fumer|Je vois la cheminée fumer.
+livrer|Le facteur va livrer un colis.
+mirer|La lune vient se mirer dans le lac.
+chanter|J'aime chanter sous la douche.
+entrer|Tu peux entrer.
+couper|Je vais couper le gâteau.
+attirer|Le miel va attirer les abeilles.
+arriver|Le train va arriver.
+appeler|Je vais appeler mamie.
+demander|Je vais demander de l'aide.
+retrouver|Je veux retrouver mon doudou.
+raconter|Je vais te raconter une histoire.
+porter|Je peux porter ce sac.
+penser|Il faut penser à fermer la porte.
+attraper|Je vais attraper le ballon.
+voler|L'oiseau apprend à voler.
+rentrer|Il est tard, il faut rentrer.
+ajouter|Il faut ajouter du sel.
+tourner|Il faut tourner à gauche.
+rouler|Le ballon va rouler jusqu'à toi.
+oublier|Il ne faut pas oublier ton sac.
+envoler|L'oiseau va s'envoler.
+sonner|Le réveil va sonner.
+planter|Je vais planter un arbre.
+colorier|J'aime colorier les dessins.
+gronder|L'orage commence à gronder.
+couler|L'eau va couler du robinet.
+murmurer|Je vais te murmurer un secret.
+secouer|Il faut secouer la bouteille.
+louer|Nous allons louer un bateau.
+calculer|Je sais calculer de tête.
+goûter|Je veux goûter ce gâteau.
+chavirer|La barque risque de chavirer.
+compléter|Il faut compléter la phrase.
+habiter|J'aimerais habiter près de la mer.
+apporter|Je vais apporter un gâteau.
+montrer|Je vais te montrer mon dessin.
+coucher|Il est l'heure de se coucher.
+continuer|Je veux continuer à jouer.
+danser|J'aime danser avec mes amis.
+taper|Il faut taper dans les mains.
+sembler|Ce jeu va te sembler facile.
+promener|Je vais promener le chien.
+emporter|Je vais emporter mon doudou.
+relever|Je vais t'aider à te relever.
+préférer|Tu peux préférer le bleu ou le rouge.
+retourner|Je veux retourner au zoo.
+enlever|Je dois enlever mes chaussures.
+aboyer|J'entends le chien aboyer.
+occuper|Je vais m'occuper du chat.
+allumer|Je vais allumer la lampe.
+frapper|Il faut frapper avant d'entrer.
+toucher|Tu peux toucher le lapin.
+coller|Je vais coller cette image.
+trotter|Le poney aime trotter.
+hurler|J'entends le loup hurler.
+répéter|Peux-tu répéter la question ?
+envoyer|Je vais envoyer une lettre.
+rappeler|Je vais rappeler papi.
+découper|Je vais découper une étoile.
+tromper|Tout le monde peut se tromper.
+dévorer|Le loup veut dévorer son repas.
+sécher|Je mets mon linge à sécher.
+retirer|Je dois retirer mes bottes.
+déclarer|Le roi va déclarer la fête ouverte.
+élever|La fermière sait élever les poules.
+boucher|Il faut boucher le trou.
+remuer|Il faut remuer la soupe.
+soulever|Je peux soulever ce carton.
+frotter|Il faut frotter la tache.
+filer|Je vois le lapin filer.
+adorer|Tu vas adorer ce film.
+rapporter|Le chien va rapporter la balle.
+décorer|Nous allons décorer le sapin.
+emmener|Je vais emmener mon frère au parc.
+éviter|Il faut éviter les flaques.
+comparer|Je vais comparer les deux images.
+dépenser|Je ne veux pas dépenser tous mes sous.
+approcher|Tu peux approcher sans bruit.
+rencontrer|Je vais rencontrer un nouvel ami.
+entourer|Il faut entourer la bonne réponse.
+souffler|Je vais souffler mes bougies.
+transformer|La fée va transformer la citrouille.
+trembler|Le froid me fait trembler.
+accrocher|Je vais accrocher mon manteau.
+employer|Il faut employer le bon mot.
+chuchoter|Il faut chuchoter à la bibliothèque.
+attacher|Je dois attacher mes lacets.
+échapper|Le chat veut s'échapper.
+arracher|Il faut arracher les mauvaises herbes.
+contribuer|Chacun peut contribuer au spectacle.

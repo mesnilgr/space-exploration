@@ -1,0 +1,231 @@
+accuser|Il ne faut pas accuser sans preuve.
+briser|Le ballon peut briser la vitre.
+causer|L'orage peut causer des dégâts.
+croiser|Je viens de croiser mon voisin.
+curiosité|La curiosité aide à apprendre.
+disposer|Je vais disposer les assiettes sur la table.
+déposer|Je vais déposer la lettre à la poste.
+désespoir|Le pirate cherche son trésor avec désespoir.
+désir|Mon plus grand désir est de voir la mer.
+désirer|Que peux-tu désirer pour ton anniversaire ?
+désormais|Désormais, je range ma chambre tout seul.
+fusil|Le chasseur porte son fusil sur l'épaule.
+hasard|J'ai trouvé cette pièce par hasard.
+hésiter|Il ne faut pas hésiter à demander de l'aide.
+imposer|L'arbitre doit imposer les règles.
+mesure|Je mesure la table avec une règle.
+miser|Il faut miser sur le travail d'équipe.
+occasion|C'est l'occasion de faire la fête.
+paysan|Le paysan cultive son champ.
+peser|Je vais peser la farine.
+présence|Ta présence me fait plaisir.
+président|Le président dirige la réunion.
+refuser|Je dois refuser ce bonbon avant le repas.
+réserver|Nous allons réserver une table au restaurant.
+résistance|Ce pont a une grande résistance.
+résister|Je ne peux pas résister au chocolat.
+résoudre|J'aime résoudre des énigmes.
+résultat|Voici le résultat du calcul.
+saisir|Il faut saisir la corde à deux mains.
+supposer|Je peux supposer qu'il va pleuvoir.
+user|Marcher beaucoup va user mes chaussures.
+vision|L'aigle a une vision très précise.
+écraser|Attention à ne pas écraser les fleurs.
+admettre|Je dois admettre que tu as raison.
+effort|Encore un petit effort et tu y es !
+ennemi|Le chat est l'ennemi de la souris.
+regretter|Tu ne vas pas regretter ce voyage.
+soumettre|Je vais soumettre mon idée à la classe.
+adresser|Je vais adresser une lettre à mamie.
+angoisse|Avant le spectacle, je ressens un peu d'angoisse.
+assister|Nous allons assister à un concert.
+assurer|Je peux t'assurer que c'est vrai.
+baisser|Peux-tu baisser le son de la télé ?
+caresser|J'aime caresser mon chat.
+cesse|Mon petit frère parle sans cesse.
+cesser|La pluie va bientôt cesser.
+connaissance|J'ai fait la connaissance d'un nouvel ami.
+discussion|Nous avons une discussion en classe.
+dépasser|La voiture va dépasser le camion.
+impression|J'ai l'impression de voler.
+intéresser|Ce livre va t'intéresser.
+jeunesse|Papi me raconte sa jeunesse.
+lisser|L'oiseau aime lisser ses plumes.
+masse|Une masse de nuages cache le soleil.
+naissance|Nous fêtons la naissance de ma petite sœur.
+nécessaire|Il est nécessaire de bien dormir.
+passion|Le dessin est ma passion.
+posséder|J'aimerais posséder un télescope.
+professeur|Le professeur explique la leçon.
+puissance|La fusée décolle avec une grande puissance.
+rassurer|Maman sait me rassurer pendant l'orage.
+repousser|Le gardien va repousser le ballon.
+afin de|Je me couche tôt afin de bien dormir.
+atteindre|Je veux atteindre le sommet.
+craindre|Tu n'as rien à craindre.
+crainte|Il avance sans crainte dans le noir.
+humain|Le corps humain a plus de deux cents os.
+importer|Ce magasin veut importer des fruits exotiques.
+inspirer|Il faut inspirer par le nez.
+instinct|Le chat chasse par instinct.
+interrompre|Il ne faut pas interrompre la maîtresse.
+intérêt|Je lis ce livre avec intérêt.
+l'un|L'un des deux chats est tout noir.
+maintenir|Il faut maintenir la porte ouverte.
+plaindre|Tu n'as pas à te plaindre.
+sein|Je me sens bien au sein de mon équipe.
+simplement|Dis simplement ce que tu penses.
+terrain|Les enfants jouent sur le terrain de foot.
+vaincre|Le chevalier veut vaincre sa peur.
+ah|Ah, te voilà enfin !
+humide|Après la pluie, l'herbe est humide.
+oh|Oh, la belle étoile filante !
+ancien|Ce château est très ancien.
+joindre|Je vais joindre les deux bouts de la ficelle.
+lien|Il y a un lien entre ces deux images.
+moindre|Le chat sursaute au moindre bruit.
+rejoindre|Je vais rejoindre mes amis au parc.
+sien|Ce stylo n'est pas le mien, c'est le sien.
+témoin|Le témoin raconte ce qu'il a vu.
+anglais|J'apprends l'anglais à l'école.
+chair|La chair de la pêche est sucrée.
+chaîne|Mon vélo a une chaîne toute neuve.
+claire|L'eau de la rivière est claire.
+entraîner|Le coach va entraîner l'équipe.
+faible|La lumière de la lampe est faible.
+haine|L'amitié est plus forte que la haine.
+militaire|Le militaire porte un uniforme.
+paix|La colombe est le symbole de la paix.|🕊️
+parfaitement|Tu as parfaitement raison.
+plaine|Les chevaux galopent dans la plaine.
+satisfaire|Ce repas va satisfaire tout le monde.
+secrétaire|La secrétaire répond au téléphone.
+souhaiter|Je viens te souhaiter un bon anniversaire.
+trait|Je trace un trait à la règle.
+traiter|Il faut traiter les animaux avec douceur.
+traîner|Il ne faut pas traîner en chemin.
+éclairer|La lampe sert à éclairer la chambre.
+attaquer|Le chat va attaquer la pelote de laine.
+auquel|Voici le jeu auquel je joue le plus.
+brusquement|Le vent se lève brusquement.
+inquiéter|Il ne faut pas t'inquiéter.
+inquiétude|Maman attend avec inquiétude.
+laquelle|Voici deux pommes : laquelle veux-tu ?
+qualité|La patience est une belle qualité.
+quant à|Quant à moi, je préfère le vélo.
+quart|Il est midi et quart.
+risquer|Tu vas risquer de tomber.
+époque|À l'époque des dinosaures, il n'y avait pas d'humains.
+auteur|L'auteur écrit un nouveau livre.
+demeurer|Le roi veut demeurer dans son château.
+hauteur|Quelle est la hauteur de cette tour ?
+honneur|C'est un honneur de vous recevoir.
+malheur|Par malheur, il a commencé à pleuvoir.
+supérieur|Neuf est supérieur à sept.
+terreur|Le dragon du conte sème la terreur.
+caractère|Mon chat a un sacré caractère.
+complètement|Le lac est complètement gelé.
+lèvre|Je me suis mordu la lèvre.
+poète|Le poète écrit de beaux vers.
+siècle|Un siècle dure cent ans.
+succès|Le spectacle a un grand succès.
+changement|L'automne apporte un changement de couleurs.
+charger|Il faut charger la batterie du robot.
+davantage|Je voudrais jouer davantage.
+dégager|Il faut dégager la neige devant la porte.
+geste|Elle me salue d'un geste de la main.
+général|Le général commande l'armée.
+intelligence|Le dauphin est connu pour son intelligence.
+interroger|La maîtresse va interroger un élève.
+juger|Il ne faut pas juger trop vite.
+mensonge|Un mensonge finit toujours par se savoir.
+partager|J'aime partager mon goûter.
+paysage|Quel beau paysage de montagne !
+songer|Il faut songer à prendre un parapluie.
+âgé|Mon grand-père est âgé de quatre-vingts ans.
+énergie|Le soleil nous donne de l'énergie.
+étage|Nous habitons au troisième étage.
+étranger|Il parle une langue d'un pays étranger.
+che|Che, comme le début du mot cheval.
+chiffre|Le chiffre sept porte bonheur.
+chute|La chute d'eau fait beaucoup de bruit.
+roche|La chèvre grimpe sur la roche.
+choix|Tu as le choix entre deux desserts.
+foi|Il a foi en ses amis.
+loi|Tout le monde doit respecter la loi.
+noire|La nuit est noire.
+soi|Il faut avoir confiance en soi.
+soirée|Nous passons la soirée à jouer.
+soit|Je veux soit une pomme, soit une poire.
+valoir|Ce tableau doit valoir très cher.
+voie|Le train roule sur la voie ferrée.
+étroit|Le chemin est étroit.
+condition|Tu peux sortir à condition de mettre ton manteau.
+conversation|J'ai une conversation avec mon ami.
+fonction|Le cœur a une fonction très importante.
+intention|J'ai l'intention de t'aider.
+position|Le gardien de but reprend sa position.
+relation|Il y a une relation entre ces deux idées.
+révolution|L'invention de la roue fut une révolution.
+situation|Quelle drôle de situation !
+émotion|La joie est une émotion.
+courant|Le courant de la rivière est fort.
+durant|Il a plu durant toute la nuit.
+franchir|Le cheval va franchir la barrière.
+habitant|Chaque habitant du village vient à la fête.
+plan|Je regarde le plan de la ville.
+rang|Mets-toi en rang avec les autres.
+roman|Je lis un roman d'aventure.
+répandre|Le vent va répandre les graines.
+vivant|Ce coquillage est encore vivant.
+cours|J'ai un cours de musique le mercredi.
+discours|Le maire fait un discours.
+mourir|Sans eau, la plante va mourir.
+poursuivre|Le chien adore poursuivre la balle.
+souffrir|Le docteur m'aide à ne plus souffrir.
+sourd|Mon grand-père est un peu sourd.
+toute|J'ai mangé toute ma soupe.
+vroum|Vroum, la voiture démarre !|🚗
+côte|Le bateau longe la côte.
+haïr|Il ne faut haïr personne.
+mêler|Il ne faut pas se mêler des affaires des autres.
+rôle|Je joue le rôle du roi.
+tantôt|Il fait tantôt chaud, tantôt froid.
+tâche|Ranger ma chambre est une tâche facile.
+vêtir|Il faut vêtir chaudement le bébé.
+digne|Ce chevalier est digne de confiance.
+ignorer|Tu ne peux pas ignorer cette règle.
+seigneur|Le seigneur habite dans le château.
+signer|Je vais signer mon dessin.
+signifier|Que peut signifier ce mot ?
+éloigner|Il faut éloigner le bébé du feu.
+distinguer|Je peux distinguer une étoile dans le ciel.
+fatiguer|Cette longue marche va me fatiguer.
+guerre|La paix vaut mieux que la guerre.
+guère|Il n'y a guère de monde ce matin.
+détail|Je remarque un détail sur la photo.
+pareil|Mon pull est pareil au tien.
+recueillir|Nous allons recueillir un chaton perdu.
+seuil|Le chat attend sur le seuil de la porte.
+veille|La veille de Noël, je ne dors pas.
+veiller|Ce soir, nous allons veiller tard.
+vieil|Un vieil arbre pousse dans la cour.
+vieillard|Le vieillard se promène avec sa canne.
+exiger|Le directeur peut exiger le silence.
+existence|Les fossiles prouvent l'existence des dinosaures.
+exposer|Je vais exposer mon dessin dans le couloir.
+exprimer|J'aime exprimer mes idées.
+expérience|Nous faisons une expérience de science.|🧪
+exécuter|Le robot peut exécuter un ordre.
+fixe|Le phare envoie une lumière fixe.
+fixer|Je vais fixer le tableau au mur.
+réflexion|Après réflexion, je choisis le bleu.
+système|Le système solaire compte huit planètes.|🪐
+type|Quel type de musique aimes-tu ?
+nerveux|Le cheval est nerveux avant la course.
+œuvre|Ce tableau est une œuvre d'art.
+particulier|Aujourd'hui est un jour particulier.
+portier|Le portier ouvre la porte de l'hôtel.
+sentier|Le sentier traverse la forêt.
+d'autres|J'ai d'autres idées pour le jeu.
+quelle|Quelle heure est-il ?

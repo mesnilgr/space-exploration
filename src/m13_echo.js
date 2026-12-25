@@ -98,8 +98,8 @@ const ecUsed=new Set();
 function ecReviewWord(){
  const lv=spLv(),L=SPELL_LV[lv];const out=[];
  // mots entiers : ceux dont la dernière réponse était fausse (banque « un son par semaine »), pas trop durs
- if(L.mode==='letters'){const ceil=spCeil();for(const[k,s]of Object.entries(spInit().b)){const m=MOTS.get(k);if(m&&s[2]&&s[4]&&m.d<=ceil&&!ecUsed.has(k)){const r=[m.w,m.e||'',null];r.lv=2;r.m=m;r.why='rev';out.push(r)}}
-  for(const e of extWords()){const m=MOTS.get(e.w);if(m&&m.d<=ceil+1&&!ecUsed.has(e.w)&&!out.some(x=>x[0]===e.w)){const r=[m.w,m.e||'',null];r.lv=2;r.m=m;r.why='ext';r.from=e.from;out.push(r)}}}
+ if(L.mode==='letters'){const ceil=spCeil();for(const[k,s]of Object.entries(spInit().b)){const m=MOTS.get(k);if(m&&s[2]&&s[4]&&m.d<=ceil&&!spAttend(k)&&!ecUsed.has(k)){const r=[m.w,m.e||'',null];r.lv=2;r.m=m;r.why='rev';out.push(r)}}
+  for(const e of extWords()){const m=MOTS.get(e.w);if(m&&m.d<=ceil&&!spAttend(e.w)&&!ecUsed.has(e.w)&&!out.some(x=>x[0]===e.w)){const r=[m.w,m.e||'',null];r.lv=2;r.m=m;r.why='ext';r.from=e.from;out.push(r)}}}
  if(!out.length)return null;const w=pick(out.slice(0,12));ecUsed.add(w[0]);return w;
 }
 const EC_OPS={'+':['plus',(a,b)=>a+b],'−':['moins',(a,b)=>a-b],'×':['fois',(a,b)=>a*b],'÷':['divisé par',(a,b)=>a/b]};

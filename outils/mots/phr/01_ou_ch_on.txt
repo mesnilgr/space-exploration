@@ -1,0 +1,174 @@
+ouvrir|Je vais ouvrir la porte.
+courir|J'aime courir dans le jardin.|🏃
+tour|La princesse habite dans une tour.|🗼
+course|Le lièvre a perdu la course.
+poudre|La fée lance de la poudre magique.
+cagoule|Je mets ma cagoule quand il fait froid.
+tout|J'ai tout mangé.
+vous|Vous êtes mes amis.
+nous|Demain, nous allons au zoo.
+jour|Il fait jour, le soleil se lève.
+oui|Je réponds oui à ta question.
+sous|Le chat se cache sous le lit.
+ours|Un ours dort dans la grotte.|🐻
+groupe|Nous travaillons en groupe.
+bout|Je vois le bout du chemin.
+trou|La souris entre dans son trou.|🕳️
+joue|Elle a une joue toute rouge.
+journée|J'ai passé une belle journée.
+tous|Mes amis sont tous venus.
+journal|Papi lit le journal.|📰
+poupée|Ma sœur coiffe sa poupée.|🪆
+cour|Les élèves jouent dans la cour.
+fou|Ce clown est un peu fou.
+cou|La girafe a un long cou.
+retour|Le chat est de retour.
+boule|Je fais une boule de neige.
+roue|Mon vélo a une roue crevée.|🛞
+clou|Papa plante un clou.
+four|Le pain cuit dans le four.
+couvrir|La neige va couvrir le jardin.
+douze|Il y a douze œufs dans la boîte.
+boue|Le cochon se roule dans la boue.
+doute|Sans aucun doute, c'est lui.
+boucle|Elle a une boucle dans les cheveux.
+moule|Je verse la pâte dans le moule.
+foule|Il y a une foule devant le stade.
+amour|Maman me fait un bisou avec amour.|❤️
+coudre|Mamie sait coudre un bouton.|🪡
+coupe|Le champion gagne la coupe.|🏆
+coude|Je me suis cogné le coude.
+troupe|Une troupe de singes joue.
+foudre|La foudre tombe pendant l'orage.|⚡
+double|Je veux une double part de gâteau.
+fournir|L'arbre va nous fournir de l'ombre.
+coutume|C'est la coutume de dire bonjour.
+moudre|Le moulin sert à moudre le blé.
+trouble|L'eau de la mare est trouble.
+bourse|La dame range ses pièces dans sa bourse.
+outre|Le voyageur porte une outre remplie d'eau.
+jouir|Je veux jouir du beau temps.
+coup|Il tape un coup sur la porte.
+doux|Mon doudou est très doux.
+découvrir|Je veux découvrir le trésor.
+surtout|J'aime les fruits, surtout les fraises.
+partout|J'ai cherché mon chat partout.
+lourd|Ce sac est trop lourd.
+souvenir|Je garde un bon souvenir des vacances.
+parcourir|Il faut parcourir un long chemin.
+coucou|Le coucou chante dans la forêt.
+redoutable|Ce dragon est redoutable.
+soutenir|Je viens soutenir mon équipe.
+coupable|Qui est le coupable de cette farce ?
+joujou|Le bébé joue avec son joujou.
+goût|Ce gâteau a bon goût.
+troubadour|Le troubadour chante au château.
+sourire|Elle a un joli sourire.|😊
+secours|Les pompiers arrivent au secours.
+court|Ce crayon est trop court.
+goutte|Une goutte d'eau tombe.|💧
+debout|Je reste debout dans le bus.
+nourriture|Les oiseaux cherchent de la nourriture.
+sou|Je n'ai plus un sou.
+fourmi|La fourmi porte une miette.|🐜
+fourrure|L'ours a une épaisse fourrure.
+roux|L'écureuil est roux.
+nourrir|Je vais nourrir les poules.
+outil|Le marteau est un outil.|🔨
+tache|J'ai fait une tache sur mon pull.
+riche|Le roi est très riche.
+poche|J'ai un caillou dans ma poche.
+machine|Cette machine fabrique des bonbons.
+niche|Le chien dort dans sa niche.
+marché|Nous achetons des fruits au marché.
+peluche|Je dors avec ma peluche.|🧸
+chacune|Les filles ont chacune un ballon.
+marche|Attention à la marche !
+cloche|La cloche de l'école sonne.|🔔
+brioche|Je mange une brioche au goûter.
+ruche|Les abeilles vivent dans la ruche.
+écharpe|Je mets mon écharpe en hiver.|🧣
+proche|L'école est proche de ma maison.
+sacoche|Le facteur porte une sacoche.
+charme|Ce village a beaucoup de charme.
+charité|Donner un jouet est un acte de charité.
+bouche|J'ouvre la bouche chez le dentiste.|👄
+cheminée|Le feu brûle dans la cheminée.
+réfléchir|Je dois réfléchir avant de répondre.
+mouche|Une mouche vole dans la cuisine.|🪰
+couche|Le bébé porte une couche.
+achat|J'ai fait un achat au magasin.
+chevelure|La princesse a une longue chevelure.
+reproche|Maman ne me fait aucun reproche.
+charitable|Cette dame est charitable, elle aide tout le monde.
+corniche|Un pigeon se pose sur la corniche.
+brochure|Je lis une brochure sur le zoo.
+affiche|Je colle une affiche sur le mur.
+moustache|Papi a une moustache.|🥸
+cache-cache|On joue à cache-cache dans le jardin.
+bon|Ce gâteau est très bon.
+bidon|Le bidon est plein d'eau.
+nom|Écris ton nom sur ton cahier.
+monde|Je veux faire le tour du monde.|🌍
+réponse|J'ai trouvé la bonne réponse.
+bonjour|Je dis bonjour à la maîtresse.|👋
+donc|Il pleut, donc je prends mon parapluie.
+conte|Mamie me lit un conte.
+camion|Le camion roule sur la route.|🚚
+carton|Je range mes jouets dans un carton.|📦
+onze|Mon frère a onze ans.
+prénom|Mon prénom commence par une majuscule.
+bondir|Le kangourou peut bondir très haut.
+trompe|L'éléphant a une longue trompe.
+pompe|Je gonfle mon vélo avec une pompe.
+ronde|Les enfants font une ronde.
+balcon|Il y a des fleurs sur le balcon.
+coton|Mon pull est en coton.
+contenu|Je vide le contenu de mon sac.
+réunion|Les parents ont une réunion à l'école.
+onde|Le caillou fait une onde sur l'eau.
+patron|Le patron dirige le magasin.
+pardon|Je demande pardon à mon ami.
+union|L'union fait la force.
+chaton|Le chaton joue avec une pelote.|🐱
+mirliton|Je souffle dans un mirliton à la fête.
+non|Je dis non de la tête.
+répondre|Je lève la main pour répondre.
+long|Le serpent est très long.
+contre|Je pose mon vélo contre le mur.
+monstre|Le monstre est en fait très gentil.|👾
+rond|Le ballon est rond.
+dont|Voici le livre dont je parle.
+contenir|Ce bocal peut contenir un litre.
+nombre|Dix est un nombre.
+convenir|Cette date doit convenir à tout le monde.
+montre|Je regarde l'heure sur ma montre.|⌚
+oncle|Mon oncle est le frère de papa.
+ourson|L'ourson suit sa maman.|🧸
+confiture|Je mets de la confiture sur mon pain.
+ombre|Je me repose à l'ombre de l'arbre.
+bouton|J'ai perdu un bouton de ma chemise.
+conduire|Maman sait conduire la voiture.
+sombre|La cave est sombre.
+pondre|La poule va pondre un œuf.
+fondre|La glace va fondre au soleil.
+charbon|Le charbon est tout noir.
+convenable|Mets une tenue convenable pour la fête.
+comble|La salle est comble ce soir.
+conduite|Il a une bonne conduite en classe.
+vont|Les enfants vont à l'école.
+font|Ils font un beau dessin.
+construire|Je veux construire une cabane.
+fond|Le trésor est au fond de la mer.
+selon|Selon moi, il va pleuvoir.
+bond|Le lapin fait un bond.
+flocon|Un flocon de neige tombe.|❄️
+chiffon|J'essuie la table avec un chiffon.
+front|J'ai une bosse sur le front.
+bouchon|Je mets le bouchon sur la bouteille.
+sinon|Dépêche-toi, sinon tu seras en retard.
+tronc|L'écureuil grimpe sur le tronc.
+seconde|Attends une seconde !
+marron|Je ramasse un marron sous l'arbre.|🌰
+concours|J'ai gagné le concours de dessin.
+confondre|Il ne faut pas confondre le b et le d.

@@ -140,10 +140,10 @@ function spNext(easy){
  const lv=spLv(),L=SPELL_LV[lv];
  if(L.mode!=='letters'){const m=spPickJeune(L.mode);const r=[m.w,m.e||'📝',L.mode==='syl'?m.syl.replace(/\./g,'|'):null];r.lv=lv;r.m=m;return r}
  // Un mot raté dans un autre jeu de la famille revient de temps en temps, s'il est dans la banque et pas trop dur.
- if(!easy&&Math.random()<.12){const ceil=spCeil(),ex=extWords().filter(e=>{const m=MOTS.get(e.w);return m&&m.d<=ceil+1&&!spRecent.includes(e.w)&&wEtat(e.w)!=='acquis'});
+ if(!easy&&Math.random()<.12){const ceil=spCeil(),ex=extWords().filter(e=>{const m=MOTS.get(e.w);return m&&m.d<=ceil&&!spAttend(e.w)&&!spRecent.includes(e.w)&&wEtat(e.w)!=='acquis'});
   if(ex.length){const e=pick(ex.slice(0,8)),m=MOTS.get(e.w);spRecent.push(e.w);if(spRecent.length>6)spRecent.shift();
    const r=[m.w,m.e||'',null];r.lv=2;r.m=m;r.why='ext';r.from=e.from;r.flash=false;r.isNew=wEtat(m.w)==='nouveau';return r}}
- const p=spPick(easy),m=p.m;const r=[m.w,m.e||'',null];r.lv=2;r.m=m;r.flash=p.flash;r.why=p.why;r.isNew=p.isNew;return r}
+ const p=spPick(easy),m=p.m;const r=[m.w,m.e||'',null];r.lv=2;r.m=m;r.flash=p.flash;r.why=p.why;r.isNew=p.isNew;r.known=p.known;return r}
 function spResult(w,first,info){
  const k=w[0],lv=w.lv??spLv(),mode=SPELL_LV[lv].mode;
  if(mode!=='letters'){// les plus jeunes : on compte à part, et on passe à l'étape suivante quand c'est solide
@@ -326,7 +326,7 @@ function setup(thenPlay){
  m.querySelector('.sabers').onclick=e=>{const b=e.target.closest('.sab');if(!b)return;SFX.tap();col=+b.dataset.c;m.querySelectorAll('.sab').forEach(x=>x.classList.toggle('sel',x===b));setSaberColor(col)};
  m.querySelector('#sX').onclick=()=>{closeModal();showMenu()};
  m.querySelector('#sOk').onclick=()=>{if(!age){m.querySelector('.ages').animate([{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'none'}],{duration:300});speak('Touche ton âge !');return}
-  SFX.ok();const changed=age!==SAVE.age;SAVE.age=age;if(changed){SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.m.idx=-1;SAVE.p.lv=-1}SAVE.name=m.querySelector('#nameIn').value.trim().slice(0,14);SAVE.color=col;setSaberColor(col);save();closeModal();
+  SFX.ok();const changed=age!==SAVE.age;SAVE.age=age;if(changed){SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.sp.top=[0,0];SAVE.m.idx=-1;SAVE.p.lv=-1}SAVE.name=m.querySelector('#nameIn').value.trim().slice(0,14);SAVE.color=col;setSaberColor(col);save();closeModal();
   if(thenPlay)startGame();else showMenu()};
 }
 
@@ -349,10 +349,11 @@ function parents(){
   <h3>Âge</h3><div class="row" id="pAge">${[5,6,7,8,9,10,11].map(a=>`<button class="seg${a===age?' sel':''}" data-a="${a}">${a===11?'11 ans et +':a+' ans'}</button>`).join('')}</div>
   <p style="font-size:14px;color:#7a6a9e">Changer l'âge remet le point de départ des trois matières au niveau correspondant (les mots et calculs réussis restent mémorisés).</p>
   <h3>✏️ Orthographe : un son par semaine</h3><div class="row" id="pSp">${SPELL_LV.map((L,i)=>`<button class="seg${i===sl?' sel':''}" data-l="${i}">${L.name}<small> · ${L.lv}</small></button>`).join('')}</div>
-  ${sl===2?(()=>{const S=spInit(),c=sonCur(),st=sonStats(c.id),cap=spCap();return`<p>Son de la semaine : <b>${esc(c.t)}</b> (${esc(c.n)}), ${S.w.i+1}<sup>e</sup> son sur ${SONS.length}, jour ${sonJour()} sur 7. Ses mots : <b>${st.acq}</b> acquis · ${st.cours} en cours · ${st.rev} à revoir · ${st.neufs} pas encore vus.</p>
+  ${sl===2?(()=>{const S=spInit(),c=sonCur(),st=sonStats(c.id),cap=spCap();return`<p>Son de la semaine : <b>${esc(c.t)}</b> (${esc(c.n)}), ${S.w.i+1}<sup>${S.w.i?'e':'er'}</sup> son sur ${SONS.length}, jour ${sonJour()} sur 7. Ses mots : <b>${st.acq}</b> acquis · ${st.cours} en cours · ${st.rev} à revoir · ${st.neufs} pas encore vus.</p>
   <div class="row" id="pSon"><button class="seg" data-d="-1">◀ Son précédent</button><button class="seg" data-d="1">Son suivant ▶</button><button class="seg${S.w.auto!==false?' sel':''}" data-a="1">${S.w.auto!==false?'✓ ':''}Change tout seul chaque semaine</button></div>
   <p>Mots nouveaux par jour :</p><div class="row" id="pCap">${[6,8,12,16,20].map(n=>`<button class="seg${n===cap?' sel':''}" data-c="${n}">${n}</button>`).join('')}</div>
-  <p style="font-size:14px;color:#7a6a9e">Les mots nouveaux sont ceux du son de la semaine, les plus simples d'abord ; un mot difficile est montré avant d'être caché (copie flash). Les mots déjà vus reviennent le lendemain, puis 3, 7, 21 et 60 jours après. Difficulté actuelle : jusqu'à ${spCeil()} sur 5, elle suit les réussites de l'enfant. La banque compte ${MOTS.size} mots.</p>`})():`<p style="font-size:14px;color:#7a6a9e">${sl===0?'L’enfant trouve la première lettre d’un mot simple.':'L’enfant écrit un mot simple, syllabe par syllabe.'} Le jeu passe à l’étape suivante quand c’est solide.</p>`}
+  <p>Mots les plus difficiles montrés :</p><div class="row" id="pNiv">${[1,2,3,4,5].map(n=>`<button class="seg${n===spCeil()?' sel':''}" data-n="${n}">${D_NIV[n]}</button>`).join('')}</div>
+  <p style="font-size:14px;color:#7a6a9e">Les mots nouveaux sont ceux du son de la semaine, les plus simples d'abord. Un mot qui a une difficulté est d'abord montré, son colorié, puis caché : l'enfant l'écrit de mémoire (copie flash). Il revient ensuite sans modèle le jour même, le lendemain, puis 3, 7, 21 et 60 jours après. La difficulté part de l'âge et suit l'enfant : elle monte quand il réussit 85 % des mots les plus difficiles, redescend s'il en rate deux sur trois. La banque compte ${MOTS.size} mots, dont tous ceux des évaluations nationales de CP, CE1 et début de CE2.</p>`})():`<p style="font-size:14px;color:#7a6a9e">${sl===0?'L’enfant trouve la première lettre d’un mot simple.':'L’enfant écrit un mot simple, syllabe par syllabe.'} Le jeu passe à l’étape suivante quand c’est solide.</p>`}
   <h3>🔢 Calcul : course du canyon et boss</h3><p>Étape en cours : <b>${M_CONCEPTS[mi].name}</b> (${M_LV[M_CONCEPTS[mi].lv]}). Plafond pour ${age} ans : ${M_LV[Math.min(5,M_CEIL[age]+1)]}.</p>
   <div class="row" id="pM">${M_LV.map((l,i)=>`<button class="seg${M_CONCEPTS[mi].lv===i?' sel':''}" data-m="${i}">${l}</button>`).join('')}</div>
   ${mWeak.length?`<p>Calculs ratés au premier essai :</p><div class="chips">${mWeak.map(w=>`<b>${w}</b>`).join('')}</div>`:''}
@@ -377,6 +378,8 @@ function parents(){
  m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;spInit().lv=+b.dataset.l;SAVE.sp.last=[];save();parents()};
  const pSon=m.querySelector('#pSon');if(pSon)pSon.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit();if(b.dataset.d)sonSet(S.w.i+ +b.dataset.d);else S.w.auto=S.w.auto===false;save();parents()};
  const pCap=m.querySelector('#pCap');if(pCap)pCap.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;spInit().cap=+b.dataset.c;save();parents()};
+ // le parent choisit la difficulté maximale : le jeu repart de là (et attend deux semaines avant de remonter tout seul si on a baissé)
+ const pNiv=m.querySelector('#pNiv');if(pNiv)pNiv.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit(),av=spCeil(),n=+b.dataset.n;S.dc=n-(SP_BASE[AGE()]||3);S.top=[0,0];if(n<av)S.bas=dayIdx();save();parents()};
  m.querySelector('#pM').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.m.idx=M_CONCEPTS.findIndex(c=>c.lv>=+b.dataset.m);save();parents()};
  m.querySelector('#pP').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.p.lv=+b.dataset.p;SAVE.p.wins=0;save();parents()};
  m.querySelector('#pHurt').onchange=e=>{SAVE.hurt=e.target.checked;save()};
@@ -398,7 +401,7 @@ function parents(){
 const P_ACQ=(ok,err)=>ok>=2&&err*2<=ok;
 const ETAT_L={acquis:'acquis',cours:'en cours',revoir:'à revoir',nouveau:'pas encore vu'};
 const ETAT_IC={acquis:'✅',cours:'🌱',revoir:'🔁',nouveau:'▫️','en cours':'🌱','à revoir':'🔁'};
-const D_NOM=['','Facile','Facile','Moyen','Défi','Grand défi'];
+const D_NIV=['','Très facile','Facile','Moyen','Défi','Grand défi'];
 const reEsc=t=>t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const jourTxt=d=>new Date(d*864e5).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'});
 // Tous les mots montrés ici, plus ceux de Spelling Empire.
@@ -429,7 +432,7 @@ function reportText(){
  const by=(L,e)=>L.filter(x=>x.etat===e);
  const lines=[`Chevaliers des Étoiles : bilan de ${SAVE.name||'mon enfant'}${SAVE.age?` (${SAVE.age} ans)`:''}`,`Le ${d}`,''];
  if(spLv()===2){const c=sonCur(),st=sonStats(c.id);
-  lines.push(`SON DE LA SEMAINE : ${c.t} (${c.n}), ${S.w.i+1}e son sur ${SONS.length}, jour ${sonJour()} sur 7`,`Ses mots : ${st.acq} acquis, ${st.cours} en cours, ${st.rev} à revoir, ${st.neufs} pas encore vus (sur ${st.tot}).`,'')}
+  lines.push(`SON DE LA SEMAINE : ${c.t} (${c.n}), ${S.w.i+1}${S.w.i?'e':'er'} son sur ${SONS.length}, jour ${sonJour()} sur 7`,`Ses mots : ${st.acq} acquis, ${st.cours} en cours, ${st.rev} à revoir, ${st.neufs} pas encore vus (sur ${st.tot}).`,'')}
  lines.push(`MOTS ACQUIS (${by(W,'acquis').length})`,by(W,'acquis').map(x=>x.w).join(', ')||'(pas encore)','');
  lines.push(`MOTS EN COURS (${by(W,'cours').length})`,by(W,'cours').map(x=>x.w).join(', ')||'(aucun)','');
  lines.push(`MOTS À REVOIR (${by(W,'revoir').length})`,by(W,'revoir').map(x=>x.w).join(', ')||'(aucun)','');
@@ -451,21 +454,21 @@ function reportText(){
 const sonBarre=st=>`<div class="pbar3" title="${st.acq} acquis, ${st.cours} en cours, ${st.rev} à revoir, ${st.neufs} pas encore vus"><i class="a" style="width:${st.acq/st.tot*100}%"></i><i class="c" style="width:${st.cours/st.tot*100}%"></i><i class="r" style="width:${st.rev/st.tot*100}%"></i></div>`;
 function showReport(tab,arg){
  const S=spInit(),W=wordStats(),C=calcStats();tab=tab||(spLv()===2?'sons':'mots');const n=(L,e)=>L.filter(x=>x.etat===e).length;
- const dueTxt=x=>x.due==null?'—':x.due<=0?'aujourd’hui':x.due===1?'demain':`dans ${x.due} jours`;
+ const dueTxt=x=>{const at=x.ailleurs?null:spAttend(x.w);return at?`avec le son « ${esc(at.t)} »`:x.due==null?'—':x.due<=0?'aujourd’hui':x.due===1?'demain':`dans ${x.due} jours`};
  let body='';
  if(tab==='sons'){
   const row=(id,num)=>{const st=sonStats(id),cur=id!=='base'&&SON_BY[id].i===S.w.i,fut=id!=='base'&&SON_BY[id].i>S.w.i&&!st.vus;
    return`<tr data-s="${id}" class="${cur?'cur':''}${fut?' fut':''}${arg===id?' open':''}"><td>${num}</td><td><b>${id==='base'?'Mots de base':esc(SON_BY[id].t)}</b><small> ${id==='base'?'petits mots et mots simples':esc(SON_BY[id].ex)}${cur?' · cette semaine':''}</small></td><td>${sonBarre(st)}</td><td>${st.acq}/${st.tot}${S.med[id]?' '+['','🥉','🥈','🥇'][S.med[id]]:''}</td></tr>`};
   const det=arg&&SON_MOTS[arg]?`<div class="sdet"><b>${arg==='base'?'Mots de base':esc(SON_BY[arg].n)}</b> · ${SON_MOTS[arg].length} mots, dans l’ordre où ils arrivent. <span class="e-acquis">acquis</span> <span class="e-cours">en cours</span> <span class="e-revoir">à revoir</span> <span class="e-nouveau">pas encore vu</span> · <u>souligné</u> : mot des évaluations nationales
-   <div class="chips etat">${SON_MOTS[arg].map(m=>`<b class="e-${wEtat(m.w)}${m.fl.includes('e')?' ev':''}" title="${D_NOM[m.d]}">${esc(m.w)}</b>`).join('')}</div></div>`:'';
+   <div class="chips etat">${SON_MOTS[arg].map(m=>`<b class="e-${wEtat(m.w)}${m.fl.includes('e')?' ev':''}" title="${D_NIV[m.d]}">${esc(m.w)}</b>`).join('')}</div></div>`:'';
   body=`<p class="phint">Un son par semaine, dans cet ordre. Touchez un son pour voir tous ses mots.</p>${det}<table class="ptab sons"><tbody>${row('base','⭐')}${SONS.map((x,i)=>row(x.id,i+1)).join('')}</tbody></table>`}
  else if(tab==='mots'){
   const f=arg||'acquis',L=f==='venir'?[]:W.filter(x=>x.etat===f),V=f==='venir'?spAVenir(40):[];
   const chips=[['acquis',`✅ Acquis (${n(W,'acquis')})`],['cours',`🌱 En cours (${n(W,'cours')})`],['revoir',`🔁 À revoir (${n(W,'revoir')})`],['venir','➡️ À venir']].map(([k,l])=>`<button class="seg${k===f?' sel':''}" data-f="${k}">${l}</button>`).join('');
   const hint={acquis:'Mots appris : ils reviennent de temps en temps pour ne pas être oubliés.',cours:'Mots rencontrés mais pas encore acquis : ils reviennent le jour même ou le lendemain.',revoir:'La dernière réponse était fausse : le mot revient vite, sans modèle.',venir:'Les prochains mots nouveaux, dans l’ordre où ils arriveront.'}[f];
   body=`<div class="ptabs sub" id="rF">${chips}</div><p class="phint">${hint}</p>`+(f==='venir'
-   ?`<table class="ptab"><thead><tr><th>Mot</th><th>Son</th><th>Difficulté</th><th>Pourquoi</th></tr></thead><tbody>${V.map(x=>`<tr><td><b>${esc(x.m.w)}</b> <button class="say pSayW" data-w="${esc(x.m.w)}" aria-label="Écouter">🔊</button></td><td>${x.m.son==='base'?'base':esc(SON_BY[x.m.son].t)}</td><td>${D_NOM[x.m.d]}</td><td><small>${{son:'son de la semaine',retard:'son déjà étudié',base:'mot de base','plus tard':'son à venir'}[x.why]}</small></td></tr>`).join('')||'<tr><td colspan="4">Tous les mots ont été vus.</td></tr>'}</tbody></table>`
-   :`<table class="ptab"><thead><tr><th>Mot</th><th>Son</th><th>Vu</th><th>✓</th><th>✗</th><th>Revient</th><th>Jeu</th></tr></thead><tbody>${L.map(x=>`<tr class="et-${x.etat}"><td><b>${esc(x.w)}</b> <button class="say pSayW" data-w="${esc(x.w)}" aria-label="Écouter">🔊</button></td><td>${x.son?(x.son==='base'?'base':esc(SON_BY[x.son].t)):'—'}</td><td>${x.n||'—'}</td><td>${x.ok}</td><td>${x.err}</td><td>${dueTxt(x)}</td><td><small>${esc(x.src)}</small></td></tr>`).join('')||'<tr><td colspan="7">Aucun mot ici pour l’instant.</td></tr>'}</tbody></table>`)}
+   ?`<table class="ptab"><thead><tr><th>Mot</th><th>Son</th><th>Difficulté</th><th>Pourquoi</th></tr></thead><tbody>${V.map(x=>`<tr><td><b>${esc(x.m.w)}</b> <button class="say pSayW" data-w="${esc(x.m.w)}" aria-label="Écouter">🔊</button></td><td>${x.m.son==='base'?'base':esc(SON_BY[x.m.son].t)}</td><td>${D_NIV[x.m.d]}</td><td><small>${{son:'son de la semaine',retard:'son déjà étudié',base:'mot de base','plus tard':'son à venir'}[x.why]}</small></td></tr>`).join('')||'<tr><td colspan="4">Tous les mots ont été vus.</td></tr>'}</tbody></table>`
+   :`<table class="ptab"><thead><tr><th>Mot</th><th>Son</th><th>Vu</th><th>✓</th><th>✗</th><th>Revient</th><th>Jeu</th></tr></thead><tbody>${L.map(x=>`<tr class="et-${x.etat}"><td><b>${esc(x.w)}</b> <button class="say pSayW" data-w="${esc(x.w)}" aria-label="Écouter">🔊</button></td><td>${x.son?(x.son==='base'?'base':esc(SON_BY[x.son].t)):'—'}${x.d?` <small>· ${D_NIV[x.d].toLowerCase()}</small>`:''}</td><td>${x.n||'—'}</td><td>${x.ok}</td><td>${x.err}</td><td>${dueTxt(x)}</td><td><small>${esc(x.src)}</small></td></tr>`).join('')||'<tr><td colspan="7">Aucun mot ici pour l’instant.</td></tr>'}</tbody></table>`)}
  else if(tab==='suivi'){
   const A=spActivite(14),mx=Math.max(10,...A.map(a=>a[1])),t=dayIdx(),s7=suiviMots(7),s1=suiviMots(1),tot=Object.values(S.b).filter(s=>s[2]).length;
   const jour=dd=>{const ws=Object.entries(S.b).filter(([k,s])=>s[2]&&s[3]===dd).map(([k])=>k).sort((a,b)=>a.localeCompare(b,'fr'));
@@ -473,7 +476,7 @@ function showReport(tab,arg){
   body=`<p class="phint">Mots montrés chaque jour depuis 14 jours : en vert, réussis du premier coup ; en rose, les autres.</p>
    <div class="act">${A.map(([dd,nb,ok])=>`<div><em>${nb||''}</em><span style="height:${nb/mx*100}%"><i style="height:${nb?ok/nb*100:0}%"></i></span><small>${jourTxt(dd).replace('.','')}</small></div>`).join('')}</div>
    <p>Mots différents montrés : <b>${s1.mots.length}</b> aujourd’hui · <b>${s7.mots.length}</b> en 7 jours · <b>${tot}</b> depuis le début (la banque en compte ${MOTS.size}).</p>
-   <p>Difficulté des mots montrés en 7 jours : <b>${s7.d[1]+s7.d[2]}</b> faciles · <b>${s7.d[3]}</b> moyens · <b>${s7.d[4]+s7.d[5]}</b> défis${s7.hors?` · ${s7.hors} mots de mission (hors banque)`:''}. Limite actuelle : ${D_NOM[spCeil()].toLowerCase()} (${spCeil()} sur 5).</p>
+   <p>Difficulté des mots montrés en 7 jours : <b>${s7.d[1]+s7.d[2]}</b> faciles · <b>${s7.d[3]}</b> moyens · <b>${s7.d[4]+s7.d[5]}</b> défis${s7.hors?` · ${s7.hors} mots de mission (hors banque)`:''}. Mots les plus difficiles montrés en ce moment : « ${D_NIV[spCeil()].toLowerCase()} » (${spCeil()} sur 5).</p>
    <div class="jours">${[0,1,2,3,4,5,6].map(i=>jour(t-i)).join('')||'<p>Aucun mot montré cette semaine.</p>'}</div>`}
  else if(tab==='calculs'){
   body=`<table class="ptab"><thead><tr><th>Calcul</th><th>✓ 1er coup</th><th>✗</th><th>État</th><th>Jeu</th></tr></thead><tbody>${C.map(x=>`<tr class="et-${x.etat==='acquis'?'acquis':x.etat==='à revoir'?'revoir':'cours'}"><td><b>${esc(x.k)}</b></td><td>${x.ok}</td><td>${x.err}</td><td>${ETAT_IC[x.etat]} ${x.etat}</td><td><small>${esc(x.src)}</small></td></tr>`).join('')||'<tr><td colspan="5">Pas encore de réponses.</td></tr>'}</tbody></table>`}
@@ -507,7 +510,7 @@ function showSons(){
  const S=spInit(),cur=sonCur();
  const m=openModal(`<div class="card wide"><div class="ctop"><span class="tag">🔤 Mes sons</span><button class="x" id="sX">✕</button></div>
   <h2>Cette semaine : « ${esc(cur.t)} », comme dans « ${esc(cur.ex)} »</h2>
-  <div class="sgrid">${SONS.map((x,i)=>{const st=sonStats(x.id),lock=i>S.w.i&&!st.vus;
+  <div class="sgrid">${SONS.map((x,i)=>{const st=sonStats(x.id),lock=i>S.w.i&&!st.acq;
    return`<div class="scard${i===S.w.i?' cur':''}${lock?' lock':''}"><b>${lock?'🔒':esc(x.t)}</b><small>${lock?'bientôt':esc(x.ex)}</small><em>${lock?'':`${['','🥉','🥈','🥇'][S.med[x.id]||0]} ${st.acq} mot${st.acq>1?'s':''}`}</em></div>`}).join('')}</div>
   <p class="instr">Un nouveau son chaque semaine. Écris ses mots de mémoire pour gagner les médailles : 🥉 10 mots, 🥈 25 mots, 🥇 presque tous.</p>
   <div class="btns"><button class="btn main" id="sOk">OK</button></div></div>`,'sons');

@@ -1,0 +1,158 @@
+grand|L'éléphant est très grand.
+sans|Je mange mes pâtes sans sauce.
+devant|Le chien attend devant la porte.
+suivant|Tourne la page, lis le mot suivant.
+avant|Je me lave les mains avant le repas.
+branche|L'oiseau est sur la branche.
+demande|J'ai une demande pour le père Noël.
+plante|J'arrose la plante verte.|🪴
+jambe|Je lève une jambe.|🦵
+bande|Je joue avec ma bande de copains.
+grandir|Je mange bien pour grandir.
+viande|Le lion mange de la viande.
+tante|Ma tante est la sœur de maman.
+danse|La danse est mon sport préféré.|💃
+santé|Les fruits sont bons pour la santé.
+cantine|Je mange à la cantine.
+blanc|Le lapin est tout blanc.
+chambre|Je range ma chambre.
+an|Ma sœur a un an.
+dedans|J'ouvre la boîte : il y a un cadeau dedans.
+jambon|Je mange du jambon.
+manche|J'ai une tache sur ma manche.
+tranche|Je coupe une tranche de pain.
+planche|Papa scie une planche.
+chant|J'écoute le chant des oiseaux.
+pivotant|Je tourne sur un fauteuil pivotant.
+tant|J'ai tant de choses à te dire !
+méchant|Le loup n'est pas si méchant.
+champ|Les vaches sont dans le champ.
+banc|Je m'assois sur un banc.
+chanson|Je chante une chanson.|🎶
+étang|Les canards nagent sur l'étang.
+gant|J'ai perdu un gant.|🧤
+franc|Il est franc, il dit toujours la vérité.
+sang|Le sang circule dans le corps.
+blanchir|La neige va blanchir le jardin.
+chantre|Le chantre chante à l'église.
+topinambour|Le topinambour est un légume ancien.
+pourtant|Il fait froid, pourtant il y a du soleil.
+marchand|Le marchand vend des fruits.
+gourmand|Mon petit frère est gourmand.
+encore|Je veux encore du gâteau.
+vent|Le vent pousse les nuages.|🌬️
+parent|Un parent attend devant l'école.
+prendre|Je vais prendre le bus.
+entre|Je m'assois entre papa et maman.
+moment|Attends un moment.
+sentir|Je peux sentir le parfum des roses.
+ensuite|Je mange, ensuite je joue.
+envie|J'ai envie de jouer dehors.
+tente|Nous dormons sous la tente.|⛺
+enfuir|Le voleur veut s'enfuir.
+trente|Il y a trente élèves dans la classe.
+vente|La vente de gâteaux a lieu samedi.
+pendant|Je lis pendant le voyage.
+souvent|Je vais souvent à la piscine.
+dentiste|Le dentiste soigne mes dents.
+environ|Il y a environ vingt enfants.
+lent|L'escargot est lent.
+comment|Comment vas-tu ?
+rendre|Je dois rendre ce livre.
+endormir|Une histoire aide à s'endormir.
+ventre|J'ai mal au ventre.
+vendre|Je vais vendre mes vieux jouets.
+entrée|Je t'attends à l'entrée du parc.
+remplir|Je dois remplir mon verre.
+tendre|Cette viande est tendre.
+aventure|Le pirate part à l'aventure.
+aliment|Le pain est un aliment.
+encre|Mon stylo n'a plus d'encre.
+pendre|Je vais pendre mon manteau.
+prudent|Sois prudent sur la route.
+entendre|Je peux entendre les oiseaux.
+comprendre|Je veux comprendre cette leçon.
+attendre|Je dois attendre mon tour.
+content|Je suis content de te voir.
+sens|J'ai compris le sens de ce mot.
+enveloppe|Je glisse la lettre dans une enveloppe.|✉️
+reprendre|Je veux reprendre du dessert.
+immense|La mer est immense.
+rapidement|Le lièvre court rapidement.
+vendredi|Le vendredi, je vais à la piscine.
+finalement|Finalement, il ne pleut pas.
+menton|J'ai du chocolat sur le menton.
+justement|Je pensais justement à toi.
+novembre|Il fait froid en novembre.
+tristement|Le chien regarde tristement la porte.
+rarement|Il neige rarement ici.
+vivement|Vivement les vacances !
+fortement|Le vent souffle fortement.
+entretenir|Il faut entretenir son vélo.
+proprement|Je mange proprement.
+ensemble|Nous jouons ensemble.
+différent|Mon dessin est différent du tien.
+endroit|Je connais un endroit secret.
+apprendre|Je veux apprendre à nager.
+lentement|La tortue avance lentement.
+rencontre|J'ai fait la rencontre d'un nouvel ami.
+mouvement|Fais un mouvement avec ton bras.
+compliment|Merci pour ce compliment.
+entreprendre|Nous allons entreprendre un long voyage.
+entrevoir|Je peux entrevoir la mer entre les arbres.
+attentivement|J'écoute attentivement la maîtresse.
+comme|Il est fort comme un lion.
+lionne|La lionne protège ses petits.
+patte|Le chat lèche sa patte.|🐾
+salle|Nous sommes dans la salle de classe.
+année|Bonne année à tous !
+balle|Je lance la balle au chien.|🎾
+botte|J'ai perdu une botte dans la boue.|👢
+pull|Je mets un pull chaud.
+battre|Je sens mon cœur battre.
+panne|La voiture est en panne.
+arrivée|Je vois la ligne d'arrivée.
+bulle|Je fais une bulle de savon.|🫧
+allée|Je marche dans l'allée du parc.
+offrir|Je vais offrir un cadeau à maman.
+colle|Je mets de la colle sur le papier.
+nappe|Je mets la nappe sur la table.
+gomme|J'efface avec ma gomme.
+culotte|Je mets une culotte propre.
+grotte|L'ours dort dans la grotte.
+étonné|Je suis étonné de te voir ici.
+carré|Un carré a quatre côtés.|🟦
+bonne|Cette soupe est très bonne.
+lutte|La lutte est un sport.
+offre|Le magasin fait une offre.
+commune|Notre commune a une belle mairie.
+bizarre|J'entends un bruit bizarre.
+accord|Je suis d'accord avec toi.
+colonne|J'écris les nombres en colonne.
+coffre|Le pirate ouvre le coffre.
+appartenir|Ce jouet doit appartenir à Léo.
+appétit|Bon appétit !
+suffire|Un petit bout va suffire.
+flamme|La flamme de la bougie danse.|🔥
+football|Je joue au football avec mes amis.|⚽
+premier|Je suis le premier de la file.
+papier|Je dessine sur du papier.
+panier|Je mets les pommes dans le panier.|🧺
+grenier|Il y a de vieux jouets au grenier.
+métier|Pompier est un beau métier.
+tablier|Je mets un tablier pour cuisiner.
+février|Février est le mois le plus court.
+écolier|L'écolier porte son cartable.
+plumier|Je range mes crayons dans mon plumier.
+chez|Je vais chez mamie.
+cahier|J'écris dans mon cahier.|📓
+rocher|Le crabe se cache sous un rocher.
+jardinier|Le jardinier arrose les fleurs.
+entier|J'ai mangé le gâteau entier.
+janvier|L'année commence en janvier.
+ouvrier|L'ouvrier répare la route.
+pompier|Le pompier éteint le feu.|🧑‍🚒
+millier|Il y a un millier d'étoiles.
+chevalier|Le chevalier monte à cheval.
+encrier|Autrefois, on trempait sa plume dans un encrier.
+journalier|La toilette est un soin journalier.

@@ -10,9 +10,9 @@ const KB = JSON.parse(read('g3k_clavier.js').match(/const KB_ROWS=(\[[^\]]*\])/)
 const ALL = new Set(KB.join('')), FIXED = new Set([' ', "'", '-']);
 const L = 'a-zàâäçéèêëîïôöùûüœ';
 
-test('32 sons, plus de 2000 mots, chaque mot une seule fois', () => {
+test('32 sons, plus de 2400 mots, chaque mot une seule fois', () => {
   assert.equal(B.SONS.length, 32);
-  assert.ok(MOTS.length >= 2000, `seulement ${MOTS.length} mots`);
+  assert.ok(MOTS.length >= 2400, `seulement ${MOTS.length} mots`);
   for (const s of B.SONS) assert.ok(B.SON_MOTS[s.id].length >= 10, `son ${s.id} : trop peu de mots`);
   assert.equal(new Set(MOTS.map(m => m.w)).size, MOTS.length);
   for (const m of MOTS) assert.ok(m.d >= 1 && m.d <= 5, `${m.w} : difficulté ${m.d}`);
@@ -81,6 +81,15 @@ test('assez de mots simples avec une image pour les plus jeunes (première lettr
   for (const m of base) if (m.syl) assert.equal(m.syl.replace(/\./g, ''), m.w, `syllabes de ${m.w}`);
 });
 
-test('les mots écartés d’un jeu sans violence ne sont pas dans la banque', () => {
-  for (const w of ['tuer', 'arme', 'fusil', 'mort', 'crime', 'tabac']) assert.equal(get(w), undefined, w);
+test('aucun mot laissé de côté : toute la liste de fréquence d’Éduscol et les syllabes de l’évaluation de CE1', () => {
+  // la liste « les mots les plus fréquents » d'Éduscol (É. Brunet), référence des programmes pour l'orthographe
+  const edu = readFileSync(new URL('../outils/mots/donnees/eduscol_frequence.txt', import.meta.url), 'utf8').split('\n').map(x => x.trim()).filter(Boolean);
+  assert.ok(edu.length > 1300);
+  const absents = edu.filter(w => !get(w));
+  assert.deepEqual(absents, [], 'mots d’Éduscol absents de la banque');
+  // les douze syllabes dictées de l'évaluation nationale de début de CE1
+  for (const w of ['vu', 'moi', 'che', 'tra', 'pli', 'clou', 'pal', 'bol', 'miam', 'dual', 'plaf', 'vroum']) { assert.ok(get(w) && get(w).fl.includes('e') && get(w).d === 1, w); }
+  for (const w of ['che', 'tra', 'pal', 'dual']) assert.ok(get(w).fl.includes('s'), w + ' est une syllabe, pas un mot');
+  // les mots qui font partie des listes d'orthographe classiques restent : lettres muettes, pronoms…
+  for (const w of ['fusil', 'tabac', 'mort', 'mourir', 'celle', 'ceux', 'quelle', 'pré']) assert.ok(get(w), w);
 });
