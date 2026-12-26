@@ -68,7 +68,8 @@ function endFilm(){
 }
 function updFilm(dt){
  let sh=film.shots[film.i];film.t+=dt;
- while(film.i<0||film.t>=sh.d){if(film.i>=0)film.t-=sh.d;film.i++;if(film.i>=film.shots.length){endFilm();return}sh=film.shots[film.i];film.snap=!!sh.snap;sh.on&&sh.on()}
+ // Le film attend que Bip ait fini sa phrase avant de passer au plan suivant (6 s au plus) : aucune explication n'est coupée par la suivante.
+ while(film.i<0||film.t>=sh.d&&!(voixParle()&&film.t<sh.d+6)){if(film.i>=0)film.t=Math.min(film.t-sh.d,dt);film.i++;if(film.i>=film.shots.length){endFilm();return}sh=film.shots[film.i];film.snap=!!sh.snap;sh.on&&sh.on()}
  const k=Math.min(1,film.t/sh.d);sh.upd&&sh.upd(k,dt);const[p,l]=sh.cam(k);
  if(film.snap){film.cam.copy(p);film.look.copy(l);film.snap=false}else{film.cam.lerp(p,Math.min(1,dt*2.6));film.look.lerp(l,Math.min(1,dt*3.5))}
  film.shake=Math.max(0,film.shake-dt*1.5);
@@ -212,7 +213,8 @@ function updMonsters(dt,t){
  const m=monCur();
  if(m&&state==='play'){
   // l’annonce se joue dès que le chevalier est libre (sur Mars : une fois la base allumée)
-  if(!m.s.film){const free=!cut&&!cine.on&&!boss.on&&!race.on&&!tour.on&&!me.car&&$('modal').classList.contains('hide')&&$('quiz').classList.contains('hide')&&m.ready();
+  // (et que Bip a fini sa phrase : le film ne lui coupe pas la parole)
+  if(!m.s.film){const free=!cut&&!cine.on&&!boss.on&&!race.on&&!tour.on&&!me.car&&$('modal').classList.contains('hide')&&$('quiz').classList.contains('hide')&&!voixParle()&&m.ready();
    monFilmWait=free?monFilmWait+dt:0;if(monFilmWait>1.4){monFilmWait=0;m.intro()}}
   else if(!m.s.friend){
    if(monCrys(m)<3||!monLairOpen(m)){m.s.play+=dt}
