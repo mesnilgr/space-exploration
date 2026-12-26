@@ -8,7 +8,7 @@ const early=html.match(/<script>\n([\s\S]*?)<\/script>/);
 test('un appui pendant le chargement est retenu et se voit',()=>{
  assert.ok(early&&html.indexOf(early[0])<html.indexOf('<script type="module">'),'script de départ absent');
  const on={},cls=new Set(),play={textContent:'',classList:{add:c=>cls.add(c)},addEventListener:(t,f)=>on[t]=f};
- const w={document:{getElementById:()=>play},localStorage:{getItem:()=>null},JSON};w.window=w;
+ const w={document:{getElementById:()=>play,addEventListener:()=>{}},localStorage:{getItem:()=>null},JSON};w.window=w;
  vm.runInNewContext(early[1],w);
  on.pointerdown({});
  assert.equal(w.__boot.want,true);assert.ok(cls.has('wait'));assert.match(play.textContent,/décolle/);

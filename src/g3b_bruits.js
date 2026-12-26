@@ -93,10 +93,13 @@ function decoupeBruits(t){
  dire(t.slice(p));return out}
 function bruit(id,n=1){if(!AC||AC.state!=='running')return 0;brOut=AC.createGain();brOut.gain.value=BR_VOL[id]||1;brOut.connect(master);let t=AC.currentTime+.02,d=0;for(let k=0;k<n;k++){const x=BRUITS[id](t+d,k);d+=x}return d}
 let parleNo=0;
-function parler(t,funny){
- const L=decoupeBruits(t);if(!L.some(x=>x.b)){speak(t,funny);return}
+function parler(t,funny,tenir){
+ const L=decoupeBruits(t);if(!L.some(x=>x.b)){speak(t,funny,tenir);return}
  const no=(speak('',funny),parleNo);let i=0;
- const suite=()=>{if(no!==parleNo||i>=L.length)return;const x=L[i++];
+ // ce qui reste à dire avec la voix, si elle n'a pas pu partir (voir voixGeste)
+ const voix=L.filter(x=>x.v).map(x=>x.v).join(' ');voixDem=voix?{t:voix,funny,q:performance.now(),vu:false,redit:0,tenir:tenir||null}:null;
+ voixChaine=no;// tant que cette phrase n'est pas finie (bruits compris), « la voix parle »
+ const suite=()=>{if(no!==parleNo)return;if(i>=L.length){if(voixChaine===no)voixChaine=0;return}const x=L[i++];
   if(x.b){setTimeout(suite,bruit(x.b,x.n)*1000+60);return}
   let fait=false;const fini=()=>{if(!fait){fait=true;suite()}};
   if(!dire(x.v,funny,fini)){fini();return}

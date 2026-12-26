@@ -83,7 +83,7 @@ function startGame(){
  $('menu').classList.add('hide');$('bParents').classList.add('hide');
  fadeTo(()=>{
   state='play';$('hud').classList.remove('hide');$('acts').classList.remove('hide');if(isTouch)$('stickHint').classList.remove('hide');
-  me.hearts=maxHearts();setSaberColor(SAVE.color||0);if(IS_MARS)svPanelsDisplay();applyCostumes();pipShow();chestShow();lumiShow();earthShow();monStart();if(dailyStart())setTimeout(()=>{if(state==='play')say(`Nouveau jour sur ${WV('Mars','la Lune','la Terre','Saturne')} ! Trois cristaux du jour sont apparus, et ${pickDailySkin()?pickDailySkin().daily.n+' veut jouer au boss du jour':'le Professeur Tourbillon prépare un mauvais coup'}. Suis le rayon vert !`)},IS_MOON?9000:7500);checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
+  me.hearts=maxHearts();setSaberColor(SAVE.color||0);if(IS_MARS)svPanelsDisplay();applyCostumes();pipShow();chestShow();lumiShow();earthShow();monStart();if(dailyStart())setTimeout(()=>{const m=monCur();if(state==='film'||m&&!m.s.film&&m.ready())return;/* le film du monstre du jour passe d'abord : pas d'annonce ce jour-là, comme avant */quandCalme(()=>say(`Nouveau jour sur ${WV('Mars','la Lune','la Terre','Saturne')} ! Trois cristaux du jour sont apparus, et ${pickDailySkin()?pickDailySkin().daily.n+' veut jouer au boss du jour':'le Professeur Tourbillon prépare un mauvais coup'}. Suis le rayon vert !`),60000)/* (quand Bip a fini de parler) */},IS_MOON?8500:7000);checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
   if(IS_MARS&&SAVE.door){door.g.position.y=-5.4;door.col.off=true;door.scr.material.color.setHex(0x52f06b)}
   if(WS.crys[0]){cage.open=true;cage.bars.position.y=4.2;cage.col.off=true}
   me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.yaw=YAW0;camYaw=YAW0+Math.PI;camPitch=.32;me.car=false;car.col.off=!IS_MARS;car.col.x=car.p.x;car.col.z=car.p.z;document.body.classList.remove('car');updCam(0,true);updHUD();setObjective();
@@ -93,7 +93,8 @@ function startGame(){
   if(IS_EARTH){
    const talk=()=>{if(!WS.intro){WS.intro=true;save();cut=true;
      say(`Bip bip ! Bienvenue sur la Terre${SAVE.name?', '+SAVE.name:''}, notre maison ! Ici, la gravité est plus forte que sur Mars : tu sautes moins haut. Essaie !`);
-     setTimeout(()=>{cut=false;say('Oh non ! Les Ronchonbots ont suivi la Comète jusqu’ici. Ils ont caché trois cristaux, sali la plage et fait fuir les abeilles. Suis le rayon de lumière !');setTimeout(()=>showMission(),6000)},6000);
+     setTimeout(()=>{cut=false},6000);// chaque phrase attend que la précédente soit finie, et le carnet de mission s'ouvre quand Bip a fini
+     apresVoix(()=>{say('Oh non ! Les Ronchonbots ont suivi la Comète jusqu’ici. Ils ont caché trois cristaux, sali la plage et fait fuir les abeilles. Suis le rayon de lumière !');quandCalme(()=>showMission(),120000)},5000,14000);
     }else say(WS.boss?'La Terre est libre ! Les bébés tortues et les arbres de la colline t’attendent.':'On continue sur la Terre ! Suis le rayon de lumière.')};
    const landQ=()=>askQ({title:'🛬 Atterrissage réussi ! Question du contrôle au sol',done:first=>{SAVE.stars+=first?3:1;save();updHUD();talk()}});
    if(arrived||!WS.intro)startCine('land',landQ);else talk();
@@ -102,7 +103,8 @@ function startGame(){
   if(IS_SAT){
    const talk=()=>{if(!WS.intro){WS.intro=true;save();cut=true;
      say(`Bip bip ! Bienvenue sur les anneaux de Saturne${SAVE.name?', '+SAVE.name:''} ! On est posés sur un énorme bloc de glace : les anneaux sont faits de milliards de morceaux de glace et de roche. Attention, ça glisse !`);
-     setTimeout(()=>{cut=false;say(satCall()?'Regarde Saturne, là-haut, avec ses anneaux ! Et… tu entends ? Quelque chose glisse sur la glace !':'Regarde Saturne, là-haut ! Explore les anneaux et lis les balises bleues. Un monstre arrive bientôt…')},6500);
+     setTimeout(()=>{cut=false},6500);
+     apresVoix(()=>say(satCall()?'Regarde Saturne, là-haut, avec ses anneaux ! Et… tu entends ? Quelque chose glisse sur la glace !':'Regarde Saturne, là-haut ! Explore les anneaux et lis les balises bleues. Un monstre arrive bientôt…'),5500,18000);
     }else say(satCall()?'On continue sur les anneaux de Saturne ! Suis le rayon de lumière.':'Les anneaux de Saturne ! Suis le rayon de lumière.')};
    const landQ=()=>askQ({title:'🛬 Atterrissage sur les anneaux ! Question du contrôle au sol',done:first=>{SAVE.stars+=first?3:1;save();updHUD();talk()}});
    if(arrived||!WS.intro)startCine('land',landQ);else talk();
@@ -111,7 +113,8 @@ function startGame(){
   if(IS_MOON){
    const talk=()=>{if(!WS.intro){WS.intro=true;save();cut=true;
      say(`Bip bip ! Bienvenue sur la Lune${SAVE.name?', '+SAVE.name:''} ! Ici, tu sautes six fois plus haut que sur la Terre. Essaie !`);
-     setTimeout(()=>{cut=false;say('Le Capitaine Grisaille s’est caché dans sa base, derrière un bouclier. Trouve les trois cristaux de lune qui l’alimentent !')},5500);
+     setTimeout(()=>{cut=false},5500);
+     apresVoix(()=>say('Le Capitaine Grisaille s’est caché dans sa base, derrière un bouclier. Trouve les trois cristaux de lune qui l’alimentent !'),4500,12000);
     }else say(WS.boss?'La Lune est libre ! Explore et trouve les balises bleues.':'On continue sur la Lune ! Suis le rayon de lumière.')};
    const landQ=()=>askQ({title:'🛬 Atterrissage réussi ! Question du contrôle au sol',done:first=>{SAVE.stars+=first?3:1;save();updHUD();talk()}});
    if(arrived||!WS.intro)startCine('land',landQ);else talk();
@@ -120,7 +123,9 @@ function startGame(){
   if(arrived){startCine('land',()=>askQ({title:'🛬 Atterrissage réussi ! Question du contrôle au sol',done:first=>{SAVE.stars+=first?3:1;save();updHUD();say('Bip ! De retour sur Mars.')}}));return}
   if(!WS.intro){WS.intro=true;save();cut=true;
    say(`Bip bip ! Bienvenue sur Mars${SAVE.name?', '+SAVE.name:''} ! Les Ronchonbots ont volé les trois cristaux de notre vaisseau.`);
-   setTimeout(()=>{cut=false;if(!Q.seenBrief){Q.seenBrief=true;save();showMission(true)}setTimeout(()=>say((isTouch?'Pose ton doigt à gauche pour marcher. ':'Avance avec Z Q S D ou W A S D. ')+(SV.panels?'Suis le rayon de lumière !':'D’abord, souffle la poussière des panneaux solaires de la base avec ton Élan !')),400)},6500);
+   setTimeout(()=>{cut=false},6500);
+   // le carnet de mission s'ouvre quand Bip a fini sa phrase ; le conseil pour marcher attend que le carnet soit refermé (il coupait sa lecture)
+   quandCalme(()=>{if(!Q.seenBrief){Q.seenBrief=true;save();showMission(true)}quandCalme(()=>say((isTouch?'Pose ton doigt à gauche pour marcher. ':'Avance avec Z Q S D ou W A S D. ')+(SV.panels?'Suis le rayon de lumière !':'D’abord, souffle la poussière des panneaux solaires de la base avec ton Élan !')))});
   }else say(WS.boss?'Mars est libre ! Explore et trouve les balises bleues.':'On continue la mission ! Suis le rayon de lumière.');
  });
 }

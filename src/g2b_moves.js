@@ -19,7 +19,8 @@ function checkUnlocks(silent,withStar){
  if(SAVE.lune&&SAVE.lune.boss&&(withStar||silent))unlockMove('comet',silent);if(SAVE.stars>=150)unlockMove('twin',silent);
 }
 function updUnlockQueue(){
- if(!unlockQ.length||state!=='play'||cut||!$('quiz').classList.contains('hide')||!$('modal').classList.contains('hide')||boss.phase==='flee')return;
+ if(!unlockQ.length||state!=='play'||cut||!$('quiz').classList.contains('hide')||!$('modal').classList.contains('hide')||boss.phase==='flee'||voixParle())return;// (et jamais par-dessus une phrase de Bip)
+ if(monFilmWait>0)return;// le film du monstre du jour va commencer : il passe d'abord
  if(performance.now()<unlockQ[0].at)return;showUnlock(unlockQ.shift().id);
 }
 function showUnlock(id){
