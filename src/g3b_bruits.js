@@ -60,17 +60,18 @@ const BRUITS={
  bee:t=>{for(const[f,a]of BR_A)brNote(t,[[0,430],[.12,470],[.6,400]],.2*a,'sawtooth',{att:.03,tenu:1,vib:[9,26],filtres:[[f*.85,6]]});return .64},
  keuh:t=>{brSouffle(t,.05,1200,900,.5,.9,'bandpass',.003);brVoix(t+.02,190,140,.16,.24,BR_A);brSouffle(t+.05,.16,1500,700,.25,.8);return .3},
  miaou:t=>{for(const[f,a]of[[700,1.2],[1500,1.4],[2700,.5]])brNote(t,[[0,420],[.18,720],[.6,380]],.22*a,'sawtooth',{att:.07,tenu:1,filtres:[[f,5]]});return .66},
+ bloup:(t,k)=>{const f=k%2?660:523;[1,1.5,1.26,2].forEach((m,i)=>brNote(t+i*.055,[[0,f*m],[.05,f*m]],.12,'square',{tenu:1,filtres:[[3000,.7,'lowpass']]}));brNote(t+.24,[[0,f*.5],[.12,f*.45]],.1,'square',{filtres:[[2000,.7,'lowpass']]});return .4},
  zou:t=>{brSouffle(t,.5,500,3800,.34,1.6,'bandpass',.12);brNote(t,[[0,280],[.45,1250]],.09,'sine',{att:.06});return .52}
 };
 // volume de chaque bruit, mesuré pour qu'ils s'entendent tous aussi bien que la voix
-const BR_VOL={bip:1.3,chut:1.7,pschitt:0.9,siffle:2.2,pfff:1.7,bzz:2.0,tut:1.5,pouet:2.0,boum:0.9,boing:1.8,clac:2.0,crac:2.8,toc:1.6,ding:1.8,dong:1.4,plop:2.1,plouf:1.7,glou:1.5,gloup:1.7,atchoum:1.6,crunch:2.2,vroum:0.6,grr:2.1,ron:1.3,burp:2.5,hihi:7,haha:6.0,snif:4.2,paf:1.2,hic:2.5,brr:3.1,pfiou:0.9,clang:1.6,bee:3.2,zou:3.4,keuh:2.4,miaou:1.7};
+const BR_VOL={bip:1.3,chut:1.7,pschitt:0.9,siffle:2.2,pfff:1.7,bzz:2.0,tut:1.5,pouet:2.0,boum:0.9,boing:1.8,clac:2.0,crac:2.8,toc:1.6,ding:1.8,dong:1.4,plop:2.1,plouf:1.7,glou:1.5,gloup:1.7,atchoum:1.6,crunch:2.2,vroum:0.6,grr:2.1,ron:1.3,burp:2.5,hihi:7,haha:6.0,snif:4.2,paf:1.2,hic:2.5,brr:3.1,pfiou:0.9,clang:1.6,bee:3.2,zou:3.4,bloup:2.2,keuh:2.4,miaou:1.7};
 // quel texte donne quel bruit ; les répétitions (« Pouet pouet ») jouent le bruit plusieurs fois
 const BR_MOTS=[
  ['bip','bi+p',2],// un seul « Bip » est le prénom du droïde : la voix le dit
  ['pschitt','p+s+c?h+i*t*|p+s{2,}t*'],['hic','hic'],['brr','brr+'],['pfiou','pfiou+'],['clang','cla+ng'],['keuh','keuh'],['miaou','mia+ou+'],['bee','bê{2,}'],['siffle','t?s{3,}|ts{2,}'],['pfff','p+f{2,}[a-zé]*|f{3,}[a-zé]*'],['bzz','b?z{3,}|bzz+|z(?: z)+'],['tut','t+u+t+'],
  ['pouet','pou[eë]t'],['boum','badabou+m|bou+m|bada+m'],['boing','boi+ng'],['clac','cl[ai]c'],['crac','cra+c'],['toc','toc'],['ding','di+ng'],['dong','[db]o+ng'],
  ['plop','[pb]lo+p'],['plouf','plou+f|splash'],['gloup','glou+p'],['glou','glou'],['atchoum','a+tch(?:ou+|a+)m'],['crunch','s?crunch|scro+tch'],['vroum','vrou+m'],
- ['ron','r{2,}on|ron',0],['grr','[gk]?r{3,}|grr+'],['burp','bu+rp'],['hihi','hi',2],['haha','[hg]a',2],['snif','sni+f+'],['paf','pa+f'],['zou','zou{2,}|w+i{3,}z*'],['chut','ch{2,}u*t?|s+h{2,}u*t*']
+ ['ron','r{2,}on|ron',0],['grr','[gk]?r{3,}|grr+'],['burp','bu+rp'],['hihi','hi',2],['haha','[hg]a',2],['snif','sni+f+'],['paf','pa+f'],['zou','zou{2,}|w+i{3,}z*'],['bloup','blou+p'],['chut','ch{2,}u*t?|s+h{2,}u*t*']
 ].map(([id,r,min])=>({id,min:id==='ron'?1:min||1,one:new RegExp(`^(?:${r})$`,'i'),
  re:new RegExp(`(?<![\\wà-ÿ’'-])(?:${r})(?:[ ,!…-]+(?:${r}))*(?![\\wà-ÿ’'-]|, le)[ ]?[!…?]*`,'gi')}));
 // « Bip ! » et « Chut ! » en début de phrase sont de vrais bruits ; ailleurs, Chut est le monstre voleur de sons
