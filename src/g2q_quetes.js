@@ -206,9 +206,9 @@ function updFlash(dt){
  // le temps passé à conduire ou à voler compte aussi ; il ne s'arrête que là où d'autres questions arrivent (course, boss, combat, épreuve en cours)
  if(state!=='play'||cut||race.on||boss.on||cine.on||monBusy())return;
  flashT+=dt;if(flashT<FLASH_EVERY)return;
- const vol=AXV.on;
+ const vol=AXV.on,eau=BMB.on;
  if(flashT<FLASH_EVERY+FLASH_ATTENTE&&(voixParle()||me.car&&car.air||vol&&AXV.turbo>0))return;
- if(vol||me.car)flashQuestion('bip',()=>say(vol?pick(['Bravo, pilote ! On repart !','Bien joué ! La Comète repart !']):pick(['Bravo ! En route !','Bien joué ! On repart !'])),'sp');// un mot à écrire, puis ça repart
+ if(vol||eau||me.car)flashQuestion('bip',()=>say(vol?pick(['Bravo, pilote ! On repart !','Bien joué ! La Comète repart !']):pick(['Bravo ! En route !','Bien joué ! On repart !'])),'sp');// un mot à écrire, puis ça repart
  else flashQuestion('bip');
 }
 

@@ -421,7 +421,9 @@ function shortcutHome(tries=0){
   me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);me.yaw=Math.atan2(P.ship[0]-H0.x,P.ship[1]-H0.z);camYaw=me.yaw+Math.PI;setObjective()},
   ()=>say('Bip ! Je t’ai ramené au vaisseau avec les trois cristaux. Touche le vaisseau pour décoller !'));
 }
-function objTarget(){
+// sur Titan, tout ce qui se passe sur les anneaux est loin : le rayon ramène d’abord à la Comète
+function objTarget(){const o=objTarget0();return onTitan()&&o[0]<600?[TITAN[0],TITAN[1]-46,'Balade-toi sur Titan, ou remonte dans la Comète pour retourner sur les anneaux']:o}
+function objTarget0(){
  {const mt=monTarget();if(mt&&!race.on&&!boss.on&&(!tour.on||fight.on))return mt}
  {const dt=dailyTarget();if(dt&&!race.on&&!boss.on)return dt}
  {const sh=satShipHint();if(sh&&!race.on&&!boss.on)return sh}

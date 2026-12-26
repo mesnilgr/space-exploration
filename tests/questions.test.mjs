@@ -72,7 +72,7 @@ test('jamais plus de 70 s de jeu sans question : à pied, sur un véhicule et en
   const q = read('g2q_quetes.js'), bloc = q.slice(q.indexOf('const FLASH_EVERY='), q.indexOf('function misspell')) + q.slice(q.indexOf('function updFlash'), q.indexOf('/* ================= NOUVELLE QUÊTE'));
   const busy = read('m15_anneaurex.js').match(/^AX\.busy=.*$/m)[0];
   const joue = (sit = {}) => {
-    const c = { state: 'play', cut: false, race: { on: false }, boss: { on: false }, cine: { on: false }, me: { car: false }, car: { air: false }, AXV: { on: false, turbo: 0 }, AXS: { asking: false }, AX: {},
+    const c = { state: 'play', cut: false, race: { on: false }, boss: { on: false }, cine: { on: false }, me: { car: false }, car: { air: false }, AXV: { on: false, turbo: 0 }, AXS: { asking: false }, AX: {}, BMB: { on: false },
       parle: false, voixParle: () => c.parle, monBusy: () => c.AX.busy(), say() {}, pick: a => a[0], posees: [] };
     vm.runInNewContext(bloc + busy + '\n;function flashQuestion(s,f,k){flashT=0;posees.push([T,k])};var T=0;this.temps=n=>{for(let i=0;i<n*10;i++){T+=.1;updFlash(.1)}}', Object.assign(c, sit));
     return c;
