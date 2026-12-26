@@ -20,7 +20,7 @@ function eqSay(M){// phrase complète lue après la réponse : « 7 fois 8, ça 
  return s&&!/combien/i.test(s)?`${s}, ça fait ${fr(M.ans)}.`:`La réponse est ${fr(M.ans)}.`;
 }
 function askQ(o){
- o=o||{};flashT=0;
+ o=o||{};flashT=0;boomTick();
  const kind=o.kind||(Math.random()<.5?'sp':'m');
  if(kind==='m')askMath(o);else askSpell(o);
 }
@@ -82,6 +82,23 @@ function askMath(o){
   if(/^[0-9]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key===','||e.key==='.')key(',');else if(e.key==='Enter')key('✓')};
  addEventListener('keydown',kh);
 }
+/* ---------- Taper partout ne sert à rien : la salade de lettres, le mot timide et le mot boomerang ----------
+   - Salade de lettres : des lettres tapées au hasard (très vite, ou toujours la même, sans rapport avec le mot) s'envolent.
+     Ce n'est pas compté comme un essai : le modèle n'arrive donc pas plus vite. Deux fois par question au plus, pour ne jamais bloquer.
+   - Mot timide (dès 7 ans) : le mot à recopier se cache dès qu'on écrit ; on peut le revoir autant qu'on veut, mais il faut le retenir.
+   - Mot boomerang : un mot recopié revient trois questions plus tard, sans modèle, avec un bonus s'il est réussi. */
+const sansAcc=c=>c.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+// mis : les lettres tapées ; but : celles qu'il fallait ; ms : temps moyen entre deux touches
+function saladeDeLettres(mis,but,ms){
+ const n=mis.length;if(n<3)return false;const a=mis.map(sansAcc),b=but.map(sansAcc);
+ const bons=a.filter((c,i)=>c===b[i]).length,reste=b.slice();let communs=0;for(const c of a){const i=reste.indexOf(c);if(i>=0){reste.splice(i,1);communs++}}
+ if(bons/n>.34||communs/n>=.5)return false;// un vrai essai, même raté, a des lettres du mot
+ return ms<450||new Set(a).size<=Math.max(1,Math.floor(n/3));
+}
+const BOOM=[];// {w, n} : mots boomerang et nombre de questions à attendre
+const boomTick=()=>{for(const b of BOOM)b.n--};
+const boomPrend=()=>{const i=BOOM.findIndex(b=>b.n<=0);if(i<0)return null;const w=BOOM.splice(i,1)[0].w;return Object.assign([...w],w,{boom:true,flash:false,isNew:false})};
+function boomLance(w){if(w.boom||BOOM.length>=3||BOOM.some(b=>b.w[0]===w[0]))return false;BOOM.push({w,n:3});return true}
 /* ---------- Orthographe : les cases et le clavier ---------- */
 // La phrase d'exemple avec un trou à la place du mot : « Je mets mon ＿＿＿. »
 function phraseTrou(ph,word){
@@ -89,7 +106,7 @@ function phraseTrou(ph,word){
  const m=re.exec(ph);if(!m)return'';const i=m.index+m[1].length;
  return esc(ph.slice(0,i))+'<u>'+'＿'.repeat(Math.min(6,Math.max(3,Math.round(word.length/2))))+'</u>'+esc(ph.slice(i+word.length))}
 function askSpell(o){
- const w=o.w||spNext(o.easy!==false);const lv=w.lv??spLv(),L=SPELL_LV[lv];const word=normL(w[0]);const first=L.mode==='first',letters=L.mode==='letters';
+ const w=o.w||boomPrend()||spNext(o.easy!==false);const lv=w.lv??spLv(),L=SPELL_LV[lv];const word=normL(w[0]);const first=L.mode==='first',letters=L.mode==='letters';
  // M : la fiche du mot dans la banque (son, phrase, image) ; flash : mot nouveau qu'on montre avant de le cacher
  const M=w.m||MOTS.get(word)||null;
  // un mot de mission (légumes de Glouglou…) qui est dans la banque a droit, lui aussi, à sa copie flash la première fois
@@ -113,7 +130,7 @@ function askSpell(o){
  const phr=M&&M.ph&&!first?M.ph:'';
  // quelques syllabes dictées dans l'évaluation nationale de CE1 (che, tra…) ne sont pas des mots
  const sylItem=!!(M&&M.fl.includes('s')),quoi=sylItem?'la syllabe':'le mot';
- const sonLine=!M||!letters?'':sylItem?'🧩 Une syllabe à écrire':w.why==='ext'?`📝 Un mot à revoir de ${esc(w.from||'un autre jeu')}`
+ const sonLine=w.boom?'🪃 Le mot boomerang est revenu ! Tu t’en souviens ?':!M||!letters?'':sylItem?'🧩 Une syllabe à écrire':w.why==='ext'?`📝 Un mot à revoir de ${esc(w.from||'un autre jeu')}`
   :w.isNew&&son?`🔤 ${nouveauSon?'Nouveau son de la semaine':son.id===sonCur().id?'Son de la semaine':'Le son'} : <b>${esc(son.t)}</b>`
   :w.isNew?'✨ Un mot nouveau':w.why?'🔁 Un mot que tu as déjà vu':'';
  const sayW=()=>speak(first?`Par quelle lettre commence le mot : ${w[0]} ?`:`${flash&&!S.shown?'Regarde bien le mot':'Écris '+quoi} : ${w[0]}.${phr?' '+phr:''}`);
@@ -126,7 +143,7 @@ function askSpell(o){
   <div class="kb wait" id="aKb">${KB_ROWS.map((r,ri)=>ri===3&&(first||!/[^a-z' -]/.test(word))?'':`<div class="krow">${[...r].map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}${ri===2?'<button class="key del" data-k="⌫">⌫</button><button class="key ok inl" data-k="✓" disabled>✓</button>':''}</div>`).join('')}
    <div class="krow okrow"><button class="key ok wide" data-k="✓" disabled>✓ Vérifier</button></div></div>`);
  const card=m.querySelector('.card.ask');const $a=s=>card.querySelector(s)||document.createElement('div');
- const S={tries:0,copy:false,shown:false,busy:false,done:false,taps:[],dizzy:0,peek:false};
+ const S={tries:0,copy:false,shown:false,busy:false,done:false,taps:[],dizzy:0,peek:false,frappes:[],salades:0};
  askCur={kind:'sp',ans:target,w,flash,get shown(){return S.shown}};
  const draw=()=>{card.querySelectorAll('.abox').forEach(b=>{const i=+b.dataset.i,c=cells[i];b.textContent=c.v;b.classList.toggle('on',!!c.v&&!c.fixed);b.classList.toggle('good',!!c.given&&!S.peek);b.classList.toggle('hl',S.peek&&inHl(i));b.classList.toggle('peek',S.peek&&!c.fixed)});
   const nx=S.peek?-1:cells.findIndex(c=>!c.v);card.querySelectorAll('.abox').forEach(b=>b.classList.toggle('next',+b.dataset.i===nx));card.querySelectorAll('.key.ok').forEach(b=>b.disabled=S.peek||nx>=0)};
@@ -143,27 +160,38 @@ function askSpell(o){
   if(!S.shown&&S.taps.length>=3){S.dizzy=now+2000;S.taps=[];$a('#aMsg').textContent=flash?'👀 Regarde d’abord le mot…':'😵‍💫 Oh là là, tu as le tournis ! Écoute d’abord le mot…';if(!flash)speak('Écoute d’abord le mot !');setTimeout(()=>{if(card.isConnected&&!S.shown)$a('#aMsg').textContent=flash?MSG_F:''},2000);return true}
   return!S.shown};
  const modele=()=>hl?esc(w[0].slice(0,hl[0]))+'<b>'+esc(w[0].slice(hl[0],hl[0]+hl[1]))+'</b>'+esc(w[0].slice(hl[0]+hl[1])):esc(w[0]);
+ // le mot timide : il se cache dès qu'on écrit, et revient quand on le touche
+ const timide=on=>{const cp=$a('#aCopy');if(on&&(first||AGE()<=6))return;cp.classList.toggle('timide',on);if(on)$a('#aMsg').textContent='🙈 Ce mot est timide : il se cache quand tu écris ! Touche-le pour le revoir.'};
+ $a('#aCopy').addEventListener('pointerdown',()=>{if(S.copy&&!S.done){SFX.tap();timide(false)}});
  const check=()=>{const guess=cells.map(c=>c.v).join('');if(cells.some(c=>!c.v)||S.busy||S.done)return;
   if(guess===target){S.done=true;card.querySelectorAll('.abox').forEach(b=>b.classList.add('good'));if(first){const b0=card.querySelector('.abox');if(b0)b0.textContent=w[0][0]}// on montre la vraie lettre (î, é…)
-   card.querySelectorAll('.key').forEach(b=>b.disabled=true);SFX.ok();burstDom();
+   card.querySelectorAll('.key').forEach(b=>b.disabled=true);SFX.ok();burstDom();$a('#aCopy').classList.remove('timide');
+   const lance=S.copy&&!first&&boomLance(w);if(w.boom&&S.tries===0){SAVE.stars+=5;updHUD();toast('🪃 Boomerang attrapé ! +5 ⭐')}else if(lance)toast('🪃 Ce mot reviendra tout à l’heure…');
    const okFirst=S.tries===0&&!S.copy;spResult(w,okFirst,{flash});$a('#aMsg').textContent=okFirst?'Bravo !':'Bien joué !';
    speak((okFirst?pick(['Bravo ! ','Parfait ! ','Super ! ']):'Bien joué ! ')+(first?`${w[0]} commence par ${target}${word[0]!==target?', avec un petit accent':''}.`:w[0]));askFinish(m,o,okFirst,{k:'sp',w},kh);return}
+  // des lettres tapées au hasard ? elles s'envolent, et ce n'est pas un essai
+  {const li=cells.map((c,i)=>i).filter(i=>!cells[i].fixed&&!cells[i].given&&!cells[i].lock),f=S.frappes,ms=f.length>1?(f[f.length-1]-f[0])/(f.length-1):999;S.frappes=[];
+   if(!S.copy&&S.salades<2&&saladeDeLettres(li.map(i=>cells[i].v),li.map(i=>cells[i].ch),ms)){
+    S.salades++;S.busy=true;SFX.boing();$a('#aMsg').textContent='🥗 Oh, une salade de lettres ! Elles se sauvent… Écoute bien le mot.';
+    card.querySelectorAll('.abox').forEach(b=>{if(!li.includes(+b.dataset.i)||!b.animate)return;b.animate([{transform:'none'},{transform:`translate(${(Math.random()-.5)*260}px,${-90-Math.random()*90}px) rotate(${(Math.random()-.5)*700}deg)`,opacity:0}],{duration:900,easing:'ease-out'})});
+    speak(`Oh, une salade de lettres ! Elles se sauvent toutes. Écoute bien, et écris un son après l’autre : ${w[0]}.`);
+    setTimeout(()=>{if(!card.isConnected)return;li.forEach(i=>cells[i].v='');S.busy=false;$a('#aMsg').textContent='Écris un son après l’autre.';draw()},1500+S.salades*1200);return}}
   SFX.no();S.busy=true;
-  if(S.copy){$a('#aMsg').textContent='Regarde bien le modèle et recopie-le.';setTimeout(()=>{if(!card.isConnected)return;cells.forEach(c=>{if(!c.fixed)c.v=''});S.busy=false;draw()},1300);return}
+  if(S.copy){timide(false);$a('#aMsg').textContent='Regarde bien le modèle et recopie-le.';setTimeout(()=>{if(!card.isConnected)return;cells.forEach(c=>{if(!c.fixed)c.v=''});S.busy=false;draw()},1300);return}
   S.tries++;
   // les bonnes lettres restent (vertes), les autres partent
   card.querySelectorAll('.abox').forEach(b=>{const c=cells[+b.dataset.i];if(c.fixed)return;const ok=c.v===c.ch;b.classList.add(ok?'good':'bad');if(ok)c.lock=true});
   if(S.tries>=2){S.copy=true;card.classList.add('copy');
    $a('#aMsg').textContent=first?`C’est la lettre ${target.toUpperCase()} ! Écris-la.`:'Voici le mot. Recopie-le lettre par lettre.';
-   const cp=$a('#aCopy');if(first)cp.textContent=`${target.toUpperCase()} ${target}`;else cp.innerHTML=modele();cp.classList.remove('hide');speak(first?`${w[0]} commence par la lettre ${target}. Écris-la.`:`Voici le mot ${w[0]}. Recopie-le.`);
+   const cp=$a('#aCopy');if(first)cp.textContent=`${target.toUpperCase()} ${target}`;else cp.innerHTML=modele();cp.classList.remove('hide');timide(false);speak(first?`${w[0]} commence par la lettre ${target}. Écris-la.`:`Voici le mot ${w[0]}. Recopie-le.`);
    setTimeout(()=>{if(!card.isConnected)return;cells.forEach(c=>{if(!c.fixed&&!c.given){c.v='';c.lock=false}});card.querySelectorAll('.abox').forEach(b=>b.classList.remove('good','bad'));S.busy=false;draw()},1800);return}
   $a('#aMsg').textContent='Les lettres vertes sont justes. Corrige les autres !';
   speak('Presque ! Les lettres vertes sont justes. Écoute bien : '+w[0]);
   setTimeout(()=>{if(!card.isConnected)return;cells.forEach(c=>{if(!c.fixed&&!c.lock)c.v=''});card.querySelectorAll('.abox').forEach(b=>b.classList.remove('bad'));S.busy=false;draw()},1600)};
  const key=k=>{if(S.done||S.busy)return;if(spam())return;
   if(k==='✓'){check();return}
-  if(k==='⌫'){for(let i=cells.length-1;i>=0;i--){const c=cells[i];if(c.v&&!c.fixed&&!c.lock){c.v='';break}}SFX.tap();draw();return}
-  const i=cells.findIndex(c=>!c.v);if(i<0)return;cells[i].v=k;SFX.tap();draw();
+  if(k==='⌫'){for(let i=cells.length-1;i>=0;i--){const c=cells[i];if(c.v&&!c.fixed&&!c.lock){c.v='';S.frappes.pop();break}}SFX.tap();draw();return}
+  const i=cells.findIndex(c=>!c.v);if(i<0)return;cells[i].v=k;SFX.tap();draw();const t=performance.now(),vite=S.frappes.length&&t-S.frappes[S.frappes.length-1]<180;S.frappes.push(t);if(!vite)direLettre(k);if(S.copy)timide(true);
   if(first||cells.every(c=>c.v)&&target.length<=3)setTimeout(check,250)};
  $a('#aKb').addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(!b||b.disabled)return;e.preventDefault();key(b.dataset.k)});
  const kh=e=>{if(!card.isConnected||$('modal').dataset.k!=='flash'){removeEventListener('keydown',kh);return}

@@ -155,6 +155,11 @@ function dire(t,funny,fini){if(!window.speechSynthesis)return false;try{const u=
  voixU.push(u);if(voixU.length>6)voixU.shift();// (on garde les dernières phrases en main : sinon certaines tablettes oublient de prévenir quand elles sont finies)
  const dur=400+t.length*80;voixFin=Math.max(voixFin,n+dur);voixPlus=Math.min(4000,dur*.35);speechSynthesis.speak(u);Music.niveau();return true}catch(e){return false}}
 
+// Le nom d'une lettre, dit quand on touche sa touche. Une nouvelle touche coupe la précédente ; ce n'est pas une « phrase » (jamais redite).
+const NOM_LETTRE={b:'bé',c:'cé',d:'dé',e:'euh',f:'effe',g:'gé',h:'hache',j:'ji',k:'ka',l:'elle',m:'emme',n:'enne',p:'pé',q:'ku',r:'erre',s:'esse',t:'té',v:'vé',w:'double vé',x:'ixe',y:'i grec',z:'zède',
+ 'à':'a, accent grave','â':'a, accent circonflexe','é':'é, accent aigu','è':'è, accent grave','ê':'ê, accent circonflexe','ë':'e tréma','î':'i, accent circonflexe','ï':'i tréma','ô':'o, accent circonflexe','ù':'u, accent grave','û':'u, accent circonflexe','ç':'cé cédille','œ':'e, dans l’o'};
+function direLettre(c){speak('');dire(NOM_LETTRE[c]||c)}
+
 /* ---------- Bulle, toast, gros texte ---------- */
 let bubT=null;
 function say(t,boss){const b=$('bubble');$('bubT').textContent=t;b.classList.remove('hide');b.querySelector('.bip').style.borderColor=boss?'#7b4bb3':'#38d9f5';b.style.animation='none';b.offsetWidth;b.style.animation='';parler(t,!boss&&typeof cuFunnyVoice==='function'&&cuFunnyVoice(),()=>!b.classList.contains('hide'));clearTimeout(bubT);bubT=setTimeout(()=>b.classList.add('hide'),Math.max(3800,t.length*75))}
