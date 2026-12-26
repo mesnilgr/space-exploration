@@ -4938,7 +4938,8 @@ function questTarget(){
 function updQuests(dt,t){updFlash(dt);if(!IS_MARS)return;updPip(dt,t);updPads(dt,t);updLumis(dt,t);for(const c of chests)if(c.glow.visible)c.glow.scale.setScalar(1+Math.sin(t*3)*.12)}
 
 /* ================= QUESTION ÉCLAIR : au moins une petite question par minute de jeu ================= */
-const FLASH_EVERY=75;// secondes de jeu actif entre deux questions (jamais plus d’une minute)
+const FLASH_EVERY=60;// secondes de jeu actif sans question, au plus (à pied, sur un glisseur, une luge, un buggy, ou en vol)
+const FLASH_ATTENTE=10;// … plus ce délai au maximum, pour ne pas couper Bip ni un saut ou un turbo
 let flashT=0;
 function misspell(w){// fautes plausibles, pour « Quel mot est bien écrit ? »
  const R=[[/mm/,'m'],[/nn/,'n'],[/ll/,'l'],[/tt/,'t'],[/ss/,'s'],[/rr/,'r'],[/pp/,'p'],[/([aeiou])s([aeiou])/,'$1ss$2'],[/([aeiou])m([aeiou])/,'$1mm$2'],[/([aeiou])l([aeiou])/,'$1ll$2'],
@@ -4946,10 +4947,10 @@ function misspell(w){// fautes plausibles, pour « Quel mot est bien écrit ? »
  const out=new Set();for(const [re,rep] of shuffle(R.slice())){if(re.test(w)){const v=w.replace(re,rep);if(v!==w&&v.length>1)out.add(v)}if(out.size>=3)break}
  while(out.size<2)out.add(w+(out.size?'e':'s'));return[...out];
 }
-function flashQuestion(src,onOk){
+function flashQuestion(src,onOk,kind){
  // src : 'lumi', 'jour', 'tour', 'mon', 'coup' ou 'bip' (question éclair). La réponse s'écrit au clavier.
  const title=src==='lumi'?'Le Lumi a peur… Réponds pour le rassurer !':src==='jour'?'💠 Cristal du jour : réponds pour ouvrir la bulle':src==='tour'||src==='mon'||src==='coup'?'⚡ Recharge ton épée : réponds juste !':'⚡ Question éclair de Bip';
- askQ({title,done:first=>{const gain=first?3:1;SAVE.stars+=gain;save();updHUD();floatText(`+${gain} ⭐`,me.p.clone().add(new THREE.Vector3(0,2.4,0)),'#ffd23d');
+ askQ({title,kind,done:first=>{const gain=first?3:1;SAVE.stars+=gain;save();updHUD();floatText(`+${gain} ⭐`,me.p.clone().add(new THREE.Vector3(0,2.4,0)),'#ffd23d');
   if(onOk)onOk(first);else if(first&&Math.random()<.5)grantPower(10);else say(pick(['Bravo !','Super, tu es un vrai chevalier !','Exact !','Bien joué !']))}});
 }
 // Une petite question à choix (calcul ou orthographe, au niveau réglé) : kind 'm', 'sp' ou rien (au hasard)
@@ -4965,8 +4966,13 @@ function makeFlashQ(kind){
  return Qd;
 }
 function updFlash(dt){
- if(state!=='play'||cut||race.on||boss.on||me.car||cine.on||monBusy())return;
- flashT+=dt;if(flashT>=FLASH_EVERY)flashQuestion('bip');
+ // le temps passé à conduire ou à voler compte aussi ; il ne s'arrête que là où d'autres questions arrivent (course, boss, combat, épreuve en cours)
+ if(state!=='play'||cut||race.on||boss.on||cine.on||monBusy())return;
+ flashT+=dt;if(flashT<FLASH_EVERY)return;
+ const vol=AXV.on;
+ if(flashT<FLASH_EVERY+FLASH_ATTENTE&&(voixParle()||me.car&&car.air||vol&&AXV.turbo>0))return;
+ if(vol||me.car)flashQuestion('bip',()=>say(vol?pick(['Bravo, pilote ! On repart !','Bien joué ! La Comète repart !']):pick(['Bravo ! En route !','Bien joué ! On repart !'])),'sp');// un mot à écrire, puis ça repart
+ else flashQuestion('bip');
 }
 
 /* ================= NOUVELLE QUÊTE : LES LUMIS PERDUS ================= */
@@ -13155,7 +13161,7 @@ AX.start=()=>{
  if(AX.s.friend)AX.lair.openDoor(true);else AX.lair.close();AX.lair.setSlots(monCrys(AX));
  axPlace();
 };
-AX.busy=()=>!!(AXV.on||AXS.asking);
+AX.busy=()=>!!AXS.asking;// voler n'est pas « occupé » : sinon plus aucune question pendant tout le vol
 
 /* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 AX.trials=()=>[

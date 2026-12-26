@@ -67,3 +67,25 @@ test('chaque fiche de science a un titre et une phrase', () => {
     assert.ok(f.t && f.s, `fiche incomplète : ${JSON.stringify(f).slice(0, 60)}`);
   }
 });
+
+test('jamais plus de 70 s de jeu sans question : à pied, sur un véhicule et en vol sur Saturne', () => {
+  const q = read('g2q_quetes.js'), bloc = q.slice(q.indexOf('const FLASH_EVERY='), q.indexOf('function misspell')) + q.slice(q.indexOf('function updFlash'), q.indexOf('/* ================= NOUVELLE QUÊTE'));
+  const busy = read('m15_anneaurex.js').match(/^AX\.busy=.*$/m)[0];
+  const joue = (sit = {}) => {
+    const c = { state: 'play', cut: false, race: { on: false }, boss: { on: false }, cine: { on: false }, me: { car: false }, car: { air: false }, AXV: { on: false, turbo: 0 }, AXS: { asking: false }, AX: {},
+      parle: false, voixParle: () => c.parle, monBusy: () => c.AX.busy(), say() {}, pick: a => a[0], posees: [] };
+    vm.runInNewContext(bloc + busy + '\n;function flashQuestion(s,f,k){flashT=0;posees.push([T,k])};var T=0;this.temps=n=>{for(let i=0;i<n*10;i++){T+=.1;updFlash(.1)}}', Object.assign(c, sit));
+    return c;
+  };
+  const secondes = c => c.posees.map(p => Math.round(p[0]));
+  let c = joue(); c.temps(125); assert.deepEqual(secondes(c), [60, 120]);
+  // en vol : autant de questions, et ce sont des mots
+  c = joue({ AXV: { on: true, turbo: 0 } }); c.temps(125); assert.deepEqual(secondes(c), [60, 120]); assert.ok(c.posees.every(p => p[1] === 'sp'));
+  c = joue({ me: { car: true } }); c.temps(125); assert.deepEqual(secondes(c), [60, 120]); assert.ok(c.posees.every(p => p[1] === 'sp'));
+  // on laisse finir Bip, un saut ou un turbo, mais 10 s au plus
+  c = joue({ AXV: { on: true, turbo: 1 } }); c.temps(75); assert.deepEqual(secondes(c), [70]);
+  c = joue({ parle: true }); c.temps(75); assert.deepEqual(secondes(c), [70]);
+  // jamais pendant une course ni quand une épreuve pose déjà sa question
+  c = joue({ race: { on: true } }); c.temps(100); assert.equal(c.posees.length, 0);
+  c = joue({ AXV: { on: true, turbo: 0 }, AXS: { asking: true } }); c.temps(100); assert.equal(c.posees.length, 0);
+});

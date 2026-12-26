@@ -125,7 +125,7 @@ Plus de réponses à choisir au premier essai : toutes les questions s'écrivent
 - **Calcul** : pavé numérique, comme dans la Course des Dragons. Trois essais au clavier ; ensuite seulement 4 choix, puis 2 ; au 5e raté, la réponse est montrée et lue.
 - **Orthographe** : une case par lettre et un clavier AZERTY avec accents, comme dans Spelling Empire. Les bonnes lettres restent en vert ; après 3 essais, le mot est montré et il faut le recopier.
 - Le clavier ne s'allume qu'après la lecture de la question ; taper au hasard donne le tournis 2 secondes.
-- Juste milieu (12 déc.) : question éclair toutes les 75 s ; au plus une question « moment » (glisseur, robots) par minute ; plus de question en descendant du glisseur ni après chaque coup sur Grisaille ; Tourbillon une question un coup sur deux. Questions rapides avec des mots courts ; 2 essais au clavier puis le modèle à recopier.
+- Juste milieu (12 déc.) : question éclair après 60 s de jeu sans question (70 s au plus, pour ne pas couper Bip), aussi en vol et sur un véhicule, où c'est toujours un mot ; au plus une question « moment » (glisseur, robots) par minute ; plus de question en descendant du glisseur ni après chaque coup sur Grisaille ; Tourbillon une question un coup sur deux. Questions rapides avec des mots courts ; 2 essais au clavier puis le modèle à recopier.
 - Depuis le 25 déc. : le choix des mots et les aides (première lettre, bulle du son, copie flash) sont décrits dans « Orthographe : un son par semaine ». Sur téléphone, la touche « Vérifier » passe à côté de la touche effacer pour que la carte tienne dans l'écran.
 - Messages radio de la Lune : les réponses n'apparaissent qu'après le temps de lecture, et une erreur bloque 2,5 secondes.
 
@@ -163,6 +163,14 @@ Troisième monde, ouvert dès que Mars est libérée (galaxie depuis le vaisseau
 - Mission principale : camp des Ronchonbots dans la forêt (cadenas), plage à nettoyer (9 déchets à trier : poubelle jaune = emballages et papiers, verte = verre, marron = compost), jardin des abeilles (5 fleurs à planter, chacune avec une question), puis le Capitaine Grisaille en vacances (chapeau de paille, bouée canard).
 - Missions bonus : 4 bébés tortues à guider jusqu'à la mer (récompense : masque et tuba), 4 arbres à planter sur la colline, 8 balises de faits sur la Terre, mission du jour avec le Professeur Tourbillon.
 - Dans le code : `IS_MARS`, `IS_MOON`, `IS_EARTH` et `WV(mars, lune, terre)` ; les fonctions propres à Mars (base de survie, Pip, coffres, Lumis, monstres) testent `IS_MARS`.
+
+## Vie privée : la règle
+
+Le dépôt est public. **Aucun commit ne contient d'information personnelle ni de statistique d'un enfant** : ni prénom, ni photo ou capture, ni bilan exporté, ni sauvegarde réelle, ni liste de mots ou score tirés d'une vraie partie. Cela vaut pour le code, les tests, les messages de commit et les textes des PR.
+
+- Les sauvegardes des tests sont inventées de toutes pièces, avec des mots pris au hasard dans la banque.
+- Les commits sont signés avec l'adresse anonyme de GitHub (`…@users.noreply.github.com`), jamais avec une vraie adresse. La fusion d'une PR se fait en ligne de commande (`git merge --no-ff`), car le bouton de GitHub signe avec l'adresse du compte.
+- `tests/prive.test.mjs` bloque la construction si une adresse, un bilan, une capture ou une sauvegarde arrive dans le dépôt, ou si un commit pas encore envoyé est mal signé. Il ne peut pas reconnaître un prénom : relire avant d'envoyer.
 
 ## Tests
 
