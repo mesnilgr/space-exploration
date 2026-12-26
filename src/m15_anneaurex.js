@@ -348,7 +348,7 @@ AX.start=()=>{
  if(AX.s.friend)AX.lair.openDoor(true);else AX.lair.close();AX.lair.setSlots(monCrys(AX));
  axPlace();
 };
-AX.busy=()=>!!(AXV.on||AXS.asking);
+AX.busy=()=>!!AXS.asking;// voler n'est pas « occupé » : sinon plus aucune question pendant tout le vol
 
 /* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 AX.trials=()=>[
