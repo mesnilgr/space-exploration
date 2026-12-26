@@ -31,7 +31,8 @@ function askShell(o,inner,k){
 }
 function askFinish(m,o,first,Qd,kh){
  removeEventListener('keydown',kh);askCur=null;const card=m.querySelector('.card.ask');
- setTimeout(()=>{if(card&&card.isConnected&&$('modal').dataset.k==='flash')closeModal();o.done&&o.done(first,Qd)},o.wait||1700);
+ // on laisse Bip finir sa phrase (« 4 plus 6, ça fait 10 ») avant de refermer la carte : 2 secondes de plus au maximum
+ const w=o.wait||1700;apresVoix(()=>{if(card&&card.isConnected&&$('modal').dataset.k==='flash')closeModal();o.done&&o.done(first,Qd)},w,w+2000);
 }
 /* ---------- Calcul : le pavé ---------- */
 function askMath(o){

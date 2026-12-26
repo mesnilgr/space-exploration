@@ -1,6 +1,6 @@
 /* ================= SONS, VOIX, INTERFACE, ÉPREUVES ================= */
 let AC=null,master=null,eng=null,humN=null,rumN=null;
-function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=window.__boot&&__boot.ac||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);Music.start()}catch(e){}}
+function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=window.__boot&&__boot.ac||new (window.AudioContext||window.webkitAudioContext)();if(window.__boot)__boot.ac=AC;if(AC.state==='suspended')AC.resume();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);Music.start()}catch(e){}}
 function tone(f,d=.12,type='sine',v=.25,slide=0,delay=0){if(!AC)return;const t=AC.currentTime+delay;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
 function noise(d=.2,v=.2,f=1200,delay=0){if(!AC)return;const t=AC.currentTime+delay;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate);const a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource();s.buffer=b;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;const g=AC.createGain();g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(master);s.start(t)}
 function sweep(type,fs,ts,v,fb){if(!AC)return;const t=AC.currentTime,d=ts[ts.length-1];const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type=type;f.type='bandpass';f.Q.value=3;
@@ -74,6 +74,7 @@ for(const tr of Object.values(TRACKS)){
  else if(tr.mel)tr.melP=parseScore(tr.mel);
  tr.bassP=tr.bass?parseScore(tr.bass):null;
 }
+const MUS_SOUS_VOIX=.2;// part de la musique gardée sous la voix
 const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,mode='explore',speed=1,lastAnn='';
  const playlist=()=>mode==='boss'?['baba','orage','hiver']:state==='menu'?['printemps']:IS_SAT?['kiev','largo','aria']:IS_MOON?['aria','largo','nuit']:IS_EARTH?['printemps','printemps3','automne','poussins']:['nuit','printemps','brandebourg','automne','poussins'];
  const joue=id=>TRACKS[id].melP&&!TRACKS[id].rec||!ko[id]||!TRACKS[id].sub?TRACKS[id]:TRACKS[TRACKS[id].sub];// ce qu'on entend vraiment
@@ -98,7 +99,9 @@ const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,m
  let recSrc=null;
  function switchTo(id){if(recSrc){const s=recSrc;recSrc=null;try{s.stop(AC.currentTime+.9)}catch(e){}}if(pass){const old=pass;old.gain.setTargetAtTime(0,AC.currentTime,.12);setTimeout(()=>{try{old.disconnect()}catch(e){}},900);pass=null}
   cur=id;plays=0;speed=1;passEnd=AC.currentTime+.25;if(!playRec(id))schedulePass()}
- function tick(){if(!AC||!bus)return;bus.gain.setTargetAtTime(SAVE.music?(state==='menu'?.32:.5):0,AC.currentTime,.25);
+ // Pendant que la voix parle, la musique se fait toute petite (un vrai orchestre couvrirait les explications de Bip).
+ function niveau(){if(!AC||!bus)return;const parle=voixParle();bus.gain.setTargetAtTime((SAVE.music?(state==='menu'?.32:.5):0)*(parle?MUS_SOUS_VOIX:1),AC.currentTime,parle?.06:.3)}
+ function tick(){if(!AC||!bus)return;niveau();if(voixDem&&!voixDem.vu&&window.speechSynthesis&&speechSynthesis.speaking)voixDem.vu=true;
   if(!SAVE.music&&!cur)return;// musique coupée : on ne télécharge rien
   const list=playlist();if(!list.includes(cur)){switchTo(list[Math.floor(Math.random()*list.length)]);return}
   // on annonce le morceau (compositeur et titre) dès qu'on est en jeu
@@ -106,20 +109,55 @@ const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,m
   if(AC.currentTime>passEnd-.5){if(TRACKS[cur].boss)speed=Math.min(1.6,speed*1.1);
    if(plays>=2&&list.length>1)switchTo(list[(list.indexOf(cur)+1)%list.length]);else schedulePass()}}
  return{start(){if(timer||!AC)return;bus=AC.createGain();bus.gain.value=0;bus.connect(master);timer=setInterval(tick,200)},
-  boss(b){mode=b?'boss':'explore'},now(){return cur?joue(cur):null}}})();
+  boss(b){mode=b?'boss':'explore'},now(){return cur?joue(cur):null},niveau}})();
 
 // Voix
 let frVoice=null;
 function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices();frVoice=vs.find(v=>/fr[-_]FR/i.test(v.lang)&&/Amélie|Audrey|Thomas|Marie|Google/i.test(v.name))||vs.find(v=>/fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+/* Sur une tablette, la voix reste muette tant qu'une première phrase n'a pas été lancée PENDANT un appui
+   (fin de toucher, clic, touche du clavier). Le petit script de départ (head.html) écoute les appuis dès
+   l'ouverture de la page et appelle voixGeste, qui :
+   - lance une phrase vide : la voix est alors débloquée pour toute la partie ;
+   - si la phrase du moment n'a pas pu partir (accueil ou film lancés sans appui, ou question posée au début
+     du toucher, juste avant), la dit tout de suite : une phrase bloquée ne « parle » pas et n'attend pas.
+   voixDem = la dernière phrase demandée : { t, funny, q: quand, vu: elle a commencé, redit, tenir() : elle est encore utile }. */
+let voixOk=false,voixDem=null,voixEssais=0,voixU=[],voixFin=0,voixPlus=0,voixChaine=0;
+// La voix parle-t-elle ? (estimation : la tablette ne le dit pas toujours ; voixChaine = une phrase mêlée de bruits est en cours)
+// voixFin = fin estimée de la phrase. Si la tablette dit qu'elle parle encore (voix plus lente que prévu), on attend un peu plus :
+// voixPlus = un tiers du temps en plus, 4 s au maximum (une tablette qui dirait toujours « je parle » ne bloque donc rien).
+// La musique s'en sert pour se faire petite, et les films, les accueils et les questions pour ne pas couper Bip.
+const voixParle=()=>{const n=performance.now();return n<voixFin||voixChaine>0&&voixChaine===parleNo||n<voixFin+voixPlus&&!!window.speechSynthesis&&speechSynthesis.speaking===true};
+// f quand la voix a fini sa phrase : au plus tôt après min ms, au plus tard après max ms
+function apresVoix(f,min=1500,max=20000){const t0=performance.now();const go=()=>{const a=performance.now()-t0;if(a<max&&(a<min||voixParle())){setTimeout(go,200);return}f()};setTimeout(go,Math.min(min,200))}
+// f dès qu'on joue pour de bon : pas de fenêtre ouverte, pas de film, et Bip a fini de parler (on abandonne après max ms)
+function quandCalme(f,max=300000){const t0=performance.now();const go=()=>{if(performance.now()-t0>max)return;if(state!=='play'||cut||!$('modal').classList.contains('hide')||voixParle()){setTimeout(go,400);return}f()};setTimeout(go,400)}
+function voixGeste(){const S=window.speechSynthesis;if(!S)return;
+ const d=voixDem;if(d&&S.speaking)d.vu=true;
+ // (jusqu'à trois essais : un toucher envoie plusieurs signaux, et seuls certains comptent comme un appui pour la tablette)
+ // (… et rien à redire si la voix marche déjà et que la phrase commence par un bruit : sa voix arrive juste après)
+ if(d&&!d.vu&&d.redit<3&&!S.speaking&&!S.pending&&!(voixOk&&voixChaine>0&&voixChaine===parleNo)){const age=performance.now()-d.q;
+  if(age<1500+d.t.length*95||d.tenir&&d.tenir()){d.redit++;parleNo++;try{S.cancel()}catch(e){}dire(d.t,d.funny);return}}
+ // rien à redire : une phrase vide suffit à débloquer la voix (jamais pendant qu'une vraie phrase est dite ou attend son tour ;
+ // on ne la retire pas tout de suite : elle doit avoir « commencé ». speak() vide toujours la file avant de parler.)
+ if(!voixOk&&voixEssais<24&&!S.speaking&&!S.pending){voixEssais++;try{const u=new SpeechSynthesisUtterance('');u.volume=0;S.speak(u)}catch(e){}}}
+__boot.geste=voixGeste;
 // speak coupe ce qui se disait avant ; dire() ajoute une phrase et prévient quand elle est finie
-function speak(t,funny){parleNo++;if(!window.speechSynthesis)return;try{speechSynthesis.cancel()}catch(e){}if(t)dire(t,funny)}
+function speak(t,funny,tenir){parleNo++;if(!window.speechSynthesis)return;try{speechSynthesis.cancel()}catch(e){}
+ voixFin=0;voixPlus=0;if(!t){voixDem=null;return}
+ // la consigne d'une question reste utile tant que sa carte est ouverte
+ const c=tenir?null:document.querySelector('#modal:not(.hide) .card.ask');
+ voixDem={t,funny,q:performance.now(),vu:false,redit:0,tenir:tenir||(c?()=>c.isConnected&&!$('modal').classList.contains('hide'):null)};
+ dire(t,funny)}
 function dire(t,funny,fini){if(!window.speechSynthesis)return false;try{const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,''));u.lang='fr-FR';if(frVoice)u.voice=frVoice;u.rate=AGE()<=6?.88:.95;u.pitch=1.1;if(funny){u.pitch=1.45;u.rate*=1.04}// casque radio de Chut : voix rigolote, seulement pour les bavardages de Bip (jamais pour les questions ni les mots à écrire)
- if(fini)u.onend=u.onerror=fini;speechSynthesis.speak(u);return true}catch(e){return false}}
+ const d=voixDem,n=performance.now();u.onstart=()=>{voixOk=true;if(d)d.vu=true};
+ u.onend=()=>{voixOk=true;if(d)d.vu=true;if(voixU[voixU.length-1]===u){voixFin=Math.min(voixFin,performance.now()+600);voixPlus=0}fini&&fini()};u.onerror=()=>{fini&&fini()};
+ voixU.push(u);if(voixU.length>6)voixU.shift();// (on garde les dernières phrases en main : sinon certaines tablettes oublient de prévenir quand elles sont finies)
+ const dur=400+t.length*80;voixFin=Math.max(voixFin,n+dur);voixPlus=Math.min(4000,dur*.35);speechSynthesis.speak(u);Music.niveau();return true}catch(e){return false}}
 
 /* ---------- Bulle, toast, gros texte ---------- */
 let bubT=null;
-function say(t,boss){const b=$('bubble');$('bubT').textContent=t;b.classList.remove('hide');b.querySelector('.bip').style.borderColor=boss?'#7b4bb3':'#38d9f5';b.style.animation='none';b.offsetWidth;b.style.animation='';parler(t,!boss&&typeof cuFunnyVoice==='function'&&cuFunnyVoice());clearTimeout(bubT);bubT=setTimeout(()=>b.classList.add('hide'),Math.max(3800,t.length*75))}
+function say(t,boss){const b=$('bubble');$('bubT').textContent=t;b.classList.remove('hide');b.querySelector('.bip').style.borderColor=boss?'#7b4bb3':'#38d9f5';b.style.animation='none';b.offsetWidth;b.style.animation='';parler(t,!boss&&typeof cuFunnyVoice==='function'&&cuFunnyVoice(),()=>!b.classList.contains('hide'));clearTimeout(bubT);bubT=setTimeout(()=>b.classList.add('hide'),Math.max(3800,t.length*75))}
 $('bubble').addEventListener('click',()=>$('bubble').classList.add('hide'));
 let toastT=null;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
 function bigText(t){const e=$('big');e.textContent=t;e.classList.remove('go');e.offsetWidth;e.classList.add('go')}

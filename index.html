@@ -463,6 +463,15 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
   try{B.ac=B.ac||new (window.AudioContext||window.webkitAudioContext)();if(B.ac.state==='suspended')B.ac.resume()}catch(x){}
  }
  b.addEventListener('pointerdown',tap);b.addEventListener('click',tap);
+ /* La voix d'une tablette ne démarre que si une première phrase est lancée pendant un appui (et le son, pareil).
+    On écoute donc tous les appuis dès maintenant ; quand le jeu est chargé, il prend le relais pour la voix (B.geste, voir voixGeste). */
+ function geste(e){
+  try{if(B.ac&&B.ac.state!=='running'&&B.ac.state!=='closed'){var p=B.ac.resume();if(p&&p.catch)p.catch(function(){})}}catch(x){}
+  if(B.geste){B.geste(e);return}
+  /* une phrase vide suffit ; on ne la retire pas tout de suite (elle doit avoir « commencé »), et le jeu vide toujours la file avant de parler */
+  try{var S=window.speechSynthesis;if(S&&!S.speaking&&!S.pending)S.speak(new SpeechSynthesisUtterance(''))}catch(x){}
+ }
+ ['touchend','pointerup','click','keydown'].forEach(function(n){document.addEventListener(n,geste,true)});
 })();
 </script>
 <div id="rotate"><div><div class="ic">📱</div><div>Tourne ta tablette<br>pour jouer !</div></div></div>
@@ -4268,7 +4277,8 @@ function checkUnlocks(silent,withStar){
  if(SAVE.lune&&SAVE.lune.boss&&(withStar||silent))unlockMove('comet',silent);if(SAVE.stars>=150)unlockMove('twin',silent);
 }
 function updUnlockQueue(){
- if(!unlockQ.length||state!=='play'||cut||!$('quiz').classList.contains('hide')||!$('modal').classList.contains('hide')||boss.phase==='flee')return;
+ if(!unlockQ.length||state!=='play'||cut||!$('quiz').classList.contains('hide')||!$('modal').classList.contains('hide')||boss.phase==='flee'||voixParle())return;// (et jamais par-dessus une phrase de Bip)
+ if(monFilmWait>0)return;// le film du monstre du jour va commencer : il passe d'abord
  if(performance.now()<unlockQ[0].at)return;showUnlock(unlockQ.shift().id);
 }
 function showUnlock(id){
@@ -5235,7 +5245,8 @@ function endFilm(){
 }
 function updFilm(dt){
  let sh=film.shots[film.i];film.t+=dt;
- while(film.i<0||film.t>=sh.d){if(film.i>=0)film.t-=sh.d;film.i++;if(film.i>=film.shots.length){endFilm();return}sh=film.shots[film.i];film.snap=!!sh.snap;sh.on&&sh.on()}
+ // Le film attend que Bip ait fini sa phrase avant de passer au plan suivant (6 s au plus) : aucune explication n'est coupée par la suivante.
+ while(film.i<0||film.t>=sh.d&&!(voixParle()&&film.t<sh.d+6)){if(film.i>=0)film.t=Math.min(film.t-sh.d,dt);film.i++;if(film.i>=film.shots.length){endFilm();return}sh=film.shots[film.i];film.snap=!!sh.snap;sh.on&&sh.on()}
  const k=Math.min(1,film.t/sh.d);sh.upd&&sh.upd(k,dt);const[p,l]=sh.cam(k);
  if(film.snap){film.cam.copy(p);film.look.copy(l);film.snap=false}else{film.cam.lerp(p,Math.min(1,dt*2.6));film.look.lerp(l,Math.min(1,dt*3.5))}
  film.shake=Math.max(0,film.shake-dt*1.5);
@@ -5379,7 +5390,8 @@ function updMonsters(dt,t){
  const m=monCur();
  if(m&&state==='play'){
   // l’annonce se joue dès que le chevalier est libre (sur Mars : une fois la base allumée)
-  if(!m.s.film){const free=!cut&&!cine.on&&!boss.on&&!race.on&&!tour.on&&!me.car&&$('modal').classList.contains('hide')&&$('quiz').classList.contains('hide')&&m.ready();
+  // (et que Bip a fini sa phrase : le film ne lui coupe pas la parole)
+  if(!m.s.film){const free=!cut&&!cine.on&&!boss.on&&!race.on&&!tour.on&&!me.car&&$('modal').classList.contains('hide')&&$('quiz').classList.contains('hide')&&!voixParle()&&m.ready();
    monFilmWait=free?monFilmWait+dt:0;if(monFilmWait>1.4){monFilmWait=0;m.intro()}}
   else if(!m.s.friend){
    if(monCrys(m)<3||!monLairOpen(m)){m.s.play+=dt}
@@ -14191,10 +14203,13 @@ function decoupeBruits(t){
  dire(t.slice(p));return out}
 function bruit(id,n=1){if(!AC||AC.state!=='running')return 0;brOut=AC.createGain();brOut.gain.value=BR_VOL[id]||1;brOut.connect(master);let t=AC.currentTime+.02,d=0;for(let k=0;k<n;k++){const x=BRUITS[id](t+d,k);d+=x}return d}
 let parleNo=0;
-function parler(t,funny){
- const L=decoupeBruits(t);if(!L.some(x=>x.b)){speak(t,funny);return}
+function parler(t,funny,tenir){
+ const L=decoupeBruits(t);if(!L.some(x=>x.b)){speak(t,funny,tenir);return}
  const no=(speak('',funny),parleNo);let i=0;
- const suite=()=>{if(no!==parleNo||i>=L.length)return;const x=L[i++];
+ // ce qui reste à dire avec la voix, si elle n'a pas pu partir (voir voixGeste)
+ const voix=L.filter(x=>x.v).map(x=>x.v).join(' ');voixDem=voix?{t:voix,funny,q:performance.now(),vu:false,redit:0,tenir:tenir||null}:null;
+ voixChaine=no;// tant que cette phrase n'est pas finie (bruits compris), « la voix parle »
+ const suite=()=>{if(no!==parleNo)return;if(i>=L.length){if(voixChaine===no)voixChaine=0;return}const x=L[i++];
   if(x.b){setTimeout(suite,bruit(x.b,x.n)*1000+60);return}
   let fait=false;const fini=()=>{if(!fait){fait=true;suite()}};
   if(!dire(x.v,funny,fini)){fini();return}
@@ -14202,7 +14217,7 @@ function parler(t,funny){
  suite()}
 /* ================= SONS, VOIX, INTERFACE, ÉPREUVES ================= */
 let AC=null,master=null,eng=null,humN=null,rumN=null;
-function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=window.__boot&&__boot.ac||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);Music.start()}catch(e){}}
+function audioInit(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=window.__boot&&__boot.ac||new (window.AudioContext||window.webkitAudioContext)();if(window.__boot)__boot.ac=AC;if(AC.state==='suspended')AC.resume();master=AC.createGain();master.gain.value=.5;master.connect(AC.destination);Music.start()}catch(e){}}
 function tone(f,d=.12,type='sine',v=.25,slide=0,delay=0){if(!AC)return;const t=AC.currentTime+delay;const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(master);o.start(t);o.stop(t+d+.02)}
 function noise(d=.2,v=.2,f=1200,delay=0){if(!AC)return;const t=AC.currentTime+delay;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate);const a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*(1-i/a.length);const s=AC.createBufferSource();s.buffer=b;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=f;const g=AC.createGain();g.gain.value=v;s.connect(fl);fl.connect(g);g.connect(master);s.start(t)}
 function sweep(type,fs,ts,v,fb){if(!AC)return;const t=AC.currentTime,d=ts[ts.length-1];const o=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o.type=type;f.type='bandpass';f.Q.value=3;
@@ -14276,6 +14291,7 @@ for(const tr of Object.values(TRACKS)){
  else if(tr.mel)tr.melP=parseScore(tr.mel);
  tr.bassP=tr.bass?parseScore(tr.bass):null;
 }
+const MUS_SOUS_VOIX=.2;// part de la musique gardée sous la voix
 const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,mode='explore',speed=1,lastAnn='';
  const playlist=()=>mode==='boss'?['baba','orage','hiver']:state==='menu'?['printemps']:IS_SAT?['kiev','largo','aria']:IS_MOON?['aria','largo','nuit']:IS_EARTH?['printemps','printemps3','automne','poussins']:['nuit','printemps','brandebourg','automne','poussins'];
  const joue=id=>TRACKS[id].melP&&!TRACKS[id].rec||!ko[id]||!TRACKS[id].sub?TRACKS[id]:TRACKS[TRACKS[id].sub];// ce qu'on entend vraiment
@@ -14300,7 +14316,9 @@ const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,m
  let recSrc=null;
  function switchTo(id){if(recSrc){const s=recSrc;recSrc=null;try{s.stop(AC.currentTime+.9)}catch(e){}}if(pass){const old=pass;old.gain.setTargetAtTime(0,AC.currentTime,.12);setTimeout(()=>{try{old.disconnect()}catch(e){}},900);pass=null}
   cur=id;plays=0;speed=1;passEnd=AC.currentTime+.25;if(!playRec(id))schedulePass()}
- function tick(){if(!AC||!bus)return;bus.gain.setTargetAtTime(SAVE.music?(state==='menu'?.32:.5):0,AC.currentTime,.25);
+ // Pendant que la voix parle, la musique se fait toute petite (un vrai orchestre couvrirait les explications de Bip).
+ function niveau(){if(!AC||!bus)return;const parle=voixParle();bus.gain.setTargetAtTime((SAVE.music?(state==='menu'?.32:.5):0)*(parle?MUS_SOUS_VOIX:1),AC.currentTime,parle?.06:.3)}
+ function tick(){if(!AC||!bus)return;niveau();if(voixDem&&!voixDem.vu&&window.speechSynthesis&&speechSynthesis.speaking)voixDem.vu=true;
   if(!SAVE.music&&!cur)return;// musique coupée : on ne télécharge rien
   const list=playlist();if(!list.includes(cur)){switchTo(list[Math.floor(Math.random()*list.length)]);return}
   // on annonce le morceau (compositeur et titre) dès qu'on est en jeu
@@ -14308,20 +14326,55 @@ const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,m
   if(AC.currentTime>passEnd-.5){if(TRACKS[cur].boss)speed=Math.min(1.6,speed*1.1);
    if(plays>=2&&list.length>1)switchTo(list[(list.indexOf(cur)+1)%list.length]);else schedulePass()}}
  return{start(){if(timer||!AC)return;bus=AC.createGain();bus.gain.value=0;bus.connect(master);timer=setInterval(tick,200)},
-  boss(b){mode=b?'boss':'explore'},now(){return cur?joue(cur):null}}})();
+  boss(b){mode=b?'boss':'explore'},now(){return cur?joue(cur):null},niveau}})();
 
 // Voix
 let frVoice=null;
 function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices();frVoice=vs.find(v=>/fr[-_]FR/i.test(v.lang)&&/Amélie|Audrey|Thomas|Marie|Google/i.test(v.name))||vs.find(v=>/fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}
 if(window.speechSynthesis){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+/* Sur une tablette, la voix reste muette tant qu'une première phrase n'a pas été lancée PENDANT un appui
+   (fin de toucher, clic, touche du clavier). Le petit script de départ (head.html) écoute les appuis dès
+   l'ouverture de la page et appelle voixGeste, qui :
+   - lance une phrase vide : la voix est alors débloquée pour toute la partie ;
+   - si la phrase du moment n'a pas pu partir (accueil ou film lancés sans appui, ou question posée au début
+     du toucher, juste avant), la dit tout de suite : une phrase bloquée ne « parle » pas et n'attend pas.
+   voixDem = la dernière phrase demandée : { t, funny, q: quand, vu: elle a commencé, redit, tenir() : elle est encore utile }. */
+let voixOk=false,voixDem=null,voixEssais=0,voixU=[],voixFin=0,voixPlus=0,voixChaine=0;
+// La voix parle-t-elle ? (estimation : la tablette ne le dit pas toujours ; voixChaine = une phrase mêlée de bruits est en cours)
+// voixFin = fin estimée de la phrase. Si la tablette dit qu'elle parle encore (voix plus lente que prévu), on attend un peu plus :
+// voixPlus = un tiers du temps en plus, 4 s au maximum (une tablette qui dirait toujours « je parle » ne bloque donc rien).
+// La musique s'en sert pour se faire petite, et les films, les accueils et les questions pour ne pas couper Bip.
+const voixParle=()=>{const n=performance.now();return n<voixFin||voixChaine>0&&voixChaine===parleNo||n<voixFin+voixPlus&&!!window.speechSynthesis&&speechSynthesis.speaking===true};
+// f quand la voix a fini sa phrase : au plus tôt après min ms, au plus tard après max ms
+function apresVoix(f,min=1500,max=20000){const t0=performance.now();const go=()=>{const a=performance.now()-t0;if(a<max&&(a<min||voixParle())){setTimeout(go,200);return}f()};setTimeout(go,Math.min(min,200))}
+// f dès qu'on joue pour de bon : pas de fenêtre ouverte, pas de film, et Bip a fini de parler (on abandonne après max ms)
+function quandCalme(f,max=300000){const t0=performance.now();const go=()=>{if(performance.now()-t0>max)return;if(state!=='play'||cut||!$('modal').classList.contains('hide')||voixParle()){setTimeout(go,400);return}f()};setTimeout(go,400)}
+function voixGeste(){const S=window.speechSynthesis;if(!S)return;
+ const d=voixDem;if(d&&S.speaking)d.vu=true;
+ // (jusqu'à trois essais : un toucher envoie plusieurs signaux, et seuls certains comptent comme un appui pour la tablette)
+ // (… et rien à redire si la voix marche déjà et que la phrase commence par un bruit : sa voix arrive juste après)
+ if(d&&!d.vu&&d.redit<3&&!S.speaking&&!S.pending&&!(voixOk&&voixChaine>0&&voixChaine===parleNo)){const age=performance.now()-d.q;
+  if(age<1500+d.t.length*95||d.tenir&&d.tenir()){d.redit++;parleNo++;try{S.cancel()}catch(e){}dire(d.t,d.funny);return}}
+ // rien à redire : une phrase vide suffit à débloquer la voix (jamais pendant qu'une vraie phrase est dite ou attend son tour ;
+ // on ne la retire pas tout de suite : elle doit avoir « commencé ». speak() vide toujours la file avant de parler.)
+ if(!voixOk&&voixEssais<24&&!S.speaking&&!S.pending){voixEssais++;try{const u=new SpeechSynthesisUtterance('');u.volume=0;S.speak(u)}catch(e){}}}
+__boot.geste=voixGeste;
 // speak coupe ce qui se disait avant ; dire() ajoute une phrase et prévient quand elle est finie
-function speak(t,funny){parleNo++;if(!window.speechSynthesis)return;try{speechSynthesis.cancel()}catch(e){}if(t)dire(t,funny)}
+function speak(t,funny,tenir){parleNo++;if(!window.speechSynthesis)return;try{speechSynthesis.cancel()}catch(e){}
+ voixFin=0;voixPlus=0;if(!t){voixDem=null;return}
+ // la consigne d'une question reste utile tant que sa carte est ouverte
+ const c=tenir?null:document.querySelector('#modal:not(.hide) .card.ask');
+ voixDem={t,funny,q:performance.now(),vu:false,redit:0,tenir:tenir||(c?()=>c.isConnected&&!$('modal').classList.contains('hide'):null)};
+ dire(t,funny)}
 function dire(t,funny,fini){if(!window.speechSynthesis)return false;try{const u=new SpeechSynthesisUtterance(t.replace(/[«»]/g,''));u.lang='fr-FR';if(frVoice)u.voice=frVoice;u.rate=AGE()<=6?.88:.95;u.pitch=1.1;if(funny){u.pitch=1.45;u.rate*=1.04}// casque radio de Chut : voix rigolote, seulement pour les bavardages de Bip (jamais pour les questions ni les mots à écrire)
- if(fini)u.onend=u.onerror=fini;speechSynthesis.speak(u);return true}catch(e){return false}}
+ const d=voixDem,n=performance.now();u.onstart=()=>{voixOk=true;if(d)d.vu=true};
+ u.onend=()=>{voixOk=true;if(d)d.vu=true;if(voixU[voixU.length-1]===u){voixFin=Math.min(voixFin,performance.now()+600);voixPlus=0}fini&&fini()};u.onerror=()=>{fini&&fini()};
+ voixU.push(u);if(voixU.length>6)voixU.shift();// (on garde les dernières phrases en main : sinon certaines tablettes oublient de prévenir quand elles sont finies)
+ const dur=400+t.length*80;voixFin=Math.max(voixFin,n+dur);voixPlus=Math.min(4000,dur*.35);speechSynthesis.speak(u);Music.niveau();return true}catch(e){return false}}
 
 /* ---------- Bulle, toast, gros texte ---------- */
 let bubT=null;
-function say(t,boss){const b=$('bubble');$('bubT').textContent=t;b.classList.remove('hide');b.querySelector('.bip').style.borderColor=boss?'#7b4bb3':'#38d9f5';b.style.animation='none';b.offsetWidth;b.style.animation='';parler(t,!boss&&typeof cuFunnyVoice==='function'&&cuFunnyVoice());clearTimeout(bubT);bubT=setTimeout(()=>b.classList.add('hide'),Math.max(3800,t.length*75))}
+function say(t,boss){const b=$('bubble');$('bubT').textContent=t;b.classList.remove('hide');b.querySelector('.bip').style.borderColor=boss?'#7b4bb3':'#38d9f5';b.style.animation='none';b.offsetWidth;b.style.animation='';parler(t,!boss&&typeof cuFunnyVoice==='function'&&cuFunnyVoice(),()=>!b.classList.contains('hide'));clearTimeout(bubT);bubT=setTimeout(()=>b.classList.add('hide'),Math.max(3800,t.length*75))}
 $('bubble').addEventListener('click',()=>$('bubble').classList.add('hide'));
 let toastT=null;function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),1800)}
 function bigText(t){const e=$('big');e.textContent=t;e.classList.remove('go');e.offsetWidth;e.classList.add('go')}
@@ -14752,7 +14805,8 @@ function askShell(o,inner,k){
 }
 function askFinish(m,o,first,Qd,kh){
  removeEventListener('keydown',kh);askCur=null;const card=m.querySelector('.card.ask');
- setTimeout(()=>{if(card&&card.isConnected&&$('modal').dataset.k==='flash')closeModal();o.done&&o.done(first,Qd)},o.wait||1700);
+ // on laisse Bip finir sa phrase (« 4 plus 6, ça fait 10 ») avant de refermer la carte : 2 secondes de plus au maximum
+ const w=o.wait||1700;apresVoix(()=>{if(card&&card.isConnected&&$('modal').dataset.k==='flash')closeModal();o.done&&o.done(first,Qd)},w,w+2000);
 }
 /* ---------- Calcul : le pavé ---------- */
 function askMath(o){
@@ -14984,7 +15038,7 @@ function startGame(){
  $('menu').classList.add('hide');$('bParents').classList.add('hide');
  fadeTo(()=>{
   state='play';$('hud').classList.remove('hide');$('acts').classList.remove('hide');if(isTouch)$('stickHint').classList.remove('hide');
-  me.hearts=maxHearts();setSaberColor(SAVE.color||0);if(IS_MARS)svPanelsDisplay();applyCostumes();pipShow();chestShow();lumiShow();earthShow();monStart();if(dailyStart())setTimeout(()=>{if(state==='play')say(`Nouveau jour sur ${WV('Mars','la Lune','la Terre','Saturne')} ! Trois cristaux du jour sont apparus, et ${pickDailySkin()?pickDailySkin().daily.n+' veut jouer au boss du jour':'le Professeur Tourbillon prépare un mauvais coup'}. Suis le rayon vert !`)},IS_MOON?9000:7500);checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
+  me.hearts=maxHearts();setSaberColor(SAVE.color||0);if(IS_MARS)svPanelsDisplay();applyCostumes();pipShow();chestShow();lumiShow();earthShow();monStart();if(dailyStart())setTimeout(()=>{const m=monCur();if(state==='film'||m&&!m.s.film&&m.ready())return;/* le film du monstre du jour passe d'abord : pas d'annonce ce jour-là, comme avant */quandCalme(()=>say(`Nouveau jour sur ${WV('Mars','la Lune','la Terre','Saturne')} ! Trois cristaux du jour sont apparus, et ${pickDailySkin()?pickDailySkin().daily.n+' veut jouer au boss du jour':'le Professeur Tourbillon prépare un mauvais coup'}. Suis le rayon vert !`),60000)/* (quand Bip a fini de parler) */},IS_MOON?8500:7000);checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
   if(IS_MARS&&SAVE.door){door.g.position.y=-5.4;door.col.off=true;door.scr.material.color.setHex(0x52f06b)}
   if(WS.crys[0]){cage.open=true;cage.bars.position.y=4.2;cage.col.off=true}
   me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.yaw=YAW0;camYaw=YAW0+Math.PI;camPitch=.32;me.car=false;car.col.off=!IS_MARS;car.col.x=car.p.x;car.col.z=car.p.z;document.body.classList.remove('car');updCam(0,true);updHUD();setObjective();
@@ -14994,7 +15048,8 @@ function startGame(){
   if(IS_EARTH){
    const talk=()=>{if(!WS.intro){WS.intro=true;save();cut=true;
      say(`Bip bip ! Bienvenue sur la Terre${SAVE.name?', '+SAVE.name:''}, notre maison ! Ici, la gravité est plus forte que sur Mars : tu sautes moins haut. Essaie !`);
-     setTimeout(()=>{cut=false;say('Oh non ! Les Ronchonbots ont suivi la Comète jusqu’ici. Ils ont caché trois cristaux, sali la plage et fait fuir les abeilles. Suis le rayon de lumière !');setTimeout(()=>showMission(),6000)},6000);
+     setTimeout(()=>{cut=false},6000);// chaque phrase attend que la précédente soit finie, et le carnet de mission s'ouvre quand Bip a fini
+     apresVoix(()=>{say('Oh non ! Les Ronchonbots ont suivi la Comète jusqu’ici. Ils ont caché trois cristaux, sali la plage et fait fuir les abeilles. Suis le rayon de lumière !');quandCalme(()=>showMission(),120000)},5000,14000);
     }else say(WS.boss?'La Terre est libre ! Les bébés tortues et les arbres de la colline t’attendent.':'On continue sur la Terre ! Suis le rayon de lumière.')};
    const landQ=()=>askQ({title:'🛬 Atterrissage réussi ! Question du contrôle au sol',done:first=>{SAVE.stars+=first?3:1;save();updHUD();talk()}});
    if(arrived||!WS.intro)startCine('land',landQ);else talk();
@@ -15003,7 +15058,8 @@ function startGame(){
   if(IS_SAT){
    const talk=()=>{if(!WS.intro){WS.intro=true;save();cut=true;
      say(`Bip bip ! Bienvenue sur les anneaux de Saturne${SAVE.name?', '+SAVE.name:''} ! On est posés sur un énorme bloc de glace : les anneaux sont faits de milliards de morceaux de glace et de roche. Attention, ça glisse !`);
-     setTimeout(()=>{cut=false;say(satCall()?'Regarde Saturne, là-haut, avec ses anneaux ! Et… tu entends ? Quelque chose glisse sur la glace !':'Regarde Saturne, là-haut ! Explore les anneaux et lis les balises bleues. Un monstre arrive bientôt…')},6500);
+     setTimeout(()=>{cut=false},6500);
+     apresVoix(()=>say(satCall()?'Regarde Saturne, là-haut, avec ses anneaux ! Et… tu entends ? Quelque chose glisse sur la glace !':'Regarde Saturne, là-haut ! Explore les anneaux et lis les balises bleues. Un monstre arrive bientôt…'),5500,18000);
     }else say(satCall()?'On continue sur les anneaux de Saturne ! Suis le rayon de lumière.':'Les anneaux de Saturne ! Suis le rayon de lumière.')};
    const landQ=()=>askQ({title:'🛬 Atterrissage sur les anneaux ! Question du contrôle au sol',done:first=>{SAVE.stars+=first?3:1;save();updHUD();talk()}});
    if(arrived||!WS.intro)startCine('land',landQ);else talk();
@@ -15012,7 +15068,8 @@ function startGame(){
   if(IS_MOON){
    const talk=()=>{if(!WS.intro){WS.intro=true;save();cut=true;
      say(`Bip bip ! Bienvenue sur la Lune${SAVE.name?', '+SAVE.name:''} ! Ici, tu sautes six fois plus haut que sur la Terre. Essaie !`);
-     setTimeout(()=>{cut=false;say('Le Capitaine Grisaille s’est caché dans sa base, derrière un bouclier. Trouve les trois cristaux de lune qui l’alimentent !')},5500);
+     setTimeout(()=>{cut=false},5500);
+     apresVoix(()=>say('Le Capitaine Grisaille s’est caché dans sa base, derrière un bouclier. Trouve les trois cristaux de lune qui l’alimentent !'),4500,12000);
     }else say(WS.boss?'La Lune est libre ! Explore et trouve les balises bleues.':'On continue sur la Lune ! Suis le rayon de lumière.')};
    const landQ=()=>askQ({title:'🛬 Atterrissage réussi ! Question du contrôle au sol',done:first=>{SAVE.stars+=first?3:1;save();updHUD();talk()}});
    if(arrived||!WS.intro)startCine('land',landQ);else talk();
@@ -15021,7 +15078,9 @@ function startGame(){
   if(arrived){startCine('land',()=>askQ({title:'🛬 Atterrissage réussi ! Question du contrôle au sol',done:first=>{SAVE.stars+=first?3:1;save();updHUD();say('Bip ! De retour sur Mars.')}}));return}
   if(!WS.intro){WS.intro=true;save();cut=true;
    say(`Bip bip ! Bienvenue sur Mars${SAVE.name?', '+SAVE.name:''} ! Les Ronchonbots ont volé les trois cristaux de notre vaisseau.`);
-   setTimeout(()=>{cut=false;if(!Q.seenBrief){Q.seenBrief=true;save();showMission(true)}setTimeout(()=>say((isTouch?'Pose ton doigt à gauche pour marcher. ':'Avance avec Z Q S D ou W A S D. ')+(SV.panels?'Suis le rayon de lumière !':'D’abord, souffle la poussière des panneaux solaires de la base avec ton Élan !')),400)},6500);
+   setTimeout(()=>{cut=false},6500);
+   // le carnet de mission s'ouvre quand Bip a fini sa phrase ; le conseil pour marcher attend que le carnet soit refermé (il coupait sa lecture)
+   quandCalme(()=>{if(!Q.seenBrief){Q.seenBrief=true;save();showMission(true)}quandCalme(()=>say((isTouch?'Pose ton doigt à gauche pour marcher. ':'Avance avec Z Q S D ou W A S D. ')+(SV.panels?'Suis le rayon de lumière !':'D’abord, souffle la poussière des panneaux solaires de la base avec ton Élan !')))});
   }else say(WS.boss?'Mars est libre ! Explore et trouve les balises bleues.':'On continue la mission ! Suis le rayon de lumière.');
  });
 }

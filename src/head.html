@@ -463,6 +463,15 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
   try{B.ac=B.ac||new (window.AudioContext||window.webkitAudioContext)();if(B.ac.state==='suspended')B.ac.resume()}catch(x){}
  }
  b.addEventListener('pointerdown',tap);b.addEventListener('click',tap);
+ /* La voix d'une tablette ne démarre que si une première phrase est lancée pendant un appui (et le son, pareil).
+    On écoute donc tous les appuis dès maintenant ; quand le jeu est chargé, il prend le relais pour la voix (B.geste, voir voixGeste). */
+ function geste(e){
+  try{if(B.ac&&B.ac.state!=='running'&&B.ac.state!=='closed'){var p=B.ac.resume();if(p&&p.catch)p.catch(function(){})}}catch(x){}
+  if(B.geste){B.geste(e);return}
+  /* une phrase vide suffit ; on ne la retire pas tout de suite (elle doit avoir « commencé »), et le jeu vide toujours la file avant de parler */
+  try{var S=window.speechSynthesis;if(S&&!S.speaking&&!S.pending)S.speak(new SpeechSynthesisUtterance(''))}catch(x){}
+ }
+ ['touchend','pointerup','click','keydown'].forEach(function(n){document.addEventListener(n,geste,true)});
 })();
 </script>
 <div id="rotate"><div><div class="ic">📱</div><div>Tourne ta tablette<br>pour jouer !</div></div></div>

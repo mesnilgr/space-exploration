@@ -166,7 +166,7 @@ Troisième monde, ouvert dès que Mars est libérée (galaxie depuis le vaisseau
 
 ## Tests
 
-`./build.sh` lance aussi des tests légers sans navigateur (`node --test`, environ une seconde, dossier `tests/`) et échoue si l'un d'eux échoue. Ils vérifient que chaque mot du jeu se tape avec le clavier du jeu, que la « première lettre » attendue n'a pas d'accent (île → i), que chaque calcul se tape sur le pavé et que chaque fiche de science est complète ; `tests/mots.test.mjs` vérifie la banque (32 sons, chaque mot une seule fois, phrase et son à colorier, mots simples d'abord, tous les mots des évaluations nationales et de la liste d'Éduscol) ; `tests/sons.test.mjs` fait jouer un enfant simulé pendant quatre semaines (on explore, jamais au-dessus du niveau, un son par semaine, révisions, anciennes parties gardées, Spelling Empire) ; `tests/anneaurex.test.mjs` vérifie le monstre du jour 15, `tests/pixelor.test.mjs` celui du jour 16 (questions de formes tapables au pavé à tous les niveaux, « Bloup-bloup » en vrai bruit). Ajouter un test ici à chaque bug corrigé.
+`./build.sh` lance aussi des tests légers sans navigateur (`node --test`, environ une seconde, dossier `tests/`) et échoue si l'un d'eux échoue. Ils vérifient que chaque mot du jeu se tape avec le clavier du jeu, que la « première lettre » attendue n'a pas d'accent (île → i), que chaque calcul se tape sur le pavé et que chaque fiche de science est complète ; `tests/mots.test.mjs` vérifie la banque (32 sons, chaque mot une seule fois, phrase et son à colorier, mots simples d'abord, tous les mots des évaluations nationales et de la liste d'Éduscol) ; `tests/sons.test.mjs` fait jouer un enfant simulé pendant quatre semaines (on explore, jamais au-dessus du niveau, un son par semaine, révisions, anciennes parties gardées, Spelling Empire) ; `tests/anneaurex.test.mjs` vérifie le monstre du jour 15, `tests/pixelor.test.mjs` celui du jour 16 (questions de formes tapables au pavé à tous les niveaux, « Bloup-bloup » en vrai bruit) ; `tests/voix.test.mjs` fait parler le jeu sur une tablette simulée (voix muette tant qu'aucune phrase n'est lancée pendant un appui, musique baissée sous la voix, phrases qui ne se coupent pas). Ajouter un test ici à chaque bug corrigé.
 
 ## Espace parents : tableau détaillé
 
@@ -182,6 +182,12 @@ Export de la note : copier, télécharger en .txt ou partager. Les mots de Spell
 ## Démarrage
 
 Le bouton « C'est parti » est actif avant la 3D : un petit script en ligne dans `src/head.html` (`window.__boot`) retient l'appui, et la partie part dès que `__boot.ready` passe à vrai. `build.sh` insère `await rest()` entre certains fichiers pour rendre la main au navigateur pendant la construction. Derrière le menu, l'image est fixe (`menuStill`) : rien ne se dessine en continu.
+
+## La voix (26 déc. 2026)
+
+- **Débloquer la voix.** Sur une tablette, la voix reste muette tant qu'une première phrase n'a pas été lancée *pendant* un appui (`touchend`, `click`, `keydown` ; pas `pointerdown`, ni une minuterie lancée plus tard). Or la partie démarre au premier contact du doigt, ou toute seule après le chargement. Le script de départ (`geste`, dans `src/head.html`) écoute donc tous les appuis : il lance une phrase vide, aussitôt retirée, relance le son s'il est en pause, puis passe la main au jeu (`voixGeste`, dans `src/g3_ui.js`), qui redit la phrase qui n'a pas pu partir (`voixDem`).
+- **La musique sous la voix.** `voixParle()` dit si Bip parle (fin estimée d'après la longueur de la phrase, corrigée quand la tablette prévient). Pendant ce temps, la musique descend à 20 % (`MUS_SOUS_VOIX`, `Music.niveau()`).
+- **Ne pas couper Bip.** Ne jamais enchaîner deux `say()` avec un `setTimeout` fixe : utiliser `apresVoix(f, min, max)` (la suite quand la phrase est finie) ou `quandCalme(f)` (quand on joue pour de bon : pas de fenêtre ouverte, pas de film, Bip silencieux). Les films de monstres attendent déjà la fin de chaque phrase avant de changer de plan (`updFilm`, 6 s de plus au maximum), le film ne commence pas pendant que Bip parle, et la carte d'une question reste jusqu'à la fin de sa réponse (`askFinish`, 2 s de plus au maximum).
 
 ## Musique et bruits
 
