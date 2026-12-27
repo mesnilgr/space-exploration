@@ -5193,6 +5193,75 @@ function lieuAnnonce(dt){
  LIEU_ANN.t+=dt;if(LIEU_ANN.t>10&&$('modal').classList.contains('hide')&&!voixParle()){LIEU_ANN.dit=true;say(`Bip bip ! Un message ${a.L.de} : ${a.m.appel||a.m.n+' t’attend !'} Monte dans la Comète et touche ${a.L.gal.le||a.L.gal.n} dans ta galaxie.`);setObjective()}
 }
 jeuTest({LIEU,LIEUX_PAQUETS,LIEUX_DEF,get ICI(){return ICI},lieuOuvert,lieuAppel,lieuShipHint,lieuTarget,lieuAnnonce,LIEU_ANN,lieuRaconte,SAT});
+
+function gabRegle(mode,bornes,sens){
+ const R={mode,n:bornes.length,faites:new Set(),erreurs:0,aide:false};
+ const reste=()=>bornes.map((b,k)=>k).filter(k=>!R.faites.has(k)&&(mode!=='choisir'||bornes[k].bon));
+ R.bonnes=()=>{const r=reste();if(mode!=='ordre'||!r.length)return r;const m=(sens===-1?Math.max:Math.min)(...r.map(k=>bornes[k].v));return r.filter(k=>bornes[k].v===m)};
+ R.finie=()=>reste().length===0;
+ R.touche=k=>{if(R.faites.has(k))return'deja';if(R.bonnes().includes(k)){R.faites.add(k);R.erreurs=0;R.aide=false;return'bonne'}R.erreurs++;if(R.erreurs>=2)R.aide=true;return'erreur'};
+ return R;
+}
+
+function gabEtiquette(txt,o){o=o||{};
+ const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');
+ x.fillStyle=o.fond||'#fffaf0';x.strokeStyle=o.bord||'#3b2f7a';x.lineWidth=10;x.beginPath();x.roundRect?x.roundRect(8,8,240,112,28):x.rect(8,8,240,112);x.fill();x.stroke();
+ const s=String(txt);x.fillStyle=o.encre||'#26214d';x.textAlign='center';x.textBaseline='middle';x.font=`700 ${s.length<=2?92:s.length<=4?72:s.length<=7?50:36}px Fredoka,Andika,sans-serif`;x.fillText(s,128,68);
+ const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),fog:false,depthWrite:false,transparent:true}));sp.scale.set(2.6*(o.taille||1),1.3*(o.taille||1),1);sp.userData.jette=()=>{sp.material.map.dispose();sp.material.dispose()};
+ return sp;
+}
+
+let GAB_FORMES=null;
+const gabFormes=()=>GAB_FORMES||(GAB_FORMES={pied:new THREE.CylinderGeometry(.22,.3,1.5,10),boule:new THREE.SphereGeometry(.5,16,12),halo:new THREE.SphereGeometry(.95,14,10)});
+function gabEpreuve(o){
+ const E={o,actif:false,i:-1,R:null,B:[],M:null,attente:false,dit:false},coul=o.couleur||0x38d9f5,rayon=o.rayon||8;
+ const jette=()=>{for(const b of E.B){scene.remove(b.g);b.lab.userData.jette();b.boule.material.dispose();b.halo.material.dispose()}E.B=[]};
+ const pose=()=>{jette();const M=o.manche(E.i);E.M=M;E.R=gabRegle(o.mode,M.bornes,o.sens);const n=M.bornes.length,a0=Math.random()*6.28;
+  M.bornes.forEach((d,k)=>{const a=a0+k/n*Math.PI*2,x=d.pos?d.pos[0]:o.centre[0]+Math.sin(a)*rayon,z=d.pos?d.pos[1]:o.centre[1]+Math.cos(a)*rayon,g=new THREE.Group();g.position.set(x,H(x,z),z);scene.add(g);
+   const F=gabFormes();mesh(F.pied,lam(0x3b2f7a),0,.75,0,g);const boule=new THREE.Mesh(F.boule,glowM(coul));boule.position.y=1.85;g.add(boule);
+   const halo=new THREE.Mesh(F.halo,glowM(coul,.22));halo.position.y=1.85;g.add(halo);
+   const lab=gabEtiquette(d.lab);lab.position.y=3.25;g.add(lab);E.B.push({g,boule,halo,lab,x,z,k,d,t:0,tremble:0,dessus:Math.hypot(me.p.x-x,me.p.z-z)<1.5})})};
+ const consigne=()=>{if(E.M.consigne)say(E.M.consigne);setObjective()};
+ const finManche=()=>{E.attente=true;const i=E.i;
+  setTimeout(()=>askQ({...(E.M.question||{}),title:(E.M.question&&E.M.question.title)||`${o.icone||'⭐'} ${o.nom||'Épreuve'}`,prog:[i,o.n],done:first=>{SAVE.stars+=first?3:1;updHUD();o.note&&o.note(i);save();E.attente=false;
+   if(i+1>=o.n){E.ferme();o.fin&&o.fin()}else{E.i=i+1;pose();setTimeout(consigne,500)}}}),700)};
+ E.ouvre=()=>{if(E.actif)return;const f=o.fait?o.fait():0;if(f>=o.n)return;E.actif=true;E.i=f;pose();if(!E.dit){E.dit=true;setTimeout(consigne,600)}};
+ E.ferme=()=>{E.actif=false;jette();setObjective()};
+ E.occupe=()=>E.attente;
+ E.touche=k=>{if(!E.actif||E.attente||!E.B[k])return null;const b=E.B[k],r=E.R.touche(k);if(r==='deja')return r;const p=b.g.position.clone();p.y+=2;
+  if(r==='bonne'){SFX.ok();burst(p,0x52f06b,26,6);floatText(o.mode==='compter'?String(E.R.faites.size):'✓',p,'#52f06b');b.boule.material.dispose();b.boule.material=glowM(0x52f06b);b.halo.visible=false;b.fait=true;o.bonne&&o.bonne(b.d,E.R.faites.size);
+   if(E.R.finie())finManche();else setObjective()}
+  else{SFX.no();b.tremble=.5;floatText(o.mode==='ordre'?(o.sens===-1?'Plus grand d’abord !':'Plus petit d’abord !'):'Pas celle-là !',p,'#ff6f9f');o.erreur&&o.erreur(b.d)}
+  return r};
+ E.frappe=R=>{if(!E.actif||E.attente||me.monHit)return false;const f=new THREE.Vector3(Math.sin(me.yaw),0,Math.cos(me.yaw));let best=null,bd=1e9;
+  for(const b of E.B){if(b.fait)continue;const d=new THREE.Vector3(b.x-me.p.x,0,b.z-me.p.z),L=d.length();if(L>R+1.2)continue;if(L>1.6&&d.normalize().dot(f)<-.1)continue;if(L<bd){bd=L;best=b}}
+  if(!best)return false;me.monHit=true;E.touche(best.k);return true};
+ E.upd=(dt,t)=>{if(!E.actif)return;const bonnes=E.R.aide?E.R.bonnes():[],cx=camera.position.x,cz=camera.position.z;
+  for(const b of E.B){b.lab.position.y=3.25+Math.sin(t*2+b.k)*.08;
+   const vu=Math.min(1,Math.max(0,(Math.hypot(b.x-cx,b.z-cz)-4)/4));b.lab.material.opacity=vu;b.halo.material.opacity=.22*vu;
+   if(b.tremble>0){b.tremble-=dt;b.g.rotation.z=Math.sin(t*40)*.12*Math.max(0,b.tremble)*2}else b.g.rotation.z=0;
+   const aide=bonnes.includes(b.k);b.halo.scale.setScalar(aide?1.3+.5*Math.sin(t*7):1);b.boule.scale.setScalar(aide?1.15+.25*Math.sin(t*7):1);
+   if(o.marche&&!b.fait&&!E.attente){const pres=Math.hypot(me.p.x-b.x,me.p.z-b.z)<1.5;if(pres&&!b.dessus)E.touche(b.k);b.dessus=pres}}};
+ E.cible=()=>{if(!E.actif||E.attente)return null;const txt=`${o.nom||'Épreuve'} : ${E.M.court||E.M.consigne||''} (${E.i+1}/${o.n})`;
+  if(E.R.aide){const k=E.R.bonnes().sort((a,b)=>Math.hypot(E.B[a].x-me.p.x,E.B[a].z-me.p.z)-Math.hypot(E.B[b].x-me.p.x,E.B[b].z-me.p.z))[0];if(k!==undefined)return[E.B[k].x,E.B[k].z,txt]}
+  return[o.centre[0],o.centre[1],txt]};
+ E.carte=(c,tx,tz)=>{if(!E.actif)return;c.font='18px sans-serif';for(const b of E.B)if(!b.fait)c.fillText(o.icone||'🔹',tx(b.x),tz(b.z))};
+ return E;
+}
+
+function gabPupitre(o){
+ const g=new THREE.Group(),[x,z]=o.pos;g.position.set(x,H(x,z),z);scene.add(g);
+ mesh(new THREE.CylinderGeometry(.5,.7,1.1,12),lam(0x3b2f7a),0,.55,0,g);const ecran=mesh(new THREE.BoxGeometry(1.3,.9,.12),glowM(o.couleur||0x38d9f5),0,1.6,0,g);ecran.rotation.x=-.35;
+ const lab=gabEtiquette(o.icone||'❓',{taille:.8});lab.position.y=3;g.add(lab);addCol(x,z,.8);
+ const P={g,attente:false},fait=()=>o.fait?o.fait():0,ouvert=()=>fait()<o.n&&(!o.quand||o.quand());
+ P.occupe=()=>P.attente;
+ ITEMS.push({pos:()=>g.position,r:3.4,icon:o.icone||'❓',label:o.label||'Répondre',cond:()=>!me.car&&!P.attente&&ouvert(),act:()=>{const i=fait();P.attente=true;
+  askQ({...o.question(i),prog:[i,o.n],done:first=>{P.attente=false;SAVE.stars+=first?3:1;updHUD();o.note&&o.note(i);save();setObjective();if(i+1>=o.n){lab.visible=false;o.fin&&o.fin()}}})}});
+ P.cible=txt=>ouvert()?[x,z,`${txt} (${fait()}/${o.n})`]:null;
+ P.carte=(c,tx,tz)=>{if(ouvert()){c.font='20px sans-serif';c.fillText(o.icone||'❓',tx(x),tz(z))}};
+ return P;
+}
+jeuTest({gabRegle,gabEtiquette,gabEpreuve,gabPupitre});
 if(!SAVE.mon||typeof SAVE.mon!=='object')SAVE.mon={};
 const MONS=[];
 const MON_S2_PLAY=15*60,MON_S2_GAP=30*60*1000;
@@ -7200,7 +7269,7 @@ const CIEL_TXT={
  taureau:['Prolonge la ceinture d’Orion vers la droite : tu arrives à Aldébaran, l’œil rouge du Taureau.','Juste à côté brillent les Pléiades, un petit tas d’étoiles serrées.'],
  'grand-chien':['Prolonge la ceinture d’Orion vers la gauche : tu arrives à Sirius.','Le Grand Chien suit Orion le chasseur. Sirius est l’étoile la plus brillante du ciel.'],
  gemeaux:['Deux étoiles côte à côte, au-dessus d’Orion : Castor et Pollux.','Ce sont deux frères jumeaux. Castor est en réalité six étoiles collées !'],
- cocher:['Très haut dans le ciel d’hiver, une étoile jaune très brillante : Capella.','Capella veut dire « la petite chèvre ». Trois petites étoiles, à côté, sont ses chevreaux.'],
+ cocher:['Très haut dans le ciel d’hiver, une étoile jaune très brillante : Capella.','Capella veut dire « la petite chèvre ». Juste à côté, un petit triangle d’étoiles : on l’appelle les Chevreaux.'],
  hexagone:['Six étoiles très brillantes font un grand rond autour d’Orion.','Elles ont l’air voisines, mais certaines sont bien plus loin que d’autres.'],
  lion:['Cherche un point d’interrogation à l’envers : c’est la tête du Lion. Le point, c’est Régulus.','Régulus veut dire « le petit roi ».'],
  crabe:['Entre les Gémeaux et le Lion, un Y d’étoiles très pâles.','Au milieu se cache la Ruche, un essaim de mille étoiles.'],
@@ -7208,7 +7277,7 @@ const CIEL_TXT={
  'petite-ourse':['Une petite casserole. Le bout de son manche, c’est l’étoile Polaire.','L’étoile Polaire montre toujours le nord.'],
  cassiopee:['Un grand W, de l’autre côté de l’étoile Polaire quand on part de la Grande Ourse.','Cassiopée était une reine très vantarde.'],
  bouvier:['Suis la courbe du manche de la casserole : tu arrives à Arcturus, une étoile orange.','Le Bouvier a la forme d’un cerf-volant.'],
- couronne:['Un petit demi-cercle d’étoiles, à côté du Bouvier.','Son étoile la plus brillante s’appelle la Perle.'],
+ couronne:['Un petit demi-cercle d’étoiles, à côté du Bouvier.','Son étoile la plus brillante, Alphecca, est surnommée « la Perle ».'],
  chevelure:['Trois étoiles pâles en angle droit, entre le Lion et le Bouvier.','La reine Bérénice a offert ses cheveux pour que son mari revienne de la guerre.'],
  chiens:['Sous le manche de la casserole, deux étoiles seulement.','La plus brillante s’appelle Cor Caroli, « le cœur de Charles ».'],
  vierge:['Suis la courbe du manche de la casserole jusqu’à Arcturus, puis continue tout droit : voilà Spica.','Spica veut dire « l’épi de blé ».'],
