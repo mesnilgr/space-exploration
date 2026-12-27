@@ -237,6 +237,13 @@ body.car #bSaber,body.car #bForce{display:none}
 .cielf{background:#fff;border-radius:16px;padding:6px;box-shadow:0 3px 0 #e6dccb;font:600 14px/1.2 Andika,sans-serif;color:#4a416f}
 .cielf b{display:block;margin-top:4px}
 .cielf.lock{opacity:.55}
+.mes{margin:0 auto 2px;max-width:560px}.mes.aide{animation:pop .4s}
+.mesv{display:block;margin:0 auto;height:min(35vh,300px);max-width:100%}
+.mesv.large{height:auto;width:min(100%,540px);max-height:35vh}
+.mesv text{font-family:Fredoka,Andika,sans-serif}
+@media (max-height:520px){.mesw{display:flex;align-items:center;gap:10px}.mesw .mes{flex:0 0 37%;margin:0}.mesw .mes.lg{flex-basis:48%}.mesw.dec .mes.lg{flex-basis:41%}.mesw .mesq{flex:1;min-width:0}.mesv{height:min(60vh,240px)}.mesv.large{max-height:60vh;width:100%}}
+.arche .mesi{background:#fff;border-radius:16px;padding:8px 6px;box-shadow:0 3px 0 #e6dccb;font:600 13px/1.25 Andika,sans-serif;color:#4a416f;cursor:pointer}
+.arche .mesi:active{transform:translateY(2px);box-shadow:0 1px 0 #e6dccb}
 .sabl{display:flex;justify-content:center;gap:10px;margin:8px 0;font-size:34px;min-height:44px}
 .sabl i{font-style:normal;opacity:.22;filter:grayscale(1)}
 .sabl i.on{opacity:1;filter:none;animation:pop .4s}

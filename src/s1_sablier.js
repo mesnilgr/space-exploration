@@ -27,7 +27,9 @@ function sablierQuestions(k,o){const n=sablierN();
   const D=spDefi(n).map(x=>{const w=[x.m.w,x.m.e||'',null];w.lv=2;w.m=x.m;w.flash=x.flash;w.why='rev';w.isNew=false;return{kind:'sp',w}});
   while(D.length<n)D.push({kind:'sp',easy:true});return D}
  if(k===1)return mDefi(n).map(M=>({kind:'m',M}));
- return Array.from({length:n},(_,i)=>o&&o.theme?{kind:'m',M:o.theme(i)}:{kind:i%2?'m':'sp',easy:false})}
+ // la surprise : un thème donné par le monstre du samedi, sinon un mot, un calcul… et les instruments de la boîte à mesures s'il y en a
+ const outils=mesOuverts().length>0;
+ return Array.from({length:n},(_,i)=>o&&o.theme?{kind:'m',M:o.theme(i)}:i%2?(outils?{kind:'m',M:mesQ()}:{kind:'m',easy:false}):{kind:'sp',easy:false})}
 const sablierGrains=(g,n)=>`<div class="sabl">${Array.from({length:n},(_,i)=>`<i class="${i<g?'on':''}">⏳</i>`).join('')}</div>`;
 let sablierCur=null;
 // une manche : une carte d'annonce, les questions l'une après l'autre, puis les grains gagnés. o.fin(grains,n) ; o.sansCartes pour un monstre qui raconte lui-même.
@@ -56,10 +58,11 @@ function sablierOuvre(){const S=sablierS(),n=sablierN(),k=S.m.findIndex(x=>x===n
   <h2>${k<0?'Le sablier est plein pour aujourd’hui !':'La révision de la semaine'}</h2>
   <div class="sabm">${SABLIER_NOMS.map((t,i)=>`<div class="${S.m[i]!==null?'fait':''}"><b>${['✏️','🔢','🎁'][i]} Manche ${i+1}</b>${t}<br>${S.m[i]!==null?`${S.m[i]} grain${S.m[i]>1?'s':''} sur ${n} ✓`:'à jouer'}</div>`).join('')}</div>
   <p class="instr">${k<0?`Tu as gagné ${tot} grain${tot>1?'s':''} de temps. Reviens demain !`:'Les mots et les calculs qui t’ont résisté reviennent. Chaque bonne réponse du premier coup donne un grain de temps.'}</p>
-  <div class="btns">${k<0?'<button class="btn" id="soRe">Rejouer une manche</button>':`<button class="btn main" id="soGo">${S.m.some(x=>x!==null)?'Manche suivante':'C’est parti !'}</button>`}${SAVE.arche?'<button class="btn" id="soAr">🚢 L’Arche</button>':''}</div></div>`,'sablier');
+  <div class="btns">${k<0?'<button class="btn" id="soRe">Rejouer une manche</button>':`<button class="btn main" id="soGo">${S.m.some(x=>x!==null)?'Manche suivante':'C’est parti !'}</button>`}${SAVE.arche?'<button class="btn" id="soAr">🚢 L’Arche</button>':''}${mesOuverts().length?'<button class="btn" id="soMes">🧰 Boîte à mesures</button>':''}</div></div>`,'sablier');
  speak(k<0?'Le sablier est plein pour aujourd’hui ! Reviens demain.':'Le Défi du Sablier : la révision de la semaine. '+SABLIER_NOMS[k]+' !');
  m.querySelector('#soX').onclick=sablierFerme;
- const go=m.querySelector('#soGo'),re=m.querySelector('#soRe'),ar=m.querySelector('#soAr');
+ const go=m.querySelector('#soGo'),re=m.querySelector('#soRe'),ar=m.querySelector('#soAr'),bm=m.querySelector('#soMes');
+ if(bm)bm.onclick=()=>{SFX.tap();mesBoite(sablierOuvre)};
  if(go)go.onclick=()=>{SFX.tap();sablierManche(k,{fin:sablierOuvre})};
  if(re)re.onclick=()=>{SFX.tap();sablierManche(Math.floor(Math.random()*3),{fin:sablierOuvre})};
  if(ar)ar.onclick=()=>{SFX.tap();archeMontre(sablierOuvre)};

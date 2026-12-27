@@ -229,6 +229,7 @@ function mNext(easy){
  mRecent.push(Q.txt);if(mRecent.length>6)mRecent.shift();Q.cid=c.id;Q.opts=mOptions(Q);return Q;
 }
 function mResult(Q,first){
+ if(Q.mes)return mesResult(Q,first); // une mesure a sa propre échelle : elle ne fait ni monter ni baisser le niveau de calcul
  mRevNote(Q,first); // pour le Défi du Sablier : un calcul raté est gardé avec sa date
  const key=Q.txt;if(first)SAVE.m.ok[key]=(SAVE.m.ok[key]||0)+1;else{SAVE.m.err[key]=(SAVE.m.err[key]||0)+1;if(Q.cid!=='ext')mRelearn.push(Q.cid)}
  SAVE.m.last=(SAVE.m.last||[]).concat(first?1:0).slice(-5);
@@ -371,7 +372,7 @@ function setup(thenPlay){
  m.querySelector('.sabers').onclick=e=>{const b=e.target.closest('.sab');if(!b)return;SFX.tap();col=+b.dataset.c;m.querySelectorAll('.sab').forEach(x=>x.classList.toggle('sel',x===b));setSaberColor(col)};
  m.querySelector('#sX').onclick=()=>{closeModal();showMenu()};
  m.querySelector('#sOk').onclick=()=>{if(!age){m.querySelector('.ages').animate([{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'none'}],{duration:300});speak('Touche ton âge !');return}
-  SFX.ok();const changed=age!==SAVE.age;SAVE.age=age;if(changed){SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.sp.top=[0,0];SAVE.m.idx=-1;SAVE.p.lv=-1}SAVE.name=m.querySelector('#nameIn').value.trim().slice(0,14);SAVE.color=col;setSaberColor(col);save();closeModal();
+  SFX.ok();const changed=age!==SAVE.age;SAVE.age=age;if(changed){SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.sp.top=[0,0];SAVE.m.idx=-1;SAVE.p.lv=-1;mesAge()}SAVE.name=m.querySelector('#nameIn').value.trim().slice(0,14);SAVE.color=col;setSaberColor(col);save();closeModal();
   if(thenPlay)startGame();else showMenu()};
 }
 
@@ -402,6 +403,7 @@ function parents(){
   <h3>🔢 Calcul : course du canyon et boss</h3><p>Étape en cours : <b>${M_CONCEPTS[mi].name}</b> (${M_LV[M_CONCEPTS[mi].lv]}). Plafond pour ${age} ans : ${M_LV[Math.min(5,M_CEIL[age]+1)]}.</p>
   <div class="row" id="pM">${M_LV.map((l,i)=>`<button class="seg${M_CONCEPTS[mi].lv===i?' sel':''}" data-m="${i}">${l}</button>`).join('')}</div>
   ${mWeak.length?`<p>Calculs ratés au premier essai :</p><div class="chips">${mWeak.map(w=>`<b>${w}</b>`).join('')}</div>`:''}
+  ${mesOuverts().length?`<h3>📏 Mesures : la boîte de Bip</h3><p>${mesOuverts().map(id=>{const I=mesI(id);return`${MES_NOM[id][0]} ${MES_NOM[id][1]} : <b>${MES_NIV[id][I.n]}</b> (${M_LV[I.n]}) · ${I.ok} réussie${I.ok>1?'s':''} du premier coup sur ${I.ok+I.err}`}).join('<br>')}</p><p style="font-size:14px;color:#7a6a9e">Chaque instrument a son échelle, de la grande section au CM2, à part du calcul. Trois réussites de suite : la marche suivante. Deux erreurs de suite : la marche d'avant. Après une erreur, le dessin montre une aide.</p>`:''}
   <h3>📻 Lecture : messages radio (sur la Lune)</h3><div class="lvls" id="pR">${RADIO_LV.map((L,i)=>{const got=L.items.filter(x=>SAVE.r&&SAVE.r.ok[x.txt]).length;return`<button class="lvl${i===rLv()?' cur':''}${i<rLv()?' done':''}" data-l="${i}"><span><b>${L.name}</b> · ${L.lv}</span><em>${got}/${L.items.length} messages réussis</em></button>`}).join('')}</div>
   <h3>🤖 Programmation : porte du droïde</h3><div class="row" id="pP">${P_LV.map((L,i)=>`<button class="seg${i===pl?' sel':''}" data-p="${i}" title="${L.desc}">${L.name}</button>`).join('')}</div><p style="font-size:14px;color:#7a6a9e">${P_LV[pl].desc}.</p>
   ${sharedParentsHTML()}
@@ -422,7 +424,7 @@ function parents(){
   <p>Monde actuel : <b>${WV('Mars','la Lune','la Terre','les anneaux de Saturne')}</b>.${SAVE.boss?' '+[['mars','sur Mars'],['lune','sur la Lune'],['terre','sur la Terre'],...(satOpen()?[['saturne','sur Saturne']]:[])].filter(w=>w[0]!==WORLD).map(w=>`<button class="seg pW" data-w="${w[0]}">Aller ${w[1]}</button>`).join(' '):''}</p>
   <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${WV('de Mars','de la Lune','de la Terre','de Saturne')}</button><span class="phint">La mission et ses monstres recommencent, les uns à la suite des autres. Les étoiles, coups et déguisements gagnés sont gardés.</span><button class="btn" id="pRes">Recommencer tout le jeu</button><span class="phint">Les statistiques de mots et de calculs ne sont jamais effacées.</span><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
  m.querySelector('#pCielV').onclick=()=>cielChoixVille(parents);
- m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.m.idx=-1;SAVE.p.lv=-1;save();parents()};
+ m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.m.idx=-1;SAVE.p.lv=-1;mesAge();save();parents()};
  m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit(),av=S.lv;S.lv=+b.dataset.l;S.last=[];if(S.lv===2&&av!==2)sonSet(S.w.i);save();parents()};// (la semaine du son commence quand on passe aux mots entiers)
  const pSon=m.querySelector('#pSon');if(pSon)pSon.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit();if(b.dataset.d)sonSet(S.w.i+ +b.dataset.d);else S.w.auto=S.w.auto===false;save();parents()};
  const pCap=m.querySelector('#pCap');if(pCap)pCap.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;spInit().cap=+b.dataset.c;save();parents()};
