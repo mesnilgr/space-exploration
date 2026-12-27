@@ -58,7 +58,7 @@ test('Titan : le sol existe partout, les lacs sont plus bas, et rien d’importa
 
 test('Titan reste à part : décor seulement sur Saturne, et on peut toujours en repartir', () => {
   assert.match(src, /BM\.start=\(\)=>\{\n if\(!IS_SAT\)return;/); assert.match(src, /BM\.upd=\(dt,t\)=>\{\n if\(!IS_SAT\)return;/);
-  assert.match(monde, /const onTitan=\(\)=>IS_SAT&&/); assert.match(src, /label:'Décoller',cond:\(\)=>onTitan\(\)/);
+  assert.match(monde, /const onTitan=\(\)=>SAT&&/); assert.match(src, /label:'Décoller',cond:\(\)=>onTitan\(\)/);
   assert.match(src, /BM\.s\.tr=Object\.assign\(\{f:0,b:0,r:0,cl:\[false,false,false\]\},BM\.s\.tr\|\|\{\}\)/);
 });
 

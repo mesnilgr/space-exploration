@@ -7,7 +7,7 @@ const today=()=>window.__day||dayKey();
 const yesterdayOf=k=>{const [y,m,d]=k.split('-').map(Number);return dayKey(new Date(y,m-1,d-1))};
 if(!WS.daily||typeof WS.daily!=='object')WS.daily={};
 const DLY=WS.daily;DLY.crys=DLY.crys||[false,false,false];
-const dailyOn=()=>!!WS.boss||IS_SAT&&monFriends('saturne').length>0;// la planète a déjà été libérée une fois (Saturne : dès le premier monstre ami)
+const dailyOn=()=>!!WS.boss||IS_SAT&&monFriends(WORLD).length>0;// la planète a déjà été libérée une fois (Saturne : dès le premier monstre ami)
 function dailyRoll(){// nouveau jour : nouveaux cristaux, Tourbillon revient
  if(!dailyOn())return false;const k=today();if(DLY.day===k)return false;
  DLY.day=k;DLY.crys=[false,false,false];DLY.boss=false;save();return true;
@@ -94,7 +94,7 @@ function tourWin(){
  tour.phase='flee';tour.t=0;tm.dizzy.visible=false;for(const b of tour.balls)scene.remove(b.m);tour.balls=[];
  DLY.boss=true;const prev=DLY.last;DLY.streak=prev===yesterdayOf(today())?(DLY.streak||0)+1:prev===today()?(DLY.streak||1):1;DLY.last=today();
  SAVE.stars+=15;save();updHUD();Music.boss(false);SFX.win();
- setTimeout(()=>{bigText('Planète libérée !');say(`${tourD()?tourD().win:'Le Professeur Tourbillon s’envole en tournoyant !'} ${WV('Mars','La Lune','La Terre','Saturne')} est libérée pour aujourd’hui. ${DLY.streak>1?`Ça fait ${DLY.streak} jours de suite, bravo !`:''} Reviens demain : de nouveaux cristaux apparaîtront !`)},500);
+ setTimeout(()=>{bigText('Planète libérée !');say(`${tourD()?tourD().win:'Le Professeur Tourbillon s’envole en tournoyant !'} ${ICI?'C’est gagné '+ICI.sur:WV('Mars','La Lune','La Terre','Saturne')+' est libérée'} pour aujourd’hui. ${DLY.streak>1?`Ça fait ${DLY.streak} jours de suite, bravo !`:''} Reviens demain : de nouveaux cristaux apparaîtront !`)},500);
  setTimeout(()=>{tour.on=false;tm.g.visible=false;tourBar();setObjective()},3500);
 }
 function tourStrike(R,f){// appelé par les coups d’épée

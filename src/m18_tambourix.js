@@ -70,7 +70,7 @@ TB.always=(dt,t)=>{
  TBS.hush=Math.max(0,TBS.hush-dt);tbDrumUpd(dt);
  if(TBH.t>0){TBH.t-=dt;tbDancePose(t)}
  if(TB.s.friend||TB.s.film||!monAfter(BM)||state!=='play'||cut||tour.on||boss.on)return;
- if(IS_SAT){if(!TBS.titan&&onTitan()&&!fight.on&&$('modal').classList.contains('hide')){TBS.toldT+=dt;if(TBS.toldT>8){TBS.titan=true;MSFX.tbCry();say('Boum, boum, tac ! Tu entends ? Ça vient des anneaux de Saturne ! Retourne à la Comète et décolle pour voir qui joue du tambour.')}}return}
+ if(SAT){if(!TBS.titan&&onTitan()&&!fight.on&&$('modal').classList.contains('hide')){TBS.toldT+=dt;if(TBS.toldT>8){TBS.titan=true;MSFX.tbCry();say('Boum, boum, tac ! Tu entends ? Ça vient des anneaux de Saturne ! Retourne à la Comète et décolle pour voir qui joue du tambour.')}}return}
  if(TBS.told||monCur())return;
  TBS.toldT+=dt;if(TBS.toldT>10&&$('modal').classList.contains('hide')){TBS.told=true;MSFX.tbCry();say('Bip bip ! Un message radio de Saturne : « Boum, boum, tac ! » Quelqu’un joue du tambour sur les anneaux… Monte dans la Comète et touche Saturne !')}
 };

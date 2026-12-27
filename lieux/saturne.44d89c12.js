@@ -1,10 +1,7 @@
-// Fichier construit par outils/construire.mjs à partir de src/ : ne pas le modifier à la main.
-// Lieu « saturne » : ce code n’est chargé que lorsque le chevalier est sur ce monde.
+// Construit par outils/construire.mjs à partir de src/ (commentaires retirés) : ne pas modifier à la main. Lieu « saturne ».
 export default async function(NOYAU){
 const {$,AGE,AX,AXS,AXV,BM,BMB,BMS,BM_FL,BM_FLG,BM_FLM,COL,ENCE,EN_CR,EN_CW,EN_FLAT,EN_G,GRAV,GS,GSS,GY,GYS,H,IS_SAT,ITEMS,MSFX,P,PLATS,PX,PXS,PX_BOX,PX_COLS,PX_FX,Q,SAT_CHUNKS,SAT_SLIDE,TB,TBH,TBS,THREE,TITAN,TI_LAKES,WS,addCol,angDiff,applyCostumes,askQ,axV,beam,bigText,bip,bmV,boss,burst,camera,car,cine,clamp,cuLv,enC,encH,esc,fadeTo,fight,fightHit,fightPhase,fightStart,fightStun,film,floatText,giveCostume,glChain,glowM,gyV,hemi,hero,inputVec,isTouch,jeuTest,lam,lerp,makeLair,makeRobot,makeSat,me,mesh,monAfter,monCrys,monGiveCrystal,monSession,monWaitMin,mount,onEnc,onTitan,pick,playFilm,pxV,rint,save,say,scene,setObjective,shipG,showFriendCard,showTeaser,showUnlock,shuffle,skyGroup,smoothE,sp,starGeo,starMat,sun,tbV,titanH,tm,today,tour,unlockMove,updCam,updHUD}=NOYAU;
 
-/* ---------------- src/m14_glissouille.js ---------------- */
-/* ---------- Les modèles : Glissouille, ses bébés les Glissounets, la luge ---------- */
 function makeSeal(o={}){
  const g=new THREE.Group();const B=new THREE.Group();B.position.y=.9;g.add(B);
  const body=lam(o.col||0xa9b6e6,{flatShading:true}),belly=lam(0xf2f5ff),spot=lam(o.spot||0x8292c8),dark=lam(0x17151f),white=lam(0xffffff),hatM=lam(o.hat||0xff5a4f),pom=lam(0xfff7ea);
@@ -19,7 +16,6 @@ function makeSeal(o={}){
  for(const s of[-1,1])for(let k=0;k<3;k++){const w=mesh(new THREE.CylinderGeometry(.008,.008,.5,4),dark,.32*s,-.12+k*.06-.06,.5,head);w.rotation.z=Math.PI/2+(k-1)*.18*s}
  const eyes=[-1,1].map(s=>{const e=new THREE.Group();e.position.set(.22*s,.13,.43);head.add(e);const p=mesh(new THREE.SphereGeometry(.14,12,10),dark,0,0,0,e);
   mesh(new THREE.SphereGeometry(.045,6,6),glowM(0xffffff),.04,.05,.11,e);const lid=mesh(new THREE.SphereGeometry(.15,10,8,0,Math.PI*2,0,Math.PI/2),body,0,0,0,e);lid.rotation.x=-Math.PI/2;lid.visible=false;return{e,p,lid}});
- // le petit bonnet de laine à pompon
  const hat=new THREE.Group();hat.position.set(.05,.42,-.05);hat.rotation.set(-.25,0,-.3);head.add(hat);
  mesh(new THREE.ConeGeometry(.36,.55,14),hatM,0,.22,0,hat);mesh(new THREE.TorusGeometry(.33,.07,6,16),pom,0,0,0,hat).rotation.x=Math.PI/2;const pp=mesh(new THREE.SphereGeometry(.12,10,8),pom,0,.52,0,hat);
  const fl=[-1,1].map(s=>{const f=new THREE.Group();f.position.set(.78*s,-.32,.45);B.add(f);const m=mesh(new THREE.SphereGeometry(.38,10,8),body,.18*s,-.05,0,f);m.scale.set(.85,.22,.55);return f});
@@ -62,14 +58,12 @@ const glV=(x,y,z)=>new THREE.Vector3(x,y,z);
 const glG=(x,z)=>glV(x,H(x,z),z);
 const glNear=(p,r)=>Math.hypot(me.p.x-p[0],me.p.z-p[1])<r;
 const glFree=()=>NOYAU.state==='play'&&!NOYAU.cut&&!me.car&&$('modal').classList.contains('hide');
-// une question au niveau normal de l’enfant (les épreuves du monstre ne sont pas « faciles »)
 function glAsk(o,done){askQ(Object.assign({easy:false},o,{done:first=>{NOYAU.SAVE.stars+=first?3:1;updHUD();done&&done(first)}}))}
 
-/* ---------- Le décor (uniquement sur les anneaux de Saturne) ---------- */
 const GSW={LR:[-30,120],A:[40,90],RX:24,RZ:16,TW:[[-8,-82],[9,-79],[1,-97]],DR:[[14,52],[22,66],[10,78]],PILE:[76,90],
  B:[[-44,-56],[-50,-62],[-56,-69],[-62,-75],[-68,-80],[-74,-86],[-80,-92]],blocks:[],towers:[],drifts:[],gates:[],crashB:[],kids:[]};
 const GSF={p:new THREE.Vector3(),a:0,mode:'loop',t:0,from:new THREE.Vector3(),to:new THREE.Vector3(),pile:false,balls:[],shot:0,spd:0};
-let GSM=null,GSC=null;// Glissouille, et la luge du film
+let GSM=null,GSC=null;
 const glBH=i=>(AGE()<=6?.78:1)*[1.4,2.7,4,5.3,6.5,7.7,8.9][i];
 let glCurve=null,glSL=0;
 if(IS_SAT){
@@ -77,21 +71,17 @@ if(IS_SAT){
  GS.lair=GSW.lair=makeLair(GSW.LR[0],GSW.LR[1],Math.PI,0xbfe6ff);
  GSC=makeLuge();scene.add(GSC);GSC.visible=false;
  const iceM=new THREE.MeshLambertMaterial({color:0xdff3ff,emissive:0x2a5a78,emissiveIntensity:.35,flatShading:true});
- // épreuve 1 : les blocs de glace flottants
  GSW.blocks=GSW.B.map(([x,z],i)=>{const GY=H(x,z);const g=new THREE.Group();scene.add(g);
   const rk=mesh(new THREE.DodecahedronGeometry(2.8,0),iceM,0,-1.1,0,g);rk.scale.set(1,.42,1);rk.rotation.y=i;
   const q=i===1||i===3||i===5;const ring=new THREE.Mesh(new THREE.TorusGeometry(2.5,.1,6,24),glowM(q?0xffd23d:0x9ff3ff,.55));ring.rotation.x=Math.PI/2;ring.position.y=-1.4;g.add(ring);
   let fl=null;if(q){fl=new THREE.Group();g.add(fl);fl.position.y=1.3;for(let k=0;k<3;k++){const b=mesh(new THREE.BoxGeometry(.12,1.1,.12),glowM(0xffe58a,.9),0,0,0,fl);b.rotation.z=k*Math.PI/3}}
   const P={x,z,r:2.7,top:-1e9};PLATS.push(P);return{g,rk,ring,fl,P,i,x,z,GY,top:GY+glBH(i),q,rise:-1}});
- // le cristal, en équilibre sur un petit pic de glace au sommet du dernier bloc
  {const L=GSW.blocks[6];const g=new THREE.Group();L.g.add(g);mesh(new THREE.ConeGeometry(.35,1,6),iceM,0,.5,0,g);
   const c=new THREE.Mesh(new THREE.OctahedronGeometry(.6,0),new THREE.MeshLambertMaterial({color:0x9fe0ff,emissive:0x3aa6d0,flatShading:true}));c.scale.y=1.4;c.position.y=1.7;g.add(c);
   const gl=new THREE.Mesh(new THREE.SphereGeometry(1.2,12,8),glowM(0x9fe0ff,.25));gl.position.y=1.7;g.add(gl);GSW.bcrys={g,c,gl}}
- // le Ronchonbot pris dans un glaçon (sur le bloc 3)
  {const R=makeRobot();const g=new THREE.Group();g.add(R.g);R.g.scale.setScalar(.9);
   const cube=new THREE.Mesh(new THREE.BoxGeometry(1.7,1.9,1.7),new THREE.MeshLambertMaterial({color:0xcfefff,transparent:true,opacity:.45,emissive:0x2a5a78,depthWrite:false}));cube.position.y=.9;g.add(cube);
   GSW.blocks[3].g.add(g);g.position.set(1.2,0,-.6);GSS.robo={g,R,cube,st:'frozen',t:0,v:glV(0,0,0)}}
- // épreuve 2 : les tours de glace en équilibre
  GSW.towers=GSW.TW.map(([x,z],i)=>{const base=new THREE.Group();base.position.copy(glG(x,z));scene.add(base);
   mesh(new THREE.CylinderGeometry(1.7,1.9,.4,12),lam(0x8ea4c0),0,.2,0,base);
   const piv=new THREE.Group();piv.position.y=.4;base.add(piv);let y=0;const sz=[1.5,1.25,1.05,.85];
@@ -100,7 +90,6 @@ if(IS_SAT){
   const top=new THREE.Mesh(new THREE.SphereGeometry(.9,12,8),glowM(0xff6f61,.3));top.position.y=y+.7;piv.add(top);
   const ring=new THREE.Mesh(new THREE.RingGeometry(2.1,2.6,28),glowM(0x52f06b,.4));ring.rotation.x=-Math.PI/2;ring.position.y=.06;base.add(ring);
   addCol(x,z,1.5);return{base,piv,sh,top,ring,x,z,i,ph:i*2.1,amp:.32,boost:0,st:'sway',t:0,ang:0,H:y}});
- // épreuve 3 : la luge géante (la piste qui descend la colline de glace)
  const pts=SAT_SLIDE.map(([x,z])=>glV(x,H(x,z),z));glCurve=new THREE.CatmullRomCurve3(pts);glSL=glCurve.getLength();
  {const st=glG(...SAT_SLIDE[0]);const ring=new THREE.Mesh(new THREE.RingGeometry(2.2,2.9,30),glowM(0xffd23d,.5));ring.rotation.x=-Math.PI/2;ring.position.copy(st).add(glV(0,.1,0));scene.add(ring);GSW.slideRing=ring;
   const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.fillStyle='#1d2350';x.fillRect(0,0,512,96);x.fillStyle='#ffd23d';x.font='700 52px Fredoka,sans-serif';x.textAlign='center';x.fillText('LA LUGE GÉANTE',256,66);
@@ -114,13 +103,11 @@ if(IS_SAT){
   const fl=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),glowM(gold?0xffd23d:0x9ff3ff,.6));fl.position.y=4.3;g.add(fl);
   return{g,fl,f,lat:GLAT[i],gold,i,done:false}});
  {const e=glG(SAT_SLIDE[6][0]+1,SAT_SLIDE[6][1]+8);const pile=mesh(new THREE.SphereGeometry(4,16,10,0,Math.PI*2,0,Math.PI/2),lam(0xffffff),e.x,e.y-.4,e.z,scene);pile.scale.y=.7;GSW.pileEnd={m:pile,p:e}}
- // session 2 : les congères (un Glissounet dort dans chacune)
  GSW.drifts=GSW.DR.map(([x,z],i)=>{const g=new THREE.Group();g.position.copy(glG(x,z));scene.add(g);
   const m=mesh(new THREE.SphereGeometry(2.2,14,10,0,Math.PI*2,0,Math.PI/2),lam(0xffffff),0,-.2,0,g);m.scale.set(1.2,.85,1);
   const K=makeSeal({col:[0xc9d6ff,0xffd0e6,0xcff7e0][i],hat:[0x52d36b,0x4fa8ff,0xffd23d][i]});K.g.scale.setScalar(.45);K.g.visible=false;g.add(K.g);
   const ring=new THREE.Mesh(new THREE.RingGeometry(2.8,3.3,28),glowM(0x9ff3ff,.45));ring.rotation.x=-Math.PI/2;ring.position.y=.08;g.add(ring);ring.visible=false;
   const col=addCol(x,z,2);return{g,m,K,ring,col,x,z,i,st:'snow',t:0,asking:false}});
- // la piste de glace de la course-poursuite, les blocs où il se cogne, et le gros tas de neige molle
  {const[ax,az]=GSW.A;const n=64;const pos=[];for(let k=0;k<=n;k++){const a=k/n*Math.PI*2;const x=ax+Math.sin(a)*GSW.RX,z=az+Math.cos(a)*GSW.RZ;pos.push(glV(x,H(x,z)+.08,z))}
   const tr=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pos,true),128,2.6,4,true),new THREE.MeshBasicMaterial({color:0xbfe9ff,transparent:true,opacity:.35,depthWrite:false}));tr.scale.y=.05;tr.position.y=0;
   GSW.track=new THREE.Group();scene.add(GSW.track);
@@ -131,16 +118,12 @@ if(IS_SAT){
   const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,256,64);x.fillStyle='#4fa8ff';x.font='700 30px Fredoka,sans-serif';x.textAlign='center';x.fillText('NEIGE MOLLE',128,44);
   const sign=new THREE.Group();sign.position.copy(glG(px-5,pz+4));scene.add(sign);mesh(new THREE.CylinderGeometry(.08,.08,2.4,6),lam(0x8a6a4a),0,1.2,0,sign);
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(2,.5),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));pl.position.y=2.3;sign.add(pl);sign.rotation.y=-Math.PI/2}
- // la luge (le véhicule) : le glisseur, habillé en luge
  sp.body.children.forEach(c=>c.visible=false);sp.under.visible=false;const LG=makeLuge();LG.position.y=-.05;sp.body.add(LG);GSW.luge=LG;sp.g.visible=false;
- // le petit tas de neige du film (SPLOUF)
  {const m=mesh(new THREE.SphereGeometry(2.2,14,10,0,Math.PI*2,0,Math.PI/2),lam(0xffffff),36,H(36,-2)-.2,-2,scene);m.scale.y=.7}
- // le bloc du film, où il se cogne
  {const b=mesh(new THREE.DodecahedronGeometry(1.6,0),iceM,30,H(30,-28)+1,-28,scene);b.scale.set(1,1.4,1);addCol(30,-28,1.4);GSW.filmB=[30,-28]}
 }
 
-/* ---------- Épreuve 1 : les blocs flottants ---------- */
-function glBlocksSet(){// les blocs déjà montés, d’après la progression
+function glBlocksSet(){
  const up=GS.s.crys[0]||GS.s.friend?7:2+GST.bq*2;
  GSW.blocks.forEach(B=>{const on=B.i<Math.min(7,up)&&(glTrial()>=1||GS.s.crys[0]||GS.s.friend);B.g.visible=on;B.P.top=on?B.top:-1e9;B.rise=-1;B.g.position.set(B.x,on?B.top:B.GY-3,B.z);if(B.fl)B.fl.visible=on&&B.i===GST.bq*2+1&&glTrial()===1})}
 function glRaise(i){const B=GSW.blocks[i];if(!B)return;B.g.visible=true;B.rise=0;B.g.position.set(B.x,B.GY-3,B.z);MSFX.crack();burst(glG(B.x,B.z).add(glV(0,1,0)),0x9ff3ff,30,6)}
@@ -167,15 +150,13 @@ function gl1Upd(dt,t){
  if(n<3){const B=GSW.blocks[n*2+1];if(B.rise<0&&B.g.visible&&me.ground&&Math.abs(me.p.y-B.top)<.25&&Math.hypot(me.p.x-B.x,me.p.z-B.z)<B.P.r+.4)gl1Q(B)}
  else{const B=GSW.blocks[6];if(B.rise<0&&Math.abs(me.p.y-B.top)<1.2&&Math.hypot(me.p.x-B.x,me.p.z-B.z)<B.P.r+.6){
   say('Le cristal ! Il était en équilibre sur son pic de glace. Bravo !');monGiveCrystal(GS,0,glV(B.x,B.top+1.7,B.z),'Épreuve 2 : les tours de glace en équilibre, à l’est des blocs. Frappe-les quand elles sont bien droites !')}}
- // tombé : Bip encourage, jamais de chute dangereuse
  if(me.ground&&me.p.y<H(me.p.x,me.p.z)+.3&&glNear(GSW.B[3],16)&&GST.bq>0&&performance.now()>GSS.saidT){GSS.saidT=performance.now()+15000;say('Wiii, ça glisse ! Pas grave : remonte par le premier bloc, tout près du sol.')}
 }
 
-/* ---------- Épreuve 2 : les tours en équilibre ---------- */
 const glTowerOk=T=>Math.abs(T.ang)<T.amp*(AGE()<=6?.45:.36);
 function gl2Hit(T){
  if(!T||GSS.asking||GST.tw[T.i]||glTrial()!==2||T.st!=='sway')return;
- if(!glTowerOk(T)&&!(performance.now()-(T.okAt||0)<500)){T.boost=1.5;// un peu de tolérance : le coup d’épée part un instant après l’appui
+ if(!glTowerOk(T)&&!(performance.now()-(T.okAt||0)<500)){T.boost=1.5;
  MSFX.swish();if(performance.now()>GSS.saidT){GSS.saidT=performance.now()+5000;floatText('Ouh là là !',T.base.position.clone().add(glV(0,T.H+2,0)),'#ffe14d');
    say('Ouh là là, elle penche ! Attends que la tour soit bien droite : la lumière devient verte. Là, frappe !')}return}
  T.st='frozen';T.ang=0;GSS.asking=true;MSFX.freeze();NOYAU.SFX.hit();burst(T.base.position.clone().add(glV(0,T.H*.6,0)),0x9ff3ff,46,7);floatText('Gel !',T.base.position.clone().add(glV(0,T.H+2,0)),'#9ff3ff');
@@ -197,7 +178,6 @@ function gl2Upd(dt,t){
   if(done&&T.st==='sway')T.st='done'}
 }
 
-/* ---------- Épreuve 3 : la luge géante (on glisse sur le ventre) ---------- */
 function gl3Start(){
  if(GSS.slide||glTrial()!==3)return;NOYAU.cut=true;me.v.set(0,0,0);GSW.gates.forEach(G=>G.done=false);
  GSS.slide={s:0,lx:0,v:0,cd:2.6,gi:0,q:0,ok:0,end:0};MSFX.arf();
@@ -207,7 +187,7 @@ function glPose(lying){const h=hero;h.g.rotation.order=lying?'YXZ':'XYZ';if(!lyi
  h.legL.rotation.x=h.legR.rotation.x=0;h.armL.rotation.x=h.armR.rotation.x=-2.9;h.armL.rotation.z=.2;h.armR.rotation.z=-.2;h.hips.rotation.x=0;h.torso.rotation.y=0}
 function gl3Upd(dt,t){
  const S=GSS.slide;if(!S)return;
- if(S.end>0){// SPLOUF : planté la tête dans la neige, les pieds qui gigotent
+ if(S.end>0){
   S.end+=dt;const P=GSW.pileEnd.p;const h=hero;me.p.set(P.x,P.y,P.z);me.v.set(0,0,0);NOYAU.camPitch=lerp(NOYAU.camPitch,.28,dt*3);h.g.rotation.order='YXZ';h.g.rotation.set(Math.PI*.92,me.yaw,0);h.g.position.set(P.x,P.y+3.3,P.z);h.legL.rotation.x=Math.sin(t*18)*.6;h.legR.rotation.x=-Math.sin(t*18)*.6;
   if(S.end>2.6){GSS.slide=null;NOYAU.cut=false;glPose(false);me.p.copy(glG(P.x-1,P.z-5.5));me.v.set(0,0,0);burst(P.clone().add(glV(0,2,0)),0xffffff,40,6);MSFX.brr();
    say('Ha ha ! Tu étais planté dans la neige comme une carotte ! Et regarde ce qui brille dans la neige…');
@@ -222,9 +202,8 @@ function gl3Upd(dt,t){
  const f=Math.min(1,S.s/glSL);const p=glCurve.getPointAt(f),tg=glCurve.getTangentAt(Math.min(.999,f));const yaw=Math.atan2(tg.x,tg.z);const rx=-Math.cos(yaw),rz=Math.sin(yaw);
  const x=p.x+rx*S.lx,z=p.z+rz*S.lx;me.p.set(x,H(x,z),z);me.yaw=yaw;me.v.set(0,0,0);me.ground=true;
  const h=hero;glPose(true);h.g.rotation.set(Math.PI*.47,yaw,-S.lx*.04);h.g.position.set(x,H(x,z)+.32,z);h.armL.rotation.x=h.armR.rotation.x=-2.9+Math.sin(t*10)*.1;
- NOYAU.camYaw+=angDiff(NOYAU.camYaw,yaw+Math.PI+.45)*Math.min(1,dt*4);NOYAU.camPitch=lerp(NOYAU.camPitch,.62,dt*2);NOYAU.camIdle=0;// vu d’un peu au-dessus et de côté : on voit bien qu’il glisse sur le ventre
+ NOYAU.camYaw+=angDiff(NOYAU.camYaw,yaw+Math.PI+.45)*Math.min(1,dt*4);NOYAU.camPitch=lerp(NOYAU.camPitch,.62,dt*2);NOYAU.camIdle=0;
  if(S.cd<=0&&Math.random()<dt*1.5)MSFX.swish();
- // les portes de neige
  const G=GSW.gates[S.gi];
  if(G&&S.s/glSL>=G.f){S.gi++;const okG=Math.abs(S.lx-G.lat)<2.2;G.done=true;
   if(okG){S.ok++;NOYAU.SAVE.stars++;updHUD();NOYAU.SFX.ring();burst(G.g.position.clone().add(glV(0,3,0)),G.gold?0xffd23d:0x9ff3ff,30,5);floatText(pick(['Bravo !','En plein dedans !','Wiii !']),me.p.clone().add(glV(0,2.4,0)),'#ffe14d')}
@@ -235,7 +214,6 @@ function gl3Upd(dt,t){
   say(`SPLOUF ! Tout droit dans la neige molle ! ${S.ok>=5?'Et tu es passé dans presque toutes les portes !':S.ok>=3?`${S.ok} portes réussies, bravo !`:''}`)}
 }
 
-/* ---------- Le film d’annonce (~21 s) ---------- */
 function glissIntro(){
  const v=glV,E=GSM;const BP=glG(20,-17).add(v(0,2.3,0));const CB=GSW.filmB;const CBp=glG(CB[0],CB[1]);
  const S0=glG(72,-46);const HIT=CBp.clone().add(v(2.2,0,-1.2));const SP=glG(36,-2);const OUT=glG(-20,60);
@@ -272,14 +250,13 @@ function glissIntro(){
 GS.ready=()=>IS_SAT&&WS.intro&&glChain()&&!tour.on&&!boss.on&&!cine.on;
 GS.intro=()=>glissIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function glHome(){const L=GSW.lair;const p=new THREE.Vector3(L.front[0],0,L.front[1]).add(new THREE.Vector3(L.fwd.z*-4,0,L.fwd.x*4));p.y=H(p.x,p.z);return p}
 function glPlace(){
  if(!IS_SAT)return;const E=GSM;E.g.scale.setScalar(1.4);E.stars.visible=false;
  if(!GS.s.film){E.g.visible=false;return}
  E.g.visible=true;const p=glHome();if(GS.s.friend)E.g.scale.setScalar(1.1);E.g.position.copy(p);E.g.rotation.y=GSW.lair.face;
 }
-function glLugePark(){// où attend la luge : sous la dernière congère pendant la session 2, puis près de la Comète
+function glLugePark(){
  if(!IS_SAT)return;const fr=GS.s.friend;const show=fr||monSession(GS)===2&&GST.gate[2];sp.g.visible=show;car.col.off=!show;
  if(me.car)return;const at=fr?[P.speeder[0],P.speeder[1]]:[GSW.DR[2][0]+3.5,GSW.DR[2][1]+1];car.p.set(at[0],H(at[0],at[1])+.6,at[1]);car.yaw=fr?-.6:Math.PI/2;car.spd=0;car.air=false;
  car.col.x=car.p.x;car.col.z=car.p.z;sp.g.position.copy(car.p);sp.g.rotation.set(0,car.yaw,0);sp.body.rotation.set(0,0,0)}
@@ -295,7 +272,6 @@ GS.start=()=>{
 };
 GS.busy=()=>!!(GSS.asking||GSS.slide||GSW.drifts.some(D=>D.asking));
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 GS.trials=()=>[
  {d:GS.s.crys[0],e:'🧊',t:'Les blocs flottants : saute de bloc en bloc jusqu’au cristal (les blocs dorés posent une question)',p:`${GST.bq}/3`},
  {d:GS.s.crys[1],e:'⚖️',t:'Les tours en équilibre : frappe chaque tour quand elle est bien droite (lumière verte)',p:`${GST.tw.filter(Boolean).length}/3`},
@@ -322,7 +298,6 @@ GS.map=(c,tx,tz)=>{
  c.fillText(GS.s.friend?'😊':'🦭',tx(GSW.LR[0]),tz(GSW.LR[1]));
 };
 
-/* ---------- Session 2 : les congères des Glissounets ---------- */
 function glGateHit(D){
  if(!D||D.asking||GST.gate[D.i]||D!==glGateNext()||monSession(GS)!==2)return;D.asking=true;D.st='pop';D.t=0;NOYAU.SFX.hit();MSFX.splouf();
  burst(D.g.position.clone().add(glV(0,1.5,0)),0xffffff,50,7);D.m.visible=false;D.K.g.visible=true;D.K.g.position.set(0,0,0);D.K.sq=1;MSFX.arf();
@@ -342,7 +317,6 @@ function glGatesUpd(dt,t){
   else if(D.st==='bye'){D.t+=dt;D.K.g.position.z+=dt*6;D.K.g.position.x+=dt*2;D.K.anim(dt,t,{slide:1});if(D.t>2.6){D.st='gone';D.g.visible=false}}}
 }
 
-/* ---------- Coups d’épée et Élan pendant les épreuves ---------- */
 GS.strike=R=>{
  if(!IS_SAT||me.monHit||fight.on)return false;const tr=glTrial();
  if(tr===2){let best=null,bd=1e9;for(const T of GSW.towers){if(GST.tw[T.i])continue;const d=Math.hypot(T.x-me.p.x,T.z-me.p.z);if(d<R+2.4&&d<bd){bd=d;best=T}}if(best){me.monHit=true;gl2Hit(best);return true}}
@@ -351,7 +325,6 @@ GS.strike=R=>{
 };
 GS.force=p=>{if(!IS_SAT||fight.on||GSS.asking)return;if(glTrial()===2){for(const T of GSW.towers)if(!GST.tw[T.i]&&Math.hypot(T.x-p.x,T.z-p.z)<7){gl2Hit(T);return}}};
 
-/* ---------- Interactions ---------- */
 if(IS_SAT){
  ITEMS.push({pos:()=>GSM.g.position,r:6,icon:'🦭',label:'Glissouille',cond:()=>!me.car&&GS.s.film&&!GS.s.friend&&!fight.on&&monSession(GS)===1.5,act:()=>{
   say(`Chut… Glissouille fait la sieste sur le ventre, devant sa grotte. Il ronfle : « Rrrr… pfiou… ». Son repaire s’ouvrira dans ${monWaitMin(GS)} minute${monWaitMin(GS)>1?'s':''}, ou à ta prochaine visite.`);MSFX.snore()}});
@@ -361,11 +334,10 @@ if(IS_SAT){
  ITEMS.push({pos:()=>car.p,r:4,icon:'🛷',label:'Luge',cond:()=>!me.car&&sp.g.visible&&!fight.on,act:()=>mount(true)});
 }
 
-/* ---------- Session 2 : la course-poursuite en luge ---------- */
 function glClearFight(){for(const b of GSF.balls)scene.remove(b.m);GSF.balls=[];GSF.mode='loop';GSF.t=0;GSF.pile=false;GSF.shot=0}
 const glLoopP=a=>glG(GSW.A[0]+Math.sin(a)*GSW.RX,GSW.A[1]+Math.cos(a)*GSW.RZ);
 const glSpd=()=>(AGE()<=6?9:AGE()<=8?10.5:12)+fight.ph*1.2;
-function glCatch(){// il panique et rate son virage
+function glCatch(){
  const M=GSF;M.from.copy(M.p);M.t=0;MSFX.whee();
  if(fight.ph===2){M.to.copy(glG(GSW.PILE[0]-1,GSW.PILE[1]));M.mode='toPile';say('Il panique… et fonce tout droit vers la neige molle !')}
  else{let best=null,bd=1e9;const fw=glLoopP(M.a+.3).sub(M.p).normalize();for(const B of GSW.crashB){const d=glV(B.x-M.p.x,0,B.z-M.p.z);const L=d.length();const sc=L-d.normalize().dot(fw)*12;if(sc<bd){bd=sc;best=B}}
@@ -438,11 +410,10 @@ function glRewardFilm(done){
    say('Glissouille est ton ami : il t’attend devant sa grotte de glace. Ta luge est près de la Comète : glisse partout sur les anneaux ! Et regarde ta combinaison scintillante dans ta garde-robe.')}))});
 }
 
-/* ---------- Mise à jour ---------- */
 let glIdle=0,glSnoreT=0;
 GS.upd=(dt,t)=>{
  if(!IS_SAT)return;const E=GSM;
- if(me.car&&!film.on){hero.g.position.y=car.p.y-.05;hero.hips.position.y=.62}// assis dans la luge (plus bas que sur le glisseur)
+ if(me.car&&!film.on){hero.g.position.y=car.p.y-.05;hero.hips.position.y=.62}
  if(film.on)return;
  gl1Upd(dt,t);gl2Upd(dt,t);gl3Upd(dt,t);glGatesUpd(dt,t);
  GSW.slideRing.visible=glTrial()===3&&!GSS.slide;GSW.slideRing.material.opacity=.35+Math.sin(t*4)*.15;
@@ -456,12 +427,10 @@ GS.upd=(dt,t)=>{
   if(se===1.5){E.anim(dt,t,{sleep:1});glSnoreT+=dt;if(glSnoreT>4&&glNear(GSW.LR,40)){glSnoreT=0;MSFX.snore();floatText('Rrrr… pfiou…',E.g.position.clone().add(glV(0,3.4,0)),'#fff')}}
   else{E.anim(dt,t,{waddle:3,talk:Math.sin(t*.7)>.8});if(Math.random()<dt*.1&&glNear(GSW.LR,40)){MSFX.arf();floatText(pick(['Ma luge !','Arf arf !','Je tourne… BONG !']),E.g.position.clone().add(glV(0,3.4,0)),'#9ff3ff')}}}
  else if(GS.s.friend){E.anim(dt,t,{happy:glNear(GSW.LR,20),waddle:glNear(GSW.LR,25)?4:0,talk:glIdle<1.2});glIdle+=dt;if(glIdle>14&&NOYAU.state==='play'&&glNear(GSW.LR,40)){glIdle=0;GSM.talk(1.2);MSFX.arf();floatText(pick(['Arf arf !','Wiii !','Je sais freiner !']),E.g.position.clone().add(glV(0,3.4,0)),'#9ff3ff')}}
- // session 2 : une fois les congères passées, la course commence quand on arrive en luge sur la piste
  if(GS.s.film&&!GS.s.friend&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(GS)===2&&!glGateNext()&&me.car&&Math.hypot(car.p.x-GSW.A[0],car.p.z-GSW.A[1])<38)fightStart(GS);
  if(monSession(GS)===2&&GST.gate[2]&&!sp.g.visible)glLugePark();
 };
 
-/* ---------- Boss du jour : Glissouille rejoint les boss de Saturne (à tour de rôle) ---------- */
 GS.daily={n:'Glissouille',e:'🦭',ball:0xffffff,
  hello:'Glissouille : « Boss du jour ! Arf arf ! Attrape-moi si tu peux ! » Frappe-le quand il a le tournis !',
  stun:['Glissouille a raté son virage : BONG ! Vite, frappe !','Il a le tournis ! Maintenant !','« Ça tourne… » Vas-y !'],win:'Glissouille glisse sur le ventre en faisant des ronds : « Bravo, chevalier ! »',
@@ -471,14 +440,13 @@ GS.daily={n:'Glissouille',e:'🦭',ball:0xffffff,
   if(phase==='spin')E.g.rotation.y+=dt*7;else E.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
 jeuTest({GST,GSW,GSF,get GSM(){return GSM},get glTrial(){return glTrial()},gl1Q,gl2Hit,gl3Start,glGateHit,glGateNext,glCatch,glLugePark,glFree});
 
-/* ---------------- src/m15_anneaurex.js ---------------- */
 const axG=(x,z,h=0)=>axV(x,H(x,z)+h,z);
 const axSide=n=>axV(n.z,0,-n.x).normalize();
 function axHoop(N,C,n,r){const s=axSide(n),o=[];for(let i=0;i<N;i++){const a=Math.PI/2+i/(N-1)*Math.PI*2*.92;o.push(C.clone().addScaledVector(s,Math.cos(a)*r).add(axV(0,Math.sin(a)*r,0)))}return o}
 function axKnot(N,C,n,sc){const s=axSide(n),o=[];for(let i=0;i<N;i++){const q=i/(N-1)*Math.PI*2*.97;const x=Math.sin(q)+2*Math.sin(2*q),y=Math.cos(q)-2*Math.cos(2*q),z=-Math.sin(3*q);
  o.push(C.clone().addScaledVector(s,x*sc).addScaledVector(n,z*sc).add(axV(0,y*sc,0)))}return o}
 function axHelix(N,C,n,r,turns,L){const s=axSide(n),o=[];for(let i=0;i<N;i++){const u=i/(N-1),a=Math.PI/2+u*Math.PI*2*turns;o.push(C.clone().addScaledVector(n,(.5-u)*L).addScaledVector(s,Math.cos(a)*r).add(axV(0,Math.sin(a)*r,0)))}return o}
-function axCoil(N,G,sc){// lové par terre, la tête bien droite au-dessus
+function axCoil(N,G,sc){
  const o=[];const top=v=>{const a=v*Math.PI*2*2.4,r=(2.3-1.1*v)*sc;return G.clone().add(axV(Math.cos(a)*r,(.5+v*1.9)*sc,Math.sin(a)*r))};
  const T=top(1),Hd=G.clone().add(axV(0,4.3*sc,.5*sc));
  for(let i=0;i<N;i++){if(i<4){o.push(Hd.clone().lerp(T,i/4));continue}o.push(top((N-1-i)/(N-5)))}return o}
@@ -497,7 +465,6 @@ function makeSnake(o={}){
  const eyes=[-1,1].map(s=>{const e=new THREE.Group();e.position.set(R0*.55*s,R0*.55,R0*.95);head.add(e);mesh(new THREE.SphereGeometry(R0*.42,12,10),white,0,0,0,e);
   const p=mesh(new THREE.SphereGeometry(R0*.22,10,8),dark,0,0,R0*.3,e);mesh(new THREE.SphereGeometry(R0*.07,6,6),glowM(0xffffff),R0*.07,R0*.08,R0*.48,e);
   const lid=mesh(new THREE.SphereGeometry(R0*.45,10,8,0,Math.PI*2,0,Math.PI/2),cA,0,0,0,e);lid.rotation.x=-Math.PI/2;lid.visible=false;return{e,p,lid}});
- // son petit anneau doré, comme Saturne
  const crown=new THREE.Mesh(new THREE.TorusGeometry(R0*1.9,R0*.12,6,28),glowM(0xffd23d,.9));crown.rotation.x=Math.PI/2-.35;crown.position.y=R0*.5;head.add(crown);
  const tip=new THREE.Mesh(new THREE.SphereGeometry(R0*.7,12,8),glowM(0xffe14d,.75));g.add(tip);tip.visible=false;
  const stars=new THREE.Group();head.add(stars);stars.position.y=R0*2.2;stars.visible=false;
@@ -533,20 +500,18 @@ function makeSnake(o={}){
 }
 const AXT=AX.s.tr;
 const axTrial=()=>!AX.s.film||AX.s.friend?0:!AX.s.crys[0]?1:!AX.s.crys[1]?2:!AX.s.crys[2]?3:0;
-// Anneaurex vient le lendemain de Glissouille (ou aussitôt après lui en mode « Rejouer la mission »)
 AX.ready=()=>IS_SAT&&WS.intro&&monAfter(GS)&&!tour.on&&!boss.on&&!cine.on;
 function axAsk(o,done){askQ(Object.assign({easy:false},o,{done:first=>{NOYAU.SAVE.stars+=first?3:1;updHUD();done&&done(first)}}))}
 
-/* ---------- Le décor (uniquement sur les anneaux de Saturne) ---------- */
 const AXW={PAD:[-14,12],LR:[-118,70],AC:[-92,70],CC:[20,-48],BIG:[70,25],ZONE:[-60,-15],
  HIDE:[[-38,-2,17],[-52,12,22],[-76,-8,19],[-45,-30,24],[-70,-36,18],[-90,-18,23],[-60,-56,20],[-30,-44,18]],PIECE:[1,4,6],
  KIDS:[[-50,58,20],[-78,24,24],[-74,98,19]],gates:[],hide:[],kids:[],big:null,lgate:null,crys:null};
 const AXF={st:'swim',t:0,C:axV(0,0,0),n:axV(0,0,1),r:6,psd:null,base:axV(0,0,0),sp:axV(0,0,0)};
-let AXM=null,AXFL=null,AXFLAME=null,AXTURBO=null,AXFG=null;// le serpent, la Comète qui vole, sa flamme, le turbo du film, la porte du film
+let AXM=null,AXFL=null,AXFLAME=null,AXTURBO=null,AXFG=null;
 const axPad=()=>axG(AXW.PAD[0],AXW.PAD[1]);
 const axAC=()=>axG(AXW.AC[0],AXW.AC[1],24);
 const axBigC=()=>axG(AXW.BIG[0],AXW.BIG[1],28);
-const AX_LR=12;// rayon du looping
+const AX_LR=12;
 function axGateMesh(gold,r=4.5){const g=new THREE.Group();const M=gold?lam(0xffd23d,{emissive:0x8a6a00}):lam(0xbfe9ff,{emissive:0x2a6a9a});
  mesh(new THREE.TorusGeometry(r,.35,10,32),M,0,0,0,g);const gl=new THREE.Mesh(new THREE.TorusGeometry(r,.9,8,32),glowM(gold?0xffd23d:0x9ff3ff,.25));g.add(gl);
  for(let k=0;k<6;k++){const a=k/6*Math.PI*2;const st=new THREE.Mesh(starGeo,starMat);st.scale.setScalar(.5);st.position.set(Math.cos(a)*r,Math.sin(a)*r,0);g.add(st)}
@@ -554,19 +519,16 @@ function axGateMesh(gold,r=4.5){const g=new THREE.Group();const M=gold?lam(0xffd
 if(IS_SAT){
  AXM=makeSnake();scene.add(AXM.g);AXM.g.visible=false;
  AX.lair=AXW.lair=makeLair(AXW.LR[0],AXW.LR[1],Math.PI/2,0xd9c6ff);
- // la Comète qui vole : une copie du vaisseau, en plus petit, couchée pour voler le nez devant
  AXFL=new THREE.Group();const sh=shipG.clone();sh.position.set(0,0,-2.05);sh.rotation.set(Math.PI/2,0,0);sh.scale.setScalar(.24);AXFL.add(sh);scene.add(AXFL);AXFL.visible=false;
  AXFLAME=new THREE.Group();AXFLAME.position.z=-2.5;AXFL.add(AXFLAME);
  {const f1=new THREE.Mesh(new THREE.ConeGeometry(.55,1.8,12),glowM(0xffb347,.85));f1.rotation.x=-Math.PI/2;f1.position.z=-.8;AXFLAME.add(f1);
   const f2=new THREE.Mesh(new THREE.ConeGeometry(.3,1.2,10),glowM(0xfff3b0,.95));f2.rotation.x=-Math.PI/2;f2.position.z=-.5;AXFLAME.add(f2)}
- // épreuve 1 : 9 portes sur une grande boucle (les 3 dorées posent une question)
  for(let i=0;i<9;i++){const a=-.36+i/9*Math.PI*2;const x=AXW.CC[0]+Math.sin(a)*48,z=AXW.CC[1]+Math.cos(a)*32;const y=H(x,z)+15+Math.sin(i*1.3)*5;
   const tx=Math.cos(a)*48,tz=-Math.sin(a)*32;const gold=i%3===2;const g=axGateMesh(gold);g.position.set(x,y,z);g.rotation.y=Math.atan2(tx,tz);scene.add(g);
   AXW.gates.push({g,x,y,z,gold,i,c:g.position})}
  {const C=axG(AXW.CC[0],AXW.CC[1],18);const g=new THREE.Group();g.position.copy(C);scene.add(g);
   const c=new THREE.Mesh(new THREE.OctahedronGeometry(1,0),new THREE.MeshLambertMaterial({color:0xd9b8ff,emissive:0x7a4ad0,flatShading:true}));c.scale.y=1.4;g.add(c);
   g.add(new THREE.Mesh(new THREE.SphereGeometry(2,12,8),glowM(0xd9b8ff,.25)));g.visible=false;AXW.crys={g,c,p:C}}
- // épreuve 2 : le Gros Glaçon qui flotte, et la porte du looping
  {const C=axBigC();const m=mesh(new THREE.DodecahedronGeometry(6,1),new THREE.MeshLambertMaterial({color:0xe3f6ff,emissive:0x2a5a78,emissiveIntensity:.4,flatShading:true}),C.x,C.y,C.z,scene);m.scale.set(1,.85,1.1);
   const c=new THREE.Mesh(new THREE.OctahedronGeometry(1,0),new THREE.MeshLambertMaterial({color:0xd9b8ff,emissive:0x7a4ad0,flatShading:true}));c.scale.y=1.4;c.position.copy(C).add(axV(0,6.4,0));c.visible=false;scene.add(c);
   const lg=axGateMesh(true,5);scene.add(lg);lg.visible=false;
@@ -574,22 +536,18 @@ if(IS_SAT){
   const lab=new THREE.Mesh(new THREE.PlaneGeometry(4.4,1.1),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c2),side:THREE.DoubleSide}));lab.position.y=6.2;lg.add(lab);
   AXW.big={m,C,c};AXW.lgate=lg;
   AXW.stars=[0,1,2].map(()=>{const s=new THREE.Mesh(starGeo,starMat);s.scale.setScalar(1.3);scene.add(s);s.visible=false;return s})}
- // épreuve 3 : les blocs de glace qui flottent (3 cachent une porte recrachée)
  AXW.hide=AXW.HIDE.map(([x,z,h],i)=>{const g=new THREE.Group();g.position.copy(axG(x,z,h));scene.add(g);
   const m=mesh(new THREE.DodecahedronGeometry(2.6+(i%3)*.5,0),new THREE.MeshLambertMaterial({color:0xdff3ff,emissive:0x2a5a78,emissiveIntensity:.35,flatShading:true}),0,0,0,g);m.rotation.set(i,i*2,0);
   const has=AXW.PIECE.indexOf(i);let pc=null;if(has>=0){pc=axGateMesh(true,1.3);pc.visible=false;g.add(pc)}
   return{g,m,pc,has,i,x,z,y:g.position.y,st:'hid',t:0,said:false}});
- // session 2 : les Anneautins endormis, enroulés en anneau dans le ciel
  AXW.kids=AXW.KIDS.map(([x,z,h],i)=>{const C=axG(x,z,h);const K=makeSnake({n:22,r:.55,sp:1,col:[0x5fd3a8,0xff8fb8,0x6fb6ff][i],band:0xffe58a});scene.add(K.g);
   const n=axV(Math.sin(i*2.1),0,Math.cos(i*2.1));K.setNow(axHoop(22,C,n,3.4));K.shape(axHoop(22,C,n,3.4),3);K.anim(0,0,{sleep:1});
   const ring=new THREE.Mesh(new THREE.TorusGeometry(3.4,.9,8,28),glowM(0x9ff3ff,.18));ring.position.copy(C);ring.rotation.y=Math.atan2(n.x,n.z);scene.add(ring);
   return{K,C,n,ring,i,st:'sleep',t:0,to:null}});
- // la porte que le serpent avale dans le film, et le turbo de la Comète (une grosse boule orange qui brille)
  AXFG=axGateMesh(true,3.5);scene.add(AXFG);AXFG.visible=false;
  AXTURBO=new THREE.Group();{const b=new THREE.Mesh(new THREE.SphereGeometry(.9,14,10),glowM(0xff9a3d));AXTURBO.add(b);AXTURBO.add(new THREE.Mesh(new THREE.SphereGeometry(1.6,12,8),glowM(0xffd23d,.3)))}scene.add(AXTURBO);AXTURBO.visible=false;
 }
 
-/* ---------- Piloter la Comète ---------- */
 function axFlyPose(){if(!AXFL)return;AXFL.up.set(0,1,0);AXFL.position.copy(AXV.p);AXFL.rotation.set(clamp(-AXV.vy*.05,-.6,.6),AXV.yaw,AXV.bank,'YXZ')}
 function axHud(on){document.body.classList.toggle('car',on);$('jumpI').textContent=on?'🔥':'⤒';$('jumpL').textContent=on?'Turbo':'Sauter'}
 function axTakeoff(free){
@@ -613,7 +571,6 @@ function axTurbo(){
 }
 $('bJump').addEventListener('pointerdown',()=>{if(AXV.on)axTurbo()});
 addEventListener('keydown',e=>{if(AXV.on&&e.code==='Space')axTurbo()});
-// le point que la Comète vise un peu toute seule (aide au pilotage, plus forte pour les petits)
 function axAim(){
  if(fight.on&&fight.m===AX){if(fight.mode==='stun')return AXM.P[AXM.N-1];if(fight.mode==='act'&&AXF.st==='form')return AXF.C;return null}
  const tr=axTrial();
@@ -642,7 +599,6 @@ function axFlyUpd(dt,t){
  if(Math.random()<dt*(V.turbo>0?40:10)){const b=AXFL.localToWorld(axV(0,0,-3.6));burst(b,V.turbo>0?0xffd23d:0x9ff3ff,V.turbo>0?5:2,2)}
 }
 
-/* ---------- Épreuve 1 : les portes des anneaux ---------- */
 function axGatePass(G){
  const gi=G.i;AXT.g=gi+1;save();NOYAU.SFX.ring();burst(G.c.clone(),G.gold?0xffd23d:0x9ff3ff,40,7);NOYAU.SAVE.stars++;updHUD();
  floatText(pick(['Bravo !','En plein dedans !','Wiii !','Super pilote !']),AXV.p.clone().add(axV(0,2.5,0)),'#ffe14d');G.g.visible=false;
@@ -660,10 +616,8 @@ function ax1Upd(dt,t){
  if(AXT.g<9){const G=AXW.gates[AXT.g];if(AXV.p.distanceTo(G.c)<5.6)axGatePass(G)}
  else if(AXV.p.distanceTo(C.p)<4.5){say('Le cristal des portes ! Bravo, pilote !');monGiveCrystal(AX,0,C.p.clone(),'Épreuve 2 : le looping ! Vole jusqu’au Gros Glaçon qui flotte, à l’est, et passe dans la porte du looping.')}
 }
-// en vol libre (ami) : les portes restent pour jouer, une étoile par porte
 function axFreeGates(){if(!AX.s.friend||!AXV.on)return;for(const G of AXW.gates){if(AXV.p.distanceTo(G.c)<5.6&&performance.now()>(G.cd||0)){G.cd=performance.now()+4000;NOYAU.SFX.ring();burst(G.c.clone(),0xffd23d,24,5);NOYAU.SAVE.stars++;updHUD()}}}
 
-/* ---------- Épreuve 2 : le looping autour du Gros Glaçon ---------- */
 const axLoopDir=k=>{const a=-.6+k*2.1;return axV(Math.sin(a),0,Math.cos(a))};
 function axLGatePos(){const B=AXW.big,d=axLoopDir(AX.s.friend?0:AXT.lp);return{p:B.C.clone().add(axV(0,-AX_LR,0)).addScaledVector(d,-11),d}}
 function axLoop(){
@@ -694,7 +648,6 @@ function ax2Upd(dt,t){
   else if(performance.now()>AXS.saidT){AXS.saidT=performance.now()+5000;say('Oups, à l’envers ! Fais demi-tour : on entre par le côté où brillent les étoiles, en allant vers le Gros Glaçon.')}}
 }
 
-/* ---------- Épreuve 3 : cache-cache au radar ---------- */
 function axHeat(){let best=null,bd=1e9;for(const B of AXW.hide)if(B.has>=0&&!AXT.hd[B.has]){const d=AXV.on?AXV.p.distanceTo(B.g.position):Math.hypot(me.p.x-B.x,me.p.z-B.z);if(d<bd){bd=d;best=B}}return{B:best,d:bd}}
 function axFound(B){
  AXS.asking=true;AXS.find=-1;B.st='pop';B.t=0;B.pc.visible=true;MSFX.hic();NOYAU.SFX.crack();burst(B.g.position.clone(),0xffd23d,50,7);floatText('HIC ! Coucou !',B.g.position.clone().add(axV(0,4,0)),'#ffd23d');
@@ -723,7 +676,6 @@ function ax3Upd(dt,t){
   if(Math.random()<dt*.5&&d<25)floatText('HIC !',B.g.position.clone().add(axV(0,3.5,0)),'#ffd23d')}
 }
 
-/* ---------- Le film d’annonce (~21 s) ---------- */
 function axIntro(){
  const v=axV,E=AXM;const BP=axG(10,9,2.3);const FG=axG(-6,-34,16);const S0=axG(-90,-40,32);const KN=axG(-14,-22,15);const SHIP=shipG.position.clone();const TB=SHIP.clone().add(v(5.5,2.2,4));const OUT=axG(-118,70,10);
  AXFG.visible=true;AXFG.position.copy(FG);AXFG.rotation.set(0,.4,0);AXFG.scale.setScalar(1);AXTURBO.visible=true;AXTURBO.position.copy(TB);
@@ -759,7 +711,6 @@ function axIntro(){
 }
 AX.intro=()=>axIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function axHome(){const L=AXW.lair;return axG(L.front[0]+3,L.front[1]+5)}
 function axPlace(){
  if(!IS_SAT)return;const E=AXM;E.g.visible=!!AX.s.film;E.bulge=-1;E.stars.visible=false;if(!AX.s.film)return;
@@ -773,9 +724,8 @@ AX.start=()=>{
  if(AX.s.friend)AX.lair.openDoor(true);else AX.lair.close();AX.lair.setSlots(monCrys(AX));
  axPlace();
 };
-AX.busy=()=>!!AXS.asking;// voler n'est pas « occupé » : sinon plus aucune question pendant tout le vol
+AX.busy=()=>!!AXS.asking;
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 AX.trials=()=>[
  {d:AX.s.crys[0],e:'🚪',t:'Les portes des anneaux : pilote la Comète à travers les 9 portes (les dorées posent une question)',p:`${Math.min(9,AXT.g)}/9`},
  {d:AX.s.crys[1],e:'🔄',t:'Le looping : passe dans la porte du looping et fais le tour du Gros Glaçon',p:`${AXT.lp}/3`},
@@ -803,7 +753,6 @@ AX.map=(c,tx,tz)=>{
 };
 AX.strike=()=>false;
 
-/* ---------- Session 2 : les Anneautins endormis ---------- */
 function axKidPass(K){
  if(K.st!=='sleep'||AXS.asking)return;K.st='wake';K.t=0;AXS.asking=true;NOYAU.SFX.ring();MSFX.hiss();burst(K.C.clone(),0x9ff3ff,40,6);
  floatText('Coucou !',K.C.clone().add(axV(0,4.5,0)),'#9ff3ff');const k=AXT.kid.filter(Boolean).length;
@@ -821,7 +770,6 @@ function axKidsUpd(dt,t){
   else if(K.st==='bye'){K.t+=dt;K.K.swim(dt,t,K.to,12);K.K.step(dt);K.K.anim(dt,t,{});if(K.t>3){K.st='gone';K.K.g.visible=false;burst(K.K.P[0].clone(),0xffe14d,24,5)}}}
 }
 
-/* ---------- Interactions ---------- */
 if(IS_SAT){
  ITEMS.push({pos:()=>me.p,r:99,icon:'🛬',label:'Atterrir',cond:()=>AXV.on&&!film.on&&!fight.on&&!AXS.asking,act:()=>axLand(()=>say(AX.s.friend?'Atterrissage parfait ! Touche 🚀 Piloter dans le cercle doré pour revoler.':'Atterrissage réussi ! Retourne dans le cercle doré pour redécoller.'))});
  ITEMS.push({pos:()=>axPad(),r:3.6,icon:'🚀',label:'Piloter',cond:()=>!me.car&&!AXV.on&&AX.s.friend&&!fight.on&&!tour.on,act:()=>axTakeoff(true)});
@@ -832,8 +780,7 @@ if(IS_SAT){
   say(pick(['Anneaurex : « Tu savais ? Saturne est si légère qu’elle flotterait dans une baignoire géante ! Sssss… »','Anneaurex : « Saturne est faite surtout de gaz très légers : de l’hydrogène et de l’hélium ! »','Anneaurex : « Plus de 700 Terres tiendraient dans Saturne ! Et moi, je tiens dans un nœud. »','Anneaurex : « Regarde, je fais un anneau ! … Oh non, un nœud. »','Anneaurex : « Merci de m’avoir appris à passer DANS les portes, pas à les manger ! »']))}});
 }
 
-/* ---------- Session 2 : le combat en vol ---------- */
-function axForm(ph){// il se met en anneau (ou en ressort), le trou tourné vers la Comète
+function axForm(ph){
  const M=AXF,A=axAC();const toP=AXV.p.clone().sub(A);toP.y=0;const n=toP.lengthSq()>1?toP.normalize():axV(1,0,0);
  M.n.copy(n);M.base.copy(A).addScaledVector(axSide(n),(Math.random()-.5)*10).add(axV(0,(Math.random()-.5)*4,0));M.C.copy(M.base);M.r=ph===2?3.4:AGE()<=6?7:6;M.psd=null;M.st='swim';M.t=0;
 }
@@ -880,7 +827,6 @@ AX.fight={
 };
 AX.fightAsk=onOk=>axAsk({kind:['m','sp','m'][fight.ph],title:'⚡ Recharge ton épée : réponds juste !'},onOk);
 
-/* ---------- Récompense : le turbo de la Comète ---------- */
 function axRewardFilm(done){
  const v=axV,E=AXM;const A=axAC();const S=A.clone().add(v(14,0,10));const side=v(1,0,0);let spit=0;
  AXV.p.copy(S);AXV.yaw=Math.atan2(A.x-S.x,A.z-S.z);AXV.vy=0;axFlyPose();AXTURBO.visible=false;AXTURBO.scale.setScalar(1);
@@ -903,7 +849,6 @@ function axRewardFilm(done){
    say('Anneaurex est ton ami : il t’attend devant sa grotte. Touche 🚀 Piloter dans le cercle doré, à côté de la Comète, pour voler partout avec le turbo !')}))})});
 }
 
-/* ---------- Mise à jour ---------- */
 let axIdle=0,axSnoreT=0;
 AX.upd=(dt,t)=>{
  if(!IS_SAT)return;const E=AXM;
@@ -911,7 +856,6 @@ AX.upd=(dt,t)=>{
  if(film.on)return;
  ax1Upd(dt,t);ax2Upd(dt,t);ax3Upd(dt,t);axKidsUpd(dt,t);
  const se=monSession(AX);
- // décollage : on entre dans le cercle doré (pendant les épreuves) ; en ami, on touche « Piloter »
  if(AX.s.film&&!AX.s.friend&&!AXV.on&&(se===1||se===2)&&NOYAU.state==='play'&&!NOYAU.cut&&!me.car&&!tour.on&&$('modal').classList.contains('hide')){const p=axPad();if(Math.hypot(me.p.x-p.x,me.p.z-p.z)<3.2)axTakeoff(false)}
  const fon=fight.on&&fight.m===AX;if(fon)return;
  const L=AX.lair;if(!AX.s.friend)L.setSlots(monCrys(AX));L.glow.material.opacity=.18+Math.sin(t*3)*.08;
@@ -919,11 +863,9 @@ AX.upd=(dt,t)=>{
   if(!AX.s.friend){if(se===1.5){E.anim(dt,t,{sleep:1,breath:1});axSnoreT+=dt;if(axSnoreT>4&&Math.hypot(me.p.x-AXW.LR[0],me.p.z-AXW.LR[1])<40){axSnoreT=0;MSFX.snore();floatText('Sssss… pfiou…',E.P[0].clone().add(axV(0,2.5,0)),'#fff')}}
    else{E.anim(dt,t,{talk:Math.sin(t*.7)>.8,breath:1});if(Math.random()<dt*.08&&Math.hypot(me.p.x-AXW.LR[0],me.p.z-AXW.LR[1])<40){MSFX.hiss();floatText(pick(['Mes portes !','Sssss !','HIC !']),E.P[0].clone().add(axV(0,2.5,0)),'#d9b8ff')}}}
   else{E.anim(dt,t,{happy:1,talk:axIdle<1.2,breath:1});axIdle+=dt;if(axIdle>14&&NOYAU.state==='play'&&Math.hypot(me.p.x-AXW.LR[0],me.p.z-AXW.LR[1])<40){axIdle=0;E.talkT=1.2;MSFX.hiss();floatText(pick(['Ssss !','Un anneau !','HIC !']),E.P[0].clone().add(axV(0,2.5,0)),'#d9b8ff')}}}
- // session 2 : une fois les Anneautins réveillés, le combat commence quand la Comète arrive devant sa grotte
  if(AX.s.film&&!AX.s.friend&&AXV.on&&NOYAU.state==='play'&&!NOYAU.cut&&se===2&&AXT.kid.every(Boolean)&&AXV.p.distanceTo(axAC())<42)fightStart(AX);
 };
 
-/* ---------- Boss du jour : Anneaurex rejoint les boss de Saturne (à tour de rôle) ---------- */
 AX.daily={n:'Anneaurex',e:'🐍',ball:0xd9b8ff,
  hello:'Anneaurex : « Boss du jour ! Sssss ! Attrape-moi si tu peux ! » Frappe-le quand il s’est fait un nœud !',
  stun:['Anneaurex s’est fait un nœud ! Vite, frappe !','Il est tout emmêlé ! Maintenant !','« Oh non, un nœud ! » Vas-y !'],win:'Anneaurex fait un grand anneau tout content : « Bravo, chevalier ! »',
@@ -935,18 +877,17 @@ AX.daily={n:'Anneaurex',e:'🐍',ball:0xd9b8ff,
   if(phase==='spin')E.g.rotation.y+=dt*7;else E.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
 jeuTest({AXT,AXW,AXF,get AXM(){return AXM},get axTrial(){return axTrial()},axTakeoff,axLand,axLandNow,axGatePass,axLoop,axFound,axKidPass,axAim,axHeat,axAC,axPad});
 
-/* ---------------- src/m16_pixelor.js ---------------- */
 const pxG=(x,z,h=0)=>pxV(x,H(x,z)+h,z);
 function makePixelor(o={}){
  const g=new THREE.Group(),B=new THREE.Group();g.add(B);const parts=[];
  const body=lam(o.col||0x4fd6a0,{flatShading:true}),dark=lam(o.dark||0x24946c,{flatShading:true}),white=lam(0xffffff),black=lam(0x15131c),pink=lam(0xff8fc4),tip=glowM(o.tip||0xff5fc8);
  const cube=(m,x,y,z,sx,sy,sz,par=B)=>{const c=new THREE.Mesh(PX_BOX,m);c.position.set(x,y,z);c.scale.set(sx,sy,sz);c.castShadow=true;par.add(c);
   c.userData.b=c.position.clone();c.userData.d=pxV(Math.random()-.5,Math.random()*.8+.1,Math.random()-.5).normalize();c.userData.r=pxV(Math.random()*6,Math.random()*6,0);parts.push(c);return c};
- cube(body,0,.95,0,.95,.85,.7);cube(dark,0,.75,.36,.55,.35,.05);// corps et poche
- for(const s of[-1,1]){cube(dark,.25*s,.22,0,.3,.44,.34);cube(body,.62*s,1.05,0,.26,.26,.26);cube(body,.8*s,.88,0,.2,.2,.2)}// jambes, bras
+ cube(body,0,.95,0,.95,.85,.7);cube(dark,0,.75,.36,.55,.35,.05);
+ for(const s of[-1,1]){cube(dark,.25*s,.22,0,.3,.44,.34);cube(body,.62*s,1.05,0,.26,.26,.26);cube(body,.8*s,.88,0,.2,.2,.2)}
  const head=new THREE.Group();head.position.y=1.85;B.add(head);
  cube(body,0,0,0,1.15,.95,.9,head);
- for(const s of[-1,1]){cube(body,.72*s,.15,0,.3,.3,.2,head);cube(body,.92*s,.38,0,.26,.26,.18,head);cube(dark,1.1*s,.6,0,.2,.2,.16,head)}// oreilles en escalier
+ for(const s of[-1,1]){cube(body,.72*s,.15,0,.3,.3,.2,head);cube(body,.92*s,.38,0,.26,.26,.18,head);cube(dark,1.1*s,.6,0,.2,.2,.16,head)}
  const eyes=[-1,1].map(s=>{const w=cube(white,.27*s,.1,.46,.34,.38,.06,head);const p=cube(black,.27*s,.06,.5,.16,.18,.04,head);return{w,p,s}});
  for(const s of[-1,1])cube(pink,.47*s,-.22,.46,.14,.1,.04,head);
  const mouth=cube(black,0,-.3,.46,.34,.08,.05,head);
@@ -973,9 +914,7 @@ function pxFire(pos,n=50,spd=7,up=1){for(let i=0;i<n;i++){if(PX_FX.length>220)br
  const a=Math.random()*Math.PI*2,e=Math.random()*Math.PI*.5*up;PX_FX.push({m,v:pxV(Math.cos(a)*Math.cos(e)*spd,(Math.sin(e)*spd+2)*up,Math.sin(a)*Math.cos(e)*spd),t:0,life:1.2+Math.random()*.8})}}
 const PXT=PX.s.tr;
 const pxTrial=()=>!PX.s.film||PX.s.friend?0:!PX.s.crys[0]?1:!PX.s.crys[1]?2:!PX.s.crys[2]?3:0;
-// Pixelor vient le lendemain d’Anneaurex (ou aussitôt après lui en mode « Rejouer la mission »)
 PX.ready=()=>IS_SAT&&WS.intro&&monAfter(AX)&&!tour.on&&!boss.on&&!cine.on;
-// les épreuves gardent le niveau normal de l’enfant ; kind 'g' : une question de formes (au pavé numérique)
 function pxAsk(o,done){
  if(o.kind==='g')o=Object.assign({},o,{kind:'m',M:o.M||pxGeo(o.i||0)});
  askQ(Object.assign({easy:false},o,{done:first=>{NOYAU.SAVE.stars+=first?3:1;updHUD();done&&done(first)}}))}
@@ -995,22 +934,19 @@ function pxGeo(i){
   Q(`Tour d’un hexagone de ${k} cm : ? cm`,`Un hexagone a 6 côtés de ${k} centimètres. Combien mesure son tour ?`,6*k,`6 fois ${k}, ça fait ${6*k} centimètres !`),
   Q(`Tour d’un rectangle ${a} cm sur ${b} cm : ? cm`,`Un rectangle mesure ${a} centimètres sur ${b}. Combien mesure son tour ?`,2*(a+b),`${a} plus ${b} plus ${a} plus ${b}, ça fait ${2*(a+b)} centimètres !`)][i];
 }
-// la question du miroir : le miroir double les pixels allumés
 function pxSymQ(k,W,R){const lv=clamp(cuLv(),0,5);
  if(lv>=3)return{txt:`${2*W} colonnes × ${R} rangées : ? cases`,say:`Le panneau a ${2*W} colonnes et ${R} rangées. Combien de cases en tout ?`,ans:2*W*R,full:`${2*W} fois ${R}, ça fait ${2*W*R} cases !`,cid:'ext'};
  return{txt:`${k} + ${k}`,say:`À gauche du miroir, il y a ${k} pixels allumés. À droite, les mêmes ! Combien de pixels allumés en tout ?`,ans:2*k,full:`${k} plus ${k}, ça fait ${2*k} : le miroir double les pixels !`,cid:'ext',dots:lv<1?[k,k]:undefined}}
 
-/* ---------- Le décor (uniquement sur les anneaux de Saturne) ---------- */
 const PXW={S1:[-84,-34],PCS:[[-77,-26],[-91,-27],[-76,-42],[-92,-41],[-80,-19]],SYM:[-112,-36],SAT2:[-124,-36],G:[-104,2],SAT3:[-95,19],LR:[-128,2],
  WALLS:[[-91,-12],[-91,16],[-117,-12]],SS:2.4,CS:3,sats:[],pieces:[],holes:[],sym:null,fsym:null,mounds:[],signs:[],walls:[],kids:[],parts:[],board:null};
 const PXF={p:pxV(0,0,0),st:'wait',t:0,cell:null,miss:0,cubes:[],back:0,throwT:0};
 const pxAgeK=()=>AGE()<=6?0:AGE()<=8?1:2;
-const pxN=()=>[3,4,5][pxAgeK()];// taille de la grille des coordonnées
+const pxN=()=>[3,4,5][pxAgeK()];
 const PX_LET='ABCDE',PX_COLN=['rouge','bleue','jaune','verte','violette'],PX_COLC=[0xff5a4f,0x4fa8ff,0xffd23d,0x52d36b,0xb06bff];
 function pxLabel(txt,bg,fg='#fff',w=1.4,h=1){const c=document.createElement('canvas');c.width=128;c.height=Math.round(128*h/w);const x=c.getContext('2d');
  x.fillStyle=bg;x.fillRect(0,0,c.width,c.height);x.fillStyle=fg;x.font=`700 ${Math.round(c.height*.72)}px Fredoka,sans-serif`;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,c.width/2,c.height/2+4);
  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}))}
-// les formes : des pièces épaisses (triangle, carré, rond…)
 const PX_SHAPES={triangle:3,carré:4,rond:0,étoile:-5,rectangle:-4,hexagone:6,pentagone:5,losange:-2};
 function pxShapeGeo(n,r=.85){const s=new THREE.Shape();
  if(n===0){s.absarc(0,0,r,0,Math.PI*2,false)}
@@ -1020,7 +956,6 @@ function pxShapeGeo(n,r=.85){const s=new THREE.Shape();
  else{const off=n===4?Math.PI/4:Math.PI/2;for(let i=0;i<n;i++){const a=off+i*Math.PI*2/n;i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r):s.moveTo(Math.cos(a)*r,Math.sin(a)*r)}}
  s.closePath();return s}
 const pxSet=()=>[['triangle','carré','rond','étoile','rectangle'],['triangle','rectangle','hexagone','carré','rond'],['losange','pentagone','hexagone','carré','triangle']][pxAgeK()];
-// une grille de pixels au sol, coupée en deux par la ligne dorée du miroir (épreuve 2 et phase 3 du combat)
 function makeSymGrid(cx,cz){
  const g=new THREE.Group();scene.add(g);g.visible=false;const S=PXW.SS;
  const line=new THREE.Mesh(PX_BOX,glowM(0xffd23d,.9));g.add(line);
@@ -1032,9 +967,8 @@ function makeSymGrid(cx,cz){
  Y.cellOf=p=>{const c=Math.round((2*Y.W-1)/2-(p.z-cz)/S),r=Math.round((Y.R-1)/2-(p.x-cx)/S);return c>=0&&c<2*Y.W&&r>=0&&r<Y.R?[c,r]:null};
  Y.setup=(W,R,pat)=>{Y.W=W;Y.R=R;Y.pat=pat;Y.last=null;Y.done=false;Y.mis=0;
   Y.tiles.forEach((T,i)=>{const c=i%6,r=Math.floor(i/6);const use=c<2*W&&r<R;T.m.visible=use;T.on=0;T.red=0;T.tw=0;if(!use)return;const p=Y.pos(c,r);T.m.position.set(p.x,H(p.x,p.z)+.1,p.z);T.left=c<W;T.lit=T.left&&pat.some(([a,b])=>a===c&&b===r);T.need=!T.left&&pat.some(([a,b])=>2*W-1-a===c&&b===r)});
-  {const k=Y.cellOf(me.p);Y.last=k?k.join(','):null}// la case où l’on se tient déjà ne compte pas (pas de faute en arrivant)
+  {const k=Y.cellOf(me.p);Y.last=k?k.join(','):null}
   const a=Y.pos(W-.5,0),b=Y.pos(W-.5,R-1);line.position.set((a.x+b.x)/2,H(a.x,a.z)+.25,(a.z+b.z)/2);line.scale.set(R*S+.6,.12,.22)};
- // rend 'ok', 'bad', 'done' ou null quand le chevalier entre dans une case
  Y.step=p=>{if(!g.visible||Y.done)return null;const k=Y.cellOf(p);const key=k?k.join(','):null;if(key===Y.last)return null;Y.last=key;if(!k)return null;
   const T=Y.at(k[0],k[1]);if(T.left||T.on)return null;
   if(T.need){T.on=1;NOYAU.SFX.ring();burst(T.m.position.clone().add(pxV(0,.4,0)),0xff5fc8,14,3);if(Y.tiles.every(x=>!x.m.visible||!x.need||x.on)){Y.done=true;return'done'}return'ok'}
@@ -1045,7 +979,6 @@ function makeSymGrid(cx,cz){
   T.m.position.y=H(T.m.position.x,T.m.position.z)+.1+(lit?Math.sin(t*4+T.m.position.x)*.03:0)}};
  return Y;
 }
-// la grille des coordonnées : colonnes A, B, C… (panneaux de couleur devant) et lignes 1, 2, 3… (panneaux sur le côté)
 function pxCellPos(c,r){const N=pxN(),S=PXW.CS;return pxV(PXW.G[0]+((N-1)/2-r)*S,0,PXW.G[1]+((N-1)/2-c)*S)}
 function pxCellOf(p){const N=pxN(),S=PXW.CS;const c=Math.round((N-1)/2-(p.z-PXW.G[1])/S),r=Math.round((N-1)/2-(p.x-PXW.G[0])/S);return c>=0&&c<N&&r>=0&&r<N?[c,r]:null}
 const pxCellName=([c,r])=>`colonne ${PX_LET[c]}, ligne ${r+1}`;
@@ -1063,9 +996,7 @@ if(IS_SAT){
  NOYAU.PXM=makePixelor();scene.add(NOYAU.PXM.g);NOYAU.PXM.g.visible=false;
  NOYAU.PXK=[0,1,2].map(i=>{const K=makePixelor({col:[0x7fc8ff,0xffb36b,0xc9a6ff][i],dark:[0x3a7ac0,0xc0702a,0x7a52c0][i],tip:0x52ff8a});K.g.scale.setScalar(.45);scene.add(K.g);K.g.visible=false;return{K,i,st:'hide',t:0,p:pxV(0,0,0)}});
  PX.lair=PXW.lair=makeLair(PXW.LR[0],PXW.LR[1],Math.PI/2,0xffb8ec);
- // les trois satellites de Bip (posés, éteints, là où Pixelor les a jetés)
  PXW.sats=[PXW.S1,PXW.SAT2,PXW.SAT3].map(([x,z],i)=>{const S=makeSat(1.2);S.g.position.copy(pxG(x,z,2.2));S.base=S.g.position.clone();S.g.rotation.y=Math.PI/2;scene.add(S.g);S.light(0);S.i=i;return S});
- // épreuve 1 : le panneau des formes, à côté du satellite radio, et les pièces dispersées sur la glace
  {const[x,z]=PXW.S1;const g=new THREE.Group();g.position.copy(pxG(x+4,z));g.rotation.y=Math.PI/2;scene.add(g);
   mesh(PX_BOX,lam(0x2a3560),0,2,0,g).scale.set(6.4,2.6,.3);for(const s of[-1,1])mesh(new THREE.CylinderGeometry(.12,.12,2.4,6),lam(0xbfc6d6),s*2.8,.6,0,g);
   PXW.holes=[0,1,2].map(k=>{const h=new THREE.Mesh(new THREE.ShapeGeometry(pxShapeGeo(3)),new THREE.MeshBasicMaterial({color:0x0a0c18}));h.position.set((k-1)*2,2,.17);g.add(h);
@@ -1073,34 +1004,27 @@ if(IS_SAT){
  PXW.pieces=PXW.PCS.map(([x,z],i)=>{const g=new THREE.Group();g.position.copy(pxG(x,z,1));scene.add(g);
   const m=new THREE.Mesh(new THREE.ExtrudeGeometry(pxShapeGeo(3),{depth:.25,bevelEnabled:false}),lam(PX_COLS[i],{emissive:0x202020}));m.castShadow=true;g.add(m);
   const halo=new THREE.Mesh(new THREE.SphereGeometry(1.3,10,8),glowM(PX_COLS[i],.15));g.add(halo);return{g,m,halo,i,x,z,shape:'',st:'lie',t:0,to:null}});
- // épreuve 2 : la grille du miroir
  PXW.sym=makeSymGrid(PXW.SYM[0],PXW.SYM[1]);
- // épreuve 3 et combat : la grille des coordonnées
  for(let c=0;c<5;c++)for(let r=0;r<5;r++){const g=new THREE.Group();scene.add(g);
   const mo=mesh(new THREE.SphereGeometry(1,10,6,0,Math.PI*2,0,Math.PI/2),lam(0xe8f6ff,{flatShading:true}),0,0,0,g);mo.scale.set(1.05,.55,1.05);
   for(let k=0;k<3;k++)mesh(PX_BOX,lam(PX_COLS[(c+r+k)%6]),(k-1)*.35,.5+k%2*.1,.2,g).scale.setScalar(.22);
   const tile=new THREE.Mesh(new THREE.PlaneGeometry(PXW.CS*.94,PXW.CS*.94),new THREE.MeshLambertMaterial({color:(c+r)%2?0x30406e:0x3a4c80,transparent:true,opacity:.85}));tile.rotation.x=-Math.PI/2;scene.add(tile);
   PXW.mounds.push({g,mo,tile,c,r,dug:false,use:false,wig:0})}
  for(let i=0;i<5;i++){for(const col of[true,false]){const g=new THREE.Group();scene.add(g);mesh(new THREE.CylinderGeometry(.09,.09,1.6,6),lam(0xbfc6d6),0,.8,0,g);
-  const L=col?pxLabel(PX_LET[i],'#'+PX_COLC[i].toString(16).padStart(6,'0')):pxLabel(String(i+1),'#1d2350','#ffd23d');L.position.y=2;L.rotation.y=Math.PI/2;g.add(L);const L2=L.clone();L2.rotation.y=-Math.PI/2;L2.position.x=-.02;g.add(L2);// lisible des deux côtés
+  const L=col?pxLabel(PX_LET[i],'#'+PX_COLC[i].toString(16).padStart(6,'0')):pxLabel(String(i+1),'#1d2350','#ffd23d');L.position.y=2;L.rotation.y=Math.PI/2;g.add(L);const L2=L.clone();L2.rotation.y=-Math.PI/2;L2.position.x=-.02;g.add(L2);
   const glow=new THREE.Mesh(new THREE.SphereGeometry(1.1,10,8),glowM(col?PX_COLC[i]:0xffd23d,.0));glow.position.y=2;g.add(glow);PXW.signs.push({g,L,glow,i,col,show:false,hl:0})}}
  pxGridLayout();pxGridShow(false);
- // pour la phase 3 du combat : une deuxième grille du miroir, sur le terrain de Pixelor
  PXW.fsym=makeSymGrid(PXW.G[0],PXW.G[1]);
- // les pièces du troisième satellite, cachées sous les tas de neige
  PXW.parts=[0,1,2].map(k=>{const g=new THREE.Group();scene.add(g);g.visible=false;
   if(k===0){mesh(new THREE.CylinderGeometry(.06,.06,1.4,6),lam(0xbfc6d6),0,.7,0,g);mesh(new THREE.SphereGeometry(.18,8,6),glowM(0xff5fc8),0,1.45,0,g)}
   else if(k===1){const d=mesh(new THREE.SphereGeometry(.7,14,8,0,Math.PI*2,0,Math.PI/2.6),lam(0xf2f4ff,{side:THREE.DoubleSide}),0,.6,0,g);d.rotation.x=Math.PI}
   else{mesh(PX_BOX,lam(0x52d36b,{emissive:0x104020}),0,.5,0,g).scale.set(.9,.6,.9);mesh(PX_BOX,glowM(0xffe14d),0,.85,0,g).scale.set(.3,.1,.3)}
   return{g,k}});
- // session 2 : les murs de pixels des Pixelinets
  PXW.walls=PXW.WALLS.map(([x,z],i)=>{const g=new THREE.Group();g.position.copy(pxG(x,z));g.rotation.y=Math.atan2(PXW.G[0]-x,PXW.G[1]-z);scene.add(g);const cubes=[];
   for(let a=0;a<4;a++)for(let b=0;b<3;b++){const c=mesh(PX_BOX,lam(PX_COLS[(a+b+i)%6],{flatShading:true}),(a-1.5)*.9,.45+b*.9,0,g);c.scale.setScalar(.86);cubes.push(c)}
   return{g,cubes,i,x,z,st:'up',t:0}});
- // le mini-satellite compagnon (la récompense) suit le chevalier
 }
 
-/* ---------- Le film d’annonce (~21 s) ---------- */
 function pxIntro(){
  const v=pxV,E=NOYAU.PXM,[sx,sz]=PXW.S1;const C=pxG(sx+12,sz+4);const BP=C.clone().add(v(3,1.6,4));const SAT=[0,1,2].map(i=>C.clone().add(v(-2,3.2+i*.3,(i-1)*4.2)));const OUT=pxG(PXW.LR[0]+10,PXW.LR[1]);
  PXW.sats.forEach((S,i)=>{S.g.position.copy(SAT[i]);S.light(1);S.dish.visible=true;S.g.rotation.set(0,Math.PI/2,0)});
@@ -1130,7 +1054,6 @@ function pxIntro(){
 }
 PX.intro=()=>pxIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function pxHome(){const L=PXW.lair;return pxG(L.front[0]+3,L.front[1]+4)}
 function pxPlace(){
  if(!IS_SAT)return;const E=NOYAU.PXM;E.g.visible=!!PX.s.film;E.px=0;E.flip=0;E.g.scale.setScalar(PX.s.friend?1.1:1.4);if(!PX.s.film)return;
@@ -1153,9 +1076,8 @@ PX.start=()=>{
 };
 PX.busy=()=>!!PXS.asking;
 
-/* ---------- Épreuve 1 : les formes ---------- */
 function px1Setup(){
- const set=pxSet();PXS.shape=set.slice(0,3);const order=[3,0,4,1,2];// les pièces sont mélangées
+ const set=pxSet();PXS.shape=set.slice(0,3);const order=[3,0,4,1,2];
  PXW.pieces.forEach((P,i)=>{P.shape=set[order[i]];P.m.geometry.dispose();P.m.geometry=new THREE.ExtrudeGeometry(pxShapeGeo(PX_SHAPES[P.shape]),{depth:.25,bevelEnabled:false});P.m.geometry.center();
   P.st=PXS.shape.indexOf(P.shape)>=0&&PXS.shape.indexOf(P.shape)<PXT.sh?'in':'lie';P.g.visible=true;P.g.position.copy(pxG(P.x,P.z,1));P.g.rotation.set(0,Math.PI/2,0)});
  PXW.holes.forEach((h,k)=>{h.h.geometry.dispose();h.h.geometry=new THREE.ShapeGeometry(pxShapeGeo(PX_SHAPES[PXS.shape[k]]));h.glow.visible=false});
@@ -1190,7 +1112,6 @@ function px1Upd(dt,t){
   else if(P.st==='fly'){P.t+=dt;const k=Math.min(1,P.t/1.1);P.g.position.lerpVectors(P.from,P.to,k);P.g.position.y+=Math.sin(k*Math.PI)*3;P.g.rotation.y=lerp(P.g.rotation.y,Math.PI/2,Math.min(1,dt*6));if(k>=1)px1Placed(P)}}
 }
 
-/* ---------- Épreuve 2 : le miroir ---------- */
 const pxSymSize=()=>[[2,3],[3,3],[3,4]][pxAgeK()];
 const pxSymK=n=>[[2,3,3],[3,4,4],[4,5,6]][pxAgeK()][n];
 function pxPattern(W,R,k){const all=[];for(let c=0;c<W;c++)for(let r=0;r<R;r++)all.push([c,r]);let pat;
@@ -1212,7 +1133,6 @@ function px2Upd(dt,t){
    else{px2Setup();px2Say()}setObjective()}),1500)}
 }
 
-/* ---------- Épreuve 3 : les coordonnées ---------- */
 function px3Setup(){pxGridLayout();PXW.mounds.forEach(M=>M.dug=false);pxGridShow(true);PXS.cell=null;PXS.boo=false;if(PXT.co<3)px3Next(false)}
 function pxRandCell(avoid){const N=pxN();let c;do{c=[rint(0,N-1),rint(0,N-1)]}while(avoid&&avoid.some(a=>a&&a[0]===c[0]&&a[1]===c[1]));return c}
 function px3Next(talk=true){PXS.cell=pxRandCell(PXW.mounds.filter(M=>M.dug).map(M=>[M.c,M.r]));PXS.miss=0;PXS.boo=false;PXW.signs.forEach(S=>S.hl=0);
@@ -1241,7 +1161,6 @@ function px3Upd(dt,t){
  for(const K of NOYAU.PXK){if(K.st==='boo'){K.t+=dt;K.K.g.position.y=K.p.y+Math.min(1.2,K.t*4);K.K.anim(dt,t,{px:K.t>.6&&K.t<1.8?1:0,scared:1,talk:K.t<.6});if(K.t>.7&&K.t<.75)MSFX.pixel();if(K.t>2.6){K.st='hide';K.K.g.visible=false;burst(K.K.g.position.clone(),0xff8fdc,16,4)}}}
 }
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 PX.trials=()=>[
  {d:PX.s.crys[0],e:'🔷',t:'Les formes : envoie les bonnes pièces dans les trous du satellite radio',p:`${PXT.sh}/3`},
  {d:PX.s.crys[1],e:'🪞',t:'Le miroir : allume le reflet des dessins sur la grille de pixels',p:`${PXT.sy}/3`},
@@ -1271,7 +1190,6 @@ PX.strike=R=>{
 };
 PX.force=p=>{if(!IS_SAT||fight.on||PXS.asking)return;if(pxTrial()===1){for(const P of PXW.pieces)if(P.st==='lie'&&Math.hypot(P.g.position.x-p.x,P.g.position.z-p.z)<5){px1Hit(P);return}}};
 
-/* ---------- Session 2 : les murs de pixels ---------- */
 function pxWallHit(W){
  if(W.st!=='up'||PXS.asking)return;PXS.asking=true;W.st='ask';W.t=0;NOYAU.SFX.hit();MSFX.bloup();const k=PXT.wall.filter(Boolean).length;
  const K=NOYAU.PXK[W.i];K.st='peek';K.t=0;K.K.g.visible=true;K.K.g.position.copy(W.g.position).add(pxV(0,2.9,0));K.K.g.rotation.y=W.g.rotation.y;
@@ -1291,7 +1209,6 @@ function pxWallsUpd(dt,t){
   else if(K.st==='run'){K.t+=dt;const L=PXW.lair;const to=pxG(L.front[0],L.front[1]);K.K.g.position.lerp(to,Math.min(1,dt*.8));K.K.g.position.y=H(K.K.g.position.x,K.K.g.position.z);K.K.g.rotation.y=Math.atan2(to.x-K.K.g.position.x,to.z-K.K.g.position.z);K.K.anim(dt,t,{hop:12,happy:1});if(K.t>3.5){K.st='hide';K.K.g.visible=false}}}
 }
 
-/* ---------- Interactions ---------- */
 if(IS_SAT){
  ITEMS.push({pos:()=>NOYAU.PXM.g.position,r:6,icon:'👾',label:'Pixelor',cond:()=>!me.car&&PX.s.film&&!PX.s.friend&&!fight.on&&monSession(PX)===1.5,act:()=>{
   say(`Chut… Pixelor fait la sieste devant sa grotte, tout en petits cubes endormis. Son repaire s’ouvrira dans ${monWaitMin(PX)} minute${monWaitMin(PX)>1?'s':''}, ou à ta prochaine visite.`);MSFX.snore()}});
@@ -1300,7 +1217,6 @@ if(IS_SAT){
   say(pick(['Pixelor : « Bloup-bloup ! Un feu d’artifice de pixels, rien que pour toi ! »','Pixelor : « Tu savais ? La Station spatiale fait le tour de la Terre en une heure et demie ! »','Pixelor : « Un satellite tombe tout le temps… mais il va si vite qu’il rate la planète ! »','Pixelor : « Saturne a plus de 270 lunes. Ce sont ses satellites naturels ! »','Pixelor : « Bouh ! … Aaah ! Je me suis fait peur tout seul ! »']))}});
 }
 
-/* ---------- Session 2 : le combat sur la grille ---------- */
 function pxMoundAt(c){return PXW.mounds.find(M=>M.c===c[0]&&M.r===c[1])}
 function pxHide(){PXF.cell=pxRandCell(PXF.cell?[PXF.cell]:null);PXF.miss=0;PXF.st='hide';PXF.t=0;PXW.signs.forEach(S=>S.hl=0);PXW.mounds.forEach(M=>{M.dug=false});pxGridShow(true);
  const M=pxMoundAt(PXF.cell);PXF.p.copy(M.g.position);NOYAU.PXM.g.visible=false;
@@ -1310,7 +1226,7 @@ function pxCubeThrow(){const c=new THREE.Mesh(PX_BOX,lam(pick(PX_COLS),{flatShad
 function pxCubesClear(){for(const c of PXF.cubes)scene.remove(c.m);PXF.cubes.length=0}
 function pxScare(txt){NOYAU.PXM.g.visible=true;PXF.st='px';PXF.t=0;MSFX.pixel();floatText('POUF !',PXF.p.clone().add(pxV(0,3,0)),'#ff8fdc');pxFire(PXF.p.clone().add(pxV(0,1.5,0)),18,4);fightStun(txt)}
 PX.fight={
- pos:()=>PXF.p,rad:()=>fight.mode==='stun'||fight.mode==='q'?1.6:PXF.st==='hide'||PXF.st==='draw'?.05:1.2,// caché sous la neige ou loin de sa grille : on ne bute pas contre lui
+ pos:()=>PXF.p,rad:()=>fight.mode==='stun'||fight.mode==='q'?1.6:PXF.st==='hide'||PXF.st==='draw'?.05:1.2,
  hint:()=>fight.mode==='stun'?'Vite, touche Pixelor : il est tout pixelisé !':fight.mode==='q'?'Réponds pour recharger ton épée':fight.mode==='intro'?'Pixelor sort de sa grotte en sautillant…':
   fight.ph===0&&PXF.cell?`Frappe le tas de neige en ${pxCellName(PXF.cell)}`:PX.fight.phases[fight.ph].hint,
  start(){PX.lair.openDoor();NOYAU.PXM.g.visible=true;NOYAU.PXM.g.scale.setScalar(1.4);PXF.p.copy(pxG(PXW.LR[0]+6,PXW.LR[1]));PXF.st='intro';PXF.t=0;pxGridLayout();pxGridShow(false);
@@ -1368,7 +1284,6 @@ function px3Portrait(){const[W,R]=AGE()<=6?[2,3]:[3,4];const faces=W===2?[[[0,0]
  say('Pixelor : « Regarde mon portrait ! » Il n’en a dessiné que la moitié. Allume le reflet de l’autre côté de la ligne dorée !',true)}
 PX.fightAsk=onOk=>pxAsk({kind:['m','sp','g'][fight.ph],i:2,title:'⚡ Recharge ton épée : réponds juste !'},onOk);
 
-/* ---------- Récompense : les satellites repartent, feu d’artifice de pixels, mini-satellite ---------- */
 function pxRewardFilm(done){
  const v=pxV,E=NOYAU.PXM;const C=pxG(PXW.G[0]+4,PXW.G[1]);E.g.position.copy(pxG(C.x-1,C.z-3.5));E.g.rotation.y=Math.atan2(9,8.5);E.px=0;E.flip=0;let fire=0,sat=0;
  PXW.sats.forEach((S,i)=>{S.g.position.copy(C.clone().add(v(-4,3+i*.4,(i-1)*4)));S.g.rotation.set(0,Math.PI/2,0);S.dish.visible=S.ant.visible=true;S.light(.5)});
@@ -1388,7 +1303,6 @@ function pxRewardFilm(done){
    say('Pixelor est ton ami : il t’attend devant sa grotte, à l’ouest. Touche-le pour un feu d’artifice de pixels ! Ton mini-satellite te suit partout.')}))});
 }
 
-/* ---------- Mise à jour ---------- */
 let pxIdle=0,pxSnoreT=0;
 PX.upd=(dt,t)=>{
  if(!IS_SAT)return;const E=NOYAU.PXM;
@@ -1404,11 +1318,9 @@ PX.upd=(dt,t)=>{
   if(se===1.5){E.anim(dt,t,{px:.08});pxSnoreT+=dt;if(pxSnoreT>4&&near){pxSnoreT=0;MSFX.snore();floatText('Z z z… bloup…',E.g.position.clone().add(pxV(0,3.6,0)),'#fff')}}
   else{E.anim(dt,t,{hop:4,talk:Math.sin(t*.7)>.8});if(Math.random()<dt*.08&&near){MSFX.bloup();floatText(pick(['Mes petites lumières !','Bloup-bloup !','Hi hi !']),E.g.position.clone().add(pxV(0,3.6,0)),'#ff8fdc')}}}
  else if(PX.s.friend){E.anim(dt,t,{happy:1,hop:near?4:0,talk:pxIdle<1.2});pxIdle+=dt;if(pxIdle>14&&NOYAU.state==='play'&&near){pxIdle=0;E.talkT=1.2;MSFX.bloup();floatText(pick(['Bloup !','Un feu d’artifice ?','Bip bip !']),E.g.position.clone().add(pxV(0,3.6,0)),'#ff8fdc')}}
- // session 2 : une fois les murs tombés, le combat commence sur la grande grille
  if(PX.s.film&&!PX.s.friend&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(PX)===2&&!pxWallNext()&&!me.car&&Math.hypot(me.p.x-PXW.G[0],me.p.z-PXW.G[1])<10)fightStart(PX);
 };
 
-/* ---------- Boss du jour : Pixelor rejoint les boss de Saturne (à tour de rôle) ---------- */
 PX.daily={n:'Pixelor',e:'👾',ball:0xff8fdc,
  hello:'Pixelor : « Boss du jour ! Bloup-bloup ! » Frappe-le quand il se pixelise !',
  stun:['Pixelor se pixelise ! Vite, frappe !','Il est tout en cubes ! Maintenant !','« Bouh ! … Aaah ! » Il a peur de lui-même : vas-y !'],win:'Pixelor lance un feu d’artifice de pixels : « Bravo, chevalier ! »',
@@ -1418,10 +1330,8 @@ PX.daily={n:'Pixelor',e:'👾',ball:0xff8fdc,
   if(phase==='spin')E.g.rotation.y+=dt*9;else E.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
 jeuTest({PXT,PXW,PXF,get pxTrial(){return pxTrial()},px1Hit,px1Setup,px2Setup,px3Dig,px3Next,pxWallHit,pxWallNext,pxHide,pxCellPos,pxCellOf,pxGeo,pxSymQ,pxFire});
 
-/* ---------------- src/m17_brumax.js ---------------- */
 const bmG=(u,v,h=0)=>bmV(TITAN[0]+u,titanH(u,v)+h,TITAN[1]+v);
 const bmD=(p,u,v)=>Math.hypot(p.x-TITAN[0]-u,p.z-TITAN[1]-v);
-// Brumax (et ses bébés, les Brumillons) : des boules de brume ; o.k = 0 invisible (seulement les yeux), 1 = solide
 function makeBrumax(o={}){
  const g=new THREE.Group(),B=new THREE.Group();g.add(B);
  const fm=new THREE.MeshLambertMaterial({color:o.col||0xffb35c,emissive:o.em||0x7a3a08,transparent:true,opacity:1}),fd=new THREE.MeshLambertMaterial({color:o.dark||0xf08f3a,emissive:0x6a2c06,transparent:true,opacity:1});
@@ -1448,7 +1358,6 @@ function makeBrumax(o={}){
  };
  E.anim(.01,0);return E;
 }
-// Un Givron : petit être de glace bleuté ; o.kind : 'papa', 'maman' ou 'petit'
 function makeGivron(o={}){
  const g=new THREE.Group(),B=new THREE.Group();g.add(B);const s=o.kind==='petit'?.62:1;B.scale.setScalar(s);
  const ice=lam(o.col||0xbfeaff,{emissive:0x1f4a66,flatShading:true}),deep=lam(0x7cc4ec,{flatShading:true}),white=lam(0xffffff),black=lam(0x15131c),sc=lam(o.scarf||0xff6f61),nose=lam(0xff9ab0);
@@ -1471,7 +1380,6 @@ function makeGivron(o={}){
  return E;
 }
 function bmFlakes(p,n=12,r=1.6){for(let i=0;i<n&&BM_FL.length<160;i++){const m=new THREE.Mesh(BM_FLG,BM_FLM);m.position.copy(p).add(bmV((Math.random()-.5)*r*2,Math.random()*1.4,(Math.random()-.5)*r*2));scene.add(m);BM_FL.push({m,t:0,life:2.4+Math.random()*1.4,a:Math.random()*6,g:p.y-2.2})}}
-// un nuage de brouillard : quelques images douces, plus légères à dessiner que de vraies boules
 const BM_TEX=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 function makePuff(s=1,col=0xffc27a){
  const g=new THREE.Group(),mat=new THREE.SpriteMaterial({map:BM_TEX,color:col,transparent:true,opacity:.92,depthWrite:false,fog:false});
@@ -1481,15 +1389,13 @@ function makePuff(s=1,col=0xffc27a){
  F.blow=from=>{F.st='go';F.t=0;F.dir.copy(g.position).sub(from).setY(0);if(F.dir.lengthSq()<.01)F.dir.set(0,0,1);F.dir.normalize();MSFX.brume()};
  F.upd=(dt,t)=>{if(!g.visible)return;F.wig=Math.max(0,F.wig-dt);
   if(F.st==='go'){F.t+=dt;g.position.addScaledVector(F.dir,dt*9);g.position.y+=dt*2;g.scale.setScalar(1+F.t*1.1);mat.opacity=Math.max(0,.92-F.t*1.1);if(F.t>.85)g.visible=false}
-  else{const d=g.position.distanceTo(camera.position);mat.opacity=.92*clamp((d-3)/5,.12,1)}// (tout près de la caméra, il devient transparent : on ne perd pas le chevalier de vue)
+  else{const d=g.position.distanceTo(camera.position);mat.opacity=.92*clamp((d-3)/5,.12,1)}
   if(F.st==='up')g.position.x=TITAN[0]+F.u+Math.sin(t*.8+F.v)*.15+(F.wig>0?Math.sin(t*30)*.18:0)};
  return F;
 }
-// une étiquette qu’on peut réécrire (poids, compteur de gouttes…)
 function bmTag(w=2.2,h=1){const c=document.createElement('canvas');c.width=256;c.height=Math.round(256*h/w);const x=c.getContext('2d'),tx=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,transparent:true,depthTest:false,fog:false}));s.scale.set(w,h,1);s.renderOrder=9;
  const T={s,txt:null,set(txt,bg='#26214d',fg='#fff'){if(T.txt===txt+bg)return;T.txt=txt+bg;x.clearRect(0,0,c.width,c.height);x.fillStyle=bg;x.beginPath();x.roundRect?x.roundRect(4,4,c.width-8,c.height-8,30):x.rect(4,4,c.width-8,c.height-8);x.fill();x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';
   let f=Math.round(c.height*.62);do{x.font=`700 ${f}px Fredoka,sans-serif`;f-=4}while(f>18&&x.measureText(txt).width>c.width-34);x.fillText(txt,c.width/2,c.height/2+4);tx.needsUpdate=true}};return T}
-// la barque des Givrons ; avec sa voile, c’est la récompense
 function makeBarque(){
  const g=new THREE.Group(),wood=lam(0xf4efe6),red=lam(0xff6f61),blue=lam(0x3b2f7a);
  const h=mesh(new THREE.SphereGeometry(1.5,18,10,0,Math.PI*2,Math.PI/2,Math.PI/2),red,0,1,0,g);h.scale.set(.85,.75,1.5);
@@ -1502,23 +1408,19 @@ function makeBarque(){
 }
 const BMT=BM.s.tr;
 const bmTrial=()=>!BM.s.film||BM.s.friend?0:!BM.s.crys[0]?1:!BM.s.crys[1]?2:!BM.s.crys[2]?3:0;
-// Brumax vient le lendemain de Pixelor (ou aussitôt après lui en mode « Rejouer la mission »)
 BM.ready=()=>IS_SAT&&WS.intro&&monAfter(PX)&&!AXV.on&&!tour.on&&!boss.on&&!cine.on;
 function bmAsk(o,done){BMS.asking=true;askQ(Object.assign({easy:false},o,{done:first=>{BMS.asking=false;NOYAU.SAVE.stars+=first?3:1;updHUD();done&&done(first)}}))}
 const bmLv=()=>AGE()<=6?0:AGE()<=8?1:2;
 
-/* ---------- Le lieu ---------- */
 const BMW={PAD:[12,14],SHIP:[0,-46],LAND:[0,-37],VIL:[0,-16],FOG:[-34,-14],L:TI_LAKES[0],DA:[10.5,6],DB:[49.5,6],RAIN:[-24,16],LR:[0,53],AR:[2,33],
  PUFFS:[[-40,-24],[-29,-26],[-45,-13],[-24,-12],[-37,-4],[-28,-1],[-35,-14]],TANKS:[[-31,10],[-17,11],[-24,25]],LANT:[[-6,-20],[6,-20],[0,-9]],CLOUDS:[[-13,29],[14,28],[1,18]],
  BUOYS:[[20,15],[30,-5],[40,14]],puffs:[],kids:[],crew:[],drops:[],tanks:[],lant:[],clouds:[],buoys:[],fp:[]};
 const BMF={p:bmV(0,0,0),st:'',t:0,hid:0,miss:0,waves:[],back:0,slots:[0,1,2],swaps:[],good:0,fog:0};
 let BMM=null,BMSAIL=null,BMSHIP=null,BMBALL=null,BMBUCK=null,BMTAG=null,BMDOCKT=null,BMAMB=null,BMR=null;
-// Atmosphère de Titan : le ciel et le brouillard changent dès que le chevalier (ou la caméra d’un film) est là-bas
 const bmSky={k:0,force:null};
 if(IS_SAT){
  const u=window.__sky.material.uniforms;bmSky.h0=u.h.value.clone();bmSky.t0=u.t.value.clone();u.h.value=bmSky.h0.clone();u.t.value=bmSky.t0.clone();
  Object.assign(bmSky,{f0:scene.fog.color.clone(),n0:scene.fog.near,r0:scene.fog.far,he0:hemi.color.clone(),hg0:hemi.groundColor.clone(),hi0:hemi.intensity,s0:sun.color.clone(),si0:sun.intensity,O:new THREE.Color(0xdf9a4a),T:new THREE.Color(0xc27a34)});
- // (le ciel est dessiné par un petit programme qui ne convertit pas les couleurs : on les convertit ici, pour qu’il se fonde dans la brume)
  bmSky.OS=bmSky.O.clone().convertLinearToSRGB();bmSky.TS=bmSky.T.clone().convertLinearToSRGB();
 }
 function bmSkyUpd(dt,snap){
@@ -1529,7 +1431,6 @@ function bmSkyUpd(dt,snap){
  scene.fog.near=lerp(20,11,BMF.fog);scene.fog.far=lerp(86,48,BMF.fog);hemi.color.setHex(0xffdcae);hemi.groundColor.setHex(0x7a4a22);hemi.intensity=1.25;sun.color.setHex(0xffc98a);sun.intensity=1.15;
 }
 if(IS_SAT){
- // le sol de Titan : dunes brun orangé, galets de glace (aussi durs que des cailloux), lacs sombres et lisses
  {const n=96,sz=210,g=new THREE.PlaneGeometry(sz,sz,n,n);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color(),a=new THREE.Color(0xd08a45),b=new THREE.Color(0xe9b06a),d=new THREE.Color(0x8f5426);
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),h=titanH(x,z);p.setY(i,h);c.copy(a).lerp(b,.5+.5*Math.sin(x*.13+Math.sin(z*.1)*2));let q=0;for(const[u,v,r]of TI_LAKES){const e=Math.hypot(x-u,z-v);if(e<r+4)q=Math.max(q,clamp((r+4-e)/4,0,1))}c.lerp(d,q*.8);col.set([c.r,c.g,c.b],i*3)}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));m.position.set(TITAN[0],0,TITAN[1]);m.receiveShadow=true;scene.add(m)}
@@ -1538,49 +1439,39 @@ if(IS_SAT){
  {const im=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(.5,1),lam(0xf0d9b8),130),m=new THREE.Matrix4(),q=new THREE.Quaternion(),s=new THREE.Vector3();let i=0,sd=5;const rn=()=>(sd=(sd*9301+49297)%233280)/233280;
   while(i<130){const a=rn()*Math.PI*2,R=Math.sqrt(rn())*60,x=Math.cos(a)*R,z=Math.sin(a)*R;if(TI_LAKES.some(([u,v,r])=>Math.hypot(x-u,z-v)<r+.5)||Math.hypot(x,z+42)<6||Math.hypot(x-2,z-33)<11||Math.hypot(x+24,z-16)<9)continue;const k=.25+rn()*.9;s.set(k*1.3,k*.7,k);m.compose(bmG(x,z,.08),q,s);im.setMatrixAt(i++,m)}
   im.receiveShadow=true;scene.add(im)}
- // la Comète posée sur Titan (une copie plus petite) et le cercle doré, sur les anneaux, pour y aller
  BMSHIP=shipG.clone();BMSHIP.position.copy(bmG(...BMW.SHIP));BMSHIP.scale.setScalar(.62);scene.add(BMSHIP);{const c=bmG(...BMW.SHIP);addCol(c.x,c.z,3.8,'ship')}
  {const g=new THREE.Group();g.position.set(BMW.PAD[0],H(...BMW.PAD)+.3,BMW.PAD[1]);scene.add(g);const r=new THREE.Mesh(new THREE.RingGeometry(2.3,2.9,36),glowM(0xffa94a,.8));r.rotation.x=-Math.PI/2;g.add(r);
   const ball=new THREE.Mesh(new THREE.SphereGeometry(.8,18,14),lam(0xf0a040,{emissive:0x7a3a08}));ball.position.y=2.6;g.add(ball);const halo=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),glowM(0xffb55a,.3));halo.position.y=2.6;g.add(halo);
   const T=bmTag(2.6,.9);T.set('Titan','#c05a10');T.s.position.y=4.1;g.add(T.s);g.visible=false;BMW.pad=g;BMW.ball=ball}
- // le village : trois igloos et trois lanternes
  for(const[u,v,r,a]of[[-8,-13,2.6,.7],[8,-13,2.6,-.7],[0,-26,3,0]]){const g=new THREE.Group();g.position.copy(bmG(u,v));g.rotation.y=a;scene.add(g);const d=mesh(new THREE.SphereGeometry(r,14,9,0,Math.PI*2,0,Math.PI/2),lam(0xd9f2ff,{emissive:0x24485e,flatShading:true}),0,-.1,0,g);d.scale.y=.85;
   const p=mesh(new THREE.CylinderGeometry(r*.4,r*.4,1.6,12,1,false,0,Math.PI*2),lam(0xbfe4f8,{flatShading:true}),0,.35,r*.85,g);p.rotation.x=Math.PI/2;const ho=new THREE.Mesh(new THREE.CircleGeometry(r*.3,14),new THREE.MeshBasicMaterial({color:0x2a2140}));ho.position.set(0,.4,r*.85+.82);g.add(ho);const c=bmG(u,v);addCol(c.x,c.z,r)}
  BMW.lant=BMW.LANT.map(([u,v],i)=>{const g=new THREE.Group();g.position.copy(bmG(u,v));scene.add(g);mesh(new THREE.CylinderGeometry(.1,.14,2.6,8),lam(0x5b4a8f),0,1.3,0,g);const cap=new THREE.Group();cap.position.y=2.9;g.add(cap);
   const gm=new THREE.MeshLambertMaterial({color:0x8a7a6a,emissive:0x000000}),l=mesh(new THREE.SphereGeometry(.42,14,10),gm,0,0,0,cap);mesh(new THREE.ConeGeometry(.5,.35,8),lam(0x3b2f7a),0,.5,0,cap);const gl=new THREE.Mesh(new THREE.SphereGeometry(.8,14,10),glowM(0xffd86a,.3));cap.add(gl);
   const L={g,cap,l,gl,i,lit:0};L.light=k=>{L.lit=k;gm.color.setHex(k?0xfff0a0:0x8a7a6a);gm.emissive.setHex(k?0xffc23d:0);gl.visible=!!k};L.light(0);return L});
- // la famille Givrons
  const mk=(kind,col,scarf)=>{const K=makeGivron({kind,col,scarf});scene.add(K.g);K.g.visible=false;return K};
  BMW.papa=mk('papa',0xaee2ff,0x3f7fe0);BMW.maman=mk('maman',0xcdf0ff,0xffc23d);
  BMW.kids=[[0xd6f4ff,0xff6f61],[0xc9e6ff,0x52d36b],[0xe6fbff,0xff8fdc]].map(([c,s],i)=>{const K=mk('petit',c,s);K.i=i;K.st='hide';K.t=0;return K});
- // épreuve 1 : les nuages de brouillard
  BMW.puffs=BMW.PUFFS.map(([u,v],i)=>{const F=makePuff(1.05);F.i=i;F.place(u,v);F.g.visible=false;scene.add(F.g);return F});
- // épreuve 2 : les deux pontons, la barque, les bouées, les passagers
  for(const[u,v,a]of[[BMW.DA[0]+1.6,BMW.DA[1],0],[BMW.DB[0]-1.6,BMW.DB[1],Math.PI]]){const g=new THREE.Group();g.position.set(TITAN[0]+u,.02,TITAN[1]+v);g.rotation.y=a;scene.add(g);for(let k=0;k<5;k++)mesh(new THREE.BoxGeometry(.8,.12,2.6),lam(k%2?0xe8d2ae:0xd9bd90),-1.8+k*.9,0,0,g)}
  BMR=makeBarque();BMR.g.position.set(TITAN[0]+16,-.35,TITAN[1]+6);BMR.g.visible=false;scene.add(BMR.g);
  BMW.buoys=BMW.BUOYS.map(([u,v],i)=>{const g=new THREE.Group();g.position.set(TITAN[0]+u,-.1,TITAN[1]+v);scene.add(g);mesh(new THREE.TorusGeometry(1,.26,8,18),lam(0xff6f61),0,.1,0,g).rotation.x=Math.PI/2;mesh(new THREE.CylinderGeometry(.08,.08,2,6),lam(0xfff7ea),0,1.1,0,g);const s=new THREE.Mesh(starGeo,starMat);s.position.y=2.4;g.add(s);
   const gl=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,5,18,1,true),glowM(0xffe14d,.22));gl.position.y=2.4;g.add(gl);g.visible=false;return{g,s,gl,i,ok:false}});
  BMW.crew=[0,1,2,3,4].map(i=>{const K=mk(i===3?'papa':i===4?'maman':'petit',[0xd6f4ff,0xc9e6ff,0xe6fbff,0xaee2ff,0xcdf0ff][i],[0xff6f61,0x52d36b,0xff8fdc,0x3f7fe0,0xffc23d][i]);const T=bmTag(1.5,.68);K.tag=T;T.s.position.y=i<3?2.3:3.1;K.g.add(T.s);K.i=i;K.on=false;K.w=0;return K});
  BMDOCKT=bmTag(4.4,1.3);BMDOCKT.s.position.copy(bmG(BMW.DA[0]-1,BMW.DA[1]-4,3.6));scene.add(BMDOCKT.s);BMDOCKT.s.visible=false;
- // épreuve 3 : les grosses gouttes, les réservoirs, le seau
  {const gm=new THREE.MeshLambertMaterial({color:0x9fd8ff,emissive:0x2a6aa0,transparent:true,opacity:.9});BMW.drops=Array.from({length:12},(_,i)=>{const m=new THREE.Group();const s=new THREE.Mesh(new THREE.SphereGeometry(.36,12,10),gm);m.add(s);const c=new THREE.Mesh(new THREE.ConeGeometry(.27,.5,10),gm);c.position.y=.42;m.add(c);
    const sh=new THREE.Mesh(new THREE.CircleGeometry(.5,14),new THREE.MeshBasicMaterial({color:0x4a2a10,transparent:true,opacity:.35,depthWrite:false}));sh.rotation.x=-Math.PI/2;scene.add(m);scene.add(sh);m.visible=sh.visible=false;return{m,sh,i,v:0}})}
  BMW.tanks=BMW.TANKS.map(([u,v],i)=>{const g=new THREE.Group();g.position.copy(bmG(u,v));scene.add(g);mesh(new THREE.CylinderGeometry(1,1.15,1.7,16),lam([0xff8f61,0x52b8a0,0xb08aff][i]),0,.85,0,g);const w=mesh(new THREE.CylinderGeometry(.85,.85,.1,16),lam(0x9fd8ff,{emissive:0x2a6aa0}),0,.4,0,g);w.visible=false;
   const T=bmTag(3.4,1.1);T.s.position.y=3;g.add(T.s);T.s.visible=false;const r=new THREE.Mesh(new THREE.RingGeometry(1.7,2,28),glowM(0xffe14d,.6));r.rotation.x=-Math.PI/2;r.position.y=.12;g.add(r);r.visible=false;const c=bmG(u,v);const col=addCol(c.x,c.z,1.2);return{g,w,T,r,i,u,v,col}});
  BMBUCK=new THREE.Group();mesh(new THREE.CylinderGeometry(.55,.4,.6,14,1,true),lam(0xffc23d,{side:THREE.DoubleSide}),0,0,0,BMBUCK);mesh(new THREE.CircleGeometry(.4,14),lam(0xe0a020,{side:THREE.DoubleSide}),0,-.29,0,BMBUCK).rotation.x=Math.PI/2;scene.add(BMBUCK);BMBUCK.visible=false;
  BMTAG=bmTag(1.5,1);BMTAG.s.position.y=1.1;BMBUCK.add(BMTAG.s);
- // session 2 : les Brumillons ; le repaire ; Brumax et ses nuages
  BMW.clouds=BMW.CLOUDS.map(([u,v],i)=>{const K=makeBrumax({col:[0xffd08a,0xffc0a0,0xffe0a0][i],scarf:[0xff6f61,0x52d36b,0xc77dff][i]});K.g.scale.setScalar(.5);scene.add(K.g);K.g.visible=false;const F=makePuff(.75);scene.add(F.g);F.g.visible=false;return{K,F,i,u,v,st:'sleep',t:0}});
  {const c=bmG(...BMW.LR);BM.lair=BMW.lair=makeLair(c.x,c.z,Math.PI,0xffc98a)}
  BMM=makeBrumax();scene.add(BMM.g);BMM.g.visible=false;
  BMW.fp=[0,1,2,3,4].map(i=>{const F=makePuff(1.15);scene.add(F.g);F.g.visible=false;F.i=i;return F});
- // la grosse boule orange du film
  BMBALL=new THREE.Group();{const b=new THREE.Mesh(new THREE.SphereGeometry(60,40,28),new THREE.MeshLambertMaterial({color:0xf0a040,emissive:0x5a2c08,fog:false}));BMBALL.add(b);for(const[r,o]of[[63,.28],[67,.14]])BMBALL.add(new THREE.Mesh(new THREE.SphereGeometry(r,32,20),new THREE.MeshBasicMaterial({color:0xffb55a,transparent:true,opacity:o,fog:false,depthWrite:false,blending:THREE.AdditiveBlending})))}scene.add(BMBALL);BMBALL.visible=false;
- // une bruine lente, au loin
  {const n=160,p=new Float32Array(n*3);for(let i=0;i<n;i++)p.set([(Math.random()-.5)*50,Math.random()*16,(Math.random()-.5)*50],i*3);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));BMAMB=new THREE.Points(g,new THREE.PointsMaterial({color:0xbfe6ff,size:.13,transparent:true,opacity:.7}));BMAMB.frustumCulled=false;scene.add(BMAMB);BMAMB.visible=false}
 }
 
-/* ---------- Aller sur Titan et en revenir ---------- */
 function bmLandNow(){const p=bmG(...BMW.LAND);me.p.copy(p);me.v.set(0,0,0);me.yaw=0;NOYAU.camYaw=Math.PI;NOYAU.camPitch=.3;bip.position.copy(p).add(bmV(1,2.3,0));hero.g.position.copy(me.p);bmSkyUpd(0)}
 function bmGo(){
  if(onTitan()||BMS.moving||!IS_SAT)return;BMS.moving=true;NOYAU.cut=true;NOYAU.SFX.ignite&&NOYAU.SFX.ignite(true);MSFX.zoom&&MSFX.zoom();
@@ -1594,7 +1485,6 @@ function bmHome(){
   ()=>{NOYAU.cut=false;BMS.moving=false;NOYAU.SFX.land&&NOYAU.SFX.land();say('Retour sur les anneaux de Saturne ! Le cercle orange, près de la Comète, te ramène sur Titan quand tu veux.')});
 }
 
-/* ---------- Le film d’annonce (~24 s) ---------- */
 function bmIntro(){
  const v=bmV,E=BMM,S=[-500,900,0],SP=v(...S),V=bmG(...BMW.VIL),t0=()=>performance.now()/1000;let sn=0,off=0;const FAM=[[BMW.papa,-2.2,-13],[BMW.maman,2.2,-13],[BMW.kids[0],-.9,-11.4],[BMW.kids[1],.9,-11.4],[BMW.kids[2],0,-12.6]];
  const fam=()=>{for(const[K,u,w]of FAM){K.g.visible=true;K.g.position.copy(bmG(u,w));K.g.rotation.y=0}};
@@ -1621,11 +1511,10 @@ function bmIntro(){
 }
 BM.intro=()=>bmIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 const bmHomeP=()=>{const L=BMW.lair;return bmV(L.front[0]-3.4,H(L.front[0]-3.4,L.front[1]),L.front[1]+1.5)};
 function bmBoatPark(){BMR.g.position.set(TITAN[0]+16.2,-.35,TITAN[1]+6);BMR.g.rotation.set(0,Math.PI/2,0);BMR.g.visible=!!BM.s.film;BMR.sail.visible=!!BM.s.friend}
 function bmLamps(){const fr=BM.s.friend;BMW.lant.forEach((L,i)=>{L.cap.visible=fr;L.light(fr?1:0)});BMW.tanks.forEach((T,i)=>{T.w.visible=fr||BM.s.crys[2]||i<BMT.r;if(T.w.visible)T.w.position.y=1.72})}
-function bmFamily(){// Papa et Maman au village ; les petits retrouvés jouent autour
+function bmFamily(){
  const on=!!BM.s.film;BMW.papa.g.visible=BMW.maman.g.visible=on;BMW.papa.g.position.copy(bmG(-2.6,-14));BMW.maman.g.position.copy(bmG(2.6,-14));BMW.papa.g.rotation.y=BMW.maman.g.rotation.y=Math.PI;
  BMW.kids.forEach((K,i)=>{const h=on&&(BM.s.friend||BM.s.crys[0]||i<BMT.f);K.st=h?'home':'hide';K.g.visible=h;K.g.scale.setScalar(1);if(h)K.g.position.copy(bmG(-1.6+i*1.6,-11.5))})}
 BM.start=()=>{
@@ -1636,8 +1525,7 @@ BM.start=()=>{
  const L=BM.lair;L.setSlots(monCrys(BM));if(BM.s.friend||monSession(BM)===2)L.openDoor(true);else L.close();
 };
 
-/* ---------- Épreuve 1 : les Atchoum dans le brouillard ---------- */
-function bmSide(p){// où est p par rapport au chevalier : devant, derrière, à gauche ou à droite (selon la vue de l’enfant)
+function bmSide(p){
  const a=angDiff(NOYAU.camYaw+Math.PI,Math.atan2(p.x-me.p.x,p.z-me.p.z));return Math.abs(a)<.7?'devant toi':Math.abs(a)>2.4?'derrière toi':a>0?'à ta gauche':'à ta droite'}
 function bm1Setup(){BMW.puffs.forEach(F=>F.place(...BMW.PUFFS[F.i]));bm1Hide()}
 function bm1Hide(){const up=BMW.puffs.filter(F=>F.st==='up');if(up.length<3){BMW.puffs.forEach(F=>F.place(...BMW.PUFFS[F.i]));return bm1Hide()}
@@ -1662,8 +1550,6 @@ function bm1Upd(dt,t){
   else if(K.st==='home')K.anim(dt,t+K.i,{hop:3,happy:1})}
 }
 
-/* ---------- Épreuve 2 : la barque (tomber pile sur le bon poids), puis la traversée ---------- */
-// un voyage : un poids à atteindre et cinq passagers ; il y a toujours au moins un groupe d’au moins deux passagers qui tombe pile
 function bmCrewSet(lv,n){
  const T=[[5,6,8],[10,15,20],[25,40,60]][lv][n],step=lv===2?5:1,lo=lv===0?1:lv===1?2:5;
  const cut2=lv===0?1+Math.floor(Math.random()*(T-1)):0;let a,b,c=0;
@@ -1672,7 +1558,7 @@ function bmCrewSet(lv,n){
  return{T,w:shuffle(w)};
 }
 const bmLoad=()=>BMW.crew.filter(K=>K.on).reduce((a,K)=>a+K.w,0);
-function bm2Setup(){const q=bmCrewSet(bmLv(),Math.min(2,BMT.b));BMS.target=q.T;q.w.sort((a,b)=>a-b);/* les parents sont les plus lourds */BMW.crew.forEach((K,i)=>{K.on=false;K.w=q.w[i];K.tag.set(String(K.w)+' kg','#1d5a8a');K.tag.s.visible=true;K.g.visible=true;K.g.scale.setScalar(1);K.home=bmG(5.5-(i%2)*3.2,-1+i*3);K.g.position.copy(K.home);K.g.rotation.y=-Math.PI/2});
+function bm2Setup(){const q=bmCrewSet(bmLv(),Math.min(2,BMT.b));BMS.target=q.T;q.w.sort((a,b)=>a-b); BMW.crew.forEach((K,i)=>{K.on=false;K.w=q.w[i];K.tag.set(String(K.w)+' kg','#1d5a8a');K.tag.s.visible=true;K.g.visible=true;K.g.scale.setScalar(1);K.home=bmG(5.5-(i%2)*3.2,-1+i*3);K.g.position.copy(K.home);K.g.rotation.y=-Math.PI/2});
  bmBoatPark();BMDOCKT.s.visible=true;bm2Tag();BMW.buoys.forEach(b=>b.g.visible=false);BMS.go=false}
 function bm2Tag(){const s=BMW.crew.filter(K=>K.on).map(K=>K.w),L=bmLoad();BMDOCKT.set(`${s.length>1?s.join(' + ')+' = ':''}${L} / ${BMS.target}`,L===BMS.target?'#1f8a5a':'#26214d')}
 function bm2Say(){say(BMT.b===0?`La barque porte exactement ${BMS.target} kilos, pas un de plus, pas un de moins ! Chaque Givron a son poids écrit au-dessus de la tête. Approche-toi et fais monter ceux qu’il faut pour tomber pile sur ${BMS.target}.`:`Encore un voyage ! Cette fois, il faut exactement ${BMS.target} kilos.`)}
@@ -1724,8 +1610,7 @@ function bm2Upd(dt,t){
  BMR.g.position.y=lerp(BMR.g.position.y,-.35-Math.min(.35,bmLoad()/BMS.target*.16+(bmLoad()>BMS.target?.2:0))+Math.sin(t*1.6)*.03,Math.min(1,dt*3));
 }
 
-/* ---------- Épreuve 3 : la pluie au ralenti ---------- */
-function bmDropQ(lv,n){// combien de gouttes ? les plus grands doivent d’abord calculer
+function bmDropQ(lv,n){
  const Q=(txt,say,ans)=>({txt,say,ans});
  if(lv===0){const a=[3,4,5][n];return Q(`${a} gouttes`,`${a} gouttes`,a)}
  if(lv===1){const a=rint(2,4),b=rint(1,4),k=rint(2,4),c=rint(2,5);return[Q(`${a} + ${b} gouttes`,`${a} plus ${b} gouttes`,a+b),Q(`le double de ${k}`,`le double de ${k}, en gouttes`,2*k),Q(`10 − ${c} gouttes`,`10 moins ${c} gouttes`,10-c)][n]}
@@ -1752,7 +1637,6 @@ function bm3Upd(dt,t){
   else if(h<.2){burst(D.m.position.clone(),0x9fd8ff,6,1.8);bmDropNew(D)}}
 }
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 BM.trials=()=>[
  {d:BM.s.crys[0],e:'🌫️',t:'Le brouillard : écoute les « Atchoum ! », souffle le bon nuage avec ton Élan et retrouve les petits Givrons',p:`${BMT.f}/3`},
  {d:BM.s.crys[1],e:'🚣',t:'Le lac : charge la barque avec exactement le bon poids, puis traverse le lac de méthane',p:`${BMT.b}/3`},
@@ -1774,14 +1658,13 @@ BM.map=(c,tx,tz)=>{
  if(monSession(BM)===2)for(const C of BMW.clouds)if(!BMT.cl[C.i])c.fillText('💤',X(C.u),Z(C.v));c.fillText(BM.s.friend?'😊':'☁️',X(BMW.LR[0]),Z(BMW.LR[1]));
 };
 const bmNear=(L,r)=>{let b=null,bd=r;for(const F of L){if(F.st!=='up'||!F.g.visible)continue;const d=Math.hypot(F.g.position.x-me.p.x,F.g.position.z-me.p.z);if(d<bd){bd=d;b=F}}return b};
-BM.strike=R=>{// l’épée passe à travers le brouillard : c’est l’Élan qu’il faut
+BM.strike=R=>{
  if(!IS_SAT||!onTitan()||me.monHit||fight.on||BMS.asking)return false;if(bmTrial()===1){const F=bmNear(BMW.puffs,R+1.6);if(F){me.monHit=true;floatText('Pschh…',F.g.position.clone().add(bmV(0,3,0)),'#ffe14d');if(performance.now()>BMS.saidT0){BMS.saidT0=performance.now()+7000;say('L’épée passe à travers le brouillard ! Souffle dessus avec ton Élan.')}return true}}
  return false};
 BM.force=p=>{if(!IS_SAT||!onTitan()||fight.on||BMS.asking||BMB.on)return;
  if(bmTrial()===1){const F=bmNear(BMW.puffs,8.5);if(F)bmPuffBlow(F);return}
  if(monSession(BM)===2){const C=bmCloudNext();if(C&&bmD(p,C.u,C.v)<8.5)bmWake(C)}};
 
-/* ---------- Session 2 : les Brumillons qui dorment ---------- */
 function bmWake(C){
  if(BMS.asking||C.st!=='sleep')return;BMS.asking=true;C.st='wake';C.t=0;C.F.blow(me.p);C.K.sq=1.2;MSFX.brrou();floatText('Bâille !',C.K.g.position.clone().add(bmV(0,2.6,0)),'#ffe14d');const k=BMT.cl.filter(Boolean).length;
  say(k===0?'Un Brumillon, un bébé nuage ! Il se réveille et s’étire. Il te laisse passer si tu réponds à sa question.':k===1?'Encore un Brumillon tout endormi ! Sa question :':'Le dernier Brumillon ! Sa question :');
@@ -1796,7 +1679,6 @@ function bmCloudsUpd(dt,t){
   else C.K.g.visible=C.F.g.visible=false}
 }
 
-/* ---------- Interactions ---------- */
 if(IS_SAT){
  ITEMS.push({pos:()=>bmV(BMW.PAD[0],0,BMW.PAD[1]),r:3.4,icon:'🟠',label:'Titan',cond:()=>!me.car&&!!BM.s.film&&!AXV.on&&!tour.on&&!fight.on,act:()=>bmGo()});
  ITEMS.push({pos:()=>bmG(...BMW.SHIP),r:7.5,icon:'🚀',label:'Décoller',cond:()=>onTitan()&&!BMB.on&&!fight.on&&!BMS.asking,act:()=>bmHome()});
@@ -1812,7 +1694,6 @@ if(IS_SAT){
   say(K===BMW.papa?pick(['Papa Givron : « Nos lacs sont en méthane. Ne bois pas ça, hein ! »','Papa Givron : « Avec ce brouillard, on ne voit jamais Saturne dans le ciel ! »']):pick(['Maman Givron : « Couvre-toi bien, il fait 180 degrés sous zéro ! »','Maman Givron : « Un éternuement, dix flocons. C’est pratique pour les bonhommes de neige ! »']))}});
 }
 
-/* ---------- Session 2 : le combat dans la brume ---------- */
 const bmAR=(a,r)=>[BMW.AR[0]+Math.sin(a)*r,BMW.AR[1]+Math.cos(a)*r];
 function bmShow(txt){BMM.g.visible=true;BMM.k=.5;BMF.st='solid';BMF.t=0;BMM.sq=1.2;MSFX.brrou();burst(BMF.p.clone().add(bmV(0,2,0)),0xffc27a,40,6);fightStun(txt)}
 function bmF1(){BMW.fp.forEach((F,i)=>F.place(...bmAR(i/5*Math.PI*2+.3,8)));BMF.hid=rint(0,4);BMF.miss=0;BMF.st='hide';const F=BMW.fp[BMF.hid];BMF.p.copy(bmG(F.u,F.v));BMM.g.visible=true}
@@ -1865,7 +1746,6 @@ BM.fight={
 };
 BM.fightAsk=onOk=>bmAsk({kind:['m','sp','m'][fight.ph],title:'⚡ Recharge ton épée : réponds juste !'},onOk);
 
-/* ---------- Récompense : les lanternes se rallument, toute la famille éternue, la barque à voile ---------- */
 function bmRewardFilm(done){
  const v=bmV,E=BMM,V=bmG(...BMW.VIL),t0=()=>performance.now()/1000;let lit=0;bmFamily();const FAM=[BMW.papa,BMW.maman,...BMW.kids];E.k=1;E.g.scale.setScalar(1.1);BMW.lant.forEach(L=>{L.cap.visible=true;L.light(0)});const D=bmG(BMW.DA[0],BMW.DA[1]);
  FAM.forEach(K=>K.g.rotation.y=0);BMW.papa.g.position.copy(bmG(-4,-14));BMW.maman.g.position.copy(bmG(4,-14));
@@ -1882,21 +1762,17 @@ function bmRewardFilm(done){
  ],()=>{fight.on=false;BM.start();BM.lair.openDoor(true);showFriendCard(BM,()=>showTeaser(BM.next,()=>{done();say('Brumax est ton ami ! Ta barque à voile t’attend au ponton, à l’est du village. Pour rentrer sur les anneaux, retourne à la Comète.')}))});
 }
 
-/* ---------- Mise à jour ---------- */
 let bmSnT=6,bmGoT=0;
 BM.upd=(dt,t)=>{
  if(!IS_SAT)return;bmSkyUpd(dt);if(film.on)return;const T=onTitan(),E=BMM;
  if(BMW.pad.visible){BMW.ball.rotation.y+=dt;BMW.ball.position.y=2.6+Math.sin(t*2)*.12}
- // sur les anneaux : le cercle orange emmène tout seul sur Titan pendant la mission
  if(!T){if(BMB.on)BMB.on=false;if(BM.s.film&&!BM.s.friend&&!BMS.moving&&NOYAU.state==='play'&&!NOYAU.cut&&!me.car&&!tour.on&&!AXV.on&&monSession(BM)!==1.5&&Math.hypot(me.p.x-BMW.PAD[0],me.p.z-BMW.PAD[1])<2.4){bmGoT+=dt;if(bmGoT>.25){bmGoT=0;bmGo()}}else bmGoT=0;return}
- // on ne marche pas dans les lacs
  if(!BMB.on)for(const[u,v,r]of TI_LAKES){const dx=me.p.x-TITAN[0]-u,dz=me.p.z-TITAN[1]-v,d=Math.hypot(dx,dz);const pont=Math.abs(dz)<1.3&&u===BMW.L[0]&&dx<0&&d>r-4.6;if(d<r&&!pont){me.p.x=TITAN[0]+u+dx/d*r;me.p.z=TITAN[1]+v+dz/d*r}}
  const tr=bmTrial();if(tr!==BMS.round){BMS.round=tr;BMS.ann=false;if(tr===1)bm1Setup();if(tr===2)bm2Setup();if(tr===3)bm3Setup()}
  if(tr&&!BMS.ann&&!BMS.asking&&NOYAU.state==='play'&&!NOYAU.cut&&!NOYAU.voixParle()){const c=[0,BMW.FOG,[BMW.DA[0]-6,BMW.DA[1]],BMW.RAIN][tr];if(bmD(me.p,...c)<16){BMS.ann=true;[0,bm1Say,bm2Say,bm3Say][tr]()}}
  bm1Upd(dt,t);bm2Upd(dt,t);bm3Upd(dt,t);bmBoatUpd(dt,t);bmCloudsUpd(dt,t);
  if(BM.s.friend&&!BMB.on)BMR.g.position.y=-.35+Math.sin(t*1.6)*.05;
  for(const K of[BMW.papa,BMW.maman])K.anim(dt,t+K.s,BM.s.friend?{happy:1}:{shiver:1});bmSnT-=dt;if(bmSnT<0){bmSnT=7+Math.random()*8;if(NOYAU.state==='play'&&bmD(me.p,...BMW.VIL)<18)pick([BMW.papa,BMW.maman]).sneeze()}
- // la bruine lente suit le chevalier
  {const on=tr===3||BM.s.friend;BMAMB.visible=on;if(on){BMAMB.position.set(me.p.x,0,me.p.z);const a=BMAMB.geometry.attributes.position;for(let i=0;i<a.count;i++){let y=a.getY(i)-dt*1.6;if(y<0)y=16;a.setY(i,y)}a.needsUpdate=true}}
  if(fight.on&&fight.m===BM)return;const L=BM.lair;if(!BM.s.friend)L.setSlots(monCrys(BM));L.glow.material.opacity=.18+Math.sin(t*3)*.08;
  const near=bmD(me.p,...BMW.LR)<26;E.g.visible=!!BM.s.film;E.g.position.copy(bmHomeP());
@@ -1905,7 +1781,6 @@ BM.upd=(dt,t)=>{
  if(BM.s.film&&!BM.s.friend&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(BM)===2&&!bmCloudNext()&&!BMS.asking&&bmD(me.p,...BMW.AR)<9)fightStart(BM);
 };
 
-/* ---------- Boss du jour : Brumax rejoint les boss de Saturne (à tour de rôle) ---------- */
 BM.daily={n:'Brumax',e:'☁️',ball:0xffb35c,
  hello:'Brumax : « Boss du jour ! Fffouuu ! » Frappe-le quand il a le tournis et qu’il devient solide !',
  stun:['Brumax a le tournis : il est tout solide ! Vite, frappe !','Il ne peut plus se cacher ! Maintenant !','Aaatchoum ! Il a éternué son brouillard : vas-y !'],win:'Brumax souffle un nuage en forme de cœur : « Bravo, chevalier ! »',
@@ -1915,7 +1790,6 @@ BM.daily={n:'Brumax',e:'☁️',ball:0xffb35c,
   if(phase==='spin')E.g.rotation.y+=dt*9;else E.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
 jeuTest({BMT,BMW,BMF,get BMR(){return BMR},get BMM(){return BMM},get bmTrial(){return bmTrial()},bmGo,bmHome,bmCrewSet,bmPuffBlow,bmPour,bmBoard,bmSail});
 
-/* ---------------- src/m18_tambourix.js ---------------- */
 const TB_COL=[0xff5a4f,0x4fa8ff,0xffd23d],TB_NOM=['rouge','bleu','jaune'];
 const tbSound=c=>[MSFX.tbBoum,MSFX.tbTac,MSFX.tbDing][c]();
 const tbG=(x,z,h=0)=>tbV(x,H(x,z)+h,z);
@@ -1924,8 +1798,7 @@ function makeTambourix(o={}){
  const body=lam(o.col||0x8f5bd8),dark=lam(o.dark||0x5a2f9a),gold=lam(0xffc23d,{emissive:0x4a3000}),wood=lam(0xe8c88a),red=lam(0xff5a4f),white=lam(0xffffff),black=lam(0x15131c),pink=lam(0xff8fb0);
  mesh(new THREE.CylinderGeometry(1.25,1.25,1.7,24),body,0,1.35,0,B);
  for(const y of[.52,2.18])mesh(new THREE.TorusGeometry(1.27,.12,8,28),gold,0,y,0,B).rotation.x=Math.PI/2;
- for(let i=0;i<10;i++){const a=i/10*Math.PI*2;const c=mesh(new THREE.CylinderGeometry(.035,.035,1.75,5),gold,Math.sin(a)*1.28,1.35,Math.cos(a)*1.28,B);c.rotation.y=a;c.rotation.x=.45}// les cordes en zigzag
- // le ventre : une peau de tambour qui vibre
+ for(let i=0;i<10;i++){const a=i/10*Math.PI*2;const c=mesh(new THREE.CylinderGeometry(.035,.035,1.75,5),gold,Math.sin(a)*1.28,1.35,Math.cos(a)*1.28,B);c.rotation.y=a;c.rotation.x=.45}
  const belly=new THREE.Group();belly.position.set(0,1.35,1.16);B.add(belly);
  const skin=mesh(new THREE.CircleGeometry(.78,26),new THREE.MeshLambertMaterial({color:0xfff1d0,emissive:0x2a2010}),0,0,.1,belly);
  mesh(new THREE.TorusGeometry(.8,.08,8,26),gold,0,0,.1,belly);
@@ -1962,7 +1835,6 @@ function makeTambourix(o={}){
  };
  E.anim(0,0);return E;
 }
-// un tambour de couleur, avec un anneau doré qui se resserre (le temps) et un halo
 function makeDrumT(c,r=1.1,h=1){
  const g=new THREE.Group();
  mesh(new THREE.CylinderGeometry(r,r*1.06,h,22),lam(c,{emissive:0x141010}),0,h/2,0,g);
@@ -1978,12 +1850,10 @@ function makeDrumT(c,r=1.1,h=1){
   skin.material.emissive.setHex(D.lit>.05?0x806020:0);halo.material.opacity=D.lit*.35+(D.tw?(.18+Math.sin(t*8)*.12):0)};
  return D;
 }
-// une note de musique (tête, queue, petit drapeau)
 function makeNoteT(c){const g=new THREE.Group();const m=glowM(c);
  const hd=new THREE.Mesh(new THREE.SphereGeometry(.26,10,8),m);hd.scale.set(1.25,.9,1);g.add(hd);
  const st=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.8,6),m);st.position.set(.27,.4,0);g.add(st);
  const fl=new THREE.Mesh(new THREE.BoxGeometry(.3,.1,.06),m);fl.position.set(.4,.74,0);fl.rotation.z=-.5;g.add(fl);return g}
-// la partition : le motif écrit deux fois, puis des cases vides à remplir
 function makeBoardT(){
  const g=new THREE.Group();scene.add(g);g.visible=false;
  const bg=mesh(new THREE.BoxGeometry(1,1,.2),lam(0x1d2350),0,0,0,g),fr=mesh(new THREE.BoxGeometry(1,1,.1),lam(0xffc23d),0,0,-.08,g);
@@ -1998,7 +1868,6 @@ function makeBoardT(){
   if(i<2*L){S.d.visible=i<Bd.shown;S.r.visible=false}else{const j=i-2*L;S.d.visible=j<Bd.filled;S.r.visible=!S.d.visible&&Bd.shown>=2*L;S.r.material.opacity=j===Bd.filled?.55+Math.sin(t*8)*.35:.5}})};
  return Bd;
 }
-// le glaçophone de Bip : un petit xylophone en barres de glace, et ses trois baguettes
 function makeGlaco(){
  const g=new THREE.Group();scene.add(g);
  for(const s of[-1,1])mesh(new THREE.BoxGeometry(.16,.7,2.6),lam(0x8a5a2a),s*.9,.35,0,g);
@@ -2008,12 +1877,9 @@ function makeGlaco(){
 }
 const TBT=TB.s.tr;
 const tbTrial=()=>!TB.s.film||TB.s.friend?0:!TB.s.crys[0]?1:!TB.s.crys[1]?2:!TB.s.crys[2]?3:0;
-// Tambourix vient le lendemain de Brumax (ou aussitôt après lui en mode « Rejouer la mission »), sur les anneaux (pas sur Titan)
 TB.ready=()=>IS_SAT&&WS.intro&&monAfter(BM)&&!onTitan()&&!AXV.on&&!tour.on&&!boss.on&&!cine.on;
 const tbLv=()=>AGE()<=6?0:AGE()<=8?1:2;
-// les épreuves gardent le niveau normal de l’enfant ; M : une question de calcul préparée (compter les coups)
 function tbAsk(o,done){TBS.asking=true;askQ(Object.assign({easy:false},o,{done:first=>{TBS.asking=false;NOYAU.SAVE.stars+=first?3:1;updHUD();done&&done(first)}}))}
-// ce que joue un Ronchonbot batteur (0 = BOUM rouge, 1 = TAC bleu), et la question qui va avec
 function tbCountQ(lv,n){
  n=clamp(n,0,2);
  if(lv<=0){const k=[rint(3,4),rint(4,5),rint(5,6)][n];
@@ -2023,13 +1889,11 @@ function tbCountQ(lv,n){
  const m=n===0?3:n===1?4:pick([3,4]),k=n===0?rint(2,3):rint(3,4);const seq=[];for(let i=0;i<k;i++)for(let j=0;j<m;j++)seq.push(j?1:0);
  return{seq,gap:m,M:{txt:`${k} mesures de ${m} temps : ? temps`,say:`Il a joué ${k} mesures. Chaque mesure a ${m} temps : un BOUM, puis des TAC. Combien de temps en tout ?`,ans:k*m,full:`${k} fois ${m}, ça fait ${k*m} temps !`,cid:'ext'}};
 }
-// les motifs (0 rouge, 1 bleu, 2 jaune) : de plus en plus longs ; les couleurs sont mélangées à chaque partie
 function tbMotif(lv,n){
  const base=[[[0,1],[0,0,1],[0,1,1]],[[0,1,1],[0,1,2],[0,0,1,2]],[[0,1,2,1],[0,0,1,2],[0,1,1,2,2]]][clamp(lv,0,2)][clamp(n,0,2)];
  const map=lv<=0?(Math.random()<.5?[0,1,2]:[1,0,2]):shuffle([0,1,2]);return base.map(c=>map[c]);
 }
 
-/* ---------- Le décor (uniquement sur les anneaux de Saturne, au nord-ouest de la Comète) ---------- */
 const TBW={T1:[-62,108],T2:[-100,104],T3:[-80,141],AR:[-101,124],LR:[-124,124],GLA:[-56,100],
  D1:[[-67,106],[-62,111],[-57,106]],BAND:[[-104,98],[-98,104],[-104,110]],D3:[[-85,139],[-80,139],[-75,139]],FD:[[-105,118],[-101,130],[-96,119]],
  KIDS:[[-75,120],[-90,112],[-90,134]],
@@ -2055,15 +1919,13 @@ if(IS_SAT){
  TBW.drums3=TBW.D3.map(([x,z],i)=>{const D=makeDrumT(TB_COL[i],1,1);D.g.position.copy(tbG(x,z));scene.add(D.g);D.col=addCol(x,z,1.05);D.x=x;D.z=z;D.i=i;return D});
  TBW.board=makeBoardT();TBW.board.g.position.copy(tbG(TBW.T3[0],TBW.T3[1]+5,3.3));TBW.board.g.rotation.y=Math.PI;
  TBW.fdrums=TBW.FD.map(([x,z],i)=>{const D=makeDrumT(TB_COL[i],1,1);D.g.position.copy(tbG(x,z));scene.add(D.g);D.g.visible=false;D.x=x;D.z=z;D.i=i;return D});
- TBW.fboard=makeBoardT();TBW.fboard.g.position.copy(tbG(TBW.AR[0]-6,TBW.AR[1]+8,4.2));TBW.fboard.g.rotation.y=Math.PI*.75;// à côté de lui, pas derrière
- // les Tambourinets (session 2) et les trois Ronchonbots danseurs (le gag)
+ TBW.fboard=makeBoardT();TBW.fboard.g.position.copy(tbG(TBW.AR[0]-6,TBW.AR[1]+8,4.2));TBW.fboard.g.rotation.y=Math.PI*.75;
  TBW.kids=TBW.KIDS.map(([x,z],i)=>{const K=makeTambourix({col:[0xff8fb0,0x6fc8ff,0x9be07a][i],dark:[0xc0507a,0x2a7ac0,0x4a9a3a][i]});K.g.scale.setScalar(.42);K.g.position.copy(tbG(x,z));K.g.rotation.y=Math.PI/2;scene.add(K.g);K.g.visible=false;return{K,i,x,z,st:'sleep',t:0}});
  TBW.dancers=[0,1,2].map(i=>{const R=makeRobot();scene.add(R.g);R.g.visible=false;return{R,i,st:'idle',t:0,home:tbV(0,0,0),rot:tbV(0,0,0)}});
 }
 const tbDancerSpot=()=>{const tr=tbTrial();return tr===2?[TBW.T2[0]+8,TBW.T2[1]-6,Math.PI]:tr===3?[TBW.T3[0]+10,TBW.T3[1]+1,-Math.PI/2]:[TBW.T1[0]-2,TBW.T1[1]-8,Math.PI]};
-function tbDancersAt(x,z,face=Math.PI){const px=Math.cos(face),pz=-Math.sin(face);// en rang, côte à côte
+function tbDancersAt(x,z,face=Math.PI){const px=Math.cos(face),pz=-Math.sin(face);
  TBW.dancers.forEach((d,i)=>{d.home.copy(tbG(x+px*(i-1)*2.4,z+pz*(i-1)*2.4));d.face=face;d.R.g.position.copy(d.home);d.R.g.rotation.set(0,face,0);d.st='idle';d.t=0;d.at=null;d.R.g.visible=true})}
-// la chorégraphie ratée : ils dansent… et BADABOUM, ils tombent en tas (fall = true)
 function tbDance(fall,at){for(const d of TBW.dancers){d.st='dance';d.t=-d.i*.12;d.fall=fall;d.stay=3.2;d.at=at||null}}
 function tbDancersUpd(dt,t){
  for(const d of TBW.dancers){if(!d.R.g.visible)continue;const g=d.R.g;d.t+=dt;
@@ -2076,7 +1938,6 @@ function tbDancersUpd(dt,t){
   else if(d.st==='pile'){if(d.t>(d.stay||3.2)){d.st='idle';g.position.copy(d.home);g.rotation.set(0,d.face,0);if(d.i===0)floatText('On se relève !',d.home.clone().add(tbV(0,2.6,0)),'#fff')}}}
 }
 
-/* ---------- Le film d’annonce (~22 s) ---------- */
 function tbIntro(){
  const v=tbV,E=TBM,G=TBW.gla;const C=tbG(TBW.GLA[0]-3,TBW.GLA[1]+2);const BP=tbG(TBW.GLA[0]+1.6,TBW.GLA[1]+1.5,1.7);const OUT=tbG(TBW.LR[0]+10,TBW.LR[1]);
  G.sticks.forEach(s=>s.visible=true);E.g.visible=true;E.g.scale.setScalar(1.2);E.g.position.copy(C.clone().add(v(-14,0,6)));E.g.position.y=H(E.g.position.x,E.g.position.z);
@@ -2105,7 +1966,6 @@ function tbIntro(){
 }
 TB.intro=()=>tbIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function tbHome(){const L=TBW.lair;return tbG(L.front[0]+2,L.front[1]+5)}
 function tbPlace(){
  if(!IS_SAT)return;const E=TBM;E.g.visible=!!TB.s.film;E.g.scale.setScalar(TB.s.friend?1:1.2);if(!TB.s.film)return;
@@ -2124,10 +1984,9 @@ TB.start=()=>{
 };
 TB.busy=()=>!!(TBS.asking||TBS.play);
 
-/* ---------- Épreuve 1 : les tambours de glace (frapper en rythme) ---------- */
 const tb1Per=()=>[1.35,1.15,1][tbLv()];
 const tb1Need=()=>[3,4,4][tbLv()];
-const tb1Win=()=>[.36,.29,.25][tbLv()]+(TB1.miss>=8?.1:0);// on aide un peu après beaucoup d’essais
+const tb1Win=()=>[.36,.29,.25][tbLv()]+(TB1.miss>=8?.1:0);
 function tb1Setup(){TB1.t=0;TB1.beats=0;TB1.last=-1;TB1.good=0;TB1.miss=0;TBW.drums1.forEach((D,i)=>D.setLamps(i<TBT.ry?tb1Need():0,i<=TBT.ry?tb1Need():0))}
 function tb1Say(){say(TBT.ry===0?'Les tambours de glace ! Sur les anneaux, il n’y a pas d’air pour porter le son : la musique arrive par la radio de ton casque. Regarde l’anneau doré : il se resserre… Frappe le tambour juste quand il le touche. BOUM !':
  pick(['Le tambour suivant ! Attends que l’anneau doré touche le tambour… et BOUM !','Encore un tambour ! Écoute le tic-tac et frappe en rythme.']))}
@@ -2149,15 +2008,13 @@ function tb1Done(){
 function tb1Upd(dt,t){
  const on=tbTrial()===1;
  TBW.drums1.forEach((D,i)=>{D.upd(dt,t);D.tw=on&&i===TBT.ry&&!TBS.asking;if(!on||i!==TBT.ry||TBS.asking)D.ring.visible=false});
- if(!on||TBS.asking||NOYAU.state!=='play'||NOYAU.cut||TBT.ry>=3)return;// (le dernier tambour est fini : le cristal arrive)
+ if(!on||TBS.asking||NOYAU.state!=='play'||NOYAU.cut||TBT.ry>=3)return;
  const D=TBW.drums1[TBT.ry];if(Math.hypot(me.p.x-D.x,me.p.z-D.z)>12){D.ring.visible=false;return}
  TBS.hush=.5;const P=tb1Per();TB1.t+=dt;if(TB1.t>=P){TB1.t-=P;TB1.beats++;MSFX.tbTick()}
- // l’anneau doré se resserre jusqu’au bord du tambour : on frappe quand il le touche
  const k=TB1.t/P,s=D.r*(1+(1-k)*1.8);D.ring.visible=true;D.ring.scale.set(s,s,1);D.ring.material.opacity=.3+.65*k;
  const hot=Math.min(TB1.t,P-TB1.t)<=tb1Win();D.ring.material.color.setHex(hot?0x52ff8a:0xffe14d);
 }
 
-/* ---------- Épreuve 2 : l’orchestre des Ronchonbots (compter les temps) ---------- */
 function tb2NotesClear(){for(const n of TB2.notes)scene.remove(n.g);TB2.notes.length=0}
 function tb2Wake(b){
  if(tbTrial()!==2||TBS.asking||TBS.play||b.st!=='sleep')return;me.monHit=true;NOYAU.SFX.hit();
@@ -2177,7 +2034,6 @@ function tb2Upd(dt,t){
  TBS.hush=1;TB2.t+=dt;const B=TB2.B;
  while(TB2.t>=TB2.pp&&TB2.i<TB2.seq.length){TB2.t-=TB2.pp;TB2.i++;if(TB2.i>=TB2.seq.length)break;
   const c=TB2.seq[TB2.i];B.D.hit();tbSound(c);
-  // chaque coup laisse une note qui flotte au-dessus du batteur : on peut aussi les compter des yeux (rangées, avec un espace entre les groupes)
   const g=makeNoteT(TB_COL[c]);const gp=TB2.gap?Math.floor(TB2.i/TB2.gap):0,N=TB2.seq.length,ng=TB2.gap?Math.ceil(N/TB2.gap):1;
   const x=(TB2.i-(N-1)/2)*.62+(gp-(ng-1)/2)*.45;const base=B.R.g.position;g.position.set(base.x+1.2,base.y+2.2,base.z-x);scene.add(g);TB2.notes.push({g,y:base.y+3.2})}
  if(TB2.i>=TB2.seq.length&&TB2.t>.9){TBS.play=false;const n=TBT.ct;TBS.asking=true;
@@ -2187,7 +2043,6 @@ function tb2Upd(dt,t){
    setObjective()})}
 }
 
-/* ---------- Épreuve 3 : le motif (continuer la musique) ---------- */
 function tb3New(){const n=Math.min(2,TBT.mo);TB3.unit=tbMotif(tbLv(),n);TB3.st='show';TB3.i=-1;TB3.t=-1;TB3.pos=0;TB3.wrong=0;TBW.board.setup(TB3.unit);TBW.board.g.visible=true;TBW.drums3.forEach(D=>D.tw=0)}
 function tb3Say(){say(TBT.mo===0?'La partition de Tambourix ! Il joue un motif deux fois : regarde les couleurs et écoute. Ensuite, c’est à toi : continue le motif en frappant les tambours de couleur, dans l’ordre.':pick(['Un motif plus long ! Écoute, regarde… puis continue-le.','Nouveau motif ! Regarde bien la partition.']))}
 function tb3Hit(D){
@@ -2210,14 +2065,13 @@ function tb3Done(){
 function tb3Upd(dt,t){
  TBW.drums3.forEach(D=>D.upd(dt,t));TBW.board.upd(dt,t);
  const on=tbTrial()===3;if(!on){TBW.board.g.visible=false;return}
- if(TB3.st==='show'){if(!TBS.ann||TBS.asking||NOYAU.state!=='play')return;TBS.play=true;TBS.hush=1;TB3.t+=dt;// (busy seulement pendant les quelques secondes où le motif est joué)
+ if(TB3.st==='show'){if(!TBS.ann||TBS.asking||NOYAU.state!=='play')return;TBS.play=true;TBS.hush=1;TB3.t+=dt;
  const pp=[.7,.6,.5][tbLv()];
   while(TB3.t>=pp){TB3.t-=pp;TB3.i++;const L=TB3.unit.length;if(TB3.i>=2*L){TB3.st='play';TBS.play=false;say(pick(['À toi ! Continue le motif.','À toi de jouer la suite !']));break}
    const c=TB3.unit[TB3.i%L];const D=TBW.drums3[c];D.hit();tbSound(c);TBW.board.shown=TB3.i+1;if(TBM&&TBM.g.visible&&TB3.i%L===0)TBM.hit()}}
  if(TB3.st==='play'&&tbNear(TBW.T3,14))TBS.hush=.5;
 }
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 TB.trials=()=>[
  {d:TB.s.crys[0],e:'🥁',t:'Les tambours de glace : frappe le tambour quand l’anneau doré le touche',p:`${TBT.ry}/3`},
  {d:TB.s.crys[1],e:'🔢',t:'L’orchestre des Ronchonbots : réveille les batteurs et compte les coups',p:`${TBT.ct}/3`},
@@ -2248,7 +2102,6 @@ TB.strike=R=>{
 };
 TB.force=p=>{if(!IS_SAT||fight.on||TBS.asking)return;if(tbTrial()===1){const D=TBW.drums1[TBT.ry];if(D&&Math.hypot(D.x-p.x,D.z-p.z)<5)tb1Hit()}};
 
-/* ---------- Session 2 : les Tambourinets endormis ---------- */
 function tbKidWake(k){
  if(k.st!=='sleep'||TBS.asking)return;TBS.asking=true;k.st='ask';k.t=0;NOYAU.SFX.hit();MSFX.tbCry();k.K.sq=1;const n=TBT.kid.filter(Boolean).length;
  floatText('Toc toc !',k.K.g.position.clone().add(tbV(0,2.4,0)),'#ffe14d');
@@ -2266,17 +2119,14 @@ function tbKidsUpd(dt,t){
   else E.g.visible=false}
 }
 
-/* ---------- Interactions ---------- */
 if(IS_SAT){
  ITEMS.push({pos:()=>TBM.g.position,r:6,icon:'🥁',label:'Tambourix',cond:()=>!me.car&&!AXV.on&&TB.s.film&&!TB.s.friend&&!fight.on&&monSession(TB)===1.5,act:()=>{
   say(`Chut… Tambourix fait la sieste devant sa grotte, sa baguette sur le ventre. Son repaire s’ouvrira dans ${monWaitMin(TB)} minute${monWaitMin(TB)>1?'s':''}, ou à ta prochaine visite.`);MSFX.snore()}});
  ITEMS.push({pos:()=>TBM.g.position,r:6,icon:'💃',label:'Danser',cond:()=>!me.car&&!AXV.on&&TB.s.friend&&!fight.on&&!tour.on,act:()=>{tbParty();
   say(pick(['Tambourix : « Boum, boum, tac ! La danse de victoire ! »','Tambourix : « Tu savais ? Saturne envoie des ondes radio : transformées en sons, on dirait une chanson ! »','Tambourix : « Dans l’espace, pas d’air : mon tambour serait muet ! Ici, Bip met la musique dans ton casque. »','Tambourix : « Un, deux, trois, quatre : une mesure à quatre temps ! »','Tambourix : « Les Ronchonbots dansent… presque bien ! BADABOUM ! »']))}});
 }
-// la danse de victoire : Tambourix joue, le chevalier danse, les Ronchonbots aussi (et retombent)
 function tbParty(){TBH.t=4.2;TBM.talkT=2;TBM.party=4.2;MSFX.tbCry();setTimeout(()=>MSFX.tbYay(),600);tbDance(Math.random()<.6);for(let k=0;k<3;k++)setTimeout(()=>burst(me.p.clone().add(tbV(0,2.5,0)),TB_COL[k],24,5),k*500)}
 
-/* ---------- Session 2 : le duel de rythme ---------- */
 function tbFNotesClear(){for(const n of TBF.notes)scene.remove(n.m);TBF.notes.length=0}
 function tbNoteThrow(){const m=makeNoteT(pick(TB_COL));m.scale.setScalar(1.6);scene.add(m);m.position.copy(TBF.p).add(tbV(0,2.4,0));
  const d=me.p.clone().sub(TBF.p);d.y=0;d.normalize();TBF.notes.push({m,v:d.multiplyScalar([3.4,4.3,5][tbLv()]),st:'go',t:0});TBM.hit();(TBM.side?MSFX.tbBoum:MSFX.tbTac)()}
@@ -2361,7 +2211,6 @@ function tbRewardFilm(done){
    say('Tambourix est ton ami : il t’attend devant sa grotte, au nord-ouest. Touche-le pour la danse de victoire ! Et essaie ton coup Tambour : trois fois Épée.')}))});
 }
 
-/* ---------- Mise à jour ---------- */
 let tbIdle=0,tbSnoreT=0,tbBeatT=0;
 TB.upd=(dt,t)=>{
  if(!IS_SAT)return;const E=TBM;
@@ -2377,11 +2226,9 @@ TB.upd=(dt,t)=>{
   else{tbBeatT+=dt;if(tbBeatT>.5){tbBeatT=0;E.hit()}E.anim(dt,t,{happy:1,hop:4});if(Math.random()<dt*.08&&near){MSFX.tbCry();floatText(pick(['Boum, boum, tac !','Qui veut danser ?','Mes baguettes !']),E.g.position.clone().add(tbV(0,4.6,0)),'#ffe14d')}}}
  else if(TB.s.friend){const party=(E.party||0)>0;if(party){E.party-=dt;tbBeatT+=dt;if(tbBeatT>.4){tbBeatT=0;E.hit();(E.side?MSFX.tbBoum:MSFX.tbTac)()}}
   E.anim(dt,t,{happy:1,dance:party,hop:near&&!party?3:0,talk:tbIdle<1.2});tbIdle+=dt;if(tbIdle>14&&NOYAU.state==='play'&&near){tbIdle=0;E.talkT=1.2;E.hit();MSFX.tbCry();floatText(pick(['Boum, boum, tac !','On danse ?','Un, deux, trois, quatre !']),E.g.position.clone().add(tbV(0,4.6,0)),'#ffe14d')}}
- // session 2 : une fois les Tambourinets réveillés, le duel commence devant la grotte
  if(TB.s.film&&!TB.s.friend&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(TB)===2&&!tbKidNext()&&!TBS.asking&&!me.car&&tbNear(TBW.AR,9))fightStart(TB);
 };
 
-/* ---------- Boss du jour : Tambourix rejoint les boss de Saturne (à tour de rôle) ---------- */
 TB.daily={n:'Tambourix',e:'🥁',ball:0xffc23d,
  hello:'Tambourix : « Boss du jour ! Boum, boum, tac ! » Frappe-le quand il a le tournis !',
  stun:['Tambourix a le tournis ! Vite, frappe !','Il s’est emmêlé les baguettes ! Maintenant !','Boum… boum… il tourne : vas-y !'],win:'Tambourix joue un roulement de tambour : « Bravo, chevalier ! »',
@@ -2391,11 +2238,9 @@ TB.daily={n:'Tambourix',e:'🥁',ball:0xffc23d,
   if(phase==='spin')E.g.rotation.y+=dt*9;else E.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
 jeuTest({TBT,TBW,TBF,TB1,TB2,TB3,get TBM(){return TBM},get tbTrial(){return tbTrial()},tb1Hit,tb2Wake,tb3Hit,tbKidWake,tbKidNext,tbCountQ,tbMotif,tbParty});
 
-/* ---------------- src/m19_geysor.js ---------------- */
 const gyG=(u,v,h=0)=>gyV(ENCE[0]+u,encH(u,v)+h,ENCE[1]+v);
 const gyD=(p,u,v)=>Math.hypot(p.x-ENCE[0]-u,p.z-ENCE[1]-v);
 
-/* ---------- Les modèles ---------- */
 function makeChapeau(){const g=new THREE.Group(),v=lam(0x7d4fd6,{emissive:0x2e1660}),r=lam(0xffc23d,{emissive:0x5a3a00});mesh(new THREE.CylinderGeometry(.95,.95,.1,24),v,0,0,0,g);mesh(new THREE.CylinderGeometry(.62,.55,1,20),v,0,.52,0,g);mesh(new THREE.CylinderGeometry(.58,.57,.2,20),r,0,.17,0,g);return g}
 function makeBonnet(){const g=new THREE.Group();const c=mesh(new THREE.ConeGeometry(.34,.55,16),lam(0xff4f5e),0,.26,0,g);c.rotation.z=-.12;mesh(new THREE.TorusGeometry(.32,.09,8,18),lam(0xffffff),0,.02,0,g).rotation.x=Math.PI/2;mesh(new THREE.SphereGeometry(.12,10,8),lam(0xffffff),.07,.56,0,g);return g}
 function makeGeysor(o={}){
@@ -2404,13 +2249,12 @@ function makeGeysor(o={}){
  const pts=[[0,.1],[1.15,.12],[1.55,.5],[1.6,1.1],[1.38,1.8],[1.05,2.5],[.8,3.05],[.72,3.2]].map(([r,y])=>new THREE.Vector2(r,y));
  mesh(new THREE.LatheGeometry(pts,26),body,0,0,0,B);
  mesh(new THREE.TorusGeometry(.72,.2,10,22),ice,0,3.2,0,B).rotation.x=Math.PI/2;const ho=mesh(new THREE.CircleGeometry(.66,18),lam(0x17555e),0,3.16,0,B);ho.rotation.x=-Math.PI/2;
- for(let i=0;i<7;i++){const a=i/7*Math.PI*2+.3;if(Math.cos(a)>.75)continue;const c=mesh(new THREE.SphereGeometry(.2,8,6),ice,Math.sin(a)*1.02,2.65-(i%2)*.4,Math.cos(a)*1.02,B);c.scale.set(1,1.9,.6)}// des coulures de glace
+ for(let i=0;i<7;i++){const a=i/7*Math.PI*2+.3;if(Math.cos(a)>.75)continue;const c=mesh(new THREE.SphereGeometry(.2,8,6),ice,Math.sin(a)*1.02,2.65-(i%2)*.4,Math.cos(a)*1.02,B);c.scale.set(1,1.9,.6)}
  const eyes=[-1,1].map(s=>{const w=mesh(new THREE.SphereGeometry(.31,14,12),white,.4*s,1.98,1.12,B);w.scale.z=.7;const p=mesh(new THREE.SphereGeometry(.15,10,8),black,.4*s,1.98,1.32,B);return{w,p,s}});
  const lids=[-1,1].map(s=>{const l=mesh(new THREE.SphereGeometry(.33,12,8,0,Math.PI*2,0,Math.PI/2),body,.4*s,1.98,1.13,B);l.rotation.x=.35;l.visible=false;return l});
  const brows=[-1,1].map(s=>mesh(new THREE.CapsuleGeometry(.06,.34,3,6),dark,.42*s,2.42,1.12,B));brows.forEach(b=>b.rotation.z=Math.PI/2);
  mesh(new THREE.SphereGeometry(.17,10,8),pink,0,1.7,1.5,B);for(const s of[-1,1])mesh(new THREE.SphereGeometry(.2,8,6),pink,.88*s,1.58,1.18,B).scale.z=.5;
  const mouth=mesh(new THREE.SphereGeometry(.2,12,8),black,0,1.16,1.5,B);mouth.scale.set(1,.5,.5);
- // la moustache de vapeur : deux rangées de petites boules
  const mous=[-1,1].map(s=>{const m=new THREE.Group();m.position.set(.1*s,1.46,1.55);B.add(m);[[.14,.2],[.38,.23],[.62,.19],[.82,.12]].forEach(([x,r],i)=>mesh(new THREE.SphereGeometry(r,10,8),white,x*s,i===3?.1:i===2?.02:0,-i*.05,m));return m});
  const arms=[-1,1].map(s=>{const A=new THREE.Group();A.position.set(1.42*s,1.6,.15);B.add(A);mesh(new THREE.CapsuleGeometry(.17,.4,4,8),body,0,-.3,0,A);mesh(new THREE.SphereGeometry(.29,12,10),ice,0,-.7,0,A);return A});
  const legs=[-1,1].map(s=>{const l=mesh(new THREE.SphereGeometry(.4,12,8),dark,.6*s,.12,.3,B);l.scale.set(1,.55,1.3);return l});
@@ -2431,7 +2275,6 @@ function makeGeysor(o={}){
   stars.visible=!!o.dizzy;stars.rotation.y+=dt*3};
  E.anim(0,0);return E;
 }
-// un jet de geyser : des bouffées qui montent ; k va de 0 (rien) à 1 (plein jet)
 function makeJet(h=9,r=1,n=11){
  const g=new THREE.Group(),mat=new THREE.SpriteMaterial({map:BM_TEX,color:0xe8fbff,transparent:true,opacity:.8,depthWrite:false});scene.add(g);
  const S=Array.from({length:n},(_,i)=>{const s=new THREE.Sprite(mat);g.add(s);return{s,o:i/n,a:i*2.4}});
@@ -2440,25 +2283,20 @@ function makeJet(h=9,r=1,n=11){
   for(const p of S){const q=(t*.9+p.o)%1;p.s.position.set(Math.sin(p.a+t)*r*.5*q,q*H1,Math.cos(p.a+t)*r*.5*q);p.s.scale.setScalar(r*(1.1+q*2.4)*(.5+J.k*.5))}mat.opacity=.75*Math.min(1,J.k*1.3)};
  return J;
 }
-// l’évent : un petit cône de glace percé, avec un anneau qui prévient
 function makeVent(p,r=1.5){
  const g=new THREE.Group();g.position.copy(p);scene.add(g);mesh(new THREE.TorusGeometry(r*.8,r*.3,8,20),lam(0xbfe6fb,{flatShading:true,emissive:0x1c4a60}),0,.06,0,g).rotation.x=Math.PI/2;
  const h=new THREE.Mesh(new THREE.CircleGeometry(r*.75,20),new THREE.MeshBasicMaterial({color:0x1b5a8a}));h.rotation.x=-Math.PI/2;h.position.y=.16;g.add(h);
  const ring=new THREE.Mesh(new THREE.RingGeometry(r*1.3,r*1.55,32),glowM(0x6fe0ff,.6));ring.rotation.x=-Math.PI/2;ring.position.y=.14;g.add(ring);return{g,h,ring};
 }
-// un bouchon de glace avec son nombre
 function makeCork(){const g=new THREE.Group();scene.add(g);mesh(new THREE.CylinderGeometry(1.15,.8,1.5,12),lam(0xd9f4ff,{flatShading:true,emissive:0x24506a}),0,.8,0,g);mesh(new THREE.CylinderGeometry(1.2,1.2,.22,12),lam(0x35c3c1),0,1.6,0,g);
  const T=bmTag(2.4,1.3);T.s.position.y=3.1;g.add(T.s);g.visible=false;return{g,T,n:0,st:'off',t:0}}
 const GYT=GY.s.tr;
 const gyTrial=()=>!GY.s.film||GY.s.friend?0:!GY.s.crys[0]?1:!GY.s.crys[1]?2:!GY.s.crys[2]?3:0;
-// Geysor vient le lendemain de Tambourix (ou aussitôt après lui en mode « Rejouer la mission »)
 GY.ready=()=>IS_SAT&&WS.intro&&monAfter(TB)&&!onTitan()&&!AXV.on&&!tour.on&&!boss.on&&!cine.on;
 const gyLv=()=>AGE()<=6?0:AGE()<=8?1:2;
 function gyAsk(o,done){GYS.asking=true;askQ(Object.assign({easy:false},o,{done:first=>{GYS.asking=false;NOYAU.SAVE.stars+=first?3:1;updHUD();done&&done(first)}}))}
-GY.busy=()=>GYS.asking;// (jamais pendant une épreuve entière)
+GY.busy=()=>GYS.asking;
 
-/* ---------- Les petits calculs ---------- */
-// les flocons à attraper (a dorés, b bleus) et la question posée ensuite sur ce qu’on a attrapé
 function gyFlocQ(lv,n){
  n=clamp(n,0,2);const N=[[3,4,5],[5,6,7],[4,6,7]][lv][n],a=rint(1,N-1),b=N-a;
  if(lv===0||lv===1&&n===0)return{a,b,M:{txt:`${a} + ${b} = ?`,say:`Tu as attrapé ${a} flocon${a>1?'s':''} doré${a>1?'s':''} et ${b} flocon${b>1?'s':''} bleu${b>1?'s':''}. Combien en tout ?`,ans:N,full:`${a} plus ${b}, ça fait ${N} flocons !`,cid:'ext'}};
@@ -2466,14 +2304,11 @@ function gyFlocQ(lv,n){
  if(lv===1)return{a,b,M:{txt:`${N} + ${N} = ?`,say:`Tu as attrapé ${N} flocons. Bip en a ramassé autant ! Combien en tout ?`,ans:2*N,full:`Le double de ${N}, c’est ${2*N} !`,cid:'ext'}};
  return{a,b,M:{txt:`${N} × 6 = ?`,say:`Un flocon a 6 branches. Tu as attrapé ${N} flocons. Combien de branches en tout ?`,ans:N*6,full:`${N} fois 6, ça fait ${N*6} branches !`,cid:'ext'}};
 }
-// des nombres tous différents pour les bouchons, assez écartés pour les petits
 function gyOrdre(lv,k){const max=[10,99,999][lv],min=[1,10,100][lv];const s=new Set();while(s.size<k)s.add(rint(min,max));return shuffle([...s])}
 
-/* ---------- Les miroirs : un rayon part de la lampe, chaque miroir le renvoie dans la direction choisie ---------- */
 const GY_POSTS=[[-30,18],[-30,32],[-14,32]],GY_LAMP=[-43,18],GY_BLOC=[[-30,30],[-18,32],[-14,20]];
-const GY_SOL=[[1],[1,0],[1,0,3]],GY_IN=[0,1,0];// quarts de tour : 0 = vers +u, 1 = vers +v, 2 = −u, 3 = −v
-const gyTurns=lv=>lv>=2?8:4;// les grands tournent par huitièmes de tour
-// suit le rayon : dirs = angle de sortie de chaque miroir présent ; renvoie les points du trajet et s’il touche le bloc
+const GY_SOL=[[1],[1,0],[1,0,3]],GY_IN=[0,1,0];
+const gyTurns=lv=>lv>=2?8:4;
 function gyBeam(dirs,bloc){
  let[x,z]=GY_LAMP,a=0,hit=false;const pts=[[x,z]],seen=new Set();
  for(let k=0;k<6;k++){const dx=Math.cos(a),dz=Math.sin(a);let best=null,bd=26;
@@ -2484,24 +2319,20 @@ function gyBeam(dirs,bloc){
  return{pts,hit};
 }
 
-/* ---------- Le lieu ---------- */
 const GYW={PAD:[-1,21],SHIP:[0,-55],LAND:[0,-45],GU:[-8,10,-4],T2:[-28,25],T3:[30,26],LR:[0,54],AR:[0,33],FV:[[0,-8],[8,0],[-8,0],[0,8.5]],KC:[[-22,40],[22,42],[20,14]],
  hops:[],curt:[],bridges:[],stars:[],mir:[],flocs:[],kids:[],vents:[],corks:[]};
 const GYF={p:gyV(0,0,0),order:[],i:0,desc:false,st:'',t:0,act:0,miss:0,wrong:0,jy:0};
 let GYM=null,GYBALL=null,GYHAT=null,GYBON=null,GYBEAM=null,GYBLOC=null,GYLAMP=null,GYBIG=null,GYBV=null,GYSIT=null,GYTAG=null;
 if(IS_SAT){
- // le sol : glace blanche, fissures bleues
  {const n=120,sz=200,g=new THREE.PlaneGeometry(sz,sz,n,n);g.rotateX(-Math.PI/2);const p=g.attributes.position,col=new Float32Array(p.count*3),c=new THREE.Color(),a=new THREE.Color(0xf4faff),b=new THREE.Color(0xd3e8f8),d=new THREE.Color(0x3fa3dc);
   for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,encH(x,z));c.copy(a).lerp(b,.5+.5*Math.sin(x*.15+Math.sin(z*.12)*2));let q=0;for(let k=0;k<3;k++)q=Math.max(q,clamp(1-Math.abs(z-enC(k,x))/(EN_CW+1),0,1));c.lerp(d,Math.min(1,q*1.5));col.set([c.r,c.g,c.b],i*3)}
   g.setAttribute('color',new THREE.BufferAttribute(col,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({vertexColors:true,flatShading:true}));m.position.set(ENCE[0],0,ENCE[1]);m.receiveShadow=true;scene.add(m)}
  {const im=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.6,0),lam(0xcdeeff,{flatShading:true,emissive:0x16384c}),70),m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=new THREE.Vector3();let i=0,sd=11;const rn=()=>(sd=(sd*9301+49297)%233280)/233280;
   while(i<70){const a=rn()*Math.PI*2,R=30+rn()*31,x=Math.cos(a)*R,z=Math.sin(a)*R;if([0,1,2].some(k=>Math.abs(z-enC(k,x))<EN_CW+1)||EN_FLAT.some(([u,v,r])=>Math.hypot(x-u,z-v)<r*.9)||Math.abs(x)<14&&z<12)continue;const k=.5+rn()*1.8;e.set(rn()*.5,rn()*3,rn()*.5);q.setFromEuler(e);s.set(k*.6,k*1.5,k*.6);m.compose(gyG(x,z,.3),q,s);im.setMatrixAt(i++,m)}im.castShadow=true;scene.add(im)}
  {const s=shipG.clone();s.position.copy(gyG(...GYW.SHIP));s.scale.setScalar(.62);scene.add(s);const c=gyG(...GYW.SHIP);addCol(c.x,c.z,3.8,'ship')}
- // le cercle bleu, sur les anneaux, pour y aller
  {const g=new THREE.Group();g.position.set(GYW.PAD[0],H(...GYW.PAD)+.3,GYW.PAD[1]);scene.add(g);const r=new THREE.Mesh(new THREE.RingGeometry(2.3,2.9,36),glowM(0x3fc8ff,.8));r.rotation.x=-Math.PI/2;g.add(r);
   const ball=new THREE.Mesh(new THREE.SphereGeometry(.7,18,14),lam(0xf4fbff,{emissive:0x3a6a80}));ball.position.y=2.6;g.add(ball);const halo=new THREE.Mesh(new THREE.SphereGeometry(.95,16,12),glowM(0x8fe6ff,.3));halo.position.y=2.6;g.add(halo);
   const T=bmTag(3,.9);T.set('Encelade','#1678b0');T.s.position.y=4.1;g.add(T.s);g.visible=false;GYW.pad=g;GYW.ball=ball}
- // épreuve 1 : trois geysers, trois rideaux de glace, trois ponts
  GYW.hops=GYW.GU.map((u,i)=>{const v=enC(i,u)-EN_CW-2.6,p=gyG(u,v);return{V:makeVent(p),J:(()=>{const j=makeJet(10,1.1);j.g.position.copy(p);return j})(),i,u,v,t:i*.9,st:'calme'}});
  GYW.curt=[0,1,2].map(i=>{const n=190,a=new Float32Array(n*3),sp=[];for(let k=0;k<n;k++){const u=-58+116*k/n+Math.random();sp.push([u,Math.random(),.5+Math.random()*.7]);a.set([u,0,enC(i,u)+(Math.random()-.5)*2.4],k*3)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(a,3));const m=new THREE.Points(g,new THREE.PointsMaterial({map:BM_TEX,color:0xd6f4ff,size:2.6,transparent:true,opacity:.42,depthWrite:false}));m.position.set(ENCE[0],0,ENCE[1]);m.frustumCulled=false;scene.add(m);return{m,sp,i,a:g.attributes.position}});
@@ -2509,7 +2340,6 @@ if(IS_SAT){
   for(const s of[-1,1])for(let k=0;k<4;k++)mesh(new THREE.OctahedronGeometry(.35),lam(0xe8fbff,{emissive:0x2a5a70}),1.8*s,.35,-4.2+k*2.8,g);
   const P=[-4,-2,0,2,4].map(d=>{const p={x:ENCE[0]+u,z:ENCE[1]+c+d,r:1.5,top:-1e9};PLATS.push(p);return p});g.visible=false;return{g,P,i}});
  GYW.stars=[0,1,2].map(()=>{const s=new THREE.Mesh(starGeo,starMat);s.scale.setScalar(1.3);scene.add(s);s.visible=false;return{s,on:false}});
- // épreuve 2 : la lampe-soleil, les miroirs, le bloc gelé
  GYLAMP=new THREE.Group();GYLAMP.position.copy(gyG(...GY_LAMP));scene.add(GYLAMP);mesh(new THREE.CylinderGeometry(.6,.9,1.1,10),lam(0x6a7ea8),0,.5,0,GYLAMP);{const b=new THREE.Mesh(new THREE.SphereGeometry(.75,18,14),new THREE.MeshBasicMaterial({color:0xffe27a}));b.position.y=1.7;GYLAMP.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(1.3,16,12),glowM(0xffd23d,.3));h.position.y=1.7;GYLAMP.add(h);const c=gyG(...GY_LAMP);GYW.lampCol=addCol(c.x,c.z,1)}
  GYW.mir=GY_POSTS.map(([u,v],i)=>{const g=new THREE.Group();g.position.copy(gyG(u,v));scene.add(g);mesh(new THREE.CylinderGeometry(.85,1,.35,16),lam(0x35c3c1),0,.17,0,g);mesh(new THREE.CylinderGeometry(.12,.12,1,8),lam(0x6a7ea8),0,.7,0,g);
   const P=new THREE.Group();P.position.y=1.7;g.add(P);mesh(new THREE.BoxGeometry(2,1.7,.12),lam(0xffc23d),0,0,-.05,P);const gl=new THREE.Mesh(new THREE.PlaneGeometry(1.75,1.45),new THREE.MeshBasicMaterial({color:0xd9f6ff}));gl.position.z=.03;P.add(gl);
@@ -2517,12 +2347,10 @@ if(IS_SAT){
   const c=gyG(u,v),col=addCol(c.x,c.z,1);return{g,P,ar,i,u,v,k:0,ang:0,vis:0,col}});
  GYBEAM=[0,1,2,3].map(()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,1,8),new THREE.MeshBasicMaterial({color:0xffd84a}));m.rotation.z=Math.PI/2;const h=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,1,10,1,true),glowM(0xffd23d,.3));m.add(h);scene.add(m);m.visible=false;return m});
  GYBLOC=new THREE.Group();scene.add(GYBLOC);{const m=mesh(new THREE.IcosahedronGeometry(1.35,0),new THREE.MeshLambertMaterial({color:0xa8e4ff,emissive:0x1a5a80,transparent:true,opacity:.75,flatShading:true}),0,1.3,0,GYBLOC);const s=new THREE.Mesh(starGeo,starMat);s.scale.setScalar(1.2);s.position.set(0,1.3,0);GYBLOC.add(s);GYBLOC.ice=m}
- // épreuve 3 : le grand geyser et ses flocons
  {const p=gyG(...GYW.T3);GYBV=makeVent(p,2.4);GYBIG=makeJet(14,2.1,16);GYBIG.g.position.copy(p)}
  {const mk=c=>{const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:c});for(let k=0;k<3;k++){const b=new THREE.Mesh(new THREE.BoxGeometry(1.5,.17,.17),m);b.rotation.z=k*Math.PI/3;g.add(b)}const h=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.22,depthWrite:false}));g.add(h);return g};
   GYW.flocs=Array.from({length:14},(_,i)=>{const g=mk(i<7?0xffa51f:0x2f6fe8);scene.add(g);g.visible=false;return{g,i,a:0,R:0,y:0,sp:0,on:false}})}
  GYTAG=bmTag(3.4,1.2);scene.add(GYTAG.s);GYTAG.s.visible=false;
- // session 2 : les Pschitts, les évents et les bouchons de l’arène, le repaire
  GYW.kids=GYW.KC.map(([u,v],i)=>{const K=makeGeysor({col:[0xff9fd0,0xffc23d,0x9be07a][i],dark:[0xc0507a,0xc07a1a,0x4a9a3a][i],emi:[0x6a2a4a,0x6a4400,0x2a5a1a][i]});K.g.scale.setScalar(.42);scene.add(K.g);K.g.visible=false;return{K,i,u,v,a:i*2,st:'run',t:0,dir:1}});
  GYW.vents=GYW.FV.map(([a,b],i)=>{const u=GYW.AR[0]+a,v=GYW.AR[1]+b,p=gyG(u,v),V=makeVent(p),J=makeJet(9,1.1);J.g.position.copy(p);V.g.visible=false;return{V,J,u,v,i}});
  GYW.corks=GYW.vents.map(v=>{const C=makeCork();C.g.position.copy(gyG(v.u,v.v));C.u=v.u;C.v=v.v;C.i=v.i;return C});
@@ -2531,14 +2359,12 @@ if(IS_SAT){
  GYM=makeGeysor();scene.add(GYM.g);GYM.g.visible=false;
  GYHAT=makeChapeau();GYHAT.scale.setScalar(2.2);scene.add(GYHAT);GYHAT.visible=false;
  GYBON=makeBonnet();GYBON.position.set(0,.33,0);bip.add(GYBON);GYBON.visible=false;
- // la petite boule blanche du film, avec ses jets au pôle sud
  GYBALL=new THREE.Group();{const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.fillStyle='#f3f9ff';x.fillRect(0,0,512,256);x.strokeStyle='#bcd9ee';x.lineWidth=2;for(let i=0;i<16;i++){x.beginPath();x.moveTo(i*36,40+i*7%90);x.quadraticCurveTo(i*36+60,90,i*36+40,170);x.stroke()}x.strokeStyle='#38a0e0';x.lineWidth=6;for(let i=0;i<4;i++){x.beginPath();x.moveTo(0,196+i*13);for(let k=0;k<=8;k++)x.lineTo(k*64,196+i*13+Math.sin(k*2+i)*4);x.stroke()}
   GYBALL.add(new THREE.Mesh(new THREE.SphereGeometry(42,40,28),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c),emissive:0x33424e,fog:false})));
   for(let i=0;i<7;i++)for(let j=0;j<7;j++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:BM_TEX,color:0xdaf5ff,transparent:true,opacity:.5*(1-j/8),fog:false,depthWrite:false}));const a=(i-3)*.17,R=41+j*(5+i%3*2);s.position.set(Math.sin(a)*R,-Math.cos(a)*R,8);s.scale.setScalar(5+j*3);GYBALL.add(s)}}
  scene.add(GYBALL);GYBALL.visible=false;
 }
 
-/* ---------- Aller sur Encelade et en revenir ---------- */
 function gyLandNow(){const p=gyG(...GYW.LAND);me.p.copy(p);me.v.set(0,0,0);me.padFly=0;me.yaw=0;NOYAU.camYaw=Math.PI;NOYAU.camPitch=.3;bip.position.copy(p).add(gyV(1,2.3,0));hero.g.position.copy(me.p)}
 function gyGo(){
  if(onEnc()||onTitan()||GYS.moving||!IS_SAT)return;GYS.moving=true;NOYAU.cut=true;NOYAU.SFX.ignite&&NOYAU.SFX.ignite(true);MSFX.zoom&&MSFX.zoom();
@@ -2551,14 +2377,11 @@ function gyHome(){
  fadeTo(()=>{const p=GYW.PAD;me.p.set(p[0]+4.5,0,p[1]+2);me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);me.padFly=0;me.yaw=-Math.PI/2;NOYAU.camYaw=me.yaw+Math.PI;bip.position.copy(me.p).add(gyV(1,2.3,0));hero.g.position.copy(me.p);updCam(0,true);setObjective()},
   ()=>{NOYAU.cut=false;GYS.moving=false;NOYAU.SFX.land&&NOYAU.SFX.land();say('Retour sur les anneaux de Saturne ! Le cercle bleu, près de la Comète, te ramène sur Encelade quand tu veux.')});
 }
-// le ciel d’Encelade est celui de Saturne, sans les blocs de glace des anneaux
 function gySky(){const on=GYS.force!=null?GYS.force:onEnc();if(on)SAT_CHUNKS.visible=false;else if(GYS.sk&&!onTitan())SAT_CHUNKS.visible=true;GYS.sk=on}
 
-/* ---------- Le chapeau en orbite ---------- */
 function gyHatUpd(t){const on=!!GY.s.film&&!GY.s.friend&&onEnc();GYHAT.visible=on;if(!on)return;const a=t*.22;GYHAT.position.set(ENCE[0]+Math.sin(a)*46,25+Math.sin(a*2)*4,ENCE[1]+Math.cos(a)*46+5);GYHAT.rotation.set(t*1.1,t*.7,0);
  if(!GYS.hatSaid&&NOYAU.state==='play'&&!NOYAU.cut&&!GYS.asking&&!NOYAU.voixParle()&&!fight.on&&gyD(GYHAT.position,me.p.x-ENCE[0],me.p.z-ENCE[1])<40&&GYS.ann){GYS.hatSaid=true;say('Oh, regarde là-haut ! Le chapeau de Geysor passe dans le ciel. Il fait le tour d’Encelade, comme une petite lune !')}}
 
-/* ---------- Le film d’annonce (~24 s) ---------- */
 function gyIntro(){
  const v=gyV,E=GYM,SP=v(-500,900,0),C=gyG(0,-16+EN_CW+4.6+2),t0=()=>performance.now()/1000;const Z=GYW.AR,K=gyG(...Z);let bang=0,steal=0,plug=0;const FL=AXFL;const HT=v(0,0,0);
  GYBALL.position.copy(SP).add(v(0,4,-150));
@@ -2586,7 +2409,6 @@ function gyIntro(){
 }
 GY.intro=()=>gyIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 const gyHomeP=()=>{const L=GYW.lair;return gyV(L.front[0]-3.6,H(L.front[0]-3.6,L.front[1]-1),L.front[1]-1)};
 const gyBridgeSet=(B,on)=>{B.g.visible=on;B.g.scale.setScalar(1);for(const p of B.P)p.top=on?.06:-1e9};
 const gyOpen=i=>GY.s.friend||GY.s.crys[0]||i<GYT.h;
@@ -2600,7 +2422,6 @@ GY.start=()=>{
 };
 function gyArena(on){GYW.vents.forEach(v=>{v.V.g.visible=on;v.J.to=0;if(!on){v.J.k=0;v.J.g.visible=false}});GYW.corks.forEach(c=>{c.g.visible=false;c.st='off'});GYSIT.g.visible=on;if(!on){GYSIT.J.to=GYSIT.J.k=0;GYSIT.J.g.visible=false}}
 
-/* ---------- Épreuve 1 : les rayures de tigre (de geyser en geyser) ---------- */
 function gyCurtUpd(C,dt,t,force){const on=force||!!GY.s.film&&!gyOpen(C.i);C.m.visible=on;if(!on)return;const a=C.a;for(let k=0;k<C.sp.length;k++){const s=C.sp[k],q=(t*s[2]*.55+s[1])%1;a.setY(k,-1+q*(6+3*Math.sin(s[0]*.5+C.i)))}a.needsUpdate=true}
 function gyLaunch(G){
  const g=GRAV*EN_G,vy=Math.sqrt(2*g*9),T=2*vy/g,to=gyG(G.u,enC(G.i,G.u)+EN_CW+2.6);
@@ -2615,13 +2436,12 @@ function gyHopsUpd(dt,t){
   G.J.to=st==='jet'?1:st==='gronde'?.12:0;G.V.ring.visible=true;G.V.ring.material.color.setHex(st==='gronde'?0xffb03d:st==='jet'?0x52ff8a:0x6fe0ff);G.V.ring.scale.setScalar(st==='gronde'?1+Math.sin(t*22)*.08:1);
   if(st==='jet'&&near<1.9&&me.p.y<1.6&&!(me.padFly>0)&&NOYAU.state==='play'&&!GYS.asking&&!me.car&&!fight.on)gyLaunch(G);
  }
- if(me.padFly>0){me.padFly-=dt;GYS.hopT+=dt;const iv=inputVec();me.p.x+=(Math.cos(NOYAU.camYaw)*iv.x-Math.sin(NOYAU.camYaw)*iv.y)*dt*3.2;// un petit coup de joystick pour attraper les étoiles
+ if(me.padFly>0){me.padFly-=dt;GYS.hopT+=dt;const iv=inputVec();me.p.x+=(Math.cos(NOYAU.camYaw)*iv.x-Math.sin(NOYAU.camYaw)*iv.y)*dt*3.2;
   for(const s of GYW.stars)if(s.on&&s.s.position.distanceTo(me.p.clone().add(gyV(0,1.2,0)))<2.1){s.on=s.s.visible=false;NOYAU.SAVE.stars++;updHUD();NOYAU.SFX.star();burst(s.s.position.clone(),0xffe14d,14,4)}
   if(me.ground&&GYS.hopT>.5)me.padFly=0;
   if(!(me.padFly>0)){me.padFly=0;GYW.stars.forEach(s=>s.on=s.s.visible=false);const i=GYS.hop;GYS.hop=-1;burst(me.p.clone(),0xffffff,20,3);if(tr===1&&i===GYT.h)gyHopDone(i)}}
  for(const s of GYW.stars)if(s.on)s.s.rotation.y+=dt*3;
  for(const C of GYW.curt)gyCurtUpd(C,dt,t);
- // le rideau de glace repousse doucement : seul un geyser fait passer par-dessus
  if(!(me.padFly>0)&&GY.s.film)for(let i=0;i<3;i++){if(gyOpen(i))continue;const u=me.p.x-ENCE[0],c=enC(i,u),d=me.p.z-ENCE[1]-c,W=EN_CW+.3;if(Math.abs(d)<W){const s=d<0?-1:1;me.p.z=ENCE[1]+c+s*W;me.v.z=s*7;if(me.ground){me.v.y=3;me.ground=false}
    GYS.wallT-=1;if(performance.now()>GYS.saidT){GYS.saidT=performance.now()+9000;MSFX.gyPetit();floatText('Pschitt !',me.p.clone().add(gyV(0,2.6,0)),'#9ff3ff');if(i===GYT.h&&tr===1)say('Le rideau de glace te repousse ! Va sur le geyser qui brille, attends qu’il gronde… et envole-toi !')}}}
 }
@@ -2633,13 +2453,11 @@ function gyHopDone(i){
   else say(pick(['Crac ! Le jet gèle et devient un pont. Au geyser suivant !','Un beau pont de glace ! Vite, le prochain geyser !']));setObjective()}),1500);
 }
 
-/* ---------- Épreuve 2 : les miroirs de glace ---------- */
 function gy2Setup(){
  const n=Math.min(2,GYT.m),N=gyTurns(gyLv()),q=N/4;GYS.melt=0;GYLAMP.visible=true;GYW.lampCol.off=false;GYBLOC.visible=true;GYBLOC.scale.setScalar(1);GYBLOC.position.copy(gyG(...GY_BLOC[n]));
  GYW.mir.forEach((M,i)=>{const on=i<=n;M.g.visible=on;M.col.off=!on;if(!on)return;const sol=GY_SOL[n][i]*q;do M.k=rint(0,N-1);while(M.k===sol);M.ang=M.vis=M.k*2*Math.PI/N;gyMirPose(M)});gyRay();
 }
 const gyIn=i=>GY_IN[i]*Math.PI/2;
-// le miroir se tourne à mi-chemin entre le rayon qui arrive et celui qui repart, comme un vrai
 function gyMirPose(M){const a=gyIn(M.i),o=M.vis;let nx=Math.cos(o)-Math.cos(a),nz=Math.sin(o)-Math.sin(a);if(Math.hypot(nx,nz)<.05){nx=-Math.sin(a);nz=Math.cos(a)}M.P.rotation.y=Math.atan2(nx,nz);M.ar.rotation.y=-o}
 function gyRay(){
  const n=Math.min(2,GYT.m),R=gyBeam(GYW.mir.filter(M=>M.i<=n).map(M=>M.ang),GY_BLOC[n]);
@@ -2662,7 +2480,6 @@ function gy2Upd(dt,t){
    else{gy2Setup();gy2Say()}setObjective()})}}
 }
 
-/* ---------- Épreuve 3 : le grand geyser et les flocons ---------- */
 function gy3Setup(){const q=gyFlocQ(gyLv(),Math.min(2,GYT.f));GYS.Q=q;GYS.got=0;GYS.need=q.a+q.b;
  const L=[...Array(q.a).fill(0).map((_,i)=>GYW.flocs[i]),...Array(q.b).fill(0).map((_,i)=>GYW.flocs[7+i])];GYW.flocs.forEach(f=>f.g.visible=f.on=false);
  shuffle(L).forEach((f,i)=>{f.on=f.g.visible=true;f.a=i/L.length*Math.PI*2;f.R=4.6+(i%3)*1.3;f.y=4+(i*3.7)%7.5;f.sp=(i%2?1:-1)*(.12+Math.random()*.12)});gy3Tag()}
@@ -2670,7 +2487,6 @@ function gy3Tag(){GYTAG.set(`❄ ${GYS.got} / ${GYS.need}`,'#1678b0')}
 function gy3Say(){say(GYT.f===0?`Le grand geyser ! Marche dedans : il te porte tout en haut. Puis plane doucement et attrape les ${GYS.need} flocons, les dorés et les bleus.`:`Encore ! Cette fois, attrape ${GYS.need} flocons.`)}
 function gy3Upd(dt,t){
  const tr=gyTrial(),p=GYBV.g.position,open=tr===3||GY.s.friend;GYBIG.to=open?1:.0;GYBIG.upd(dt,t);GYBV.ring.visible=open;
- // le jet porte le chevalier
  const d=Math.hypot(me.p.x-p.x,me.p.z-p.z);if(open&&d<2.5&&NOYAU.state==='play'&&!me.car&&!fight.on&&!(me.padFly>0)&&me.p.y<p.y+13){if(me.ground){MSFX.gyPsch();burst(me.p.clone(),0xffffff,30,6);floatText('Pschhh !',me.p.clone().add(gyV(0,2.6,0)),'#9ff3ff')}me.ground=false;me.dj=false;me.v.y=lerp(me.v.y,me.p.y>p.y+11.6?1.5:9.5,Math.min(1,dt*5))}
  GYTAG.s.visible=tr===3&&d<30;if(GYTAG.s.visible)GYTAG.s.position.set(me.p.x,me.p.y+3.4,me.p.z);
  if(tr!==3)return;
@@ -2685,13 +2501,11 @@ function gy3Done(){
   else{gy3Setup();gy3Say()}setObjective()}),1500);
 }
 
-/* ---------- Cibles, carnet, mini-carte ---------- */
 GY.trials=()=>[
  {d:GY.s.crys[0],e:'⛲',t:'Les rayures de tigre : monte sur le geyser qui brille et vole par-dessus les fissures',p:`${GYT.h}/3`},
  {d:GY.s.crys[1],e:'🪞',t:'Les miroirs de glace : tourne-les avec ton épée pour envoyer le rayon sur le bloc gelé',p:`${GYT.m}/3`},
  {d:GY.s.crys[2],e:'❄️',t:'Le grand geyser : laisse-toi porter tout en haut et attrape les flocons',p:`${GYT.f}/3`}];
 const gyW=(u,v,t)=>[ENCE[0]+u,ENCE[1]+v,t];
-// le prochain passage vers un endroit : si une fissure est entre nous et lui, on vise son pont (ou son geyser)
 function gyVia(u,v,t){const mv=me.p.z-ENCE[1],mu=me.p.x-ENCE[0];for(let k=0;k<3;k++){const i=mv<v?k:2-k,c=EN_CR[i];if((mv<c-EN_CW)&&v>c)return gyW(GYW.GU[i],c-(Math.abs(mu-GYW.GU[i])<2.2?-EN_CW-2:EN_CW+2),t);if((mv>c+EN_CW)&&v<c)return gyW(GYW.GU[i],c+(Math.abs(mu-GYW.GU[i])<2.2?-EN_CW-2:EN_CW+2),t)}return gyW(u,v,t)}
 GY.target=()=>{
  if(!onEnc())return[GYW.PAD[0],GYW.PAD[1],'Le cercle bleu, près de la Comète : vole vers Encelade !'];const tr=gyTrial();if(!tr)return null;
@@ -2715,7 +2529,6 @@ GY.strike=R=>{
  if(monSession(GY)===2){const k=gyKidNext();if(k&&k.K.g.visible&&k.K.g.position.distanceTo(me.p)<R+1.2){gyCatch(k);return true}}
  return false};
 
-/* ---------- Session 2 : les Pschitts qui s’échappent ---------- */
 function gyCatch(k){
  if(k.st!=='run'||GYS.asking)return;GYS.asking=true;me.monHit=true;k.st='ask';k.t=0;k.K.sq=1.2;MSFX.gyPetit();NOYAU.SFX.hit();const n=GYT.kid.filter(Boolean).length;floatText('Attrapé !',k.K.g.position.clone().add(gyV(0,2.4,0)),'#ffe14d');
  say(n===0?'Hi hi ! Tu as attrapé un Pschitt, un bébé geyser ! Il te pose une question :':n===1?'Encore un Pschitt attrapé ! Sa question :':'Le dernier Pschitt ! Sa question :');
@@ -2725,7 +2538,7 @@ function gyCatch(k){
 function gyKidsUpd(dt,t){
  const s2=monSession(GY)===2&&!fight.on;
  for(const k of GYW.kids){const E=k.K;k.t+=dt;
-  if(k.st==='run'){E.g.visible=s2;if(!s2)continue;const near=E.g.position.distanceTo(me.p);if(near<7&&k.t>1.2){// il file du côté opposé au chevalier
+  if(k.st==='run'){E.g.visible=s2;if(!s2)continue;const near=E.g.position.distanceTo(me.p);if(near<7&&k.t>1.2){
      const a2=Math.atan2(me.p.z-ENCE[1]-k.v,me.p.x-ENCE[0]-k.u);k.dir=angDiff(a2,k.a)>0?1:-1;k.t=0}
    const sp=(near<9?[.75,.95,1.1][gyLv()]:.35);k.a+=k.dir*sp*dt;const u=k.u+Math.cos(k.a)*5,v=k.v+Math.sin(k.a)*5;const p=gyG(u,v);E.g.rotation.y=Math.atan2(p.x-E.g.position.x,p.z-E.g.position.z);E.g.position.copy(p);E.anim(dt,t+k.i,{hop:6,happy:1,walk:1});
    if(near<1.7&&NOYAU.state==='play')gyCatch(k);else if(Math.random()<dt*.35&&near<25){floatText(pick(['Hi hi !','Pschitt !','Attrape-moi !']),p.clone().add(gyV(0,2.2,0)),'#fff')}}
@@ -2734,7 +2547,6 @@ function gyKidsUpd(dt,t){
   else E.g.visible=false}
 }
 
-/* ---------- Le combat des bouchons ---------- */
 function gyCorks(k,desc){const N=gyOrdre(gyLv(),k),V=k===3?[0,1,2]:[0,1,2,3];GYF.desc=desc;GYF.order=N.map((n,i)=>({n,i:V[i]})).sort((a,b)=>desc?b.n-a.n:a.n-b.n);GYF.i=0;GYF.wrong=0;GYF.st='corks';
  GYW.corks.forEach((C,i)=>{const j=V.indexOf(i);C.st=j<0?'off':'on';C.g.visible=j>=0;C.g.rotation.set(0,0,0);C.g.scale.setScalar(1);C.g.position.copy(gyG(C.u,C.v));if(j>=0){C.n=N[j];C.T.set(String(C.n),'#26214d')}});GYW.vents.forEach(v=>v.J.to=0);GYSIT.J.to=0}
 function gyUncork(C){
@@ -2744,7 +2556,6 @@ function gyUncork(C){
  C.st='pop';C.t=0;GYF.i++;GYF.wrong=0;MSFX.gyPop();burst(C.g.position.clone().add(gyV(0,1.5,0)),0x9ff3ff,36,7);floatText('POP !',C.g.position.clone().add(gyV(0,4,0)),'#ffe14d');GYW.vents[C.i].J.to=.75;
  if(GYF.i>=GYF.order.length)gyPression('Tous débouchés ! La pression monte sous ses fesses… et pschhht ! Geysor décolle !');
 }
-// PSCHHHT ! il s’envole, il tourne, il retombe avec le tournis
 function gyPression(txt){GYF.st='gronde';GYF.t=0;GYF.txt=txt;MSFX.gyGrum()}
 function gyFlyUpd(dt){
  if(GYF.st==='gronde'){GYF.t+=dt;if(Math.random()<dt*3)MSFX.gyGrum();if(GYF.t>1.1){GYF.st='vol';GYF.t=0;MSFX.gyPsch();NOYAU.camShake=.6;GYSIT.J.g.position.copy(gyG(GYF.p.x-ENCE[0],GYF.p.z-ENCE[1]));GYSIT.J.to=1;burst(GYF.p.clone().add(gyV(0,1,0)),0xffffff,70,9);bigText('Pschhht !');say(GYF.txt,true)}return}
@@ -2778,7 +2589,6 @@ GY.fight={
    upd(dt,t){
     if(GYF.st!=='suit')return;const V=GYW.vents[GYF.act],p=gyG(V.u,V.v);GYF.vt+=dt;const RUM=5,dv=()=>Math.hypot(GYF.p.x-p.x,GYF.p.z-p.z);
     V.V.ring.visible=true;V.V.ring.material.color.setHex(GYF.vt<RUM?0xffa02d:0x52ff8a);V.V.ring.scale.setScalar(1.35+Math.sin(t*16)*.12);if(GYF.vt<RUM&&Math.random()<dt*1.2)MSFX.gyGrum();V.J.to=GYF.vt<RUM?.14:1;
-    // il suit le chevalier en sautillant ; après deux ratés, il se laisse attirer plus facilement
     const aim=GYF.miss>=2?p:me.p,dx=aim.x-GYF.p.x,dz=aim.z-GYF.p.z,d=Math.hypot(dx,dz),sp=[3,3.6,4][gyLv()];if(d>1.6){GYF.p.x+=dx/d*sp*dt;GYF.p.z+=dz/d*sp*dt}
     if(d<2.1&&aim===me.p&&me.ground&&fight.t>1){const n=me.p.clone().sub(GYF.p).setY(0).normalize();me.v.x=n.x*9;me.v.z=n.z*9;me.v.y=5;me.ground=false;NOYAU.SFX.boing();floatText('Tu-tuut !',me.p.clone().add(gyV(0,2.6,0)),'#ff8fdc')}
     if(GYF.vt>=RUM&&!GYF.went){GYF.went=true;MSFX.gyPetit()}
@@ -2813,7 +2623,6 @@ function gyRewardFilm(done){
 }
 function gyLandHere(p){me.p.copy(p);me.v.set(0,0,0);me.padFly=0;hero.g.position.copy(p)}
 
-/* ---------- Interactions ---------- */
 if(IS_SAT){
  ITEMS.push({pos:()=>gyV(GYW.PAD[0],0,GYW.PAD[1]),r:3.4,icon:'🔵',label:'Encelade',cond:()=>!me.car&&!!GY.s.film&&!AXV.on&&!tour.on&&!fight.on&&me.p.x<600,act:()=>gyGo()});
  ITEMS.push({pos:()=>gyG(...GYW.SHIP),r:10,icon:'🚀',label:'Décoller',cond:()=>onEnc()&&!fight.on&&!GYS.asking,act:()=>gyHome()});
@@ -2822,9 +2631,8 @@ if(IS_SAT){
   say(on?'Geysor te remet tes bottes-geyser : « Pschitt ! Saute bien haut ! »':pick(['Geysor garde tes bottes au frais. Reviens les chercher quand tu veux !','Geysor : « Je range tes bottes ! Tu savais ? Sous mes pieds, il y a tout un océan caché sous la glace. »']))}});
 }
 
-/* ---------- Mise à jour ---------- */
 GY.upd=(dt,t)=>{
- if(!IS_SAT)return;if(film.on)return;gySky();gyHatUpd(t);if(onEnc())beam.material.opacity*=.35;// (sur la glace blanche, le rayon éblouit vite)
+ if(!IS_SAT)return;if(film.on)return;gySky();gyHatUpd(t);if(onEnc())beam.material.opacity*=.35;
 
  if(GYW.pad.visible){GYW.ball.rotation.y+=dt;GYW.ball.position.y=2.6+Math.sin(t*2)*.12}
  if(!onEnc()){if(GY.s.film&&!GY.s.friend&&!GYS.moving&&NOYAU.state==='play'&&!NOYAU.cut&&!me.car&&!tour.on&&!AXV.on&&!onTitan()&&monSession(GY)!==1.5&&Math.hypot(me.p.x-GYW.PAD[0],me.p.z-GYW.PAD[1])<2.4){GYS.goT+=dt;if(GYS.goT>.25){GYS.goT=0;gyGo()}}else GYS.goT=0;return}
@@ -2839,7 +2647,6 @@ GY.upd=(dt,t)=>{
  if(GY.s.film&&!GY.s.friend&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(GY)===2&&!gyKidNext()&&!GYS.asking&&!(me.padFly>0)&&!GYW.kids.some(k=>k.st==='fly')&&gyD(me.p,...GYW.AR)<9)fightStart(GY);
 };
 
-/* ---------- Boss du jour : Geysor rejoint les boss de Saturne (à tour de rôle) ---------- */
 GY.daily={n:'Geysor',e:'⛲',ball:0x9ff3ff,
  hello:'Geysor : « Boss du jour ! Pschhh ! » Frappe-le quand il a le tournis !',
  stun:['Geysor a le tournis ! Vite, frappe !','Son chapeau lui tombe sur les yeux ! Maintenant !','Pschhh… il n’a plus de vapeur : vas-y !'],win:'Geysor soulève son chapeau : « Bravo, chevalier ! »',

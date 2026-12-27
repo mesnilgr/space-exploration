@@ -1,15 +1,11 @@
-// Fichier construit par outils/construire.mjs à partir de src/ : ne pas le modifier à la main.
-// Lieu « lune » : ce code n’est chargé que lorsque le chevalier est sur ce monde.
+// Construit par outils/construire.mjs à partir de src/ (commentaires retirés) : ne pas modifier à la main. Lieu « lune ».
 export default async function(NOYAU){
 const {$,AGE,COL,CU,CX,CXR,EC,ECT,H,IS_MOON,ITEMS,MOTS,MR,MSFX,MX,MXW,PH,PLATS,PO,Q,SPELL_LV,THREE,WS,addCol,angDiff,applyCostumes,askQ,bigText,bip,boss,burst,camera,car,cine,clamp,closeModal,cuLv,ecGoldTex,ecShowAlbum,esc,extFacts,extWords,fadeTo,fight,fightHit,fightPhase,fightStart,fightStun,film,floatText,giveCostume,glowM,hero,jeuTest,lam,lerp,mOptions,makeLair,makeRobot,me,mesh,monAfter,monCrys,monCur,monGiveCrystal,monSession,monWaitMin,mount,mountAsk,mxRockObj,openDroid,openModal,pick,playFilm,poBadgeTex,poV,reach,rest,rint,save,say,scene,setObjective,showFriendCard,showTeaser,showUnlock,sp,spAttend,spCeil,spInit,spLv,speak,starGeo,starMat,tm,toast,today,tour,unlockMove,updHUD}=NOYAU;
 
-/* ---------------- src/m08_chut.js ---------------- */
-// les trois sons volés : 0 le « ding » de la Comète, 1 le « bip » de la radio, 2 le « boing » des Rebondobots
 const CU_SND=[()=>MSFX.ding(),()=>MSFX.bipr(),()=>MSFX.boingc()];
 const CU_COL=[0xffc23d,0x38d9f5,0xff6fb3];
 const CU_SNDN=['le « ding » de la Comète','le « bip » de la radio','le « boing » des Rebondobots'];
 
-/* ---------- Le modèle : boule de poils lavande, oreilles-paraboles, doigt sur la bouche, bocal à sons ---------- */
 const CU_SIL=new THREE.MeshBasicMaterial({color:0x14121c});
 function makeChut(){
  const g=new THREE.Group();const B=new THREE.Group();B.position.y=1.05;g.add(B);const parts=[];
@@ -19,23 +15,19 @@ function makeChut(){
  const body=add(new THREE.SphereGeometry(.85,18,14),fur,0,0,0);body.scale.set(1,.95,.95);
  for(let i=0;i<12;i++){const a=i*2.39,y=Math.sin(i*1.7)*.55;const r=Math.sqrt(Math.max(.1,.72-y*y));add(new THREE.SphereGeometry(.2,8,6),fur,Math.sin(a)*r,y,Math.cos(a)*r*.9)}
  add(new THREE.SphereGeometry(.55,14,10),belly,0,-.18,.48).scale.set(1,1,.5);
- // les oreilles-paraboles
  const ears=[-1,1].map(s=>{const e=new THREE.Group();e.position.set(.55*s,.72,0);e.rotation.z=-.5*s;B.add(e);
   add(new THREE.CylinderGeometry(.07,.09,.45,6),fur,0,.2,0,e);
   const d=add(new THREE.SphereGeometry(.62,16,8,0,Math.PI*2,0,Math.PI/2.3),fur,0,.62,0,e);d.material.side=THREE.DoubleSide;d.rotation.x=-1.2;
   const di=add(new THREE.SphereGeometry(.5,14,8,0,Math.PI*2,0,Math.PI/2.4),pink,0,.6,.05,e);di.rotation.x=-1.2;
   add(new THREE.SphereGeometry(.08,8,6),pink,0,.52,.3,e);return e});
- // les yeux (un peu grognons) et la bouche en « o »
  const eyes=[-1,1].map(s=>{const w=add(new THREE.SphereGeometry(.19,12,10),white,.27*s,.22,.7);const p=add(new THREE.SphereGeometry(.095,10,8),dark,.27*s,.22,.86);
   const lid=add(new THREE.SphereGeometry(.2,12,8,0,Math.PI*2,0,Math.PI/2),fur,.27*s,.24,.71);lid.rotation.x=-.5;return{w,p,lid}});
  const mouth=add(new THREE.TorusGeometry(.08,.035,6,14),M(0xd44a7a),0,-.12,.82);
- // le bras droit fait « chut » (doigt sur la bouche), le bras gauche tient le bocal
  const armR=new THREE.Group();armR.position.set(.62,-.05,.25);B.add(armR);add(new THREE.CapsuleGeometry(.11,.45,4,8),fur,0,.2,0,armR);
  const finger=add(new THREE.CapsuleGeometry(.05,.16,4,6),belly,0,.52,0,armR);
  const armL=new THREE.Group();armL.position.set(-.66,-.15,.2);B.add(armL);add(new THREE.CapsuleGeometry(.11,.4,4,8),fur,0,-.18,0,armL);armL.rotation.z=-.6;
  const feet=[-1,1].map(s=>{const f=add(new THREE.SphereGeometry(.24,10,8),foot,.34*s,-.86,.12);f.scale.set(1,.5,1.4);return f});
  add(new THREE.SphereGeometry(.2,8,6),fur,0,-.25,-.85);
- // le bocal (toujours visible, même quand Chut devient invisible)
  const jar=new THREE.Group();jar.position.set(-.95,-.2,.35);B.add(jar);
  const glass=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.72,16,1,true),new THREE.MeshLambertMaterial({color:0xcfefff,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));jar.add(glass);
  mesh(new THREE.CylinderGeometry(.36,.36,.12,16),lam(0x8f86b3),0,.4,0,jar);mesh(new THREE.CylinderGeometry(.34,.34,.06,16),lam(0xcfefff,{transparent:true,opacity:.5}),0,-.36,0,jar);
@@ -64,7 +56,6 @@ function makeChut(){
 }
 const CUM=makeChut();CUM.g.scale.setScalar(1.25);scene.add(CUM.g);CUM.g.visible=false;
 
-/* ---------- Les empreintes de Chut (trois doigts, elles brillent un peu) ---------- */
 const CU_PRINT_TEX=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';
  x.beginPath();x.ellipse(32,40,13,16,0,0,Math.PI*2);x.fill();for(const[a,b]of[[16,18],[32,11],[48,18]]){x.beginPath();x.arc(a,b,7,0,Math.PI*2);x.fill()}return new THREE.CanvasTexture(c)})();
 const cuPrints=[];
@@ -75,7 +66,6 @@ function cuPrint(x,z,yaw,life=9){const P=cuPrints[cuPrintI++%cuPrints.length];cu
 function cuPrintsUpd(dt){for(const P of cuPrints){if(!P.m.visible)continue;P.life-=dt;P.m.material.opacity=Math.max(0,Math.min(.95,P.life/P.max*1.3));if(P.life<=0)P.m.visible=false}}
 function cuPrintsClear(){for(const P of cuPrints){P.m.visible=false;P.life=0}}
 
-/* ---------- Bulles (sons, silence, sons lancés) ---------- */
 const cuNoteTex=(txt,col)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.font='700 84px Fredoka,sans-serif';x.textAlign='center';x.lineWidth=8;x.strokeStyle='#3b2f7a';x.strokeText(txt,64,94);x.fillStyle=col;x.fillText(txt,64,94);return new THREE.CanvasTexture(c)};
 function cuBubble(col,r,txt){const g=new THREE.Group();
  const s=new THREE.Mesh(new THREE.SphereGeometry(r,20,14),new THREE.MeshLambertMaterial({color:col,emissive:col,emissiveIntensity:.25,transparent:true,opacity:.42,depthWrite:false}));g.add(s);
@@ -101,30 +91,23 @@ function cuRadioQ(i){
  if(i===1){const k=rint(4,15);return Q(`${k*6} ÷ 6`,`Message radio : sur la Lune, on pèse 6 fois moins que sur la Terre. Un astronaute et sa combinaison pèsent ${k*6} kilos sur la Terre. Combien sur la Lune ?`,k,`${k*6} divisé par 6, ça fait ${k} : ${k} kilos sur la Lune !`)}
  const x=rint(6,9),y=rint(6,9);return Q(`${x} × ${y}`,`Message radio : ${x} antennes envoient chacune ${y} messages. Combien de messages en tout ?`,x*y,`${x} fois ${y}, ça fait ${x*y} messages !`);
 }
-// une question d’épreuve, au niveau normal de l’enfant
 function cuAsk(o,done){askQ(Object.assign({easy:false},o,{done:first=>{NOYAU.SAVE.stars+=first?3:1;updHUD();done&&done(first)}}))}
-// le gag qui revient : Bip essaie de rire… et rien ne sort
 function cuSilentLaugh(){if(CU.s.friend)return;MSFX.chut();floatText('🤭 …',bip.position.clone().add(new THREE.Vector3(0,.7,0)),'#fff27a');cuBipShake=1.4}
 let cuBipShake=0;
 
-/* ---------- Le décor (uniquement sur la Lune) ---------- */
 const CUW={T:[-22,153],B:[[-30,40,7],[40,30,6],[95,-5,8]],D:[-42,-8],RL:[[20,62],[-52,64],[-8,108]],bubs:[],pads:[],relays:[],sils:[],shots:[],piles:[]};
 if(IS_MOON){
  const[tx,tz]=CUW.T;const face=Math.atan2(-tx,-tz);const fwd=new THREE.Vector3(Math.sin(face),0,Math.cos(face));const side=new THREE.Vector3(fwd.z,0,-fwd.x);
  CUW.fwd=fwd;CUW.side=side;CUW.A=[tx+fwd.x*17,tz+fwd.z*17];
- // on enlève les rochers autour de l’arène, du dôme et des antennes
  {const inZ=(x,z)=>Math.hypot(x-CUW.A[0],z-CUW.A[1])<22||Math.hypot(x-tx,z-tz)<10||Math.hypot(x-CUW.D[0],z-CUW.D[1])<15||CUW.RL.some(([a,b])=>Math.hypot(x-a,z-b)<5);
   for(const c of COL)if(inZ(c.x,c.z)&&!c.id)c.off=true;
   for(const im of scene.children.filter(o=>o.isInstancedMesh&&o.count===340)){const m=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();let ch=false;
    for(let i=0;i<im.count;i++){im.getMatrixAt(i,m);m.decompose(p,q,sc);if(sc.x>0&&inZ(p.x,p.z)){sc.set(0,0,0);m.compose(p,q,sc);im.setMatrixAt(i,m);ch=true}}if(ch)im.instanceMatrix.needsUpdate=true}}
- // le repaire : une grotte gris lavande au bord du cratère
  CUW.lair=makeLair(tx,tz,face,0xa59fc8);CU.lair=CUW.lair;
  {const[ax,az]=CUW.A;const ring=new THREE.Mesh(new THREE.TorusGeometry(11,.22,6,48),glowM(0xc9b8ff,.5));ring.rotation.x=Math.PI/2;ring.position.set(ax,H(ax,az)+.2,az);scene.add(ring);ring.visible=false;CUW.ring=ring}
- // épreuve 1 : les bulles de sons, une dans chaque cratère
  CUW.bubs=CUW.B.map(([x,z,r],i)=>{const b=cuBubble(CU_COL[i],.95,'♪');scene.add(b.g);b.g.visible=false;
   const halo=new THREE.Mesh(new THREE.RingGeometry(1.1,1.5,24),glowM(CU_COL[i],.4));halo.rotation.x=-Math.PI/2;scene.add(halo);halo.visible=false;
   return{...b,halo,i,cx:x,cz:z,cr:r,p:new THREE.Vector3(x,H(x,z)+2,z),a:i*2,asking:false}});
- // épreuve 2 : le dôme à air, ses trois tambours, et le tambour gris dehors
  {const[dx,dz]=CUW.D;const dy=H(dx,dz);const g=new THREE.Group();g.position.set(dx,dy,dz);scene.add(g);CUW.dome=g;
   const sh=new THREE.Mesh(new THREE.SphereGeometry(8,32,16,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0xbfe9ff,transparent:true,opacity:.17,depthWrite:false,side:THREE.DoubleSide}));g.add(sh);CUW.domeSh=sh;
   mesh(new THREE.TorusGeometry(8,.3,8,40),lam(0xf5efe3),0,.15,0,g).rotation.x=Math.PI/2;
@@ -139,7 +122,6 @@ if(IS_MOON){
   const ox=dx+CUW.domeDir.x*11.5,oz=dz+CUW.domeDir.z*11.5;const og=new THREE.Group();og.position.set(ox,H(ox,oz),oz);scene.add(og);
   mesh(new THREE.CylinderGeometry(.95,1,.7,16),lam(0x6e6f78),0,.35,0,og);const otop=mesh(new THREE.CylinderGeometry(.88,.88,.08,16),lam(0xbfc6d6),0,.74,0,og);
   CUW.drumOut={g:og,top:otop,x:ox,z:oz,col:addCol(ox,oz,1)}}
- // épreuve 3 : les antennes radio, couchées sur des rochers, un Rebondobot dort dessus
  CUW.relays=CUW.RL.map(([x,z],i)=>{const y=H(x,z);const hgt=AGE()<=6?1.5:2.4;const rock=mesh(new THREE.DodecahedronGeometry(2,0),lam(0x8e8f96,{flatShading:true}),x,y+hgt-1.65,z,scene);rock.scale.set(1.2,.8,1.2);
   const top=y+hgt;PLATS.push({x,z,r:2.2,top});const col=addCol(x,z,2.1);col.top=top;
   const a=new THREE.Group();a.position.set(x,top,z);scene.add(a);const mast=new THREE.Group();a.add(mast);mast.rotation.z=Math.PI/2*.92;
@@ -147,10 +129,8 @@ if(IS_MOON){
   const lamp=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshBasicMaterial({color:0x444455}));lamp.position.set(0,2.95,0);mast.add(lamp);
   const R=makeRobot();R.g.position.set(x+.6,top,z+.2);R.g.rotation.y=i*2;scene.add(R.g);
   return{x,z,top,i,rock,col,a,mast,dish,lamp,R,home:R.g.position.clone(),st:'sleep',tw:null,up:0,asking:false}});
- // session 2 : les bulles de silence, autour de l’arène
  CUW.sils=[0,1,2].map(i=>{const ang=Math.atan2(fwd.x,fwd.z)+(i-1)*1.25;const x=CUW.A[0]+Math.sin(ang)*14,z=CUW.A[1]+Math.cos(ang)*14;
   const b=cuBubble(0x9a96b8,1.35,'…');scene.add(b.g);b.g.visible=false;const h=AGE()<=6?2.1:3.4;return{...b,i,x,z,h,asking:false}});
- // les tas de poussière (phase 2 du combat)
  CUW.piles=[0,1,2,3].map(i=>{const a=i*Math.PI/2+.6;const x=CUW.A[0]+Math.sin(a)*7,z=CUW.A[1]+Math.cos(a)*7;const m=mesh(new THREE.SphereGeometry(1.4,12,8,0,Math.PI*2,0,Math.PI/2),lam(0xa9aab2,{flatShading:true}),x,H(x,z)-.1,z,scene);
   m.scale.set(1,.7,1);m.visible=false;return{m,x,z,i,wob:0,flat:0}});
 }
@@ -158,7 +138,6 @@ const cuA=()=>new THREE.Vector3(CUW.A[0],H(CUW.A[0],CUW.A[1]),CUW.A[1]);
 const cuNear=(p,r)=>Math.hypot(me.p.x-p[0],me.p.z-p[1])<r;
 const cuInDome=()=>IS_MOON&&Math.hypot(me.p.x-CUW.D[0],me.p.z-CUW.D[1])<7.2;
 
-/* ---------- Épreuve 1 : les bulles de sons dans les cratères ---------- */
 const cuBubNext=()=>{let best=null,bd=1e9;for(const b of CUW.bubs){if(CUT.bub[b.i])continue;const d=Math.hypot(b.p.x-me.p.x,b.p.z-me.p.z);if(d<bd){bd=d;best=b}}return best};
 function cuCatchBubble(b){
  if(!b||b.asking||CUT.bub[b.i])return;b.asking=true;const n=CUT.bub.filter(Boolean).length;
@@ -175,7 +154,6 @@ function cuBubUpd(dt,t){
  const on=cuTrial()===1;
  for(const b of CUW.bubs){const show=on&&!CUT.bub[b.i]&&!b.asking;b.g.visible=show;b.halo.visible=show;if(!show)continue;
   const low=AGE()<=6;const hh=low?1.7:3.3;
-  // elle flotte en rond dans son cratère ; si le chevalier approche, elle s’éloigne un peu (mais reste dans le cratère)
   const dx=b.p.x-me.p.x,dz=b.p.z-me.p.z,d=Math.hypot(dx,dz);
   if(d<6&&d>.01&&NOYAU.state==='play'){const sp=low?1.1:1.8;b.p.x+=dx/d*sp*dt;b.p.z+=dz/d*sp*dt}else{b.a+=dt*.35;const tx=b.cx+Math.sin(b.a)*b.cr*.45,tz=b.cz+Math.cos(b.a)*b.cr*.45;b.p.x+=(tx-b.p.x)*Math.min(1,dt*.5);b.p.z+=(tz-b.p.z)*Math.min(1,dt*.5)}
   const rx=b.p.x-b.cx,rz=b.p.z-b.cz,rr=Math.hypot(rx,rz),lim=b.cr*.8+1;if(rr>lim){b.p.x=b.cx+rx/rr*lim;b.p.z=b.cz+rz/rr*lim}
@@ -185,7 +163,6 @@ function cuBubUpd(dt,t){
   if(Math.random()<dt*.25&&d<30)floatText('♪',b.p.clone().add(new THREE.Vector3(0,1.2,0)),'#'+CU_COL[b.i].toString(16).padStart(6,'0'))}
 }
 
-/* ---------- Épreuve 2 : le dôme à air (dehors pas de son ; dedans, on rejoue les sons dans l’ordre) ---------- */
 const DM={on:false,seq:[],step:0,play:-1,pt:0,listen:false,asking:false,said:false,wait:0};
 const cuSeqLen=()=>{const r=Math.min(2,CUT.round);return AGE()<=6?[2,3,3][r]:AGE()<=8?[3,4,4][r]:[3,4,5][r]};
 function cuDrumOut(){
@@ -226,7 +203,6 @@ function cuDomeUpd(dt,t){
  if(DM.on&&!DM.listen&&!DM.asking){DM.pt-=dt;if(DM.pt<=0){DM.play++;if(DM.play<DM.seq.length){cuPadFlash(DM.seq[DM.play]);DM.pt=AGE()<=6?1:.8}else{DM.listen=true;DM.step=0;say('À toi ! Frappe les tambours avec ton épée, dans le même ordre.')}}}
 }
 
-/* ---------- Épreuve 3 : les antennes radio ---------- */
 const cuRelayNext=()=>{let best=null,bd=1e9;for(const R of CUW.relays){if(CUT.relay[R.i])continue;const d=Math.hypot(R.x-me.p.x,R.z-me.p.z);if(d<bd){bd=d;best=R}}return best};
 function cuRelayWake(R,how){
  if(R.st!=='sleep'||R.asking||CUT.relay[R.i])return;R.st='fly';R.asking=true;const p0=R.R.g.position.clone();const a=Math.random()*Math.PI*2;
@@ -241,12 +217,11 @@ function cuRelayWake(R,how){
   else say(`Message reçu ! Encore ${3-n} antenne${3-n>1?'s':''}. Saute sur le rocher suivant !`);setObjective()}),2600);
 }
 
-/* ---------- Le film d’annonce (~21 s) ---------- */
 let cuLaughB=null;
 function chutIntro(){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const C=CUM;const HP=me.p.clone();const yaw=me.yaw;
  const fw=v(Math.sin(yaw),0,Math.cos(yaw)),sd=v(fw.z,0,-fw.x);
- const CP=HP.clone().addScaledVector(fw,7).addScaledVector(sd,3);CP.y=H(CP.x,CP.z);// Chut arrive ici
+ const CP=HP.clone().addScaledVector(fw,7).addScaledVector(sd,3);CP.y=H(CP.x,CP.z);
  const RIM=HP.clone().addScaledVector(fw,16).addScaledVector(sd,6);RIM.y=H(RIM.x,RIM.z);
  C.g.visible=false;C.sil(true);C.setVis(1);C.g.position.copy(RIM);C.g.rotation.y=Math.atan2(HP.x-RIM.x,HP.z-RIM.z);C.jarSnd(0);C.laugh.visible=false;
  const bp=()=>HP.clone().addScaledVector(sd,-1.1).add(v(0,2.4,0));
@@ -261,7 +236,7 @@ function chutIntro(){
     say('Chhhhhut ! Une petite boule de poils avec des oreilles géantes… C’est Chut, le voleur de sons !')},
    upd(k,dt){const t=performance.now()/1000;hopTo(CP,dt,k<.35?0:4.5);C.anim(dt,t,{hop:k>.35?5:0,hopH:1.1,listen:1});bip.position.copy(bp());bip.rotation.z=0},
    cam:k=>[CP.clone().addScaledVector(fw,-6).addScaledVector(sd,-5).add(v(0,3,0)),C.g.position.clone().add(v(0,1.6,0))],snap:true},
-  {d:5.4,on(){say('Il ouvre son bocal… SLURP ! Il aspire le rire de Bip !');setTimeout(()=>{if(!cuLaughB)return;/* film passé entre-temps */MSFX.suck();sucked=true;cuLaughB.visible=true;cuLaughB.position.copy(bp())},900);
+  {d:5.4,on(){say('Il ouvre son bocal… SLURP ! Il aspire le rire de Bip !');setTimeout(()=>{if(!cuLaughB)return; MSFX.suck();sucked=true;cuLaughB.visible=true;cuLaughB.position.copy(bp())},900);
     setTimeout(()=>{say('Bip : « Hi hi… » … Oh non ! Je ris… et rien ne sort ! Je ris en silence !');floatText('🤭 … … …',bp().add(v(0,.8,0)),'#fff27a');MSFX.chut()},3000)},
    upd(k,dt){const t=performance.now()/1000;C.anim(dt,t,{listen:1,shh:false});const jp=C.jar.getWorldPosition(v(0,0,0));
     if(sucked&&cuLaughB.visible){cuLaughB.position.lerp(jp,Math.min(1,dt*3));if(cuLaughB.position.distanceTo(jp)<.4){cuLaughB.visible=false;C.laugh.visible=true;burst(jp,0xfff27a,20,3)}}
@@ -283,7 +258,6 @@ function chutIntro(){
 CU.ready=()=>IS_MOON&&WS.intro&&monAfter(MR)&&!tour.on&&!boss.on&&!cine.on;
 CU.intro=()=>chutIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function cuPlace(){
  if(!IS_MOON)return;const C=CUM;const fr=CU.s.friend;C.g.scale.setScalar(1.25);C.sil(false);C.setVis(1);C.stars.visible=false;
  if(!CU.s.film){C.g.visible=false;return}
@@ -303,7 +277,6 @@ CU.start=()=>{
 };
 CU.busy=()=>!!(CUW.bubs.some(b=>b.asking)||DM.asking||(DM.on&&!DM.listen)||CUW.relays.some(R=>R.asking)||CUW.sils.some(b=>b.asking));
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 CU.trials=()=>[
  {d:CU.s.crys[0],e:'🫧',t:'Attrape les 3 bulles de sons dans les cratères et écris les mots entendus',p:`${CUT.bub.filter(Boolean).length}/3`},
  {d:CU.s.crys[1],e:'🥁',t:'Le dôme à air : le tambour gris dehors (silence !), puis rejoue les sons dedans',p:`${Math.min(3,CUT.round)}/3`},
@@ -330,7 +303,6 @@ CU.map=(c,tx,tz)=>{
  c.fillText(CU.s.friend?'😊':'🤫',tx(CUW.A[0]),tz(CUW.A[1]));
 };
 
-/* ---------- Session 2 : les bulles de silence ---------- */
 function cuSilPop(b){
  if(b.asking||CUT.sil[b.i])return;b.asking=true;const k0=CUT.sil.filter(Boolean).length;
  MSFX.popbig();burst(b.g.position.clone(),0xc9b8ff,50,7);burst(b.g.position.clone(),0xffffff,20,5);b.g.visible=false;NOYAU.camShake=.2;
@@ -346,7 +318,6 @@ function cuSilUpd(dt,t){
   if(NOYAU.state==='play'&&!NOYAU.cut&&!me.car&&b.g.position.distanceTo(me.p.clone().add(new THREE.Vector3(0,1,0)))<2.3)cuSilPop(b)}
 }
 
-/* ---------- Les coups d’épée et l’Élan pendant les épreuves ---------- */
 CU.strike=R=>{
  if(!IS_MOON||me.monHit||fight.on)return false;const tr=cuTrial();
  if(tr===1){for(const b of CUW.bubs)if(b.g.visible&&Math.hypot(b.p.x-me.p.x,b.p.z-me.p.z)<R+1.1&&Math.abs(b.p.y-(me.p.y+1))<2.2){me.monHit=true;cuCatchBubble(b);return true}}
@@ -362,7 +333,6 @@ CU.force=p=>{
  if(tr===3)for(const Rl of CUW.relays)if(Rl.st==='sleep'&&Math.hypot(Rl.x-p.x,Rl.z-p.z)<7){cuRelayWake(Rl,'force');break}
 };
 
-/* ---------- Interactions ---------- */
 if(IS_MOON){
  ITEMS.push({pos:()=>new THREE.Vector3(CUW.drumOut.x,0,CUW.drumOut.z),r:2.8,icon:'🥁',label:'Taper',cond:()=>!me.car&&cuTrial()===2&&monCur()===CU,act:()=>cuDrumOut()});
  ITEMS.push({pos:()=>CUM.g.position,r:5,icon:'🤫',label:'Chut',cond:()=>!me.car&&CU.s.film&&!CU.s.friend&&!fight.on&&monSession(CU)===1.5,act:()=>{
@@ -372,14 +342,12 @@ if(IS_MOON){
   say(pick(['Chut : « Chhhut… écoute ! Dehors, sur la Lune, il n’y a pas d’air : le son ne peut pas voyager. Alors je garde mes sons dans mon bocal plein d’air ! »','Chut : « Tu sais pourquoi les astronautes ont une radio ? Parce que dehors, sur la Lune, ils ne s’entendraient pas, même en criant ! »','Chut : « Pardon pour le rire de Bip ! C’était le plus joli son de toute la Lune… »','Chut : « Mets mon casque radio : Bip aura une voix toute rigolote ! »']))}});
 }
 
-/* ---------- Session 2 : le combat, en 3 phases (Chut est invisible) ---------- */
 const CUF={grace:0,p:new THREE.Vector3(),yaw:0,vis:1,want:1,goal:null,step:0,giggle:0,pile:-1,hid:false,shotT:0,back:0,flash:0,introT:0,said:false};
 function cuClearFight(){for(const s of CUW.shots)scene.remove(s.b.g);CUW.shots.length=0;CUW.piles.forEach(P=>{P.m.visible=false});if(CUW.ring)CUW.ring.visible=false}
 function cuWalk(dt,to,sp){const d=to.clone().sub(CUF.p);d.y=0;const L=d.length();if(L>.15){const s=Math.min(L,dt*sp);CUF.p.addScaledVector(d.normalize(),s);CUF.yaw+=angDiff(CUF.yaw,Math.atan2(d.x,d.z))*Math.min(1,dt*6);CUF.step+=s;
   if(CUF.step>.8){CUF.step=0;cuPrint(CUF.p.x,CUF.p.z,CUF.yaw)}}CUF.p.y=H(CUF.p.x,CUF.p.z);return L}
 const cuRandIn=(r)=>{const A=cuA();const a=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*r;return A.add(new THREE.Vector3(Math.sin(a)*d,0,Math.cos(a)*d))};
 function cuFound(txt){
- // il éternue de surprise : un nuage de poussière, et on le voit !
  CUF.want=1;CUF.vis=1;CUM.setVis(1);CUM.sq=1.3;MSFX.achou();NOYAU.camShake=.3;
  const hp=CUF.p.clone().add(new THREE.Vector3(0,1.5,0));burst(hp,0xd8d8e0,50,6);burst(hp,0xc9b8ff,20,4);floatText('ATCHOU-CHUT !',hp.clone().add(new THREE.Vector3(0,2,0)),'#c9b8ff');
  fightStun(txt);
@@ -411,9 +379,7 @@ CU.fight={
   C.anim(dt,t,{dizzy:st,walk:!st,hop:0,listen:!st,sneeze:C.sq>0});
   C.jar.visible=st||fight.ph===2||CUF.vis>.5;
   if(st&&Math.random()<dt*.6)floatText(pick(['Atchou…','Ça tourne…','Chhh…']),CUF.p.clone().add(new THREE.Vector3(0,3.2,0)),'#c9b8ff');
-  // les tas de poussière (phase 2)
   CUW.piles.forEach(P=>{P.flat=Math.max(0,P.flat-dt);const w=P.i===CUF.pile&&CUF.hid&&fight.mode==='act'?P.wob:0;P.m.scale.set(1+w*.12,.7*(1-P.flat*.6)+w*.15,1+w*.12)});
-  // les sons lancés (phase 3)
   for(let i=CUW.shots.length-1;i>=0;i--){const s=CUW.shots[i];s.t+=dt;s.b.g.rotation.y+=dt*3;
    if(s.st==='go'){s.b.g.position.addScaledVector(s.v,dt);const gy=H(s.b.g.position.x,s.b.g.position.z)+1;const q=Math.min(1,s.t/s.dur);s.b.g.position.y=lerp(s.y0,gy,q)+Math.sin(q*Math.PI)*2;
     if(NOYAU.state==='play'&&s.b.g.position.distanceTo(me.p.clone().add(new THREE.Vector3(0,1,0)))<1.1&&me.inv<=0){me.v.x=s.v.x*1.2;me.v.z=s.v.z*1.2;me.v.y=4;me.ground=false;me.inv=1;CU_SND[s.i]();
@@ -429,7 +395,7 @@ CU.fight={
   {intro:'Phase 1 : Chut est invisible ! Mais ses pieds laissent des empreintes qui brillent. Suis-les et attrape-le !',hint:'Suis les empreintes qui brillent jusqu’à Chut',nope:'Il est invisible ! Suis ses empreintes…',
    begin(){CUF.want=0;CUF.goal=cuRandIn(9);CUF.grace=2;cuClearFight();CUW.ring.visible=true},again(){CUF.want=0;CUF.goal=cuRandIn(9);CUF.grace=2.6;CUW.ring.visible=true},
    upd(dt,t){const d=Math.hypot(me.p.x-CUF.p.x,me.p.z-CUF.p.z);const A=cuA();if(CUF.grace>0)CUF.grace-=dt;
-    if(d<6&&d>.01){// il s’enfuit doucement (plus lent que le chevalier)
+    if(d<6&&d>.01){
      const sp=CUF.grace>0?4.6:AGE()<=6?1.9:2.5;const away=new THREE.Vector3(CUF.p.x-me.p.x,0,CUF.p.z-me.p.z).normalize();let to=CUF.p.clone().addScaledVector(away,3);
      const r=Math.hypot(to.x-A.x,to.z-A.z);if(r>9.5){const tg=new THREE.Vector3(-(to.z-A.z),0,to.x-A.x).normalize();to=A.clone().add(new THREE.Vector3(to.x-A.x,0,to.z-A.z).setLength(9)).addScaledVector(tg,(Math.sin(CUF.yaw)>0?1:-1)*3)}
      cuWalk(dt,to,sp)}
@@ -455,20 +421,17 @@ CU.fight={
   cuClearFight();CUF.want=1;CUM.setVis(1);CUM.sq=1.6;MSFX.achou();NOYAU.camShake=.6;cuPrintsClear();
   const hp=CUF.p.clone().add(new THREE.Vector3(0,2,0));burst(hp,0xd8d8e0,80,8);
   setTimeout(()=>{floatText('ATCHOUUU-CHUT !',hp.clone().add(new THREE.Vector3(0,2.5,0)),'#c9b8ff');bigText('Trouvé !');MSFX.popbig()},500);
-  // le bocal s’ouvre : tous les sons s’envolent… et le rire de Bip revient !
   setTimeout(()=>{CUM.jarSnd(0);CUM.laugh.visible=false;[0,1,2].forEach(i=>setTimeout(()=>{CU_SND[i]();burst(hp.clone().add(new THREE.Vector3(0,1+i*.5,0)),CU_COL[i],40,7)},i*450))},1500);
   setTimeout(()=>{MSFX.haha();burst(bip.position.clone(),0xfff27a,50,5);floatText('HA HA HA !',bip.position.clone().add(new THREE.Vector3(0,.8,0)),'#fff27a');cuBipShake=3},3200);
-  CU.s.friend=true;CU.s.date=today();NOYAU.SAVE.stars+=25;{const prevHat=Q.cos.hat;giveCostume('casqueradio');Q.cos.hat=prevHat;applyCostumes()}// le casque va dans la garde-robe, sans être mis d'office
+  CU.s.friend=true;CU.s.date=today();NOYAU.SAVE.stars+=25;{const prevHat=Q.cos.hat;giveCostume('casqueradio');Q.cos.hat=prevHat;applyCostumes()}
   save();updHUD();
   say('Chut (tout poussiéreux) : « Atchou… Pardon, Chevalier ! Dehors, sur la Lune, je n’entends jamais rien. Je voulais juste écouter de jolis sons… Tiens, je te les rends tous ! »',true);
   setTimeout(()=>say('Bip : « HA HA HA ! Hi hi hi ! Mon rire est revenu ! Ha ha… je n’arrive plus à m’arrêter ! HA HA HA ! »'),5200);
   setTimeout(()=>fadeTo(()=>{const A=cuA();me.p.copy(A.clone().addScaledVector(CUW.fwd,3));me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);me.yaw=Math.atan2(-CUW.fwd.x,-CUW.fwd.z);hero.g.position.copy(me.p);hero.g.rotation.y=me.yaw},()=>cuRewardFilm(done)),10500);
  }
 };
-// la question de la phase (au niveau normal de l’enfant) : épeler, calculer, épeler
 CU.fightAsk=onOk=>cuAsk({kind:['sp','m','sp'][fight.ph]||'m',title:'⚡ Recharge ton épée : réponds juste !'},onOk);
 
-/* ---------- La récompense : le rire de Bip revient, le casque radio ---------- */
 function cuRewardFilm(done){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const C=CUM;const A=cuA();
  const CP=A.clone().addScaledVector(CUW.fwd,-1.5);CP.y=H(CP.x,CP.z);C.g.visible=true;C.setVis(1);C.g.position.copy(CP);C.g.rotation.y=Math.atan2(me.p.x-CP.x,me.p.z-CP.z);C.jarSnd(0);C.laugh.visible=false;
@@ -489,13 +452,11 @@ function cuRewardFilm(done){
    say(WS.boss?'Chut est ton ami : il écoute la Lune près de son cratère. Mets son casque radio dans ta garde-robe pour la voix rigolote de Bip !':'Chut est ton ami ! Il reste à trouver les trois cristaux de lune pour éteindre le bouclier du Capitaine Grisaille.')}))});
 }
 
-/* ---------- Mise à jour ---------- */
 let cuIdle=0,cuSnoreT=0;
 CU.upd=(dt,t)=>{
  if(!IS_MOON)return;const tr=cuTrial();const C=CUM;
  cuPrintsUpd(dt);
  if(cuBipShake>0){cuBipShake-=dt;bip.position.y+=Math.abs(Math.sin(t*16))*.06;bip.rotation.z=Math.sin(t*24)*.25*Math.min(1,cuBipShake);if(cuBipShake<=0)bip.rotation.z=0}
- // les Rebondobots des antennes : ils ronflent… et s’envolent
  for(const R of CUW.relays){if(R.st==='fly'&&R.tw){R.tw.t+=dt;const q=Math.min(1,R.tw.t/1.6);R.R.g.position.lerpVectors(R.tw.a,R.tw.b,q);R.R.g.position.y+=Math.sin(q*Math.PI)*7;R.R.g.rotation.x+=dt*8;if(q>=1){R.st='gone';R.R.g.visible=false;burst(R.tw.b.clone().add(new THREE.Vector3(0,1,0)),0xffe14d,20,4);NOYAU.SFX.poof()}}
   else if(R.st==='sleep'){R.R.b.rotation.z=Math.sin(t*1.5+R.i)*.15;R.R.eyeM.color.setHex(0x8a86a0);if(tr===3&&Math.random()<dt*.3&&cuNear([R.x,R.z],30))floatText('Z z z',R.R.g.position.clone().add(new THREE.Vector3(0,2.2,0)),'#c9b8ff')}
   if(R.up>0&&R.up<1){R.up=Math.min(1,R.up+dt*.9);R.mast.rotation.z=Math.PI/2*.92*(1-R.up)}
@@ -509,11 +470,9 @@ CU.upd=(dt,t)=>{
   if(se===1.5){C.anim(dt,t,{sleep:1});cuSnoreT+=dt;if(cuSnoreT>4&&cuNear(CUW.A,40)){cuSnoreT=0;MSFX.snore();floatText('Z z z…',C.g.position.clone().add(new THREE.Vector3(0,3.2,0)),'#c9b8ff')}}
   else{C.anim(dt,t,{listen:1});if(Math.random()<dt*.15&&cuNear(CUW.A,35)){MSFX.chut();floatText(pick(['Chhhut !','Mes sons !','Hi hi…']),C.g.position.clone().add(new THREE.Vector3(0,3.2,0)),'#c9b8ff')}}}
  else if(CU.s.friend){C.anim(dt,t,{happy:1,wave:cuNear(CUW.A,25),listen:1});cuIdle+=dt;if(cuIdle>15&&NOYAU.state==='play'&&cuNear(CUW.A,40)){cuIdle=0;C.sq=.8;CU_SND[rint(0,2)]();floatText(pick(['Coucou !','Écoute ça !','Chhh… hi hi !']),C.g.position.clone().add(new THREE.Vector3(0,3.2,0)),'#fff')}}
- // session 2 : une fois les bulles de silence éclatées, on descend dans le cratère
  if(CU.s.film&&!CU.s.friend&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(CU)===2&&!cuSilNext()&&cuNear(CUW.A,10)&&!me.car)fightStart(CU);
 };
 
-/* ---------- Boss du jour : Chut rejoint le Professeur Tourbillon sur la Lune (à tour de rôle) ---------- */
 CU.daily={n:'Chut',e:'🤫',ball:0xc9b8ff,
  hello:'Chut : « Chhhut ! Aujourd’hui, c’est moi le boss du jour ! » Attends qu’il ait le tournis, puis frappe !',
  stun:['Chut a le tournis ! Vite, frappe !','ATCHOU ! Il a éternué ! Maintenant !','Ses oreilles tournent ! Vas-y !'],win:'Chut s’envole en riant : « Hi hi, bien joué, Chevalier ! »',
@@ -525,21 +484,16 @@ CU.daily={n:'Chut',e:'🤫',ball:0xc9b8ff,
 jeuTest({CUT,CUW,CUM,CUF,DM,cuCatchBubble,cuDrumOut,cuPadHit,cuRelayWake,cuSilPop,cuPoke,cuFound,cuRadioQ,get cuTrial(){return cuTrial()}});
 await rest();
 
-/* ---------------- src/m09_cratator.js ---------------- */
-/* ---------- Le modèle du crabe (Cratator, ou un bébé Pinçou) ---------- */
 function makeCrab(o={}){
  const small=!!o.small;const g=new THREE.Group();const B=new THREE.Group();B.position.y=.75;g.add(B);
  const shell=lam(small?0xffa25c:0xff8466,{emissive:small?0x4a2010:0x4a1a14}),spot=lam(small?0xd66b2e:0xc9584a),belly=lam(0xffe3c4),dark=lam(0x26214d),white=lam(0xffffff),clawM=lam(small?0xff8a3c:0xff6a50,{emissive:0x3a1008}),pinkM=lam(0xffb3cf);
  const body=mesh(new THREE.SphereGeometry(1,20,14),shell,0,0,0,B);body.scale.set(1.35,.62,1);
- // de petits cratères sur la carapace, comme sur la Lune
  for(const[x,z,r]of[[.45,.15,.22],[-.5,-.15,.19],[.05,-.48,.15],[-.25,.42,.13],[.75,-.35,.11],[-.8,.25,.1]]){const y=.62*Math.sqrt(Math.max(.02,1-(x/1.35)**2-z*z));const c=mesh(new THREE.SphereGeometry(r,10,6),spot,x,y-.02,z,B);c.scale.y=.3}
  const bel=mesh(new THREE.SphereGeometry(.95,16,10),belly,0,-.12,0,B);bel.scale.set(1.25,.42,.9);
- // les yeux au bout de leurs tiges
  const eyes=[-1,1].map(s=>{const st=new THREE.Group();st.position.set(.36*s,.4,.55);B.add(st);mesh(new THREE.CylinderGeometry(.06,.08,.6,8),shell,0,.3,0,st);
   const w=mesh(new THREE.SphereGeometry(.22,12,10),white,0,.68,0,st);const p=mesh(new THREE.SphereGeometry(.11,10,8),dark,0,.7,.15,st);
   const lid=mesh(new THREE.SphereGeometry(.23,12,8,0,Math.PI*2,0,Math.PI/2),shell,0,.7,0,st);lid.rotation.x=-.4;return{st,w,p,lid}});
  const mouth=mesh(new THREE.TorusGeometry(.14,.035,6,14,Math.PI),dark,0,.12,.97,B);
- // les pinces : la droite est énorme, la gauche toute petite
  const claws=[-1,1].map(s=>{const big=s>0?1.3:.85;const arm=new THREE.Group();arm.position.set(1.05*s,.05,.5);B.add(arm);
   const a1=mesh(new THREE.CapsuleGeometry(.12,.55,4,8),clawM,0,0,.35,arm);a1.rotation.x=Math.PI/2;
   const c=new THREE.Group();c.position.set(0,0,.8);c.scale.setScalar(big);arm.add(c);
@@ -547,10 +501,8 @@ function makeCrab(o={}){
   const up=new THREE.Group();up.position.set(0,.08,.2);c.add(up);const j1=mesh(new THREE.ConeGeometry(.17,.6,8),clawM,0,0,.28,up);j1.rotation.x=Math.PI/2;j1.scale.set(1,.6,1);
   const lo=new THREE.Group();lo.position.set(0,-.1,.2);c.add(lo);const j2=mesh(new THREE.ConeGeometry(.12,.45,8),clawM,0,0,.2,lo);j2.rotation.x=Math.PI/2;j2.scale.set(1,.6,1);
   return{arm,c,up,lo,s}});
- // les pattes (trois de chaque côté)
  const legs=[];for(const s of[-1,1])for(let i=0;i<3;i++){const L=new THREE.Group();L.position.set(1.05*s,-.05,.2-i*.38);B.add(L);
   const l=mesh(new THREE.CapsuleGeometry(.07,.75,4,6),clawM,.38*s,-.28,0,L);l.rotation.z=s*.95;legs.push({L,s,i})}
- // le petit derrière tout rond… et son pansement
  mesh(new THREE.SphereGeometry(.4,12,10),shell,0,-.05,-.9,B);
  const band=new THREE.Group();band.position.set(0,0,-1.27);B.add(band);band.visible=false;
  for(const r of[.6,-.6]){const b=mesh(new THREE.BoxGeometry(.36,.1,.03),pinkM,0,0,0,band);b.rotation.z=r}
@@ -565,7 +517,6 @@ function makeCrab(o={}){
   B.scale.set(1+C.sq*.22,1-C.sq*.28,1+C.sq*.22);
   B.rotation.z=o.dizzy?Math.sin(t*5)*.22:air?Math.sin(t*9)*.15:w?Math.sin(t*14)*.05:0;B.rotation.x=air?-.2:0;
   for(const l of legs){l.L.rotation.x=air?Math.sin(t*20+l.i)*.6:w?Math.sin(t*16+l.i*2+(l.s>0?Math.PI:0))*.55:Math.sin(t*2+l.i)*.05;l.L.rotation.z=air?l.s*.5:0}
-  // pinces : ouvertes, qui claquent, levées en bouclier… ou la grande qui va pincer le derrière !
   const pk=C.pinchT>0?Math.sin(Math.min(1,C.pinchT/.6)*Math.PI):0;
   for(const c of claws){const open=o.clac?(Math.sin(t*14+c.s)>0?.55:0):.18;c.up.rotation.x=-open;c.lo.rotation.x=open*.5;
    c.arm.rotation.x=o.up?-1.15:air?-.8+Math.sin(t*12+c.s)*.4:o.wave&&c.s>0?-1.3+Math.sin(t*9)*.4:0;
@@ -579,7 +530,6 @@ function makeCrab(o={}){
  };
  return C;
 }
-// le gag : il claque des pinces… se pince le derrière… AÏE ! et un saut au ralenti
 function cxAie(C,big,txt){
  if(!C)return;C.pinchT=.6;MSFX.clac();
  setTimeout(()=>{MSFX.aie();C.jv=big?6.4:4.6;C.jy=.001;C.band.visible=true;const s=C.g.scale.x;
@@ -587,7 +537,6 @@ function cxAie(C,big,txt){
 }
 const CXM=makeCrab();CXM.g.scale.setScalar(2);scene.add(CXM.g);CXM.g.visible=false;
 
-/* ---------- Les roues et le buggy lunaire ---------- */
 function makeWheel(){
  const g=new THREE.Group();const spin=new THREE.Group();g.add(spin);
  const tire=mesh(new THREE.TorusGeometry(.55,.17,8,22),lam(0xb8bcc6),0,0,0,spin);tire.rotation.y=Math.PI/2;
@@ -614,7 +563,6 @@ const CXT=CX.s.tr;
 const cxTrial=()=>!CX.s.film||CX.s.friend?0:!CX.s.crys[0]?1:!CX.s.crys[1]?2:!CX.s.crys[2]?3:0;
 const cxBuggyOk=()=>IS_MOON&&(CX.s.friend||CX.s.crys[0]);
 
-/* ---------- Les questions : longueurs (L) et durées (D), au niveau de l’enfant ---------- */
 function cxQ(type,i){
  const lv=clamp(cuLv(),0,5);const Q=(txt,say,ans,full,x)=>Object.assign({txt,say,ans,full,cid:'ext'},x||{});
  if(type==='L'){
@@ -634,7 +582,6 @@ function cxQ(type,i){
   if(i===1){const a=rint(4,12)*5;return Q(`${a*6} ÷ 6`,`Sur la Lune, tu sautes environ 6 fois plus haut. Tu as sauté ${a*6} centimètres sur la Lune. Combien sur la Terre ?`,a,`${a*6} divisé par 6, ça fait ${a} centimètres !`)}
   const x=rint(6,9),y=rint(6,9);return Q(`${x} × ${y}`,`Il y a ${x} tremplins de ${y} mètres chacun. Combien de mètres en tout ?`,x*y,`${x} fois ${y}, ça fait ${x*y} mètres !`);
  }
- // durées
  if(lv===0){const a=rint(1,4),b=rint(1,4);return Q(`${a} + ${b}`,`Le saut du buggy dure ${a} secondes, puis le deuxième ${b} secondes. Combien de secondes en tout ?`,a+b,`${a} plus ${b}, ça fait ${a+b} secondes !`,{dots:[a,b]})}
  if(lv===1){if(i%2){const a=rint(11,15),b=rint(2,a-9);return Q(`${a} − ${b}`,`La course dure ${a} minutes. Tu as déjà roulé ${b} minutes. Combien de minutes reste-t-il ?`,a-b,`${a} moins ${b}, ça fait ${a-b} minutes !`)}
   const h=rint(1,7),d=rint(1,3);return Q(`${h} + ${d}`,`Il est ${h} heure${h>1?'s':''}. La course dure ${d} heure${d>1?'s':''}. À quelle heure finit-elle ?`,h+d,`${h} plus ${d}, ça fait ${h+d} : elle finit à ${h+d} heures !`)}
@@ -651,38 +598,30 @@ function cxQ(type,i){
  if(i===1)return Q('45 + 35 − 60','Il est 13 h 45. La course dure 35 minutes. Combien de minutes après 14 heures finit-elle ?',20,'45 plus 35, ça fait 80 minutes, donc 1 heure et 20 minutes : elle finit à 14 h 20 !');
  const k=rint(12,25);return Q(`${k} × 3`,`Un saut au ralenti dure 3 secondes. Combien de secondes pour ${k} sauts ?`,k*3,`${k} fois 3, ça fait ${k*3} secondes !`);
 }
-// une question d’épreuve, au niveau normal de l’enfant
 function cxAsk(o,done){if(o.M&&!o.intro)o.intro=o.M.say;askQ(Object.assign({easy:false},o,{done:first=>{NOYAU.SAVE.stars+=first?3:1;updHUD();done&&done(first)}}))}
 
-/* ---------- Le décor (uniquement sur la Lune) ---------- */
 const CXW={BP:[16,-18],CON:[23,-23],CA:[130,20],LR:[156,22],WZ:[[-14,-44],[52,-6],[-34,24]],
  PATH:[[26,-8],[48,-22],[62,-44],[86,-52],[108,-70],[126,-94],[146,-80],[152,-52],[146,-24],[130,-6]],
  wheels:[],pins:[],rings:[],ramps:[],aramps:[],shells:[],bw:[]};
 const CXF={p:new THREE.Vector3(),yaw:0,st:'aim',t:0,dir:new THREE.Vector3(),trav:0,max:0,sum:0,lastA:null,half:0,cd:0,introT:0,said:false,saidFoot:false};
 if(IS_MOON){
  const[ax,az]=CXW.CA;
- // on enlève les rochers sur la piste, dans le cratère, autour du buggy et des roues
  const curve=new THREE.CatmullRomCurve3(CXW.PATH.map(([x,z])=>new THREE.Vector3(x,0,z)));CXW.curve=curve;const smp=curve.getSpacedPoints(120);CXW.len=curve.getLength();
  {const inZ=(x,z)=>Math.hypot(x-ax,z-az)<24||Math.hypot(x-CXW.LR[0],z-CXW.LR[1])<10||Math.hypot(x-CXW.BP[0],z-CXW.BP[1])<8||Math.hypot(x-CXW.CON[0],z-CXW.CON[1])<4||CXW.WZ.some(([a,b])=>Math.hypot(x-a,z-b)<12)||smp.some(p=>Math.hypot(x-p.x,z-p.z)<5);
   for(const c of COL)if(inZ(c.x,c.z)&&!c.id)c.off=true;
   for(const im of scene.children.filter(o=>o.isInstancedMesh&&o.count===340)){const m=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();let ch=false;
    for(let i=0;i<im.count;i++){im.getMatrixAt(i,m);m.decompose(p,q,sc);if(sc.x>0&&inZ(p.x,p.z)){sc.set(0,0,0);m.compose(p,q,sc);im.setMatrixAt(i,m);ch=true}}if(ch)im.instanceMatrix.needsUpdate=true}}
- // le buggy : on habille le glisseur (même pilotage) en buggy lunaire
  sp.body.children.forEach(c=>c.visible=false);sp.under.visible=false;const BG=makeBuggy();sp.body.add(BG.g);CXW.buggy=BG;CXW.bw=BG.wheels;
- // le repaire : une grotte couleur corail au bord du grand cratère
  const face=Math.atan2(ax-CXW.LR[0],az-CXW.LR[1]);CXW.lair=makeLair(CXW.LR[0],CXW.LR[1],face,0xd99a8a);CX.lair=CXW.lair;
  {const ring=new THREE.Mesh(new THREE.TorusGeometry(17,.25,6,56),glowM(0xff9a5c,.45));ring.rotation.x=Math.PI/2;ring.position.set(ax,H(ax+17,az)+.3,az);scene.add(ring);ring.visible=false;CXW.ring=ring}
- // épreuve 1 : les trois roues qui rebondissent
  CXW.wheels=CXW.WZ.map(([x,z],i)=>{const w=makeWheel();w.g.scale.setScalar(1.15);scene.add(w.g);w.g.visible=false;
   const halo=new THREE.Mesh(new THREE.RingGeometry(1,1.4,24),glowM(0xffc23d,.45));halo.rotation.x=-Math.PI/2;scene.add(halo);halo.visible=false;
   return{...w,halo,i,cx:x,cz:z,x,z,h:0,vy:0,vx:0,vz:0,asking:false,fly:null}});
- // épreuve 2 : les bébés crabes (Pinçous) et la borne du pilote automatique
  CXW.pins=[0,1].map(i=>{const C=makeCrab({small:true});C.g.scale.setScalar(.55);scene.add(C.g);C.g.visible=false;return{C,i,x:0,z:0,yaw:0,st:'hide',asking:false,t:0,side:1}});
  {const[cx,cz]=CXW.CON;const g=new THREE.Group();g.position.set(cx,H(cx,cz),cz);scene.add(g);g.rotation.y=Math.atan2(CXW.BP[0]-cx,CXW.BP[1]-cz);
   mesh(new THREE.CylinderGeometry(.35,.45,1.2,10),lam(0xbfc6d6),0,.6,0,g);const scr=mesh(new THREE.BoxGeometry(1.1,.75,.15),lam(0x26214d),0,1.45,0,g);scr.rotation.x=-.4;
   const s2=new THREE.Mesh(new THREE.PlaneGeometry(.9,.55),new THREE.MeshBasicMaterial({color:0x7fe3ff}));s2.position.set(0,1.48,.09);s2.rotation.x=-.4;g.add(s2);
   CXW.con={g,scr:s2,col:addCol(cx,cz,.8)}}
- // épreuve 3 : la course des cratères (anneaux, tremplins, départ et arrivée)
  const sign=(txt,bg,fg)=>{const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.fillStyle=bg;x.fillRect(0,0,512,96);x.font='700 54px Fredoka,sans-serif';x.textAlign='center';x.fillStyle=fg;x.fillText(txt,256,66);return new THREE.CanvasTexture(c)};
  const arch=(p,yaw,txt)=>{const g=new THREE.Group();g.position.set(p.x,H(p.x,p.z),p.z);g.rotation.y=yaw;scene.add(g);
   for(const s of[-1,1])mesh(new THREE.CylinderGeometry(.22,.26,5,8),lam(0xf5efe3),4.6*s,2.5,0,g);
@@ -701,7 +640,6 @@ if(IS_MOON){
   const arrows=[];for(let k=0;k<3;k++){const ar=new THREE.Mesh(new THREE.ConeGeometry(.5,.9,3),glowM(0xffe14d,.8));ar.rotation.x=Math.PI/2;ar.position.set(0,.4+k*.42,-1.8+k*1.8);ar.rotation.x=Math.PI/2-a;g.add(ar);arrows.push(ar)}
   return{g,x,z,yaw,vy,arrows,cd:0}};
  for(const k of[2,5,7]){const u=(k+.45)/n;const p=curve.getPointAt(u);CXW.ramps.push(ramp(p.x,p.z,tan(u),6.2))}
- // session 2 : trois vieilles carapaces sur la pente, et trois tremplins dans l’arène (phase 3)
  CXW.shells=[-.85,0,.85].map((d,i)=>{const a=Math.PI+d;const x=ax+Math.sin(a)*19,z=az+Math.cos(a)*19;const g=new THREE.Group();g.position.set(x,H(x,z),z);scene.add(g);g.visible=false;
   const sh=mesh(new THREE.SphereGeometry(1.6,16,10,0,Math.PI*2,0,Math.PI/2),lam(0xc9a08a,{flatShading:true}),0,0,0,g);sh.scale.set(1.3,.9,1);
   for(let k=0;k<4;k++)mesh(new THREE.SphereGeometry(.3,8,6),lam(0x9a7a6a),Math.sin(k*1.7)*1,.95,Math.cos(k*1.7)*.6,g).scale.y=.3;
@@ -712,7 +650,6 @@ const cxA=()=>new THREE.Vector3(CXW.CA[0],H(CXW.CA[0],CXW.CA[1]),CXW.CA[1]);
 const cxNear=(p,r)=>Math.hypot(me.p.x-p[0],me.p.z-p[1])<r;
 const cxBP=()=>new THREE.Vector3(CXW.BP[0],H(CXW.BP[0],CXW.BP[1])+.6,CXW.BP[1]);
 
-/* ---------- Le buggy : roues, sauts au ralenti ---------- */
 function cxBuggyWheels(){const all=CX.s.friend||CX.s.crys[0];CXW.bw.forEach((w,i)=>w.g.visible=i===3||all||!CX.s.film||!!CXT.wheel[i])}
 function cxPark(){if(!IS_MOON)return;const p=cxBP();car.p.copy(p);car.yaw=Math.atan2(-CXW.BP[0],-CXW.BP[1])+Math.PI/2;car.spd=0;car.air=false;car.vy=0;car.col.x=car.p.x;car.col.z=car.p.z;sp.g.position.copy(car.p);sp.g.rotation.set(0,car.yaw,0);sp.body.rotation.set(0,0,0)}
 function cxLaunch(R){
@@ -732,7 +669,6 @@ function cxRampsUpd(dt,t){
   if(Math.abs(lx)<2.7&&lz>-3.2&&lz<1.5&&Math.cos(angDiff(car.yaw,R.yaw))>.4)cxLaunch(R)}
 }
 
-/* ---------- Épreuve 1 : les roues rebondissantes ---------- */
 const cxWheelNext=()=>{let best=null,bd=1e9;for(const w of CXW.wheels){if(CXT.wheel[w.i])continue;const d=Math.hypot(w.x-me.p.x,w.z-me.p.z);if(d<bd){bd=d;best=w}}return best};
 function cxCatchWheel(w){
  if(!w||w.asking||CXT.wheel[w.i])return;w.asking=true;const n=CXT.wheel.filter(Boolean).length;w.h=Math.max(w.h,.2);w.vy=0;
@@ -746,13 +682,12 @@ function cxCatchWheel(w){
 function cxWheelsUpd(dt,t){
  const on=cxTrial()===1;const low=AGE()<=6;
  for(const w of CXW.wheels){
-  if(w.fly){// elle vole jusqu’au buggy et se revisse
+  if(w.fly){
    w.fly.t+=dt;const q=Math.min(1,w.fly.t/1.6);const B=cxBP();w.g.position.lerpVectors(w.fly.a,B,q);w.g.position.y+=Math.sin(q*Math.PI)*6;w.spin.rotation.x+=dt*12;w.g.visible=true;w.halo.visible=false;
    if(q>=1){w.fly=null;w.asking=false;w.g.visible=false;burst(B.clone().add(new THREE.Vector3(0,1,0)),0xffc23d,30,5);NOYAU.SFX.mount();cxBuggyWheels();
     if(CXT.wheel.every(Boolean)&&!CX.s.crys[0])monGiveCrystal(CX,0,B.clone().add(new THREE.Vector3(0,2,0)),'Le buggy a toutes ses roues ! Mais oh… deux bébés crabes, les Pinçous, jouent dessus ! Épreuve 2 : chasse-les avec ton épée.')}
    continue}
   const show=on&&!CXT.wheel[w.i];w.g.visible=show||w.asking;w.halo.visible=show&&!w.asking;if(!show||w.asking||NOYAU.state!=='play')continue;
-  // elle rebondit au ralenti ; si le chevalier approche, elle s’enfuit en rebondissant (mais reste dans sa zone)
   const dx=w.x-me.p.x,dz=w.z-me.p.z,d=Math.hypot(dx,dz);
   if(w.h<=0){w.h=0;const flee=d<8&&d>.01;const sp=flee?(low?2.1:3.2):1;let ang=flee?Math.atan2(dx,dz)+(Math.random()-.5)*1.2:Math.random()*Math.PI*2;
    const rx=w.x-w.cx,rz=w.z-w.cz;if(Math.hypot(rx,rz)>9)ang=Math.atan2(-rx,-rz)+(Math.random()-.5)*.8;
@@ -764,7 +699,6 @@ function cxWheelsUpd(dt,t){
  }
 }
 
-/* ---------- Épreuve 2 : les Pinçous, puis le pilote automatique ---------- */
 function cxPinsPlace(){const B=CXW.BP;CXW.pins.forEach((P,i)=>{P.st=CXT.pin[i]?'gone':'hide';P.asking=false;P.x=i?CXW.CON[0]+1.2:B[0]+.3;P.z=i?CXW.CON[1]+.8:B[1]-.3;P.C.g.visible=false})}
 function cxPincouHit(P){
  if(P.asking||P.st==='gone'||P.st==='bye'||CXT.pin[P.i])return;P.asking=true;P.st='ouch';const k0=CXT.pin.filter(Boolean).length;
@@ -783,7 +717,7 @@ function cxPinsUpd(dt,t){
   else if(P.st==='ouch'){C.anim(dt,t,{happy:1})}
   else{const dx=P.x-me.p.x,dz=P.z-me.p.z,d=Math.hypot(dx,dz);
    if(P.st==='hide'){C.anim(dt,t,{clac:1});if(d<9&&NOYAU.state==='play'){P.st='run';MSFX.clac();floatText(pick(['Clac clac !','Hi hi !']),C.g.position.clone().add(new THREE.Vector3(0,1.4,0)),'#ffb35c')}}
-   else if(NOYAU.state==='play'){// il court de côté, en zigzag, sans trop s’éloigner du buggy
+   else if(NOYAU.state==='play'){
     if(Math.random()<dt*.7)P.side*=-1;const away=d<7&&d>.01?Math.atan2(dx,dz):Math.atan2(B[0]-P.x,B[1]-P.z);const a=away+P.side*.9;const sp=d<7?(low?2.4:3.4):1.4;
     P.x+=Math.sin(a)*sp*dt;P.z+=Math.cos(a)*sp*dt;const rx=P.x-B[0],rz=P.z-B[1],rr=Math.hypot(rx,rz);if(rr>13){P.x=B[0]+rx/rr*13;P.z=B[1]+rz/rr*13}
     P.yaw=a+Math.PI/2;C.anim(dt,t,{walk:1,clac:1});if(Math.random()<dt*.4)MSFX.clac()}
@@ -797,7 +731,6 @@ function cxConsole(){
   monGiveCrystal(CX,1,CXW.con.g.position.clone().add(new THREE.Vector3(0,2.5,0)),'Le pilote automatique marche ! Épreuve 3 : la course des cratères. Monte dans le buggy et fonce sous l’arche de départ !');setObjective()},'🦀 Pilote automatique du buggy');
 }
 
-/* ---------- Épreuve 3 : la course des cratères ---------- */
 const cxGold=()=>Math.round(CXW.len/(AGE()<=6?9:12)+6);
 function cxRaceStart(){
  if(CXR.on)return;CXR.on=true;CXR.next=0;CXR.t=0;CXR.asking=false;CXW.rings.forEach(r=>{r.m.visible=true;r.ic&&(r.ic.visible=true)});
@@ -821,7 +754,7 @@ function cxRaceUpd(dt,t){
   if(cxTrial()===3&&me.car&&NOYAU.state==='play'&&Math.hypot(car.p.x-CXW.PATH[0][0],car.p.z-CXW.PATH[0][1])<7)cxRaceStart();return}
  if(NOYAU.state!=='play'||CXR.asking)return;
  if(!me.car){CXR.on=false;CXW.rings.forEach(r=>{r.m.visible=false;r.ic&&(r.ic.visible=false)});say('Tu es descendu du buggy : la course s’arrête. Remonte et repasse sous l’arche de départ !');setObjective();return}
- CXR.t+=dt;if(car.air)return;// on compte l’anneau à l’atterrissage (pas de question en plein vol)
+ CXR.t+=dt;if(car.air)return;
  const R=CXW.rings[CXR.next];
  if(R){const d=Math.hypot(car.p.x-R.x,car.p.z-R.z);const N=CXW.rings[CXR.next+1];
   const pass=d<7,skip=N&&Math.hypot(car.p.x-N.x,car.p.z-N.z)<d-8;
@@ -832,7 +765,6 @@ function cxRaceUpd(dt,t){
  if(Math.floor(CXR.t)%10===0&&Math.floor(CXR.t-dt)%10===9)toast(`⏱ ${Math.floor(CXR.t)} s`);
 }
 
-/* ---------- Le film d’annonce (~21 s) ---------- */
 let cxFilmW=null;
 function cratatorIntro(){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const C=CXM;const BPv=cxBP();cxPark();sp.g.visible=true;CXW.bw.forEach(w=>w.g.visible=true);
@@ -840,7 +772,6 @@ function cratatorIntro(){
  const HOLE=BPv.clone().addScaledVector(toE,7).addScaledVector(sd,3);HOLE.y=H(HOLE.x,HOLE.z);
  const NEXT=BPv.clone().addScaledVector(toE,2.6).addScaledVector(sd,1.2);NEXT.y=H(NEXT.x,NEXT.z);
  C.g.visible=false;C.g.scale.setScalar(2);C.band.visible=false;C.jy=0;C.jv=0;C.g.position.copy(HOLE);C.g.position.y-=3;
- // trois roues de film qui volent vers les zones de l’épreuve 1
  cxFilmW=CXW.wheels.map(w=>{const f=makeWheel();f.g.scale.setScalar(1.15);f.g.visible=false;scene.add(f.g);return{f,a:null,b:new THREE.Vector3(w.cx,H(w.cx,w.cz)+.8,w.cz),t:0}});
  const bp=()=>BPv.clone().addScaledVector(sd,-2.4).add(v(0,2.6,0));
  let snips=0;
@@ -874,7 +805,6 @@ function cratatorIntro(){
 CX.ready=()=>IS_MOON&&WS.intro&&monAfter(CU)&&!tour.on&&!boss.on&&!cine.on;
 CX.intro=()=>cratatorIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function cxPlace(){
  if(!IS_MOON)return;const C=CXM;const fr=CX.s.friend;C.g.scale.setScalar(2);C.stars.visible=false;C.jy=0;C.jv=0;
  if(!CX.s.film){C.g.visible=false;return}
@@ -893,7 +823,6 @@ CX.start=()=>{
 };
 CX.busy=()=>!!(CXW.wheels.some(w=>w.asking)||CXW.pins.some(P=>P.asking)||CXR.asking||CXW.shells.some(s=>s.asking));
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 CX.trials=()=>[
  {d:CX.s.crys[0],e:'🛞',t:'Rattrape les 3 roues qui rebondissent au ralenti',p:`${CXT.wheel.filter(Boolean).length}/3`},
  {d:CX.s.crys[1],e:'🦀',t:'Chasse les 2 Pinçous du buggy, puis programme le pilote automatique',p:`${CXT.pin.filter(Boolean).length+(CXT.droid?1:0)}/3`},
@@ -923,7 +852,6 @@ CX.map=(c,tx,tz)=>{
  c.fillText(CX.s.friend?'😊':'🦀',tx(CXW.LR[0]),tz(CXW.LR[1]));
 };
 
-/* ---------- Session 2 : les vieilles carapaces ---------- */
 function cxShell(s){
  if(s.asking||CXT.shell[s.i])return;s.asking=true;const k0=CXT.shell.filter(Boolean).length;
  MSFX.clac();NOYAU.SFX.boing();burst(s.g.position.clone().add(new THREE.Vector3(0,1.5,0)),0xc9a08a,40,6);NOYAU.camShake=.25;floatText('BONG !',s.g.position.clone().add(new THREE.Vector3(0,3,0)),'#fff');
@@ -940,7 +868,6 @@ function cxShellsUpd(dt,t){
   if(me.car&&Math.abs(car.spd)>3&&Math.hypot(car.p.x-s.x,car.p.z-s.z)<3.4)cxShell(s)}
 }
 
-/* ---------- Les coups d’épée et l’Élan pendant les épreuves ---------- */
 CX.strike=R=>{
  if(!IS_MOON||me.monHit||fight.on)return false;const tr=cxTrial();
  if(tr===1){for(const w of CXW.wheels)if(w.g.visible&&!w.asking&&!CXT.wheel[w.i]&&Math.hypot(w.x-me.p.x,w.z-me.p.z)<R+1.2&&Math.abs(w.g.position.y-(me.p.y+1))<2.3){me.monHit=true;cxCatchWheel(w);return true}}
@@ -953,7 +880,6 @@ CX.force=p=>{
  if(tr===2)for(const P of CXW.pins)if((P.st==='hide'||P.st==='run')&&Math.hypot(P.x-p.x,P.z-p.z)<7){cxPincouHit(P);break}
 };
 
-/* ---------- Interactions ---------- */
 if(IS_MOON){
  ITEMS.push({pos:()=>car.p,r:4,icon:'🚙',label:'Buggy',cond:()=>cxBuggyOk()&&!me.car&&sp.g.visible,act:()=>mountAsk()});
  ITEMS.push({pos:()=>new THREE.Vector3(CXW.CON[0],0,CXW.CON[1]),r:3.4,icon:'🖥️',label:'Programmer',cond:()=>!me.car&&cxTrial()===2&&CXT.pin.every(Boolean),act:()=>cxConsole()});
@@ -964,11 +890,10 @@ if(IS_MOON){
   say(pick(['Cratator : « Clac clac ! Tu sais pourquoi je saute si haut ? Sur la Lune, on pèse six fois moins que sur la Terre ! »','Cratator : « Prends les tremplins avec le buggy : on vole au ralenti ! Wouhou ! »','Cratator : « Les crabes marchent de côté. Moi, je saute de côté… et je me perds ! »','Cratator : « Pardon pour les roues ! Je voulais juste jouer au buggy avec toi. Clac ! »','Cratator : « De vrais astronautes ont roulé sur la Lune avec un buggy, il y a plus de cinquante ans ! »']))}});
 }
 
-/* ---------- Session 2 : la joute en buggy, en 3 phases ---------- */
 const cxStripe=(()=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(2.4,1),new THREE.MeshBasicMaterial({color:0xff5c5c,transparent:true,opacity:.45,depthWrite:false}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);return m})();
 function cxClearFight(){cxStripe.visible=false;if(CXW.ring)CXW.ring.visible=false}
 const cxMeP=()=>me.car?car.p:me.p;
-function cxBump(txt){// il pince le pare-chocs : le buggy recule, sans jamais perdre de cœur
+function cxBump(txt){
  if(CXF.cd>0)return;CXF.cd=1.2;MSFX.clac();NOYAU.SFX.boing();NOYAU.camShake=.3;const P=cxMeP();const d=P.clone().sub(CXF.p);d.y=0;d.normalize();
  if(me.car){car.p.addScaledVector(d,1.2);car.spd=-Math.max(5,Math.abs(car.spd)*.5);car.yaw+=(Math.random()<.5?-1:1)*.6}else{me.v.x=d.x*9;me.v.z=d.z*9;me.v.y=4;me.ground=false}
  floatText('CLAC !',P.clone().add(new THREE.Vector3(0,2.6,0)),'#ff6f61');if(txt)say(txt);
@@ -988,7 +913,6 @@ CX.fight={
   C.anim(dt,t,{dizzy:st,walk:fight.mode==='intro'||CXF.st==='dash'||CXF.st==='walk',clac:!st,up:fight.ph===2&&fight.mode==='act',happy:st,angry:!st});
   if(st&&Math.random()<dt*.6)floatText(pick(['Ça tourne…','Clac… clac…','Mes yeux !']),CXF.p.clone().add(new THREE.Vector3(0,5,0)),'#ffb35c');
   if(NOYAU.state!=='play')return;
-  // la touche : buggy contre crabe
   const P=cxMeP();const d=Math.hypot(P.x-CXF.p.x,P.z-CXF.p.z);
   if(me.car&&d<4.1&&fight.mode==='stun'){car.spd=-4;fightHit();return}
   if(d<4.1&&fight.mode==='act')cxBump(fight.ph===2?'Ses pinces font bouclier ! Prends un tremplin vert et saute par-dessus !':CXF.st==='dash'?'Clac ! Il t’a pincé le pare-chocs ! Tourne sur le côté pour l’esquiver !':null);
@@ -1032,10 +956,8 @@ CX.fight={
    car.p.copy(A.clone().add(new THREE.Vector3(4.5,0,-7)));car.p.y=H(car.p.x,car.p.z)+.6;car.yaw=0;car.air=false;car.col.x=car.p.x;car.col.z=car.p.z;sp.g.position.copy(car.p);sp.g.rotation.set(0,car.yaw,0);sp.body.rotation.set(0,0,0)},()=>cxRewardFilm(done)),7500);
  }
 };
-// la question de la phase (au niveau normal de l’enfant) : épeler, une durée, calculer
 CX.fightAsk=onOk=>{const ph=fight.ph;cxAsk(ph===1?{kind:'m',M:cxQ('D',2),title:'⚡ Recharge ton buggy : réponds juste !'}:{kind:ph===0?'sp':'m',title:'⚡ Recharge ton buggy : réponds juste !'},onOk)};
 
-/* ---------- La récompense : le buggy lunaire pour rouler partout ---------- */
 function cxRewardFilm(done){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const C=CXM;const A=cxA();
  const CP=A.clone().add(v(-4,0,-4));CP.y=H(CP.x,CP.z);C.g.visible=true;C.g.position.copy(CP);C.g.rotation.y=Math.atan2(me.p.x-CP.x,me.p.z-CP.z);C.jy=0;C.jv=0;
@@ -1055,11 +977,9 @@ function cxRewardFilm(done){
    say(WS.boss?'Cratator est ton ami : il saute dans son cratère, à l’est. Monte dans le buggy et roule partout sur la Lune !':'Cratator est ton ami ! Il reste à trouver les trois cristaux de lune pour éteindre le bouclier du Capitaine Grisaille. Le buggy peut t’aider !')}))});
 }
 
-/* ---------- Mise à jour ---------- */
 let cxIdle=0,cxSnoreT=0;
 CX.upd=(dt,t)=>{
  if(!IS_MOON)return;const C=CXM;
- // le buggy garé : visible dès l’annonce ; les roues tournent quand on roule
  if(!me.car){car.col.off=!sp.g.visible;if(!film.on){sp.g.position.copy(car.p);sp.g.rotation.y=car.yaw}}
  else CXW.bw.forEach(w=>w.spin.rotation.x+=car.spd*dt/.7);
  cxRampsUpd(dt,t);
@@ -1071,14 +991,12 @@ CX.upd=(dt,t)=>{
   if(se===1.5){C.anim(dt,t,{sleep:1});cxSnoreT+=dt;if(cxSnoreT>4&&cxNear(CXW.LR,40)){cxSnoreT=0;MSFX.snore();floatText('Z z z…',C.g.position.clone().add(new THREE.Vector3(0,4.5,0)),'#ffb35c')}}
   else{C.anim(dt,t,{clac:1,angry:1});if(Math.random()<dt*.12&&cxNear(CXW.LR,40)){MSFX.clac();if(Math.random()<.4)cxAie(C,false);else floatText(pick(['Clac clac !','Mes roues !','Grrr… clac !']),C.g.position.clone().add(new THREE.Vector3(0,4.5,0)),'#ffb35c')}}}
  else if(CX.s.friend){C.anim(dt,t,{happy:1,wave:cxNear(CXW.LR,25)});cxIdle+=dt;if(cxIdle>14&&NOYAU.state==='play'&&cxNear(CXW.LR,40)){cxIdle=0;cxAie(C,true,pick(['Coucou ! AÏE !','Clac ! Hi hi !']))}}
- // session 2 : une fois les carapaces retournées, la joute commence dans le cratère (en buggy)
  if(CX.s.film&&!CX.s.friend&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(CX)===2&&!cxShellNext()){
   const P=cxMeP();const d=Math.hypot(P.x-CXW.CA[0],P.z-CXW.CA[1]);
   if(me.car&&d<15)fightStart(CX);
   else if(!me.car&&d<15&&!CXF.said){CXF.said=true;say('C’est une joute en buggy ! Va chercher le buggy et descends dans le cratère avec lui.')}}
 };
 
-/* ---------- Boss du jour : Cratator rejoint le Professeur Tourbillon sur la Lune (à tour de rôle) ---------- */
 CX.daily={n:'Cratator',e:'🦀',ball:0xff9a5c,
  hello:'Cratator : « Clac clac ! Aujourd’hui, c’est moi le boss du jour ! » Attends qu’il ait le tournis, puis frappe !',
  stun:['Cratator a le tournis ! Vite, frappe !','AÏE ! Il s’est pincé le derrière ! Maintenant !','Ses yeux tournent ! Vas-y !'],win:'Cratator fait un saut géant au ralenti : « Clac ! Bien joué, Chevalier ! »',
@@ -1089,8 +1007,6 @@ CX.daily={n:'Cratator',e:'🦀',ball:0xff9a5c,
   if(phase==='dizzy'&&Math.random()<dt*.5)cxAie(C,false)}};
 jeuTest({CXT,CXW,CXM,CXF,cxCatchWheel,cxPincouHit,cxConsole,cxRaceStart,cxRaceFinish,cxShell,cxLaunch,cxQ,cxPark,get cxTrial(){return cxTrial()}});
 
-/* ---------------- src/m10_phasou.js ---------------- */
-/* ---------- La matière « phase » : une boule éclairée d’un côté, comme la vraie Lune ---------- */
 function phMat(cl,cd){
  return new THREE.ShaderMaterial({uniforms:{L:{value:new THREE.Vector3(0,0,1)},cl:{value:new THREE.Color(cl)},cd:{value:new THREE.Color(cd)},glow:{value:0}},
   vertexShader:'varying vec3 vN;varying vec3 vVN;varying vec3 vV;void main(){vN=normal;vec4 mv=modelViewMatrix*vec4(position,1.);vV=normalize(-mv.xyz);vVN=normalize(normalMatrix*normal);gl_Position=projectionMatrix*mv;}',
@@ -1104,11 +1020,9 @@ void main(){vec3 n=normalize(vN);float k=smoothstep(-.08,.08,dot(n,L));
  #include <colorspace_fragment>
 }`});
 }
-// f : 0 nouvelle lune · 0,25 premier quartier (à droite) · 0,5 pleine lune · 0,75 dernier quartier (à gauche)
 const phSet=(mat,f)=>{const a=f*Math.PI*2;mat.uniforms.L.value.set(Math.sin(a),0,-Math.cos(a))};
 const phLit=f=>(1-Math.cos(f*Math.PI*2))/2;
 
-/* ---------- Le modèle de Phasou ---------- */
 function makePhasou(){
  const g=new THREE.Group();const B=new THREE.Group();B.position.y=1.15;g.add(B);
  const mat=phMat(0xfff1b8,0x34325e);
@@ -1133,7 +1047,7 @@ function makePhasou(){
   if(P.jy>0||P.jv>0){P.jv-=(o.g||4)*dt;P.jy+=P.jv*dt;if(P.jy<=0){P.jy=0;P.jv=0;P.sq=.9;P.landed&&P.landed()}}
   const air=P.jy>0;
   halo.visible=!o.stuck;
-  if(o.stuck){// la tête dans le trou, les pieds en l’air qui gigotent
+  if(o.stuck){
    B.position.y=-.3;B.rotation.set(Math.PI*.9,0,Math.sin(t*9)*.2);B.scale.set(.8,1.1,.8);
    feet.forEach((f,i)=>{f.position.y=-1.05+Math.sin(t*16+i*Math.PI)*.25;f.rotation.x=Math.sin(t*16+i*Math.PI)*.7;f.scale.set(1.3,.75,1.7)});
   }else{
@@ -1153,7 +1067,6 @@ function makePhasou(){
 const PHT=PH.s.tr;
 const phTrial=()=>!PH.s.film||PH.s.friend?0:!PH.s.crys[0]?1:!PH.s.crys[1]?2:!PH.s.crys[2]?3:0;
 
-/* ---------- Les énigmes de calendrier, au niveau de l’enfant ---------- */
 function phQ(i){
  const lv=clamp(cuLv(),0,5);const Q=(txt,say,ans,full,x)=>Object.assign({txt,say,ans,full,cid:'ext'},x||{});i=i%3;
  if(lv===0){const a=rint(1,4),b=rint(1,4);return Q(`${a} + ${b}`,pick([`Phasou a dormi ${a} nuits, puis encore ${b} nuits. Combien de nuits en tout ?`,`Bip a vu ${a} pleines lunes, puis ${b} croissants. Combien de lunes en tout ?`]),a+b,`${a} plus ${b}, ça fait ${a+b} !`,{dots:[a,b]})}
@@ -1175,7 +1088,6 @@ function phQ(i){
 }
 function phAsk(o,done){if(o.M&&!o.intro)o.intro=o.M.say;askQ(Object.assign({easy:false},o,{done:first=>{NOYAU.SAVE.stars+=first?3:1;updHUD();done&&done(first)}}))}
 
-/* ---------- Le décor (uniquement sur la Lune) ---------- */
 const PHW={LC:[-130,-20],LR:[-157,-21],F0:[-10,-24],STN:[[-40,-110],[-92,-102],[-140,-78]],CIR:[-108,52],
  PG:[[-120,-10],[-139,-30],[-124,-34]],stones:[],circ:[],pages:[],mirrors:[],holes:[]};
 const PHC={round:0,next:0,said:-1,asking:false,hintT:0};
@@ -1194,14 +1106,12 @@ if(IS_MOON){
  const pedestal=(x,z,par)=>{const g=new THREE.Group();g.position.set(x,H(x,z),z);(par||scene).add(g);
   mesh(new THREE.CylinderGeometry(.9,1.15,1.3,10),lam(0x9a98b4,{flatShading:true}),0,.65,0,g);mesh(new THREE.CylinderGeometry(1,1,.18,12),lam(0x5d5a86),0,1.35,0,g);
   const ring=new THREE.Mesh(new THREE.RingGeometry(1.4,1.9,28),glowM(0xfff1b8,.0));ring.rotation.x=-Math.PI/2;ring.position.y=.08;g.add(ring);return{g,ring}};
- // épreuve 1 : les pierres de phase (le cristal n’apparaît qu’à la pleine lune)
  PHW.stones=PHW.STN.map(([x,z],i)=>{const{g,ring}=pedestal(x,z);const mat=phMat(0xfff1b8,0x2c2a50);
   const ball=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),mat);ball.position.y=2.6;g.add(ball);
   const shard=new THREE.Mesh(new THREE.OctahedronGeometry(.5),glowM(0x9ff3ff));shard.scale.y=1.5;shard.position.y=4.3;g.add(shard);shard.visible=false;
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.9,.9,30,16,1,true),glowM(0xfff1b8,.18));beam.position.y=15;g.add(beam);beam.visible=false;
   const halo=new THREE.Mesh(new THREE.SphereGeometry(1.45,16,10),glowM(0xfff1b8,.0));halo.position.y=2.6;g.add(halo);
   return{g,ring,mat,ball,shard,beam,halo,i,x,z,f:0,full:false,asking:false,col:addCol(x,z,1.1)}});
- // épreuve 2 : le cercle des phases (cinq lunes sur des socles, un grand cadran au milieu)
  {const[cx,cz]=PHW.CIR;const mid=new THREE.Group();mid.position.set(cx,H(cx,cz),cz);scene.add(mid);
   mesh(new THREE.CylinderGeometry(1.4,1.8,2.4,12),lam(0x6f6c99,{flatShading:true}),0,1.2,0,mid);
   const dial=new THREE.Mesh(new THREE.TorusGeometry(1.3,.12,8,28),glowM(0xfff1b8,.7));dial.rotation.x=Math.PI/2;dial.position.y=2.5;mid.add(dial);
@@ -1209,7 +1119,6 @@ if(IS_MOON){
   for(let i=0;i<5;i++){const a=i/5*Math.PI*2;const x=cx+Math.sin(a)*7,z=cz+Math.cos(a)*7;const{g,ring}=pedestal(x,z);const mat=phMat(0xfff1b8,0x2c2a50);
    const ball=new THREE.Mesh(new THREE.SphereGeometry(.85,24,16),mat);ball.position.y=2.5;g.add(ball);
    PHW.circ.push({g,ring,mat,ball,i,x,z,ph:0,lit:false,wob:0,col:addCol(x,z,1.1)})}}
- // épreuve 3 : les pages du calendrier qui flottent dans le cratère
  const pageTex=k=>{const c=document.createElement('canvas');c.width=192;c.height=224;const x=c.getContext('2d');x.fillStyle='#fffaf0';x.fillRect(0,0,192,224);
   x.fillStyle='#ff6f61';x.fillRect(0,0,192,56);x.fillStyle='#fff';x.font='700 34px Fredoka,sans-serif';x.textAlign='center';x.fillText(['LUNDI','MERCREDI','SAMEDI'][k],96,40);
   x.fillStyle='#3b2f7a';x.font='700 110px Fredoka,sans-serif';x.fillText(['7','15','29'][k],96,170);x.font='40px sans-serif';x.fillText(['🌓','🌕','🌑'][k],96,214);return new THREE.CanvasTexture(c)};
@@ -1217,15 +1126,13 @@ if(IS_MOON){
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.5,1.75),new THREE.MeshBasicMaterial({map:pageTex(i),side:THREE.DoubleSide}));g.add(pl);
   const halo=new THREE.Mesh(new THREE.RingGeometry(1,1.4,24),glowM(0xffc23d,.45));halo.rotation.x=-Math.PI/2;scene.add(halo);halo.visible=false;
   return{g,pl,halo,i,hx:x,hz:z,x,z,h:3.4,vx:0,vz:0,t:i*2,asking:false,fly:0}});
- // session 2 : trois miroirs autour du cratère, trois trous en face
- for(let i=0;i<3;i++){const a=i*Math.PI*2/3+.35;const d=new THREE.Vector3(-Math.sin(a),0,-Math.cos(a));// du miroir vers le centre
+ for(let i=0;i<3;i++){const a=i*Math.PI*2/3+.35;const d=new THREE.Vector3(-Math.sin(a),0,-Math.cos(a));
   const x=lx+Math.sin(a)*11,z=lz+Math.cos(a)*11;const g=new THREE.Group();g.position.set(x,H(x,z),z);g.rotation.y=Math.atan2(d.x,d.z);scene.add(g);g.visible=false;
   mesh(new THREE.CylinderGeometry(.18,.25,1.6,8),lam(0x8f86b3),0,.8,0,g);const fr=mesh(new THREE.TorusGeometry(1.15,.16,8,28),lam(0xe8b64a,{emissive:0x3a2a08}),0,2.4,0,g);
   const glass=new THREE.Mesh(new THREE.CircleGeometry(1.08,28),new THREE.MeshBasicMaterial({color:0x7a6a5a,side:THREE.DoubleSide}));glass.position.set(0,2.4,.02);g.add(glass);
   const dust=new THREE.Mesh(new THREE.CircleGeometry(1.1,20),new THREE.MeshLambertMaterial({color:0x8c847a,transparent:true,opacity:.9,side:THREE.DoubleSide}));dust.position.set(0,2.4,.06);g.add(dust);
   const beam=new THREE.Group();beam.position.set(0,2.4,0);g.add(beam);beam.visible=false;
   const bm=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,1,12,1,true),glowM(0xffe88a,.55));bm.rotation.x=Math.PI/2;bm.position.z=.5;const bh=new THREE.Group();bh.add(bm);beam.add(bh);
-  // le chemin de lumière, posé sur le sol du cratère (il montre où éclaire chaque miroir)
   const lg=new THREE.PlaneGeometry(2.4,23,1,23);lg.rotateX(-Math.PI/2);const lp=lg.attributes.position;
   for(let k=0;k<lp.count;k++){const sx=lp.getX(k),al=lp.getZ(k)+12.5;const wx=x+d.x*al+d.z*sx,wz=z+d.z*al-d.x*sx;lp.setXYZ(k,wx,H(wx,wz)+.14,wz)}lg.computeBoundingSphere();
   const lane=new THREE.Mesh(lg,glowM(0xffd84d,.14));scene.add(lane);lane.visible=false;
@@ -1237,10 +1144,9 @@ if(IS_MOON){
 const phLC=()=>new THREE.Vector3(PHW.LC[0],H(PHW.LC[0],PHW.LC[1]),PHW.LC[1]);
 const phNear=(p,r)=>Math.hypot(me.p.x-p[0],me.p.z-p[1])<r;
 
-/* ---------- Épreuve 1 : les pierres de phase ---------- */
 const phStoneNext=()=>{let best=null,bd=1e9;for(const s of PHW.stones){if(PHT.stone[s.i])continue;const d=Math.hypot(s.x-me.p.x,s.z-me.p.z);if(d<bd){bd=d;best=s}}return best};
 const phCycle=()=>AGE()<=6?9:8;
-function phStoneF(s,t){// la Lune grandit (40 %), reste pleine (30 %), puis décroît (30 %)
+function phStoneF(s,t){
  const u=((t+s.i*2.7)/phCycle())%1;return u<.4?u/.4*.5:u<.7?.5:.5+(u-.7)/.3*.5}
 function phStoneHit(s){
  if(!s||s.asking||PHT.stone[s.i])return;
@@ -1263,11 +1169,10 @@ function phStonesUpd(dt,t){
   s.ball.scale.setScalar(Math.min(1,s.ball.scale.x+dt*1.5));s.ball.lookAt(camera.position.x,s.ball.getWorldPosition(new THREE.Vector3()).y,camera.position.z)}
 }
 
-/* ---------- Épreuve 2 : le cercle des phases ---------- */
 const phCircN=()=>AGE()<=7?4:5;
-function phCircSetup(){// chaque manche : des lunes mélangées sur les socles
+function phCircSetup(){
  const N=phCircN();const fs=N===5?[0,.12,.25,.37,.5]:[0,.12,.25,.5];const names=N===5?PHN:[PHN[0],PHN[1],PHN[2],PHN[4]];
- const wane=PHC.round===1;const order=fs.map((f,k)=>({f:wane?(f===0?.985:1-f):Math.max(.015,f),k,name:names[k]}));if(wane)order.reverse();// manche 2 : de la pleine lune à la nouvelle lune
+ const wane=PHC.round===1;const order=fs.map((f,k)=>({f:wane?(f===0?.985:1-f):Math.max(.015,f),k,name:names[k]}));if(wane)order.reverse();
  const slots=[0,1,2,3,4];for(let i=slots.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[slots[i],slots[j]]=[slots[j],slots[i]]}
  PHW.circ.forEach(c=>{c.use=false;c.lit=false;c.ord=-1});
  order.forEach((o,n)=>{const c=PHW.circ[slots[n]];c.use=true;c.ord=n;c.ph=o.f;c.name=o.name});PHC.next=0;
@@ -1296,7 +1201,6 @@ function phCircUpd(dt,t){
   say(PHC.round===0?`Le cercle des phases ! Frappe les lunes dans l’ordre : d’abord la nouvelle lune, toute sombre, puis le croissant, puis la demi-lune…${phCircN()===5?' puis la lune presque pleine,':''} jusqu’à la pleine lune !`:'Manche 2 : la Lune décroît. Commence par la pleine lune, puis de moins en moins éclairée.')}
 }
 
-/* ---------- Épreuve 3 : les pages du calendrier ---------- */
 const phPageNext=()=>{let best=null,bd=1e9;for(const p of PHW.pages){if(PHT.page[p.i])continue;const d=Math.hypot(p.x-me.p.x,p.z-me.p.z);if(d<bd){bd=d;best=p}}return best};
 function phPageCatch(p){
  if(!p||p.asking||PHT.page[p.i])return;p.asking=true;const n=PHT.page.filter(Boolean).length;
@@ -1312,7 +1216,6 @@ function phPagesUpd(dt,t){
   if(p.fly>0){p.fly-=dt*.8;p.g.position.y+=dt*6;p.g.rotation.y+=dt*10;p.g.scale.setScalar(Math.max(.01,p.fly));p.halo.visible=false;if(p.fly<=0){p.g.visible=false;p.fly=0;p.g.scale.setScalar(1)}continue}
   const show=on&&!PHT.page[p.i];p.g.visible=show||p.asking;p.halo.visible=show&&!p.asking;if(!show||p.asking||NOYAU.state!=='play'){continue}
   p.t+=dt;const dx=p.x-me.p.x,dz=p.z-me.p.z,d=Math.hypot(dx,dz);
-  // elle flotte au ralenti ; si on approche, elle s’éloigne doucement (mais reste près de sa place)
   let ax=Math.sin(p.t*.5+p.i)*.6,az=Math.cos(p.t*.4+p.i*2)*.6;if(d<7&&d>.01){const sp=low?1.4:2;ax+=dx/d*sp;az+=dz/d*sp}
   const rx=p.x-p.hx,rz=p.z-p.hz,rr=Math.hypot(rx,rz);if(rr>8){ax-=rx/rr*2;az-=rz/rr*2}
   p.vx+=(ax-p.vx)*Math.min(1,dt*2);p.vz+=(az-p.vz)*Math.min(1,dt*2);p.x+=p.vx*dt;p.z+=p.vz*dt;
@@ -1322,7 +1225,6 @@ function phPagesUpd(dt,t){
  }
 }
 
-/* ---------- Le film d’annonce (~21 s) ---------- */
 let phFilmX=null;
 function phasouIntro(){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const C=PHM;const F=v(PHW.F0[0],0,PHW.F0[1]);F.y=H(F.x,F.z);
@@ -1331,7 +1233,6 @@ function phasouIntro(){
  const NEAR=F.clone().addScaledVector(toW,3.2);NEAR.y=H(NEAR.x,NEAR.z);
  const HOLE=F.clone().addScaledVector(sd,4.5).addScaledVector(toW,1.5);HOLE.y=H(HOLE.x,HOLE.z);
  const BP=F.clone().addScaledVector(toW,-1.5).add(v(0,2.3,0));
- // la lampe de Bip et un petit trou pour le gag
  const lamp=new THREE.Group();scene.add(lamp);const bulb=new THREE.Mesh(new THREE.SphereGeometry(.28,14,10),glowM(0xfff1b8));lamp.add(bulb);
  const lh=new THREE.Mesh(new THREE.SphereGeometry(.7,14,10),glowM(0xfff1b8,.35));lamp.add(lh);mesh(new THREE.CylinderGeometry(.08,.1,.4,8),lam(0x8f86b3),0,-.35,0,lamp);
  const hole=new THREE.Group();hole.position.copy(HOLE).add(v(0,.06,0));scene.add(hole);{const hm=new THREE.Mesh(new THREE.CircleGeometry(.9,18),new THREE.MeshBasicMaterial({color:0x0c0b18}));hm.rotation.x=-Math.PI/2;hole.add(hm);
@@ -1370,7 +1271,6 @@ function phasouIntro(){
 PH.ready=()=>IS_MOON&&WS.intro&&monAfter(CX)&&!tour.on&&!boss.on&&!cine.on;
 PH.intro=()=>phasouIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function phPlace(){
  if(!IS_MOON)return;const C=PHM;C.g.scale.setScalar(1.6);C.stars.visible=false;C.jy=0;C.jv=0;
  if(!PH.s.film){C.g.visible=false;return}
@@ -1389,7 +1289,6 @@ PH.start=()=>{
 };
 PH.busy=()=>!!(PHW.stones.some(s=>s.asking)||PHC.asking||PHW.pages.some(p=>p.asking)||PHW.mirrors.some(m=>m.asking));
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 PH.trials=()=>[
  {d:PH.s.crys[0],e:'🌗',t:'Les pierres de phase : frappe chaque pierre quand elle est en pleine lune',p:`${PHT.stone.filter(Boolean).length}/3`},
  {d:PH.s.crys[1],e:'🌙',t:'Le cercle des phases : frappe les lunes dans l’ordre (elle grandit, puis elle décroît)',p:`${Math.min(2,PHT.circ)}/2`},
@@ -1414,7 +1313,6 @@ PH.map=(c,tx,tz)=>{
  c.fillText(PH.s.friend?'😊':'🌗',tx(PHW.LR[0]),tz(PHW.LR[1]));
 };
 
-/* ---------- Session 2 : les miroirs poussiéreux ---------- */
 function phMirror(m){
  if(m.asking||PHT.mir[m.i])return;m.asking=true;const k0=PHT.mir.filter(Boolean).length;
  NOYAU.SFX.hit();burst(m.g.position.clone().add(new THREE.Vector3(0,2.4,0)),0xb8b0a4,40,5);floatText('Pfff… de la poussière !',m.g.position.clone().add(new THREE.Vector3(0,4,0)),'#fff');
@@ -1424,7 +1322,6 @@ function phMirror(m){
   say(k<3?`Il brille ! Encore ${3-k} miroir${3-k>1?'s':''}.`:'Les trois miroirs brillent ! Descends au milieu du cratère : Phasou t’attend !');setObjective()}),1300);
 }
 
-/* ---------- Coups d’épée pendant les épreuves ---------- */
 PH.strike=R=>{
  if(!IS_MOON||me.monHit||fight.on)return false;const tr=phTrial();
  if(tr===1){for(const s of PHW.stones)if(!PHT.stone[s.i]&&!s.asking&&Math.hypot(s.x-me.p.x,s.z-me.p.z)<R+1.6){me.monHit=true;phStoneHit(s);return true}}
@@ -1434,7 +1331,6 @@ PH.strike=R=>{
  return false;
 };
 
-/* ---------- Interactions ---------- */
 if(IS_MOON){
  ITEMS.push({pos:()=>PHM.g.position,r:6,icon:'🌗',label:'Phasou',cond:()=>!me.car&&PH.s.film&&!PH.s.friend&&!fight.on&&monSession(PH)===1.5,act:()=>{
   say(`Chut… Phasou fait la sieste, tout sombre, comme une nouvelle lune. Son cratère s’ouvrira dans ${monWaitMin(PH)} minute${monWaitMin(PH)>1?'s':''}, ou à ta prochaine visite.`);MSFX.snore()}});
@@ -1443,7 +1339,6 @@ if(IS_MOON){
   say(pick(['Phasou : « Tu sais pourquoi je change de forme ? Le Soleil m’éclaire toujours à moitié, et tu ne vois pas toujours ma moitié éclairée ! »','Phasou : « Le tour de toutes mes phases, ça dure environ 29 jours et demi. Presque un mois ! »','Phasou : « La Lune ne fait pas de lumière toute seule : c’est la lumière du Soleil qui rebondit sur elle, comme sur un miroir ! »','Phasou : « Pardon pour la lampe… J’avais juste peur du noir ! Hi hi ! »','Phasou : « Quand je grandis, je brille à droite. Quand je décrois, je brille à gauche ! »']))}});
 }
 
-/* ---------- Session 2 : les miroirs du cratère, en 3 phases ---------- */
 function phClearFight(){if(PHW.ring)PHW.ring.visible=false;PHW.mirrors.forEach(m=>{m.lit=0;m.beam.visible=false;m.lane.visible=false});PHW.holes.forEach(h=>h.g.visible=false);PHF.lit=[0,0,0]}
 const phLitDur=()=>fight.ph===2?(AGE()<=6?11:8):(AGE()<=6?4.5:3.5);
 function phMirLight(m){
@@ -1452,7 +1347,7 @@ function phMirLight(m){
  floatText(fight.ph===2?`${PHW.mirrors.filter(x=>x.lit>0).length}/3 miroirs`:'Lumière !',m.g.position.clone().add(new THREE.Vector3(0,4.2,0)),'#fff1b8');
 }
 function phInBeam(m,P){const M=new THREE.Vector3(m.x,0,m.z);const v=new THREE.Vector3(P.x-m.x,0,P.z-m.z);const al=v.dot(m.d);if(al<0||al>24)return false;return v.addScaledVector(m.d,-al).length()<1.9}
-function phFill(txt){// il devient pleine lune : on peut le toucher !
+function phFill(txt){
  PHF.fill=1;MSFX.shimmer();burst(PHF.p.clone().add(new THREE.Vector3(0,2.5,0)),0xfff1b8,60,7);floatText('Pleine lune !',PHF.p.clone().add(new THREE.Vector3(0,5,0)),'#fff1b8');fightStun(txt)}
 const phMirStrike=(R)=>{for(const m of PHW.mirrors)if(Math.hypot(m.x-me.p.x,m.z-me.p.z)<R+1.6){phMirLight(m);return true}return false};
 PH.fight={
@@ -1465,7 +1360,6 @@ PH.fight={
  upd(dt,t){
   if(fight.mode==='win')return;const C=PHM;
   for(const m of PHW.mirrors){m.lit=Math.max(0,m.lit-dt);const on=m.lit>0;m.beam.visible=on;if(on){m.bh.children[0].material.opacity=.45+.15*Math.sin(t*12)*(m.lit<1.2?1:.3);
-   // le rayon : à plat vers le centre, ou vers Phasou s’il flotte dans le ciel
    const aim=fight.ph===2&&fight.mode==='act'?PHF.p.clone().add(new THREE.Vector3(0,PHF.air+1.8,0)):new THREE.Vector3(m.x-m.d.x*-24,m.g.position.y+2.4,m.z-m.d.z*-24);
    const from=m.g.position.clone().add(new THREE.Vector3(0,2.4,0));const L=from.distanceTo(aim);m.bh.lookAt(aim);m.bh.children[0].scale.y=L;m.bh.children[0].position.z=L/2;}m.lane.visible=fight.ph<2&&fight.mode!=='win';m.lane.material.opacity=on?.42+.1*Math.sin(t*10):.1}
   if(fight.mode==='intro'){PHF.introT+=dt;const A=phLC();const d=A.clone().sub(PHF.p);d.y=0;if(d.length()>.5)PHF.p.addScaledVector(d.normalize(),dt*5);PHF.p.y=H(PHF.p.x,PHF.p.z);C.setPhase(lerp(C.f,.02,Math.min(1,dt*2)));if(PHF.introT>4)fightPhase()}
@@ -1512,13 +1406,11 @@ PH.fight={
   setTimeout(()=>fadeTo(()=>{if(me.car)mount(false);const A=phLC();me.p.copy(A.clone().add(new THREE.Vector3(5,0,0)));me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);me.yaw=-Math.PI/2;hero.g.position.copy(me.p);hero.g.rotation.y=me.yaw},()=>phRewardFilm(done)),7000);
  }
 };
-function phDive(){// il plonge dans un autre trou que la dernière fois
+function phDive(){
  let h=rint(0,2);if(h===PHF.lastHole)h=(h+1)%3;PHF.hole=h;PHF.lastHole=h;PHF.st='dive';PHF.t=0;PHF.from=PHF.p.clone();PHW.mirrors.forEach(m=>m.lit=0);MSFX.hihiph();
 }
-// la question de la phase (au niveau normal de l’enfant) : une énigme de calendrier, un mot, un calcul
 PH.fightAsk=onOk=>phAsk(fight.ph===0?{kind:'m',M:phQ(2),title:'⚡ Recharge ton épée : réponds juste !'}:{kind:fight.ph===1?'sp':'m',title:'⚡ Recharge ton épée : réponds juste !'},onOk);
 
-/* ---------- La récompense : la lampe-lune ---------- */
 function phRewardFilm(done){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const C=PHM;const A=phLC();
  const CP=A.clone().add(v(-1,0,0));CP.y=H(CP.x,CP.z);C.g.visible=true;C.g.position.copy(CP);C.g.rotation.y=Math.atan2(me.p.x-CP.x,me.p.z-CP.z);C.jy=0;C.jv=0;
@@ -1539,7 +1431,6 @@ function phRewardFilm(done){
    say(WS.boss?'Phasou est ton ami : il brille dans son cratère, à l’ouest. Ta lampe-lune est dans ta garde-robe !':'Phasou est ton ami ! Il reste à trouver les trois cristaux de lune pour éteindre le bouclier du Capitaine Grisaille.')}))});
 }
 
-/* ---------- Mise à jour ---------- */
 let phIdle=0,phSnoreT=0;
 PH.upd=(dt,t)=>{
  if(!IS_MOON)return;const C=PHM;
@@ -1552,11 +1443,9 @@ PH.upd=(dt,t)=>{
   if(se===1.5){C.setPhase(.03);C.anim(dt,t,{sleep:1});phSnoreT+=dt;if(phSnoreT>4&&phNear(PHW.LR,40)){phSnoreT=0;MSFX.snore();floatText('Z z z…',C.g.position.clone().add(new THREE.Vector3(0,4,0)),'#fff1b8')}}
   else{C.setPhase((t*.08)%1);C.anim(dt,t,{hop:3});if(Math.random()<dt*.1&&phNear(PHW.LR,40)){MSFX.hihiph();floatText(pick(['Hi hi !','Tu me vois ?','Croissant… pleine lune !']),C.g.position.clone().add(new THREE.Vector3(0,4,0)),'#fff1b8')}}}
  else if(PH.s.friend){C.setPhase(.5);C.anim(dt,t,{happy:1,wave:phNear(PHW.LR,25)});phIdle+=dt;if(phIdle>14&&NOYAU.state==='play'&&phNear(PHW.LR,40)){phIdle=0;MSFX.hihiph();floatText(pick(['Coucou !','Je suis tout rond !']),C.g.position.clone().add(new THREE.Vector3(0,4,0)),'#fff1b8')}}
- // session 2 : une fois les miroirs nettoyés, le combat commence au milieu du cratère
  if(PH.s.film&&!PH.s.friend&&NOYAU.state==='play'&&!NOYAU.cut&&s2&&!phMirNext()&&!me.car&&phNear(PHW.LC,12))fightStart(PH);
 };
 
-/* ---------- Boss du jour : Phasou rejoint les boss de la Lune (à tour de rôle) ---------- */
 PH.daily={n:'Phasou',e:'🌗',ball:0xfff1b8,
  hello:'Phasou : « Hi hi ! Aujourd’hui, c’est moi le boss du jour ! » Attends qu’il soit tout rond, en pleine lune, puis frappe !',
  stun:['Phasou est en pleine lune ! Vite, frappe !','Tout rond ! Maintenant !','Il brille de partout ! Vas-y !'],win:'Phasou fait toutes ses phases d’un coup : « Hi hi ! Bien joué, Chevalier ! »',
@@ -1566,8 +1455,6 @@ PH.daily={n:'Phasou',e:'🌗',ball:0xfff1b8,
   if(phase==='spin')C.g.rotation.y+=dt*9;else C.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
 jeuTest({PHT,PHW,PHC,PHF,get PHM(){return PHM},phStoneHit,phCircHit,phCircSetup,phPageCatch,phMirror,phMirLight,phQ,get phTrial(){return phTrial()}});
 
-/* ---------------- src/m11_poussieron.js ---------------- */
-/* ---------- Le modèle de Poussiéron (ou d’un petit Poussinet) ---------- */
 function makePoussieron(o={}){
  const g=new THREE.Group();const B=new THREE.Group();B.position.y=1.15;g.add(B);
  const woolC=o.col||0xc9c2b4,wool2=o.col2||0xb3ab9c;
@@ -1576,7 +1463,6 @@ function makePoussieron(o={}){
  mesh(new THREE.SphereGeometry(1,14,10),wool,0,0,0,fleece);
  for(let i=0;i<26;i++){const u=(i*.618)%1,a=i*2.4;const y=u*2-1,r=Math.sqrt(1-y*y);
   const s=mesh(new THREE.IcosahedronGeometry(.32+(i%3)*.06,0),i%2?wool:woolD,Math.cos(a)*r*.98,y*.92,Math.sin(a)*r*.98,fleece);s.rotation.set(i,i*2,0)}
- // la tête sombre, devant
  const head=new THREE.Group();head.position.set(0,.05,.95);B.add(head);
  const hd=mesh(new THREE.SphereGeometry(.42,14,10),face,0,0,0,head);hd.scale.set(1,1.1,.85);
  const eyes=[-1,1].map(s=>{const e=new THREE.Group();e.position.set(.17*s,.12,.3);head.add(e);
@@ -1585,10 +1471,8 @@ function makePoussieron(o={}){
  const mouth=mesh(new THREE.TorusGeometry(.09,.03,6,12,Math.PI),pink,0,-.2,.33,head);mouth.rotation.z=Math.PI;
  const ears=[-1,1].map(s=>{const e=mesh(new THREE.SphereGeometry(.16,8,6),face,.42*s,.12,.02,head);e.scale.set(1.6,.5,.8);return e});
  for(const s of[-1,1]){const h=mesh(new THREE.TorusGeometry(.13,.05,6,12,Math.PI*1.5),horn,.27*s,.34,-.02,head);h.rotation.set(0,Math.PI/2,s>0?.4:-.4)}
- // un petit toupet sur le front
  mesh(new THREE.IcosahedronGeometry(.2,0),wool,0,.42,.08,head);
  const legs=[[-.45,.45],[.45,.45],[-.45,-.45],[.45,-.45]].map(([x,z])=>{const l=mesh(new THREE.CylinderGeometry(.1,.12,.5,6),face,x,-.95,z,B);return l});
- // ce qui s’est collé sur sa laine
  const stuck=new THREE.Group();B.add(stuck);
  const stars=new THREE.Group();stars.position.y=2.9;g.add(stars);stars.visible=false;
  for(let i=0;i<4;i++){const s=new THREE.Mesh(starGeo,starMat);s.scale.setScalar(.35);const a=i*Math.PI/2;s.position.set(Math.sin(a)*1.1,0,Math.cos(a)*1.1);stars.add(s)}
@@ -1616,7 +1500,6 @@ const POT=PO.s.tr;
 const poTrial=()=>!PO.s.film||PO.s.friend?0:!PO.s.crys[0]?1:!PO.s.crys[1]?2:!PO.s.crys[2]?3:0;
 function poAsk(o,done){if(o.M&&!o.intro)o.intro=o.M.say;askQ(Object.assign({easy:false},o,{done:first=>{NOYAU.SAVE.stars+=first?3:1;updHUD();done&&done(first)}}))}
 
-/* ---------- Le décor (uniquement sur la Lune) ---------- */
 const POW={SITE:[30,-112],FV:[30,-98],A:[20,-150],LR:[47,-157],CH:[66,-124],
  TR:[[30,-112],[22,-100],[10,-90],[-4,-84],[-18,-80]],PLQ:[-22,-78],mounds:[],clouds:[],pads:[],prints:[]};
 const PO_COL=[{n:'rouge',c:0xff5a4f,dot:'🔴',sym:'⭐',sn:'une étoile',clue:'la couleur d’une tomate'},{n:'bleu',c:0x4f8cff,dot:'🔵',sym:'🌙',sn:'une lune',clue:'la couleur du ciel de la Terre'},
@@ -1627,7 +1510,6 @@ const POF={p:new THREE.Vector3(),v:new THREE.Vector3(),st:'aim',t:0,air:0,dir:ne
 let POM=null,POKM=null;
 const poNear=(p,r)=>Math.hypot(me.p.x-p[0],me.p.z-p[1])<r;
 const poG=(x,z)=>poV(x,H(x,z),z);
-// les objets laissés par les astronautes (le miroir laser, la plaque, le sismomètre)
 function poMirrorObj(){const g=new THREE.Group();const fr=mesh(new THREE.BoxGeometry(1.6,1.2,.14),lam(0x9a9aa6),0,0,0,g);
  for(let i=0;i<5;i++)for(let j=0;j<4;j++){const c=new THREE.Mesh(new THREE.CircleGeometry(.11,10),new THREE.MeshBasicMaterial({color:0xcfe9ff}));c.position.set(-.6+i*.3,-.42+j*.28,.08);g.add(c)}return g}
 const poPlaqueTex=(()=>{let tx=null;return()=>{if(tx)return tx;const c=document.createElement('canvas');c.width=256;c.height=160;const x=c.getContext('2d');
@@ -1653,14 +1535,12 @@ if(IS_MOON){
    for(let i=0;i<im.count;i++){im.getMatrixAt(i,m);m.decompose(p,q,sc);if(sc.x>0&&inZ(p.x,p.z)){sc.set(0,0,0);m.compose(p,q,sc);im.setMatrixAt(i,m);ch=true}}if(ch)im.instanceMatrix.needsUpdate=true}}
  POM=makePoussieron();POM.g.scale.setScalar(1.6);scene.add(POM.g);POM.g.visible=false;
  POW.lair=makeLair(POW.LR[0],POW.LR[1],Math.atan2(ax-POW.LR[0],az-POW.LR[1]),0xd9d2c3);PO.lair=POW.lair;
- // le site du premier pas : le pied du module, ses quatre jambes, le miroir, la plaque, le sismomètre
  {const g=new THREE.Group();g.position.copy(poG(sx,sz));scene.add(g);POW.site=g;
   const gold=lam(0xd8a93a,{emissive:0x3a2a08,flatShading:true}),grey=lam(0xb8bcc8);
   const body=mesh(new THREE.CylinderGeometry(1.9,1.9,1.5,8),gold,0,2,0,g);
   for(let i=0;i<4;i++){const a=i*Math.PI/2+Math.PI/4;const lx=Math.sin(a)*2.9,lz=Math.cos(a)*2.9;const leg=mesh(new THREE.CylinderGeometry(.08,.08,2.6,6),grey,lx*.75,1.2,lz*.75,g);leg.rotation.set(Math.cos(a)*.45,0,-Math.sin(a)*.45);
    mesh(new THREE.CylinderGeometry(.42,.48,.12,10),grey,lx,.08,lz,g)}
   const ladder=new THREE.Group();ladder.position.set(0,1,2.05);g.add(ladder);for(let k=0;k<4;k++)mesh(new THREE.BoxGeometry(.7,.06,.06),grey,0,k*.3-.4,0,ladder);
-  // emplacements des trois objets (vides au début)
   const mir=poMirrorObj();mir.position.set(5,.95,1.5);mir.rotation.set(-.5,-.4,0);g.add(mir);
   const mirLeg=mesh(new THREE.CylinderGeometry(.06,.06,.9,6),grey,5,.45,1.5,g);
   const pq=poPlaqueObj();pq.position.set(0,1.05,2.12);pq.scale.setScalar(.7);g.add(pq);
@@ -1668,10 +1548,8 @@ if(IS_MOON){
   const laser=new THREE.Mesh(new THREE.CylinderGeometry(.32,.32,1,10,1,true),glowM(0x6dff8a,.8));laser.material.fog=false;const lh=new THREE.Group();lh.add(laser);laser.rotation.x=Math.PI/2;laser.position.z=.5;g.add(lh);lh.position.set(5,1.1,1.5);lh.visible=false;
   POW.objs={mir,pq,se,laser:lh,lb:laser};
   addCol(sx,sz,2.2);
-  // empreintes autour du module
   const pm=new THREE.MeshBasicMaterial({map:poPrintTex(),transparent:true,color:0x55566a,depthWrite:false});
   for(let i=0;i<14;i++){const a=i*.9,r=4+(i%4)*1.3;const x=sx+Math.sin(a)*r,z=sz+Math.cos(a)*r;const p=new THREE.Mesh(new THREE.PlaneGeometry(.42,.8),pm);p.rotation.set(-Math.PI/2,0,a+1.4);p.position.set(x,H(x,z)+.06,z);scene.add(p)}}
- // épreuve 1 : les tas de poussière, chacun avec son drapeau
  POW.mounds=PO_COL.map((C,i)=>{const a=.4+i*1.6;const x=sx+Math.sin(a)*11,z=sz+Math.cos(a)*11;const g=new THREE.Group();g.position.copy(poG(x,z));scene.add(g);
   const heap=mesh(new THREE.SphereGeometry(1.5,12,8,0,Math.PI*2,0,Math.PI/2),lam(0x8d8a86,{flatShading:true}),0,0,0,g);heap.scale.y=.75;
   for(let k=0;k<5;k++)mesh(new THREE.IcosahedronGeometry(.4,0),lam(0x9d9a94,{flatShading:true}),Math.sin(k*1.3)*.9,.35,Math.cos(k*1.3)*.9,g);
@@ -1679,7 +1557,6 @@ if(IS_MOON){
   const flag=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.7),new THREE.MeshLambertMaterial({color:C.c,side:THREE.DoubleSide,emissive:C.c,emissiveIntensity:.25}));flag.position.set(1.86,2.85,0);g.add(flag);
   const sign=new THREE.Mesh(new THREE.CircleGeometry(.42,20),new THREE.MeshBasicMaterial({map:poSignTex(i),side:THREE.DoubleSide}));sign.position.set(1.3,3.65,0);g.add(sign);
   return{g,heap,flag,sign,i,x,z,dug:false,wob:0,col:addCol(x,z,1.2)}});
- // épreuve 2 : les empreintes du premier pas, et les nuages de poussière qui les cachent
  {const pm=new THREE.MeshBasicMaterial({map:poPrintTex(),transparent:true,color:0x9ff3ff,depthWrite:false,opacity:.0});POW.printM=pm;
   for(let k=0;k<POW.TR.length-1;k++){const[a,b]=POW.TR[k],[c,e]=POW.TR[k+1];const L=Math.hypot(c-a,e-b),n=Math.floor(L/1.4),yaw=Math.atan2(c-a,e-b);
    for(let j=0;j<n;j++){const u=j/n,side=j%2?.3:-.3;const x=a+(c-a)*u+Math.cos(yaw)*side,z=b+(e-b)*u-Math.sin(yaw)*side;const p=new THREE.Mesh(new THREE.PlaneGeometry(.42,.8),pm);
@@ -1693,9 +1570,7 @@ if(IS_MOON){
   const pq=poPlaqueObj();pq.position.set(0,.9,0);pq.rotation.x=-.3;g.add(pq);pq.visible=false;
   const ring=new THREE.Mesh(new THREE.RingGeometry(1.8,2.3,28),glowM(0x9ff3ff,.5));ring.rotation.x=-Math.PI/2;ring.position.y=.08;g.add(ring);
   POW.plq={g,heap,pq,ring,x,z,asking:false}}
- // épreuve 3 : le Poussinet qui s’est sauvé avec le sismomètre
  {POKM=makePoussieron({col:0xd3cdc0,col2:0xbbb3a5});POKM.g.visible=false;scene.add(POKM.g);const se=poSeismoObj();se.scale.setScalar(.8);POKM.addStuck(se,0,1.2);POKM.seis=se}
- // session 2 : trois trampolines lunaires autour du cratère, couverts de poussière
  POW.pads=[0,1,2].map(i=>{const a=i*Math.PI*2/3+.5;const x=ax+Math.sin(a)*8.5,z=az+Math.cos(a)*8.5;const g=new THREE.Group();g.position.copy(poG(x,z));scene.add(g);g.visible=false;
   mesh(new THREE.CylinderGeometry(1.7,1.9,.5,16),lam(0x5d5a86),0,.25,0,g);
   const spring=new THREE.Group();g.add(spring);for(let k=0;k<4;k++){const r=mesh(new THREE.TorusGeometry(1.1-k*.12,.07,6,18),lam(0xdddddd),0,.55+k*.2,0,spring);r.rotation.x=Math.PI/2}
@@ -1703,13 +1578,11 @@ if(IS_MOON){
   const ring=new THREE.Mesh(new THREE.RingGeometry(1.9,2.4,28),glowM(0x52d36b,.5));ring.rotation.x=-Math.PI/2;ring.position.y=.08;g.add(ring);
   const dust=mesh(new THREE.SphereGeometry(1.8,12,8,0,Math.PI*2,0,Math.PI/2),lam(0x8d8a86,{flatShading:true}),0,.4,0,g);dust.scale.y=.8;
   return{g,spring,top,ring,dust,i,x,z,y:g.position.y,asking:false,sq:0}});
- // phase 1 : la bande qui montre où il va foncer
  {const s=new THREE.Mesh(new THREE.PlaneGeometry(2.2,14),glowM(0xff5a4f,.35));s.geometry.translate(0,-7,0);s.geometry.rotateX(-Math.PI/2);scene.add(s);s.visible=false;POW.stripe=s}
 }
 const poAC=()=>poG(POW.A[0],POW.A[1]);
 const poSiteW=o=>o.getWorldPosition(new THREE.Vector3());
 
-/* ---------- Épreuve 1 : le miroir laser et les messages radio de la Terre ---------- */
 function poMsgFor(i){
  const C=PO_COL[i],a=AGE();
  if(a<=5)return{txt:`${C.dot} Le drapeau ${C.n.toUpperCase()}`,say:`Va au drapeau ${C.n} !`,auto:true,short:`le drapeau ${C.n} ${C.dot}`};
@@ -1744,7 +1617,7 @@ function poMoundHit(m){
   if(POT.mir>=3){POC.msg=null;poLaser()}else{poNewMsg();say(`Le morceau est rangé ! Encore ${3-POT.mir} morceau${3-POT.mir>1?'x':''}. Un nouveau message radio arrive…`);setTimeout(()=>{if(poTrial()===1&&NOYAU.state==='play'&&!POC.asking&&$('modal').classList.contains('hide'))poOpenMsg()},2600)}
   setObjective()}),1300);
 }
-function poLaser(){// le miroir est réparé : un laser part de la Terre, rebondit sur le miroir et repart (petit film)
+function poLaser(){
  POW.objs.mir.visible=true;POC.laser=9;MSFX.laser();
  const M=poSiteW(POW.objs.mir),e=new THREE.Vector3(-420,230,-760).normalize(),sd=poV(e.z,0,-e.x).normalize();
  const give=()=>monGiveCrystal(PO,0,M.clone().add(poV(0,2,0)),'Épreuve 2 : suis les empreintes du premier pas, vers l’ouest. Souffle les nuages de poussière qui les cachent !');
@@ -1754,13 +1627,12 @@ function poLaser(){// le miroir est réparé : un laser part de la Terre, rebond
   cam:k=>[M.clone().addScaledVector(e,-7).addScaledVector(sd,4).add(poV(0,2.5,0)),M.clone().addScaledVector(e,4+k*40)],snap:true}],()=>{POC.laser=Math.max(POC.laser,1.5);give()});
 }
 
-/* ---------- Épreuve 2 : les empreintes, les nuages de poussière et la plaque ---------- */
 const poCloudNext=()=>POW.clouds.find(c=>!POT.cloud[c.i])||null;
 let poStuckKid=null;
 function poCloudHit(c){
  if(!c||c.asking||POT.cloud[c.i]||poTrial()!==2)return;const k=c.i;
  c.asking=true;c.pop=1;MSFX.sneeze();MSFX.fluff();burst(c.g.position.clone().add(poV(0,1.5,0)),0xa6a29a,60,7);floatText('Pfffou !',c.g.position.clone().add(poV(0,4,0)),'#fff');
- if(k===1){// le gag : un Poussinet saute sur ton casque et s’y colle !
+ if(k===1){
   c.asking=false;POT.cloud[k]=true;save();poKidOnHead();setObjective();return}
  say(k===0?'Pfffou ! Le nuage s’envole… Un petit Poussinet était caché dedans ! Il lâche un mot : écris-le.':'Pfffou ! Encore un Poussinet ! Il a une question pour toi.');
  const kid=makePoussieron({col:0xd8d2c6,col2:0xc2baab});kid.g.scale.setScalar(.45);kid.g.position.copy(c.g.position);scene.add(kid.g);c.kid=kid;MSFX.baah();
@@ -1803,7 +1675,6 @@ function poCloudsUpd(dt,t){
  if(POW.flyKid){const K=POW.flyKid;K.anim(dt,t,{happy:1,roll:6});K.g.position.x+=dt*3}
 }
 
-/* ---------- Épreuve 3 : le Poussinet au sismomètre ---------- */
 const poKidSpd=()=>AGE()<=6?3.2:AGE()<=8?4:4.6;
 function poKidHit(){
  if(POK.asking||poTrial()!==3||POT.kid>=3)return;POK.asking=true;const n=POT.kid;
@@ -1827,7 +1698,6 @@ function poKidUpd(dt,t){
   const hx=POK.p.x-POW.CH[0],hz=POK.p.z-POW.CH[1],hr=Math.hypot(hx,hz);if(hr>14){ax-=hx/hr*1.6;az-=hz/hr*1.6}
   const sp=d<9?poKidSpd():1.2;POK.v.x+=(ax*sp-POK.v.x)*Math.min(1,dt*2.5);POK.v.z+=(az*sp-POK.v.z)*Math.min(1,dt*2.5);
   POK.p.x+=POK.v.x*dt;POK.p.z+=POK.v.z*dt;POK.p.y=H(POK.p.x,POK.p.z);
-  // il rebondit au ralenti (gravité lunaire)
   POK.vy-=4*dt;POK.air+=POK.vy*dt;if(POK.air<=0){POK.air=0;POK.vy=d<9?3.2:1.6;K.sq=.6}
   if(d<5&&Math.random()<dt*.6)MSFX.baah();
  }
@@ -1836,7 +1706,6 @@ function poKidUpd(dt,t){
  K.anim(dt,t,{roll:sp>2.5?sp*1.5:0,walk:sp>.3&&sp<=2.5,happy:POK.asking,baa:POK.asking});
 }
 
-/* ---------- Le film d’annonce (~21 s) ---------- */
 let poFilmX=null;
 function poussieronIntro(){
  const v=poV;const C=POM;const S=POW.site.position.clone();const F=poG(POW.FV[0],POW.FV[1]);
@@ -1881,7 +1750,6 @@ function poussieronIntro(){
 PO.ready=()=>IS_MOON&&WS.intro&&monAfter(PH)&&!tour.on&&!boss.on&&!cine.on;
 PO.intro=()=>poussieronIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function poPlace(){
  if(!IS_MOON)return;const C=POM;C.g.scale.setScalar(1.8);C.stars.visible=false;C.jy=0;C.jv=0;C.clearStuck();
  if(!PO.s.film){C.g.visible=false;return}
@@ -1905,7 +1773,6 @@ PO.start=()=>{
 };
 PO.busy=()=>!!(POC.asking||POW.clouds.some(c=>c.asking)||(POW.plq&&POW.plq.asking)||POK.asking||POW.pads.some(p=>p.asking));
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 PO.trials=()=>[
  {d:PO.s.crys[0],e:'🪞',t:'Le miroir laser : lis les messages radio de la Terre et trouve les 3 morceaux sous les tas de poussière',p:`${POT.mir}/3`},
  {d:PO.s.crys[1],e:'👣',t:'Les empreintes du premier pas : souffle les nuages de poussière et retrouve la plaque',p:`${POT.cloud.filter(Boolean).length+(POT.plaque?1:0)}/4`},
@@ -1931,7 +1798,6 @@ PO.map=(c,tx,tz)=>{
  c.fillText(PO.s.friend?'😊':'🐑',tx(POW.LR[0]),tz(POW.LR[1]));
 };
 
-/* ---------- Session 2 : les trampolines à dépoussiérer ---------- */
 function poPadHit(p){
  if(!p||p.asking||POT.pad[p.i])return;p.asking=true;const k0=POT.pad.filter(Boolean).length;
  NOYAU.SFX.hit();MSFX.fluff();burst(p.g.position.clone().add(poV(0,1.5,0)),0xa6a29a,40,5);floatText('Pfff… de la poussière !',p.g.position.clone().add(poV(0,3.5,0)),'#fff');
@@ -1946,12 +1812,10 @@ function poPadsUpd(dt,t){
  const on=poPadsOn();
  for(const P of POW.pads){P.g.visible=on;if(!on)continue;const ready=POT.pad[P.i]||PO.s.friend;P.dust.visible=!ready;P.ring.material.opacity=ready?.35+Math.sin(t*4+P.i)*.15:.12;
   P.sq=Math.max(0,P.sq-dt*2.5);P.spring.scale.y=1-Math.sin(P.sq*Math.PI)*.35;
-  // le chevalier rebondit dessus (sauf en buggy)
   if(ready&&!me.car&&!NOYAU.cut&&NOYAU.state==='play'&&me.ground&&Math.hypot(me.p.x-P.x,me.p.z-P.z)<1.7&&Math.abs(me.p.y-P.y)<2){me.v.y=11.5;me.ground=false;me.p.y+=.2;P.sq=1;MSFX.boingp();
    burst(P.g.position.clone().add(poV(0,1.4,0)),0x52d36b,20,4);floatText('Boing !',me.p.clone().add(poV(0,2.6,0)),'#52d36b')}}
 }
 
-/* ---------- Coups d’épée pendant les épreuves ---------- */
 PO.strike=R=>{
  if(!IS_MOON||me.monHit||fight.on)return false;const tr=poTrial();
  if(tr===1){let b=null,bd=1e9;for(const m of POW.mounds){if(m.dug)continue;const d=Math.hypot(m.x-me.p.x,m.z-me.p.z);if(d<R+1.6&&d<bd){bd=d;b=m}}if(b){me.monHit=true;poMoundHit(b);return true}}
@@ -1961,10 +1825,8 @@ PO.strike=R=>{
  if(monSession(PO)===2){for(const p of POW.pads)if(!POT.pad[p.i]&&!p.asking&&Math.hypot(p.x-me.p.x,p.z-me.p.z)<R+2){me.monHit=true;poPadHit(p);return true}}
  return false;
 };
-// l’Élan souffle aussi les nuages de poussière
 PO.force=p=>{if(!IS_MOON||fight.on)return;if(poTrial()===2){const c=poCloudNext();if(c&&!c.asking&&Math.hypot(c.x-p.x,c.z-p.z)<9)poCloudHit(c)}};
 
-/* ---------- Interactions ---------- */
 if(IS_MOON){
  ITEMS.push({pos:()=>POM.g.position,r:6,icon:'🐑',label:'Poussiéron',cond:()=>!me.car&&PO.s.film&&!PO.s.friend&&!fight.on&&monSession(PO)===1.5,act:()=>{
   say(`Chut… Poussiéron fait la sieste, roulé en boule comme un gros coussin. Son cratère s’ouvrira dans ${monWaitMin(PO)} minute${monWaitMin(PO)>1?'s':''}, ou à ta prochaine visite.`);MSFX.snore()}});
@@ -1973,14 +1835,13 @@ if(IS_MOON){
   say(pick(['Poussiéron : « Bêêê ! La poussière de Lune colle à tout : elle collait aux combinaisons des astronautes ! »','Poussiéron : « Les empreintes de 1969 sont toujours là : sur la Lune, il n’y a pas de vent pour les effacer ! »','Poussiéron : « Le laser part de la Terre, rebondit sur le miroir et revient en 2 secondes et demie. Pas plus ! »','Poussiéron : « Pardon pour l’antenne de Bip… je voulais juste un câlin ! Bêêê ! »','Poussiéron : « Monte sur mes trampolines, dans mon cratère : BOING ! »']))}});
 }
 
-/* ---------- Session 2 : le combat dans le cratère, en 3 phases ---------- */
 function poClearFight(){if(POW.stripe)POW.stripe.visible=false;POF.st='aim';POF.t=0;POF.air=0;POF.miss=0;POF.grow=0}
 const poRad=()=>1.25*(1.8+POF.grow);
-function poBounce(P,txt){// il roule sur un trampoline : BOING, un grand saut au ralenti, puis le tournis
+function poBounce(P,txt){
  POF.st='bounce';POF.t=0;POF.pad=P.i;POF.from=POF.p.clone();POF.bto=poAC().lerp(POF.p,.4);P.sq=1;MSFX.boingp();burst(P.g.position.clone().add(poV(0,1.5,0)),0x52d36b,40,6);
  floatText('BOING !',POF.p.clone().add(poV(0,5,0)),'#52d36b');POF.txt=txt;if(POW.stripe)POW.stripe.visible=false;
 }
-function poStuckGag(){// il roule sur toi : tu es collé un instant (jamais de cœur perdu)
+function poStuckGag(){
  const d=me.p.clone().sub(POF.p);d.y=0;if(d.lengthSq()<.01)d.set(1,0,0);d.normalize();me.v.x=d.x*9;me.v.z=d.z*9;me.v.y=4;me.ground=false;
  MSFX.stick();MSFX.baa();floatText(pick(['Collé !','Bêêê !','Plein de poussière !']),me.p.clone().add(poV(0,2.6,0)),'#fff');burst(me.p.clone().add(poV(0,1,0)),0xa6a29a,30,5);
 }
@@ -2003,7 +1864,6 @@ PO.fight={
   C.anim(dt,t,{dizzy:st,happy:st,roll:rolling?(POF.st==='charge'?10:Math.min(10,POF.v.length()*1.5)):POF.st==='hop'?3:0,walk:fight.mode==='intro'||POF.st==='wander',baa:POF.st==='aim'&&Math.sin(t*6)>.6});
   if(st&&Math.random()<dt*.6)floatText(pick(['Bêêê…','Ça tourne…','Tout léger…']),POF.p.clone().add(poV(0,5,0)),'#fff');
   if(fight.mode==='act'&&Math.random()<dt*3&&rolling)burst(POF.p.clone().add(poV(0,.3,0)),0xa6a29a,3,2);
-  // le saut du trampoline (toutes les phases)
   if(fight.mode==='act'&&POF.st==='bounce'){POF.t+=dt;const q=Math.min(1,POF.t/2.6);POF.p.lerpVectors(POF.from,POF.bto,q);POF.p.y=H(POF.p.x,POF.p.z);POF.air=Math.sin(q*Math.PI)*8;
    if(q>=1){POF.air=0;burst(POF.p.clone(),0xa6a29a,50,7);NOYAU.camShake=.35;NOYAU.SFX.land();MSFX.baa();fightStun(POF.txt||'BOING ! Il a rebondi… et il a le tournis ! Vite, frappe-le !')}}
  },
@@ -2036,7 +1896,6 @@ PO.fight={
    strike:R=>poAirHit(R+.4),
    upd(dt,t){
     if(POF.st==='bounce')return;POF.t+=dt;
-    // en l’air, l’épée (même la Frappe-éclair) le secoue dès qu’on passe tout près de lui
     if((POF.st==='sit'||POF.st==='hop')&&me.atk>0&&poAirHit(2))return;
     if(POF.st==='hop'){const q=Math.min(1,POF.t/2.8);POF.p.lerpVectors(POF.from,POF.toP,q);POF.p.y=H(POF.p.x,POF.p.z);POF.air=1.4+Math.sin(q*Math.PI)*6;
      if(q>=1){POF.st='sit';POF.t=0;const P=POW.pads[POF.to];P.sq=1;MSFX.boingp()}}
@@ -2053,7 +1912,6 @@ PO.fight={
 };
 function poPush(sp){
  const d=POF.p.clone().sub(me.p);d.y=0;if(d.lengthSq()<.01)d.set(1,0,0);d.normalize();
- // un petit coup de pouce vers le trampoline le plus proche (plus fort pour les petits)
  const P=poPadNear(POF.p,30);if(P){const tp=poV(P.x-POF.p.x,0,P.z-POF.p.z).normalize();d.lerp(tp,AGE()<=6?.55:.3).normalize()}
  POF.v.copy(d).multiplyScalar(sp);POM.sq=.8;MSFX.fluff();MSFX.roll();floatText(pick(['Pousse !','Roule !','Hop !']),POF.p.clone().add(poV(0,5.5,0)),'#ffe14d');
 }
@@ -2065,7 +1923,6 @@ function poAirHit(R){
 function poHopNext(){
  let n=rint(0,2);if(n===POF.to)n=(n+1)%3;POF.from=POF.p.clone();const P=POW.pads[n];POF.toP=poV(P.x,0,P.z);POF.to=n;POF.st='hop';POF.t=0;MSFX.boingp();
 }
-// la question de la phase (au niveau normal de l’enfant)
 PO.fightAsk=onOk=>poAsk({kind:fight.ph===1?'sp':'m',title:'⚡ Recharge ton épée : réponds juste !'},onOk);
 function showSticker(then){
  const c=document.createElement('canvas');c.width=c.height=256;const img=poBadgeTex().image;c.getContext('2d').drawImage(img,0,0);
@@ -2096,7 +1953,6 @@ function poRewardFilm(done){
    say(WS.boss?'Poussiéron est ton ami : il broute la poussière devant son cratère, au sud. Essaie ses trampolines, et ton coup Rebond !':'Poussiéron est ton ami ! Il reste à trouver les trois cristaux de lune pour éteindre le bouclier du Capitaine Grisaille.')})))});
 }
 
-/* ---------- Mise à jour ---------- */
 let poIdle=0,poSnoreT=0;
 PO.upd=(dt,t)=>{
  if(!IS_MOON)return;const C=POM;
@@ -2105,7 +1961,6 @@ PO.upd=(dt,t)=>{
  const tr=poTrial();for(const m of POW.mounds){m.g.visible=!m.dug&&(tr===1||!PO.s.film);m.col.off=!m.g.visible;m.wob=Math.max(0,m.wob-dt*2);m.heap.scale.set(1+Math.sin(m.wob*20)*m.wob*.15,.75,1);m.flag.rotation.y=Math.sin(t*2+m.i)*.15}
  if(POC.shard){POC.shard.rotation.y+=dt*3;POC.shard.position.y+=Math.sin(t*4)*.004}
  poCloudsUpd(dt,t);poKidHeadUpd(dt,t);poKidUpd(dt,t);poPadsUpd(dt,t);
- // épreuve 1 : le message radio arrive dès qu’on approche du site
  if(tr===1&&POT.mir<3&&!POC.shown&&!POC.asking&&NOYAU.state==='play'&&!NOYAU.cut&&!me.car&&poNear(POW.SITE,18)&&$('modal').classList.contains('hide')&&$('quiz').classList.contains('hide'))poOpenMsg();
  if(fight.on)return;
  const L=POW.lair;if(!PO.s.friend)L.setSlots(monCrys(PO));L.glow.material.opacity=.18+Math.sin(t*3)*.08;
@@ -2113,11 +1968,9 @@ PO.upd=(dt,t)=>{
   if(se===1.5){C.anim(dt,t,{sleep:1});poSnoreT+=dt;if(poSnoreT>4&&poNear(POW.LR,40)){poSnoreT=0;MSFX.snore();floatText('Z z z…',C.g.position.clone().add(poV(0,4,0)),'#fff')}}
   else{C.anim(dt,t,{hop:2.5});if(Math.random()<dt*.1&&poNear(POW.LR,40)){MSFX.baa();floatText(pick(['Bêêê !','Un câlin ?','Tout colle !']),C.g.position.clone().add(poV(0,4,0)),'#fff')}}}
  else if(PO.s.friend){C.anim(dt,t,{happy:1,hop:poNear(POW.LR,25)?3:0});poIdle+=dt;if(poIdle>14&&NOYAU.state==='play'&&poNear(POW.LR,40)){poIdle=0;MSFX.baa();floatText(pick(['Coucou !','Bêêê !','Tout propre !']),C.g.position.clone().add(poV(0,4,0)),'#fff')}}
- // session 2 : une fois les trampolines dépoussiérés, le combat commence au milieu du cratère
  if(PO.s.film&&!PO.s.friend&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(PO)===2&&!poPadNext()&&!me.car&&poNear(POW.A,12))fightStart(PO);
 };
 
-/* ---------- Boss du jour : Poussiéron rejoint les boss de la Lune (à tour de rôle) ---------- */
 PO.daily={n:'Poussiéron',e:'🐑',ball:0xd9d2c3,
  hello:'Poussiéron : « Bêêê ! Aujourd’hui, c’est moi le boss du jour ! » Frappe-le quand il a le tournis !',
  stun:['Poussiéron a le tournis ! Vite, frappe !','Il est tout étourdi ! Maintenant !','Bêêê… il tourne ! Vas-y !'],win:'Poussiéron se secoue et fait une pluie de poussière : « Bêêê ! Bien joué, Chevalier ! »',
@@ -2127,8 +1980,6 @@ PO.daily={n:'Poussiéron',e:'🐑',ball:0xd9d2c3,
   if(phase==='spin')C.g.rotation.y+=dt*9;else C.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
 jeuTest({POT,POW,POC,POK,POF,get POM(){return POM},get POKM(){return POKM},poMoundHit,poOpenMsg,poCloudHit,poPlaqueHit,poKidHit,poPadHit,poHopNext,get poTrial(){return poTrial()},get poStuckKid(){return poStuckKid}});
 
-/* ---------------- src/m12_meteorix.js ---------------- */
-/* ---------- Les modèles : un Caillounet, ou Météorix elle-même ---------- */
 function makeCaillou(o={}){
  const g=new THREE.Group();const B=new THREE.Group();B.position.y=.55;g.add(B);
  const rock=lam(o.col||0x8d8996,{flatShading:true}),rock2=lam(0x6f6b78,{flatShading:true}),white=lam(0xffffff),dark=lam(0x1c1a24),glow=glowM(0xff9a3d,.9);
@@ -2156,12 +2007,10 @@ function makeMeteorix(){
  const rock=lam(0xa8a3b2,{flatShading:true}),rock2=lam(0x837e8e,{flatShading:true}),white=lam(0xffffff),dark=lam(0x1c1a24),brow=lam(0xb3aebb,{flatShading:true}),pink=lam(0xff8fb1),crack=glowM(0xff8a3d);
  const ball=new THREE.Group();B.add(ball);
  mesh(new THREE.DodecahedronGeometry(1.05,1),rock,0,0,0,ball);
- // petits cratères et fissures de feu sur sa roche
  for(let i=0;i<11;i++){const u=(i*.618+.1)%1,a=i*2.4;const y=u*2-1,r=Math.sqrt(1-y*y);if(y>.1&&Math.abs(Math.sin(a))<.5&&Math.cos(a)>0)continue;
   const p=new THREE.Vector3(Math.cos(a)*r,y,Math.sin(a)*r).multiplyScalar(1.03);const d=mesh(new THREE.CircleGeometry(.14+(i%3)*.06,10),rock2,p.x,p.y,p.z,ball);d.lookAt(p.clone().multiplyScalar(3))}
  for(let i=0;i<6;i++){const a=i*1.05+.4,b=(i%3-1)*.5;const c=new THREE.Mesh(new THREE.BoxGeometry(.05,.05,.5),crack);const p=new THREE.Vector3(Math.cos(a)*Math.cos(b),Math.sin(b),Math.sin(a)*Math.cos(b)).multiplyScalar(1.06);
   if(p.z>.55&&Math.abs(p.x)<.6)continue;c.position.copy(p);c.lookAt(p.clone().multiplyScalar(2));c.rotateZ(i);c.rotateY(Math.PI/2);ball.add(c)}
- // le visage
  const face=new THREE.Group();face.position.z=.88;ball.add(face);
  const eyes=[-1,1].map(s=>{const e=new THREE.Group();e.position.set(.34*s,.22,.05);face.add(e);const w=mesh(new THREE.SphereGeometry(.26,14,10),white,0,0,0,e);w.scale.z=.6;
   const p=mesh(new THREE.SphereGeometry(.12,10,8),dark,0,-.02,.14,e);mesh(new THREE.SphereGeometry(.04,6,6),glowM(0xffffff),.05,.04,.22,e);return{e,w,p}});
@@ -2170,7 +2019,6 @@ function makeMeteorix(){
  const tongue=mesh(new THREE.SphereGeometry(.1,8,6),pink,0,-.36,.12,face);tongue.visible=false;
  const arms=[-1,1].map(s=>mesh(new THREE.DodecahedronGeometry(.28,0),rock2,1.05*s,-.25,.2,B));
  const feet=[-1,1].map(s=>mesh(new THREE.DodecahedronGeometry(.3,0),rock2,.45*s,-1.05,.15,B));
- // la queue de feu (quand elle fonce ou qu’elle tombe du ciel)
  const tail=new THREE.Group();g.add(tail);tail.position.y=1.1;tail.visible=false;
  const t1=new THREE.Mesh(new THREE.ConeGeometry(.95,4.6,14,1,true),glowM(0xff7a2a,.75));t1.rotation.x=-Math.PI/2;t1.position.z=-2.6;tail.add(t1);
  const t2=new THREE.Mesh(new THREE.ConeGeometry(.6,3.2,12,1,true),glowM(0xffe07a,.8));t2.rotation.x=-Math.PI/2;t2.position.z=-1.9;tail.add(t2);
@@ -2203,7 +2051,7 @@ const MXS={rocks:[],asking:false,spawnT:2,lands:0,saidHint:false,active:false,ki
 const MXF={p:new THREE.Vector3(),home:new THREE.Vector3(),st:'wait',t:0,dir:new THREE.Vector3(),spd:6,air:0,miss:0,rally:0,queue:[],decoy:null,introT:0,hold:0,said:{}};
 let MXM=null;
 const mxAC=()=>mxG(MXW.A[0],MXW.A[1]);
-function mxDome(i){// un petit dôme de verre avec des fraisiers, et son bouclier
+function mxDome(i){
  const[x,z]=MXW.D[i];const g=new THREE.Group();g.position.copy(mxG(x,z));scene.add(g);
  const glass=new THREE.Mesh(new THREE.SphereGeometry(4,28,14,0,Math.PI*2,0,Math.PI/2),new THREE.MeshLambertMaterial({color:0xcfefff,transparent:true,opacity:.25,depthWrite:false,side:THREE.DoubleSide}));g.add(glass);
  mesh(new THREE.TorusGeometry(4,.25,8,36),lam(0xf5efe3),0,.2,0,g).rotation.x=Math.PI/2;
@@ -2225,14 +2073,12 @@ if(IS_MOON){
  MXM=makeMeteorix();MXM.g.scale.setScalar(1.6);scene.add(MXM.g);MXM.g.visible=false;
  MXW.lair=makeLair(MXW.LR[0],MXW.LR[1],Math.atan2(MXW.A[0]-MXW.LR[0],MXW.A[1]-MXW.LR[1]),0xd8c2a8);MX.lair=MXW.lair;
  MXW.domes=[0,1,2].map(mxDome);
- // épreuve 2 : les trois champs de cratères tout neufs, cachés sous la poussière
  MXW.fields=MXW.F.map(([x,z],i)=>{const g=new THREE.Group();g.position.copy(mxG(x,z));scene.add(g);
   const cloud=new THREE.Group();g.add(cloud);const puffs=[];
   for(let j=0;j<9;j++){const s=new THREE.Mesh(new THREE.SphereGeometry(1.6+(j%3)*.4,10,8),new THREE.MeshLambertMaterial({color:0xa6a29a,transparent:true,opacity:.88,flatShading:true}));
    s.position.set(Math.sin(j*1.9)*(j%2?3.4:2),1.1+Math.abs(Math.cos(j*2.3))*1.1,Math.cos(j*1.9)*(j%2?3.4:2));cloud.add(s);puffs.push(s)}
   const holes=new THREE.Group();g.add(holes);
   return{g,cloud,puffs,holes,i,x,z,st:'dust',pop:0,M:null,kid:null,asking:false,kidY:0}});
- // épreuve 3 : la borne du bouclier, devant le dôme 3
  {const[x,z]=MXW.D[2];const toC=mxV(MXW.FV[0]-x,0,MXW.FV[1]-z).normalize();const px=x+toC.x*6.4,pz=z+toC.z*6.4;const g=new THREE.Group();g.position.copy(mxG(px,pz));scene.add(g);
   mesh(new THREE.BoxGeometry(1.4,1.6,1),lam(0xe9edf5),0,.8,0,g);const scr=new THREE.Mesh(new THREE.PlaneGeometry(1,.6),new THREE.MeshBasicMaterial({color:0x7fe3ff}));scr.position.set(0,1.2,.51);g.add(scr);
   const slot=mesh(new THREE.BoxGeometry(.5,.3,.5),lam(0x3b2f7a),0,1.75,0,g);
@@ -2240,40 +2086,33 @@ if(IS_MOON){
   g.rotation.y=Math.atan2(toC.x,toC.z);addCol(px,pz,1);
   const ring=new THREE.Mesh(new THREE.RingGeometry(1.6,2.1,28),glowM(0x7fe3ff,.45));ring.rotation.x=-Math.PI/2;ring.position.y=.08;g.add(ring);
   MXW.con={g,scr,pile,ring,x:px,z:pz}}
- // la pile volée (le Caillounet qui file avec)
  {const K=makeCaillou({col:0x9a96a3});K.g.visible=false;scene.add(K.g);const pile=new THREE.Group();mesh(new THREE.CylinderGeometry(.18,.18,.5,12),lam(0x52d36b,{emissive:0x174a20}),0,0,0,pile);pile.position.set(0,1.25,0);pile.rotation.z=.4;K.g.add(pile);
   MXS.pileK={K,p:new THREE.Vector3(),v:new THREE.Vector3(),air:0,vy:0,t:0,asking:false}}
- // session 2 : les trois Caillounets gardiens, sur le chemin du cratère
  {const A=MXW.A;const base=Math.atan2(MXW.FV[0]-A[0],MXW.FV[1]-A[1]);
   MXW.gates=[-.55,0,.55].map((da,i)=>{const a=base+da;const x=A[0]+Math.sin(a)*17,z=A[1]+Math.cos(a)*17;const K=makeCaillou({col:0x9d93a8});K.g.scale.setScalar(1.6);K.g.position.copy(mxG(x,z));scene.add(K.g);K.g.visible=false;
    const ring=new THREE.Mesh(new THREE.RingGeometry(1.5,2,24),glowM(0xffb36b,.45));ring.rotation.x=-Math.PI/2;ring.position.copy(mxG(x,z)).add(mxV(0,.08,0));scene.add(ring);ring.visible=false;
    return{K,ring,i,x,z,home:mxG(x,z),b:{p:mxG(x,z),st:'idle',dir:new THREE.Vector3(),spd:4,t:0,air:0},asking:false,cool:0}})}
- // l’anneau vert « Maintenant ! » autour du chevalier quand une balle arrive
  {const r=new THREE.Mesh(new THREE.RingGeometry(4.3,4.9,36),glowM(0x52d36b,.5));r.rotation.x=-Math.PI/2;scene.add(r);r.visible=false;MXW.zone=r}
 }
 
-/* ---------- Une balle qui roule vers le chevalier (gardiens et combat) ---------- */
-const mxSlow=()=>AGE()<=6?.55:AGE()<=8?.7:.8;// au ralenti lunaire quand elle arrive près de toi
+const mxSlow=()=>AGE()<=6?.55:AGE()<=8?.7:.8;
 function mxServe(b,spd){const d=mxV(me.p.x-b.p.x,0,me.p.z-b.p.z);if(d.lengthSq()<.01)d.set(1,0,0);b.dir.copy(d.normalize());b.st='serve';b.t=0;b.spd=spd;b.air=0;MSFX.whoosh()}
-// renvoie 'miss' (elle t’a bousculé), 'past' (elle est passée) ou rien
 function mxBallUpd(b,dt,rad,hold){
  if(b.st!=='serve')return null;b.t+=dt;const d=mxHD(b.p,me.p);
- // elle rectifie un peu sa course vers toi (les petits ont toujours une vraie chance)
  const to=mxV(me.p.x-b.p.x,0,me.p.z-b.p.z);if(to.lengthSq()>.01&&d>3)b.dir.lerp(to.normalize(),Math.min(1,dt*.8)).normalize();
- let sp=b.spd*(d<7?mxSlow():1);if(hold&&d<5.2)sp=0;// aide : elle s’arrête devant toi
+ let sp=b.spd*(d<7?mxSlow():1);if(hold&&d<5.2)sp=0;
  b.p.addScaledVector(b.dir,sp*dt);b.p.y=H(b.p.x,b.p.z);b.air=Math.abs(Math.sin(b.t*3.2))*.6;
  if(d<rad+.7&&me.p.y-b.p.y<2.6)return'miss';
  if(b.t>9)return'past';
  return null;
 }
 const mxInZone=(b,rad)=>b.st==='serve'&&mxHD(b.p,me.p)<reach()+rad+1.3;
-function mxBump(from){// la balle te bouscule tout doucement (jamais de cœur perdu)
+function mxBump(from){
  const d=me.p.clone().sub(from);d.y=0;if(d.lengthSq()<.01)d.set(1,0,0);d.normalize();me.v.x=d.x*7;me.v.z=d.z*7;me.v.y=4;me.ground=false;
  MSFX.pardon();floatText(pick(['Pardon !','Oups, pardon !','Pouf ! Pardon !']),me.p.clone().add(mxV(0,2.6,0)),'#ffb36b');burst(me.p.clone().add(mxV(0,1,0)),0xa6a29a,24,4);
 }
 
-/* ---------- Épreuve 1 : le dôme 1, renvoyer les Caillounets au ciel ---------- */
-const MX1_NEED=6;// trois questions : après 2, 4 et 6 cailloux renvoyés
+const MX1_NEED=6;
 const mx1Fall=()=>(AGE()<=6?6.6:AGE()<=8?5.4:4.6)*(MXS.lands>=3?1.3:1);
 function mx1Spawn(){
  const D=MXW.domes[0];const toMe=Math.atan2(me.p.x-D.x,me.p.z-D.z);const a=toMe+(Math.random()-.5)*1.6,r=5.5+Math.random()*2;
@@ -2327,8 +2166,7 @@ function mx1Strike(R){
  if(best){mx1Return(best);return true}return false;
 }
 
-/* ---------- Épreuve 2 : les cratères tout neufs du dôme 2 ---------- */
-function mxCountQ(i){// un champ de cratères selon l’âge (les mêmes groupes sont dessinés dans la question)
+function mxCountQ(i){
  const a=AGE();let groups,txt,say_,full;
  if(a<=5){const n=rint(3,5);groups=[n];txt='Combien de cratères ?';say_='Compte les cratères tout neufs. Combien y en a-t-il ?';full=`Il y a ${n} cratères ! Un caillou, un cratère.`}
  else if(a<=6){const n=rint(5,8);groups=[n];txt='Combien de cratères ?';say_='Compte bien les cratères tout neufs. Combien y en a-t-il ?';full=`Il y a ${n} cratères ! Un caillou, un cratère.`}
@@ -2337,7 +2175,7 @@ function mxCountQ(i){// un champ de cratères selon l’âge (les mêmes groupes
  const ans=groups.reduce((s,x)=>s+x,0);
  return{txt,say:say_,ans,dots:groups,full,cid:'ext'};
 }
-function mxBuildHoles(f){// dessine les cratères du champ : en vrac, en groupes ou en rangées
+function mxBuildHoles(f){
  while(f.holes.children.length)f.holes.remove(f.holes.children[0]);const G=f.M.dots;const pts=[];
  if(G.length===1){const n=G[0];for(let k=0;k<n;k++){const a=k/n*Math.PI*2+.3,r=n<=5?2.4:k%2?3.6:2;pts.push([Math.sin(a)*r,Math.cos(a)*r])}}
  else if(AGE()>=9){const r=G.length,c=G[0];for(let i=0;i<r;i++)for(let j=0;j<c;j++)pts.push([(j-(c-1)/2)*1.9,(i-(r-1)/2)*1.9])}
@@ -2352,7 +2190,7 @@ function mxBuildHoles(f){// dessine les cratères du champ : en vrac, en groupes
 const mxFieldNext=()=>MXW.fields.find(f=>!MXT.field[f.i])||null;
 function mxFieldHit(f){
  if(!f||f.asking||MXT.field[f.i]||mxTrial()!==2||f!==mxFieldNext())return;
- if(f.st==='dust'){// la poussière s’envole : les cratères apparaissent
+ if(f.st==='dust'){
   f.st='open';f.pop=1;f.asking=true;MSFX.sneeze();MSFX.rumble();burst(f.g.position.clone().add(mxV(0,1.5,0)),0xa6a29a,70,8);floatText('Pfffou !',f.g.position.clone().add(mxV(0,4.5,0)),'#fff');
   f.M=mxCountQ(f.i);mxBuildHoles(f);
   const K=makeCaillou();K.g.scale.setScalar(1.1);K.g.position.copy(mxG(f.x+f.center[0],f.z+f.center[1])).add(mxV(0,.15,0));scene.add(K.g);f.kid=K;
@@ -2361,7 +2199,7 @@ function mxFieldHit(f){
   setTimeout(()=>mxAsk({kind:'m',M:f.M,title:`🕳️ Les cratères ${f.i+1}/3`},()=>{f.asking=false;f.st='kid';MXT.cnt[f.i]=true;save();
    say('Maintenant, tire le Caillounet de son trou : un petit coup d’épée !');setObjective()}),3600);
   return}
- if(f.st==='kid'){// on décoince le Caillounet
+ if(f.st==='kid'){
   f.st='done';MXT.field[f.i]=true;save();const K=f.kid;f.kidT=0.01;MSFX.plop?MSFX.plop():MSFX.pop();MSFX.pardon();K.sq=1;
   burst(K.g.position.clone().add(mxV(0,.6,0)),0xffb36b,30,5);floatText('Plop ! Pardon… et merci !',K.g.position.clone().add(mxV(0,2.4,0)),'#ffb36b');
   if(mxFieldNext())say('Plop ! Il est libre ! Il dit « Pardon… et merci ! ». Va au champ de cratères suivant.');
@@ -2383,13 +2221,12 @@ function mxFieldsUpd(dt,t){
  }
 }
 
-/* ---------- Épreuve 3 : le bouclier du dôme 3 ---------- */
 function mx3Console(){
  if(mxTrial()!==3||MXT.droid||MXS.asking||performance.now()<(MXS.conT||0)||!$('modal').classList.contains('hide'))return;MXS.conT=performance.now()+3000;NOYAU.SFX.tap();
  say('La borne du bouclier ! La pile de secours est de l’autre côté du champ de cailloux. Programme le droïde porte-pile pour aller la chercher !');
  setTimeout(()=>openDroid(()=>{MXT.droid=true;save();NOYAU.SFX.unlock();burst(MXW.con.g.position.clone().add(mxV(0,2,0)),0x7fe3ff,40,6);mx3Steal();setObjective()},'🔋 Le droïde porte-pile'),1600);
 }
-function mx3Steal(){// le gag : un Caillounet tombe pile sur la pile… et repart avec !
+function mx3Steal(){
  const P=MXS.pileK;const C=MXW.con;P.p.copy(mxG(C.x,C.z)).add(mxV(1.5,0,1.5));P.v.set(0,0,0);P.air=6;P.vy=-1;P.t=0;P.K.g.visible=true;P.K.g.scale.setScalar(1.3);
  C.pile.visible=true;floatText('La pile !',C.g.position.clone().add(mxV(0,3.2,0)),'#52d36b');
  say('Le droïde a rapporté la pile ! Oh non… un Caillounet tombe dessus… « Pardon ! »… et il repart avec la pile en rebondissant ! Rattrape-le avec ton épée !');
@@ -2421,7 +2258,7 @@ function mx3Password(){
  say('Tu remets la pile dans la borne. Clic ! Le bouclier demande son mot de passe : écris le mot !');
  setTimeout(()=>mxAsk({kind:'sp',title:'🔑 Le mot de passe du bouclier'},()=>{MXS.asking=false;MXT.pw=true;save();mx3Shield();setObjective()}),1500);
 }
-function mx3Shield(){// le bouclier s’allume, et les cailloux rebondissent dessus : BOING ! Pardon !
+function mx3Shield(){
  const D=MXW.domes[2];D.sh.visible=true;D.sh.scale.setScalar(.01);MSFX.shieldUp();MXS.shieldT=0.01;
  say('Le bouclier s’allume ! Regarde… les Caillounets tombent dessus et rebondissent : BOING ! Pardon ! BOING ! Pardon !');
  MXS.testRocks=[0,1,2].map(k=>{const K=makeCaillou();K.g.scale.setScalar(1.2);const a=k*2.1;K.g.position.copy(D.g.position).add(mxV(Math.sin(a)*2,22+k*6,Math.cos(a)*2));scene.add(K.g);return{K,a,vy:-7,st:'fall',t:0}});
@@ -2434,7 +2271,6 @@ function mx3ShieldUpd(dt,t){
   else{r.vy-=4*dt;K.g.position.y+=r.vy*dt;K.g.position.x+=Math.sin(r.a)*4*dt;K.g.position.z+=Math.cos(r.a)*4*dt;K.anim(dt,t,{spin:1,pardon:1});if(r.t>6){scene.remove(K.g);MXS.testRocks.splice(i,1)}}}
 }
 
-/* ---------- Le film d’annonce (~21 s) ---------- */
 function meteorixIntro(){
  const v=mxV;const M=MXM;const C=mxG(MXW.FV[0],MXW.FV[1]);const Ds=MXW.domes.map(d=>d.g.position.clone());
  const BP=C.clone().add(v(-3,2.3,4));const toC=v(C.x-Ds[0].x,0,C.z-Ds[0].z).normalize();
@@ -2475,7 +2311,6 @@ function meteorixIntro(){
 MX.ready=()=>IS_MOON&&WS.intro&&monAfter(PO)&&!tour.on&&!boss.on&&!cine.on;
 MX.intro=()=>meteorixIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function mxPlace(){
  if(!IS_MOON)return;const C=MXM;C.g.scale.setScalar(1.6);C.stars.visible=false;
  if(!MX.s.film){C.g.visible=false;return}
@@ -2501,7 +2336,6 @@ MX.start=()=>{
 };
 MX.busy=()=>!!(MXS.asking||MXS.active||MXW.fields.some(f=>f.asking)||(MXS.pileK&&MXS.pileK.asking)||MXW.gates.some(G=>G.asking||G.b.st==='serve'));
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 MX.trials=()=>[
  {d:MX.s.crys[0],e:'🛡️',t:'Le dôme 1 : renvoie au ciel, à l’épée, les Caillounets qui tombent',p:`${Math.min(MXT.d1,MX1_NEED)}/${MX1_NEED}`},
  {d:MX.s.crys[1],e:'🕳️',t:'Le dôme 2 : souffle la poussière, compte les cratères tout neufs et décoince les Caillounets',p:`${MXT.field.filter(Boolean).length}/3`},
@@ -2527,7 +2361,6 @@ MX.map=(c,tx,tz)=>{
  c.fillText(MX.s.friend?'😊':'☄️',tx(MXW.LR[0]),tz(MXW.LR[1]));
 };
 
-/* ---------- Session 2 : les trois Caillounets gardiens (on apprend le tennis) ---------- */
 function mxGateReturn(G){
  const b=G.b;b.st='ret';b.t=0;G.asking=true;NOYAU.SFX.hit();MSFX.pong();MSFX.pardon();G.K.sq=1;burst(b.p.clone().add(mxV(0,1,0)),0xffb36b,30,6);
  floatText(Q.cos.hand==='raquette'?'PONG ! Pardon !':'Renvoyé ! Pardon !',b.p.clone().add(mxV(0,3,0)),'#ffb36b');const k=MXT.gate.filter(Boolean).length;
@@ -2552,7 +2385,6 @@ function mxGatesUpd(dt,t){
  return anyZone;
 }
 
-/* ---------- Coups d’épée pendant les épreuves ---------- */
 MX.strike=R=>{
  if(!IS_MOON||me.monHit||fight.on)return false;const tr=mxTrial();
  if(tr===1&&!MXS.asking&&mx1Strike(R)){me.monHit=true;return true}
@@ -2562,10 +2394,8 @@ MX.strike=R=>{
  if(monSession(MX)===2){for(const G of MXW.gates)if(!MXT.gate[G.i]&&!G.asking&&mxInZone(G.b,.9)){me.monHit=true;mxGateReturn(G);return true}}
  return false;
 };
-// l’Élan souffle aussi la poussière des cratères
 MX.force=p=>{if(!IS_MOON||fight.on)return;if(mxTrial()===2){const f=mxFieldNext();if(f&&f.st==='dust'&&!f.asking&&Math.hypot(f.x-p.x,f.z-p.z)<10)mxFieldHit(f)}};
 
-/* ---------- Interactions ---------- */
 if(IS_MOON){
  ITEMS.push({pos:()=>MXM.g.position,r:6,icon:'☄️',label:'Météorix',cond:()=>!me.car&&MX.s.film&&!MX.s.friend&&!fight.on&&monSession(MX)===1.5,act:()=>{
   say(`Chut… Météorix fait la sieste, roulée en boule. Son cratère s’ouvrira dans ${monWaitMin(MX)} minute${monWaitMin(MX)>1?'s':''}, ou à ta prochaine visite.`);MSFX.snore()}});
@@ -2575,12 +2405,11 @@ if(IS_MOON){
  ITEMS.push({pos:()=>MXW.con.g.position,r:3.5,icon:'🔋',label:'Borne du bouclier',cond:()=>!me.car&&mxTrial()===3&&(!MXT.droid||MXT.pile&&!MXT.pw)&&!MXS.asking,act:()=>{if(!MXT.droid)mx3Console();else mx3Password()}});
 }
 
-/* ---------- Session 2 : le combat dans le cratère, comme au tennis ---------- */
 function mxClearFight(){MXF.st='wait';MXF.t=0;MXF.air=0;MXF.rally=0;MXF.queue=[];if(MXF.decoy){scene.remove(MXF.decoy.K.g);MXF.decoy=null}if(MXW.zone)MXW.zone.visible=false}
 const mxRad=()=>1.15*1.6;
 const mxBaseSpd=()=>AGE()<=6?5:AGE()<=8?6.2:7.2;
 function mxPhaseSpd(){return mxBaseSpd()*[1,1.25,1.45][fight.ph]*(MXF.miss>=2?.8:1)}
-function mxFightServe(){// elle (ou un Caillounet en phase 3) roule vers toi
+function mxFightServe(){
  const P=fight.ph;MXF.t=0;
  if(P===2&&MXF.queue.length){const K=makeCaillou();K.g.scale.setScalar(1.5);scene.add(K.g);const b={p:MXF.home.clone(),dir:new THREE.Vector3(),st:'idle',spd:0,t:0,air:0};
   mxServe(b,mxPhaseSpd()*1.05);MXF.decoy={K,b};MXF.queue.shift();MXF.st='decoy';MSFX.pardon();floatText('À toi, Caillounet !',MXF.home.clone().add(mxV(0,5,0)),'#ffb36b');return}
@@ -2606,7 +2435,6 @@ MX.fight={
   if(!rolling)C.g.rotation.y+=angDiff(C.g.rotation.y,Math.atan2(me.p.x-MXF.p.x,me.p.z-MXF.p.z))*Math.min(1,dt*4);
   else if(MXF.st==='serve')C.g.rotation.y=Math.atan2(MXF.dir.x,MXF.dir.z);
   C.anim(dt,t,{roll:rolling?12:0,fire:MXF.st==='serve',grumpy:MXF.st==='wait',hop:MXF.st==='wait'?3:0,shout:MXF.st==='ret'});
-  // l’anneau vert « Maintenant ! »
   const zb=MXF.st==='serve'?MXF.ball:MXF.st==='decoy'&&MXF.decoy?MXF.decoy.b:null;const inZ=zb&&mxInZone(zb,zb===MXF.ball?mxRad():.9);
   if(MXW.zone){MXW.zone.visible=!!zb;if(zb){MXW.zone.position.set(me.p.x,H(me.p.x,me.p.z)+.1,me.p.z);MXW.zone.material.opacity=inZ?.7+Math.sin(t*20)*.2:.22;MXW.zone.material.color.setHex(inZ?0x52d36b:0x9ff3ff)}}
  },
@@ -2629,7 +2457,7 @@ MX.fight={
   setTimeout(()=>fadeTo(()=>{if(me.car)mount(false);const A=mxAC();me.p.copy(A.clone().add(mxV(5,0,0)));me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);me.yaw=-Math.PI/2;hero.g.position.copy(me.p);hero.g.rotation.y=me.yaw},()=>mxRewardFilm(done)),7000);
  }
 };
-function mxFightReturn(){// un coup d’épée pendant le combat : on renvoie ce qui arrive dans le cercle vert
+function mxFightReturn(){
  if(MXF.st==='decoy'&&MXF.decoy&&mxInZone(MXF.decoy.b,.9)){const D=MXF.decoy;D.b.st='ret';D.b.t=0;NOYAU.SFX.hit();MSFX.pong();MSFX.pardon();D.K.sq=1;burst(D.b.p.clone().add(mxV(0,1,0)),0xffb36b,30,6);
   floatText(Q.cos.hand==='raquette'?'PONG ! Pardon !':'Renvoyé ! Pardon !',D.b.p.clone().add(mxV(0,3,0)),'#ffb36b');return true}
  if(MXF.st!=='serve'||!mxInZone(MXF.ball,mxRad()))return false;
@@ -2651,7 +2479,6 @@ function mxFightUpd(dt,t,need){
    if(MXF.rally>=need){burst(MXF.p.clone(),0xa6a29a,60,8);NOYAU.camShake=.4;MSFX.boom();fightStun('BOUM ! Elle s’écrase au fond du cratère… elle a le tournis ! Vite, frappe-la !')}
    else{MSFX.meteo();floatText('À moi !',MXF.p.clone().add(mxV(0,5,0)),'#ffb36b');say('Elle te la renvoie ! Encore une fois !');const b=MXF.ball;mxServe(b,mxPhaseSpd()*1.1);MXF.st='serve'}}}
 }
-// la question de la phase (au niveau normal de l’enfant)
 MX.fightAsk=onOk=>mxAsk({kind:fight.ph===1?'sp':'m',title:'⚡ Recharge ton épée : réponds juste !'},onOk);
 function showMeteorite(then){
  const md=openModal(`<div class="card fact friend"><div class="ctop"><span class="tag">☄️ Nouveau trophée !</span><button class="say" id="sSay">🔊</button></div>
@@ -2681,7 +2508,6 @@ function mxRewardFilm(done){
    say(WS.boss?'Météorix est ton amie : elle joue devant son cratère, au sud-est. Les dômes de Bip ont leurs boucliers. Essaie ta raquette-épée !':'Météorix est ton amie ! Il reste à trouver les trois cristaux de lune pour éteindre le bouclier du Capitaine Grisaille.')})))});
 }
 
-/* ---------- Mise à jour ---------- */
 let mxIdle=0,mxSnoreT=0;
 MX.upd=(dt,t)=>{
  if(!IS_MOON)return;const C=MXM;
@@ -2697,11 +2523,9 @@ MX.upd=(dt,t)=>{
   if(se===1.5){C.anim(dt,t,{sleep:1});mxSnoreT+=dt;if(mxSnoreT>4&&mxNear(MXW.LR,40)){mxSnoreT=0;MSFX.snore();floatText('Z z z…',C.g.position.clone().add(mxV(0,4,0)),'#fff')}}
   else{C.anim(dt,t,{hop:2.5,grumpy:1});if(Math.random()<dt*.1&&mxNear(MXW.LR,40)){MSFX.meteo();floatText(pick(['On joue ?','Pardon !','Personne ne joue avec moi…']),C.g.position.clone().add(mxV(0,4,0)),'#ffb36b')}}}
  else if(MX.s.friend){C.anim(dt,t,{happy:1,hop:mxNear(MXW.LR,25)?3:0});mxIdle+=dt;if(mxIdle>14&&NOYAU.state==='play'&&mxNear(MXW.LR,40)){mxIdle=0;MSFX.meteo();floatText(pick(['Coucou !','On joue ?','PONG !']),C.g.position.clone().add(mxV(0,4,0)),'#ffb36b')}}
- // session 2 : une fois les gardiens passés, le combat commence au milieu du cratère
  if(MX.s.film&&!MX.s.friend&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(MX)===2&&!mxGateNext()&&!me.car&&mxNear(MXW.A,12))fightStart(MX);
 };
 
-/* ---------- Boss du jour : Météorix rejoint les boss de la Lune (à tour de rôle) ---------- */
 MX.daily={n:'Météorix',e:'☄️',ball:0xffb36b,
  hello:'Météorix : « Pardon ! Aujourd’hui, c’est moi le boss du jour ! » Frappe-la quand elle a le tournis !',
  stun:['Météorix a le tournis ! Vite, frappe !','Elle est tout étourdie ! Maintenant !','Pardon… elle tourne ! Vas-y !'],win:'Météorix fait une pluie d’étoiles filantes : « Pardon… et bravo, Chevalier ! »',
@@ -2711,8 +2535,6 @@ MX.daily={n:'Météorix',e:'☄️',ball:0xffb36b,
   if(phase==='spin')C.g.rotation.y+=dt*9;else C.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
 jeuTest({MXT,MXS,MXF,get MXM(){return MXM},get mxTrial(){return mxTrial()},mx1Return,mx1Question,mx1Spawn,mxFieldHit,mxFieldNext,mx3Console,mx3Catch,mx3Password,mxGateReturn,mxGateNext,mxFightReturn,mxServe,mxInZone});
 
-/* ---------------- src/m13_echo.js ---------------- */
-/* ---------- Les modèles : Écho, et ses bébés les Échotins ---------- */
 function makeEcho(o={}){
  const g=new THREE.Group();const B=new THREE.Group();B.position.y=1.05;g.add(B);
  const body=lam(o.col||0x2fc6b8,{flatShading:true}),wingM=lam(o.wing||0xff8a3d,{flatShading:true}),belly=lam(o.belly||0xfff1c9),white=lam(0xffffff),dark=lam(0x1c1a24),
@@ -2758,11 +2580,9 @@ const ecG=(x,z)=>ecV(x,H(x,z),z);
 const ecNear=(p,r)=>Math.hypot(me.p.x-p[0],me.p.z-p[1])<r;
 const ecFree=()=>NOYAU.state==='play'&&!NOYAU.cut&&!me.car&&$('modal').classList.contains('hide');
 
-/* ---------- Le grand quiz : on reprend les mots et les calculs ratés ---------- */
 const ecUsed=new Set();
 function ecReviewWord(){
  const lv=spLv(),L=SPELL_LV[lv];const out=[];
- // mots entiers : ceux dont la dernière réponse était fausse (banque « un son par semaine »), pas trop durs
  if(L.mode==='letters'){const ceil=spCeil();for(const[k,s]of Object.entries(spInit().b)){const m=MOTS.get(k);if(m&&s[2]&&s[4]&&m.d<=ceil&&!spAttend(k)&&!ecUsed.has(k)){const r=[m.w,m.e||'',null];r.lv=2;r.m=m;r.why='rev';out.push(r)}}
   for(const e of extWords()){const m=MOTS.get(e.w);if(m&&m.d<=ceil&&!spAttend(e.w)&&!ecUsed.has(e.w)&&!out.some(x=>x[0]===e.w)){const r=[m.w,m.e||'',null];r.lv=2;r.m=m;r.why='ext';r.from=e.from;out.push(r)}}}
  if(!out.length)return null;const w=pick(out.slice(0,12));ecUsed.add(w[0]);return w;
@@ -2776,7 +2596,6 @@ function ecReviewMath(){
  for(const e of extFacts())if(!ecUsed.has(e.txt)&&!out.some(x=>x.txt===e.txt))out.push({txt:e.txt,say:e.say,ans:e.ans,cid:'ext',from:e.from,dec:!Number.isInteger(e.ans)});
  if(!out.length)return null;const M=pick(out.slice(0,12));ecUsed.add(M.txt);M.opts=mOptions(M);return M;
 }
-// une question au niveau normal de l’enfant ; si un mot ou un calcul raté existe, Écho le reprend
 function ecAsk(o,done){
  const x={};let rev=false;
  if(o.kind==='sp'){const w=ecReviewWord();if(w){x.w=w;rev=true}}else{const M=ecReviewMath();if(M){x.M=M;rev=true}}
@@ -2784,14 +2603,13 @@ function ecAsk(o,done){
   done:first=>{NOYAU.SAVE.stars+=first?3:1;if(rev&&first){ECT.rev++;save()}updHUD();done&&done(first)}}));
 }
 
-/* ---------- Le décor (uniquement sur la Lune) ---------- */
 const ECW={FE:[[-44,-80],[-54,-90],[-66,-88],[-78,-84],[-90,-82],[-100,-90]],HR:[[-92,-30],[-102,-18],[-80,-22],[-70,-34],[-88,-12]],HID:[1,3,4],
  QZ:[-46,-38],LR:[-114,-66],A:[-96,-60],GP:[[-86,-46],[-98,-44],[-110,-50]],ANT:[-76,-66],feathers:[],rocks:[],kids:[],gates:[],pillars:[],page:null};
 const ECS={asking:false,saidHigh:false,rockT:0,emptyT:0,conT:0};
 const ECF={p:new THREE.Vector3(),st:'wait',t:0,seq:[],inp:[],i:0,fails:0,introT:0,lit:[],hint:-1,said:{}};
 let ECM=null;
 const EC_COL=[{n:'Rouge',c:0xff5a4f},{n:'Bleu',c:0x4fa8ff},{n:'Jaune',c:0xffd23d},{n:'Vert',c:0x52d36b}];
-const ecNP=()=>AGE()>=9?4:3;// nombre de cloches
+const ecNP=()=>AGE()>=9?4:3;
 const ecFeH=i=>{const h=[1.4,3.4,1.6,4.4,2.2,5][i];return AGE()<=6?Math.min(h,2.8):h};
 function makeFeather(col){
  const g=new THREE.Group();const f=new THREE.Group();g.add(f);
@@ -2808,14 +2626,11 @@ if(IS_MOON){
    for(let i=0;i<im.count;i++){im.getMatrixAt(i,m);m.decompose(p,q,sc);if(sc.x>0&&inZ(p.x,p.z)){sc.set(0,0,0);m.compose(p,q,sc);im.setMatrixAt(i,m);ch=true}}if(ch)im.instanceMatrix.needsUpdate=true}}
  ECM=makeEcho();ECM.g.scale.setScalar(1.5);scene.add(ECM.g);ECM.g.visible=false;
  EC.lair=ECW.lair=makeLair(ECW.LR[0],ECW.LR[1],Math.atan2(ECW.A[0]-ECW.LR[0],ECW.A[1]-ECW.LR[1]),0x9fd8c8);
- // épreuve 1 : les plumes qui flottent
  ECW.feathers=ECW.FE.map(([x,z],i)=>{const F=makeFeather(i%2?0xff8a3d:0x2fc6b8);F.x=x;F.z=z;F.i=i;F.base=H(x,z);F.g.position.set(x,F.base+ecFeH(i),z);scene.add(F.g);F.g.visible=false;F.fly=0;
   const ring=new THREE.Mesh(new THREE.RingGeometry(1.1,1.5,24),glowM(0x2fc6b8,.4));ring.rotation.x=-Math.PI/2;ring.position.set(x,F.base+.08,z);scene.add(ring);ring.visible=false;F.ring=ring;return F});
- // épreuve 2 : cinq rochers, trois Échotins cachés derrière
  ECW.rocks=ECW.HR.map(([x,z],i)=>{const g=new THREE.Group();g.position.copy(ecG(x,z));scene.add(g);const rk=mesh(new THREE.DodecahedronGeometry(1.6,0),lam(0x8e8f96,{flatShading:true}),0,1,0,g);rk.scale.set(1.2,.95,1);rk.rotation.y=i;
   addCol(x,z,1.7);return{g,rk,x,z,i,kid:ECW.HID.indexOf(i),wig:0,emptyAt:0}});
  ECW.kids=[0,1,2].map(k=>{const K=makeEcho({col:[0x7fe3ff,0xffb36b,0xb9f27a][k],wing:[0xb06bff,0x2fc6b8,0xff8fb1][k],crest:0xffd23d});K.g.scale.setScalar(.5);scene.add(K.g);K.g.visible=false;return{K,k,st:'hide',t:0,p:new THREE.Vector3()}});
- // épreuve 3 : la machine à quiz du Capitaine Grisaille
  {const[x,z]=ECW.QZ;const g=new THREE.Group();g.position.copy(ecG(x,z));scene.add(g);g.rotation.y=Math.atan2(ECW.ANT[0]-x,ECW.ANT[1]-z)+Math.PI;
   mesh(new THREE.BoxGeometry(3.2,2.2,1.4),lam(0x7b4bb3),0,1.1,0,g);mesh(new THREE.BoxGeometry(3.4,.2,1.6),lam(0xffc23d),0,2.25,0,g);
   const c=document.createElement('canvas');c.width=256;c.height=128;const x2=c.getContext('2d');x2.fillStyle='#1d2350';x2.fillRect(0,0,256,128);x2.fillStyle='#ffd23d';x2.font='700 54px Fredoka,sans-serif';x2.textAlign='center';x2.fillText('QUIZ',128,64);
@@ -2826,18 +2641,15 @@ if(IS_MOON){
   const plug=mesh(new THREE.BoxGeometry(.3,.3,.6),lam(0x2b2b33),-1.75,.4,0,g);
   const ring=new THREE.Mesh(new THREE.RingGeometry(2.6,3.1,28),glowM(0xffd23d,.45));ring.rotation.x=-Math.PI/2;ring.position.y=.08;g.add(ring);
   addCol(x,z,1.9);ECW.qz={g,btn,lamp,ring,plug,x,z,press:0}}
- // la page de l’album qui s’envole
  {const c=document.createElement('canvas');c.width=128;c.height=160;const x=c.getContext('2d');x.fillStyle='#fff8e6';x.fillRect(0,0,128,160);x.strokeStyle='#ffc23d';x.lineWidth=8;x.strokeRect(4,4,120,152);
   [[40,45,'#2fc6b8'],[88,45,'#ff8a3d'],[40,110,'#b06bff'],[88,110,'#4fa8ff']].forEach(([a,b,col])=>{x.fillStyle=col;x.beginPath();x.arc(a,b,20,0,Math.PI*2);x.fill()});
   const g=new THREE.Group();const pg=new THREE.Mesh(new THREE.PlaneGeometry(1.1,1.4),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide}));g.add(pg);
   const gl=new THREE.Mesh(new THREE.SphereGeometry(1.1,12,8),glowM(0xffd23d,.2));g.add(gl);scene.add(g);g.visible=false;ECW.page={g,pg,gl,t:0,on:false}}
- // session 2 : trois perchoirs, un Échotin endormi sur chacun
  ECW.gates=ECW.GP.map(([x,z],i)=>{const g=new THREE.Group();g.position.copy(ecG(x,z));scene.add(g);
   mesh(new THREE.CylinderGeometry(.12,.16,3,6),lam(0x8a6a4a),0,1.5,0,g);mesh(new THREE.CylinderGeometry(.08,.08,1.8,6),lam(0x8a6a4a),0,3,0,g).rotation.z=Math.PI/2;
   const K=makeEcho({col:[0x7fe3ff,0xffb36b,0xb9f27a][i],wing:[0xb06bff,0x2fc6b8,0xff8fb1][i]});K.g.scale.setScalar(.5);K.g.position.set(0,2.95,0);g.add(K.g);
   const ring=new THREE.Mesh(new THREE.RingGeometry(1.6,2.1,24),glowM(0x2fc6b8,.45));ring.rotation.x=-Math.PI/2;ring.position.y=.08;g.add(ring);ring.visible=false;
   addCol(x,z,.4);return{g,K,ring,x,z,i,st:'sleep',t:0,asking:false}});
- // le duel : le perchoir d’Écho au milieu, et les cloches de cristal autour
  {const[x,z]=ECW.A;const g=new THREE.Group();g.position.copy(ecG(x,z));scene.add(g);
   mesh(new THREE.CylinderGeometry(.22,.3,5,8),lam(0x8a6a4a),0,2.5,0,g);mesh(new THREE.CylinderGeometry(.13,.13,2.6,6),lam(0x8a6a4a),0,5,0,g).rotation.z=Math.PI/2;
   ECW.perch={g,top:g.position.y+5.1};addCol(x,z,1)}
@@ -2847,18 +2659,16 @@ if(IS_MOON){
   P.glow=new THREE.Mesh(new THREE.SphereGeometry(1.6,14,10),glowM(P.col.c,.12));P.glow.position.y=2.2;P.g.add(P.glow);
   P.ring=new THREE.Mesh(new THREE.RingGeometry(1.4,1.9,24),glowM(P.col.c,.35));P.ring.rotation.x=-Math.PI/2;P.ring.position.y=.08;P.g.add(P.ring);
   ECW.pillars.push(P)}
- // l’album de Bip, pour le film
  {const g=new THREE.Group();mesh(new THREE.BoxGeometry(.9,.12,1.15),lam(0x2fc6b8),0,0,0,g);mesh(new THREE.BoxGeometry(.8,.13,1.05),lam(0xfff8e6),.04,0,0,g);
   mesh(new THREE.CircleGeometry(.22,14),glowM(0xffd23d),0,.07,0,g).rotation.x=-Math.PI/2;scene.add(g);g.visible=false;ECW.album=g}
 }
-function ecLayPillars(){// les cloches en cercle autour du perchoir (3, ou 4 à partir de 9 ans)
+function ecLayPillars(){
  const n=ecNP();const[x,z]=ECW.A;
  ECW.pillars.forEach((P,i)=>{const on=i<n;P.g.visible=on;if(P.col_)P.col_.off=!on;if(!on)return;const a=i/n*Math.PI*2+.4;const px=x+Math.sin(a)*7.5,pz=z+Math.cos(a)*7.5;P.x=px;P.z=pz;P.g.position.copy(ecG(px,pz));
   if(!P.col_)P.col_=addCol(px,pz,1)});
 }
 if(IS_MOON)ecLayPillars();
 
-/* ---------- Épreuve 1 : les plumes d’Écho ---------- */
 const EC_GAGS=['Écho : « Grisaille chante faux sous la douche ! Douche ! Douche ! »','Écho : « Grisaille dort avec un doudou lapin ! Lapin ! Lapin ! »','Écho : « Grisaille met ses chaussettes sur les oreilles ! Oreilles ! Oreilles ! »'];
 function ec1Catch(F){
  if(ECS.asking||F.i!==ECT.f||ecTrial()!==1)return;ECT.f++;save();F.fly=.01;MSFX.ding();MSFX.echo();burst(F.g.position.clone(),0x2fc6b8,36,6);burst(F.g.position.clone(),0xffd23d,20,4);
@@ -2891,7 +2701,6 @@ function ec1Upd(dt,t){
  else if(d<4&&ecFeH(F.i)>3&&!ECS.saidHigh){ECS.saidHigh=true;say('Elle flotte haut ! Saute sous la plume pour l’attraper : sur la Lune, on saute très haut !')}
 }
 
-/* ---------- Épreuve 2 : cache-cache des Échotins ---------- */
 const ecKidsFound=()=>ECT.hid.filter(Boolean).length;
 function ec2Hit(R){
  if(ecTrial()!==2||ECS.asking)return false;
@@ -2923,7 +2732,6 @@ function ec2Upd(dt,t){
   else if(K.st==='bye'){K.p.y+=dt*4;K.p.x+=(ECW.LR[0]-K.p.x)*dt*.4;K.p.z+=(ECW.LR[1]-K.p.z)*dt*.4;K.K.g.position.copy(K.p);K.K.anim(dt,t,{fly:1});if(K.t>3){K.st='gone';K.K.g.visible=false}}}
 }
 
-/* ---------- Épreuve 3 : le quiz du Capitaine Grisaille ---------- */
 function ec3Act(){
  if(ecTrial()!==3||ECS.asking||!$('modal').classList.contains('hide')||performance.now()<ECS.conT)return;ECS.conT=performance.now()+2500;
  const Z=ECW.qz;Z.press=1;
@@ -2936,7 +2744,7 @@ function ec3Act(){
  say(n===0?'BZZZ ! Première question du grand quiz de la Lune !':n===1?'BZZZ ! Deuxième question !':'BZZZ ! La question finale !');
  setTimeout(()=>ecAsk({kind:['m','sp','m'][n],title:`📺 Le quiz de Grisaille · manche ${n+1}/3`},()=>{ECS.asking=false;ECT.qzQ=n+1;save();ec3Launch();setObjective()}),1400);
 }
-function ec3Launch(){// une page de l’album s’envole au ralenti
+function ec3Launch(){
  const Z=ECW.qz,P=ECW.page;P.on=true;P.t=0;P.g.visible=true;P.g.position.copy(Z.g.position).add(ecV(0,3,0));NOYAU.SFX.power();MSFX.ding();
  say('Bonne réponse ! Une page de l’album s’envole… au ralenti, comme tout sur la Lune ! Saute pour l’attraper !');
 }
@@ -2951,12 +2759,11 @@ function ec3Upd(dt,t){
  Z.lamp.material.color.setHex(ECT.droid||EC.s.friend?(Math.sin(t*6)>0?0xffd23d:0xff5a4f):0x444455);Z.plug.material.color.setHex(ECT.droid||EC.s.friend?0x52d36b:0x2b2b33);
  if(on&&ECT.qzQ>ECT.qzP&&!ECW.page.on){ECW.page.on=true;ECW.page.t=4;ECW.page.g.visible=true}
  const P=ECW.page;if(!P.on){P.g.visible=false;return}
- P.t+=dt;const r=3.5,a=P.t*.45;const hi=AGE()<=6?2.2:3.2;const h=P.t<1.5?3+P.t*.5:Math.max(1.4,hi-(P.t>14?(P.t-14)*.25:0));// elle redescend doucement si on ne l’attrape pas
+ P.t+=dt;const r=3.5,a=P.t*.45;const hi=AGE()<=6?2.2:3.2;const h=P.t<1.5?3+P.t*.5:Math.max(1.4,hi-(P.t>14?(P.t-14)*.25:0));
  P.g.position.set(Z.x+Math.sin(a)*r,H(Z.x,Z.z)+h+Math.sin(t*2)*.3,Z.z+Math.cos(a)*r);P.pg.rotation.y=t*1.5;P.pg.rotation.z=Math.sin(t*2)*.3;
  if(NOYAU.state==='play'&&!NOYAU.cut&&!me.car&&P.t>1.5){const d=Math.hypot(me.p.x-P.g.position.x,me.p.z-P.g.position.z),dy=Math.abs(me.p.y+1-P.g.position.y);if(d<1.9&&dy<1.9)ec3Catch()}
 }
 
-/* ---------- Le film d’annonce (~21 s) ---------- */
 function echoIntro(){
  const v=ecV,E=ECM;const[ax,az]=ECW.ANT;const ANT=v(ax,H(ax,az)+10.6,az);
  const BP=v(ax+4,H(ax+4,az+13)+2.3,az+13);const AL=ECW.album;AL.visible=true;
@@ -2990,7 +2797,6 @@ function echoIntro(){
 EC.ready=()=>IS_MOON&&WS.intro&&monAfter(MX)&&!tour.on&&!boss.on&&!cine.on;
 EC.intro=()=>echoIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function ecPerchPos(){const L=ECW.lair;const p=new THREE.Vector3(L.front[0],0,L.front[1]).add(new THREE.Vector3(L.fwd.z*4,0,-L.fwd.x*4));p.y=H(p.x,p.z);return p}
 function ecPlace(){
  if(!IS_MOON)return;const E=ECM;E.g.scale.setScalar(1.5);E.stars.visible=false;
@@ -3009,7 +2815,6 @@ EC.start=()=>{
 };
 EC.busy=()=>!!(ECS.asking||ECW.gates.some(G=>G.asking)||(ecTrial()===3&&ECW.page.on));
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 EC.trials=()=>[
  {d:EC.s.crys[0],e:'🪶',t:'Les plumes d’Écho : attrape les 6 plumes qui flottent (saute pour les plus hautes !)',p:`${ECT.f}/6`},
  {d:EC.s.crys[1],e:'🙈',t:'Cache-cache : trouve les 3 Échotins cachés derrière les rochers (écoute « Coucou ! »)',p:`${ecKidsFound()}/3`},
@@ -3017,7 +2822,7 @@ EC.trials=()=>[
 EC.target=()=>{
  const tr=ecTrial();
  if(tr===1){const F=ECW.feathers[Math.min(5,ECT.f)];return[F.x,F.z,`Épreuve 1 : attrape la plume qui brille (${ECT.f}/6)${ecFeH(ECT.f)>3?' : saute !':''}`]}
- if(tr===2){// on guide vers le coin des rochers, pas vers l’Échotin
+ if(tr===2){
   return[-86,-24,`Épreuve 2 : trouve les Échotins derrière les rochers : approche-toi et frappe le rocher qui dit « Coucou » (${ecKidsFound()}/3)`]}
  if(tr===3){const Z=ECW.qz;if(ECW.page.on){const p=ECW.page.g.position;return[p.x,p.z,'Épreuve 3 : saute pour attraper la page qui flotte']}
   return[Z.x,Z.z,!ECT.droid?'Épreuve 3 : frappe la machine à quiz de Grisaille pour la brancher (droïde)':`Épreuve 3 : frappe le gros bouton rouge du quiz (manche ${ECT.qzQ+1}/3)`]}
@@ -3035,7 +2840,6 @@ EC.map=(c,tx,tz)=>{
  c.fillText(EC.s.friend?'😊':'🦜',tx(ECW.LR[0]),tz(ECW.LR[1]));
 };
 
-/* ---------- Session 2 : les Échotins endormis sur leurs perchoirs ---------- */
 function ecGateHit(G){
  if(!G||G.asking||ECT.gate[G.i]||G!==ecGateNext()||monSession(EC)!==2)return;G.asking=true;G.st='awake';G.t=0;G.K.sq=1;NOYAU.SFX.hit();MSFX.squawk();
  floatText('Hein ? …ein ? …ein ?',G.g.position.clone().add(ecV(0,4.6,0)),'#7fe3ff');const k=ECT.gate.filter(Boolean).length;
@@ -3052,7 +2856,6 @@ function ecGatesUpd(dt,t){
   else if(G.st==='bye'){G.t+=dt;G.K.g.position.y+=dt*3;G.K.g.position.x+=dt*2;G.K.anim(dt,t,{fly:1});if(G.t>2.5){G.st='gone';G.K.g.visible=false}}}
 }
 
-/* ---------- Coups d’épée pendant les épreuves ---------- */
 EC.strike=R=>{
  if(!IS_MOON||me.monHit||fight.on)return false;const tr=ecTrial();
  if(tr===2&&ec2Hit(R)){me.monHit=true;return true}
@@ -3060,10 +2863,8 @@ EC.strike=R=>{
  if(monSession(EC)===2){const G=ecGateNext();if(G&&!G.asking&&Math.hypot(G.x-me.p.x,G.z-me.p.z)<R+1.6){me.monHit=true;ecGateHit(G);return true}}
  return false;
 };
-// l’Élan fait aussi bouger les rochers
 EC.force=p=>{if(!IS_MOON||fight.on||ECS.asking)return;if(ecTrial()===2){for(const r of ECW.rocks)if(Math.hypot(r.x-p.x,r.z-p.z)<6){ec2Open(r);return}}};
 
-/* ---------- Interactions ---------- */
 if(IS_MOON){
  ITEMS.push({pos:()=>ECM.g.position,r:6,icon:'🦜',label:'Écho',cond:()=>!me.car&&EC.s.film&&!EC.s.friend&&!fight.on&&monSession(EC)===1.5,act:()=>{
   say(`Chut… Écho fait la sieste, la tête sous l’aile. Il répète même en dormant : « Z z z… z z z… ». Son repaire s’ouvrira dans ${monWaitMin(EC)} minute${monWaitMin(EC)>1?'s':''}, ou à ta prochaine visite.`);MSFX.snore()}});
@@ -3074,7 +2875,6 @@ if(IS_MOON){
  ITEMS.push({pos:()=>ECW.qz.g.position,r:3.8,icon:'🏷️',label:'Stickers',cond:()=>!me.car&&EC.s.friend,act:()=>{NOYAU.SFX.tap();ecShowAlbum()}});
 }
 
-/* ---------- Session 2 : le duel des cloches ---------- */
 function ecClearFight(){ECF.st='wait';ECF.t=0;ECF.seq=[];ECF.inp=[];ECF.i=0;ECF.hint=-1;ECW.pillars.forEach(P=>{P.on=0})}
 const ecStep=()=>AGE()<=6?1.35:AGE()<=8?1.1:.9;
 function ecSeqLen(){return AGE()<=6?(fight.hits===0?2:3):AGE()<=8?3:4}
@@ -3087,7 +2887,7 @@ function ecShow(){ECF.st='show';ECF.t=0;ECF.i=-1;ECF.lk=null;ECF.cur=null;ECF.in
 function ecFightFail(txt){
  ECF.fails++;MSFX.prrt();ECM.talk(1.2);ECM.sq=1;floatText('PRRT ! Raté ! …té !',ECF.p.clone().add(ecV(0,4.4,0)),'#ff8fb1');ECF.st='oops';ECF.t=0;ECF.inp=[];say(txt);
 }
-function ecPillarHit(i){// un coup d’épée sur une cloche
+function ecPillarHit(i){
  if(!fight.on||fight.mode!=='act')return;const st=ECF.st,n=ecNP();if(i>=n)return;
  if(st==='input'){
   if(i===ecExpect()){ecLight(i,'kid');ECF.inp.push(i);ECF.hint=-1;
@@ -3125,7 +2925,6 @@ EC.fight={
   if(fight.mode==='intro'){ECF.introT+=dt;ECF.p.lerp(top,Math.min(1,dt*1.5));E.g.position.copy(ECF.p);E.anim(dt,t,{fly:ECF.p.distanceTo(top)>.5});if(ECF.introT>3.6)fightPhase();return}
   if(fight.mode==='stun'||fight.mode==='q'){if(ECF.landP){ECF.ft=Math.min(1,(ECF.ft||0)+dt*1.4);ECF.p.lerpVectors(ECF.from,ECF.landP,ECF.ft);ECF.p.y+=Math.sin(ECF.ft*Math.PI)*1.5}
    E.g.position.copy(ECF.p);E.anim(dt,t,{dizzy:1});if(Math.random()<dt*.5)floatText(pick(['Ça tourne… tourne…','Rouge… bleu… ?','PRRT…']),ECF.p.clone().add(ecV(0,4,0)),'#7fe3ff');return}
-  // en vol au-dessus des cloches pendant qu’il chante, sinon sur son perchoir
   let to=top;if((ECF.st==='show'||ECF.st==='echo')&&ECF.cur!=null){const P=ECW.pillars[ECF.cur];to=P.g.position.clone().add(ecV(0,4.2,0))}
   const far=ECF.p.distanceTo(to)>.4;ECF.p.lerp(to,Math.min(1,dt*4));E.g.position.copy(ECF.p);
   E.g.rotation.y+=angDiff(E.g.rotation.y,Math.atan2(me.p.x-ECF.p.x,me.p.z-ECF.p.z))*Math.min(1,dt*4);
@@ -3157,14 +2956,12 @@ function ecFightUpd(dt,t){
     if(st==='echo'){ECF.st='predict';ECF.t=0;ECF.inp=[];say('Écho : « Je connais ta suite ! …suite ! » Trompe-le : frappe les cloches dans un AUTRE ordre !')}
     else{ECF.st='input';ECF.t=0;ECF.inp=[];if(ECF.fails>=2)ECF.hint=ecExpect();say(fight.ph===1?'À toi ! À l’envers : commence par la dernière cloche !':'À toi ! Frappe les cloches dans le même ordre !')}
     return}}
-  // la cloche sonne quand Écho arrive au-dessus
   if(ECF.lk!=null&&ECF.t>=ECF.lt){ecLight(ECF.seq[ECF.lk]);ECM.talk(.6);ECF.lk=null}
   return}
  if(st==='echoWait'){if(ECF.t>1){ECF.st='echo';ECF.t=0;ECF.i=-1;ECF.lk=null;ECF.cur=null;say('Écho : « Je répète ! » Il chante ta suite…')}return}
  if(st==='oops'){if(ECF.t>2.2)ecShow();return}
  if(st==='input'&&ECF.fails>=2)ECF.hint=ecExpect();
 }
-// la question de la phase (au niveau normal ; elle reprend un mot ou un calcul raté s’il y en a)
 EC.fightAsk=onOk=>ecAsk({kind:fight.ph===1?'sp':'m',title:'⚡ Recharge ton épée : réponds juste !'},onOk);
 function showGoldSticker(then){
  const md=openModal(`<div class="card fact friend"><div class="ctop"><span class="tag">🏅 Le sticker doré !</span><button class="say" id="gSay">🔊</button></div>
@@ -3195,7 +2992,6 @@ function ecRewardFilm(done){
    say(WS.boss?'Écho est ton ami : il t’attend devant son perchoir, à l’ouest de la base de Grisaille. Ton album de stickers est à la machine à quiz !':'Écho est ton ami ! Il reste à trouver les trois cristaux de lune pour éteindre le bouclier du Capitaine Grisaille.')})))});
 }
 
-/* ---------- Mise à jour ---------- */
 let ecIdle=0,ecSnoreT=0;
 EC.upd=(dt,t)=>{
  if(!IS_MOON)return;const E=ECM;
@@ -3209,11 +3005,9 @@ EC.upd=(dt,t)=>{
   if(se===1.5){E.anim(dt,t,{sleep:1});ecSnoreT+=dt;if(ecSnoreT>4&&ecNear(ECW.LR,40)){ecSnoreT=0;MSFX.snore();floatText('Z z z… z z z…',E.g.position.clone().add(ecV(0,4,0)),'#fff')}}
   else{E.anim(dt,t,{hop:2,tilt:1,talk:Math.sin(t*.7)>.8});if(Math.random()<dt*.1&&ecNear(ECW.LR,40)){MSFX.squawk();floatText(pick(['Mes stickers ! …ckers !','Grisaille a peur du noir ! …noir !','Coucou ! …ou !']),E.g.position.clone().add(ecV(0,4,0)),'#7fe3ff')}}}
  else if(EC.s.friend){E.anim(dt,t,{happy:1,hop:ecNear(ECW.LR,25)?3:0,talk:ecIdle<1.2});ecIdle+=dt;if(ecIdle>14&&NOYAU.state==='play'&&ecNear(ECW.LR,40)){ecIdle=0;ECM.talk(1.2);MSFX.squawk();floatText(pick(['Coucou ! …ou !','Chevalier ! …lier !','Bravo ! …avo !']),E.g.position.clone().add(ecV(0,4,0)),'#7fe3ff')}}
- // session 2 : une fois les Échotins réveillés, le duel commence au perchoir
  if(EC.s.film&&!EC.s.friend&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(EC)===2&&!ecGateNext()&&!me.car&&ecNear(ECW.A,12))fightStart(EC);
 };
 
-/* ---------- Boss du jour : Écho rejoint les boss de la Lune (à tour de rôle) ---------- */
 EC.daily={n:'Écho',e:'🦜',ball:0x2fc6b8,
  hello:'Écho : « Boss du jour ! …jour ! …jour ! » Frappe-le quand il a le tournis !',
  stun:['Écho a le tournis ! Vite, frappe !','« Ça tourne ! …tourne ! » Maintenant !','Il s’emmêle les plumes ! Vas-y !'],win:'Écho fait une pluie de plumes : « Bravo ! …avo ! …avo ! »',

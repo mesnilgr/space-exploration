@@ -11,8 +11,16 @@ const MONS=[];
 const MON_S2_PLAY=15*60,MON_S2_GAP=30*60*1000;
 function addMonster(def){
  const s=SAVE.mon[def.id]=Object.assign({film:false,crys:[false,false,false],tr:{},play:0,ret:false,lair:false,ph:0,friend:false,date:null},SAVE.mon[def.id]||{});
- def.s=s;MONS.push(def);return def;
+ def.s=s;MONS.push(def);
+ // un monstre dont la fiche dit « apres » (l'identifiant du monstre d'avant, ou null pour le tout premier) n'a pas besoin d'écrire son ready()
+ if(def.apres!==undefined&&!def.ready)def.ready=()=>monPret(def);
+ return def;
 }
+// Avec « apres » dans la fiche, le noyau sait qui attend où sans charger le paquet : la galaxie l'affiche, et Bip appelle depuis les autres mondes.
+const monParId=id=>MONS.find(m=>m.id===id)||null;
+const monPret=m=>!m.s.friend&&(m.apres==null||monAfter(monParId(m.apres)));
+// le monstre qui attend sur ce monde : le premier pas encore ami, s'il a dit « apres » et que son tour est venu
+const monAttend=pl=>{const m=MONS.find(x=>x.planet===pl&&!x.s.friend);return m&&m.apres!==undefined&&monPret(m)?m:null};
 const monCur=()=>MONS.find(m=>m.planet===WORLD&&!m.s.friend)||null;
 // « Rejouer la mission » : les monstres de la planète reviennent, l’un à la suite de l’autre (sans attendre le lendemain,
 // et le repaire s’ouvre dès les trois cristaux). Les récompenses déjà gagnées sont gardées.
@@ -170,7 +178,7 @@ function showTeaser(n,then){
  md.querySelector('#tOk').onclick=()=>{SFX.tap();closeModal();then&&then()};
 }
 // (pour les essais automatiques : un monstre peut être joué de bout en bout sans ses mini-jeux)
-jeuTest({monGiveCrystal,monLairOpen,monCrys,fightStun,fightPhase,fightWin,updFilm,playFilm,monStart,monTarget});
+jeuTest({monGiveCrystal,monLairOpen,monCrys,fightStun,fightPhase,fightWin,updFilm,playFilm,monStart,monTarget,monAttend,monPret,addMonster});
 $('mBes').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showBestiaire()});
 
 /* ---------- Carnet de mission, rayon, mini-carte, boucle ---------- */
@@ -225,6 +233,7 @@ function updMonsters(dt,t){
  }
  if(state==='play'){monSaveT+=dt;if(monSaveT>5){monSaveT=0;SAVE.mon.lastPlay=Date.now();save()}}
  for(const x of MONS){if(x.planet===WORLD)x.upd(dt,t);x.always&&x.always(dt,t)}
+ lieuAnnonce(dt);
  fightUpd(dt,t);
 }
 function monStart(){

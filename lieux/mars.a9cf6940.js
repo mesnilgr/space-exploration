@@ -1,10 +1,7 @@
-// Fichier construit par outils/construire.mjs à partir de src/ : ne pas le modifier à la main.
-// Lieu « mars » : ce code n’est chargé que lorsque le chevalier est sur ce monde.
+// Construit par outils/construire.mjs à partir de src/ (commentaires retirés) : ne pas modifier à la main. Lieu « mars ».
 export default async function(NOYAU){
 const {$,AGE,BR,COL,CR,GL,GRAV,H,IS_MARS,ITEMS,MG,MR,MSFX,M_CONCEPTS,P,PLATS,Q,RACE_SAMPLES,RF,SPELL_LV,SV,THREE,WS,addCol,angDiff,arrow,askQ,beam,bigText,bip,bipGog,bumpHero,burst,camera,car,clamp,closeModal,esc,fadeTo,fight,fightPhase,fightStart,fightStun,film,flame,floatText,giveCostume,glowM,hero,jeuTest,lam,lerp,mIdx,mNext,makeBoss,makeGoggles,makeLair,makePilotHelmet,makeRobot,me,mesh,monAfter,monCrys,monCur,monGiveCrystal,monSession,monWaitMin,mount,mrRace,mrTrial,openDroid,openModal,openSpell,pads,pick,pip,playFilm,pushOut,race,rings,rint,robots,save,say,scene,setObjective,shipG,showFriendCard,showTeaser,showUnlock,shuffle,sp,spCeil,spLv,speak,starGeo,starMat,tm,toast,today,tour,unlockMove,updHUD,wave}=NOYAU;
 
-/* ---------------- src/m02_glouglou.js ---------------- */
-/* ---------- Le modèle (réutilisé pour le combat, l’amie et le boss du jour) ---------- */
 const GG_SIL=new THREE.MeshBasicMaterial({color:0x0a0812});
 function makeGlouglou(){
  const g=new THREE.Group(),body=new THREE.Group();g.add(body);const parts=[];
@@ -42,21 +39,17 @@ function animGG(G,dt,t,moving){
 const GT=GL.s.tr;
 const GG=makeGlouglou();scene.add(GG.g);GG.g.visible=false;
 
-/* ---------- Le décor : réservoir, fondoir, serre, grotte, cratères ---------- */
-const GLW={};// positions et objets
+const GLW={};
 if(IS_MARS){
  const B=P.base;GLW.tank=[-38,-24];GLW.melt=[-30,-30];GLW.gh=[-47,10];GLW.lp=[-128,42];
- // réservoir d’eau de la base
  {const[x,z]=GLW.tank,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);GLW.tankG=g;GLW.tankY=y;
   mesh(new THREE.CylinderGeometry(1.75,1.85,.4,20),lam(0x3b2f7a),0,.2,0,g);
   g.add(new THREE.Mesh(new THREE.CylinderGeometry(1.7,1.7,3.4,20,1,true),new THREE.MeshLambertMaterial({color:0xcfefff,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide})).translateY(2.1));
   const wg=new THREE.CylinderGeometry(1.55,1.55,3.2,20);wg.translate(0,1.6,0);const w=new THREE.Mesh(wg,new THREE.MeshLambertMaterial({color:0x3aa6ff,emissive:0x0a3a70,transparent:true,opacity:.85}));w.position.y=.4;g.add(w);GLW.water=w;
   mesh(new THREE.TorusGeometry(1.72,.1,6,24),lam(0xf5efe3),0,3.8,0,g).rotation.x=Math.PI/2;mesh(new THREE.TorusGeometry(1.72,.1,6,24),lam(0xf5efe3),0,2.1,0,g).rotation.x=Math.PI/2;
-  // le sachet de graines de tomate géante, posé sur une caisse
   const cr=new THREE.Group();cr.position.set(x+2.8,y,z-1.4);scene.add(cr);mesh(new THREE.BoxGeometry(1,.8,1),lam(0xb58a4a),0,.4,0,cr);
   GLW.seed=new THREE.Mesh(new THREE.SphereGeometry(.3,12,10),glowM(0xffd23d));GLW.seed.position.set(0,1.05,0);cr.add(GLW.seed);GLW.seedP=new THREE.Vector3(x+2.8,y+1,z-1.4);
   addCol(x,z,1.9);}
- // le fondoir
  {const[x,z]=GLW.melt,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=Math.atan2(B[0]-x,B[1]-z);scene.add(g);GLW.meltG=g;
   mesh(new THREE.CylinderGeometry(1.3,1.55,2.2,16),lam(0xf08a3c),0,1.1,0,g);mesh(new THREE.ConeGeometry(1.5,1,16,1,true),lam(0xf5efe3),0,2.7,0,g).rotation.x=Math.PI;
   mesh(new THREE.CylinderGeometry(.9,.9,.12,16),new THREE.MeshBasicMaterial({color:0x9ff3ff}),0,2.25,0,g);
@@ -64,7 +57,6 @@ if(IS_MARS){
   mesh(new THREE.TorusGeometry(.8,.1,8,20),lam(0x3b2f7a),0,0,0,wh).rotation.x=Math.PI/2;for(let i=0;i<3;i++){const b=mesh(new THREE.BoxGeometry(1.6,.08,.12),lam(0xffc23d),0,0,0,wh);b.rotation.y=i*Math.PI/3}
   GLW.meltIce=new THREE.Group();g.add(GLW.meltIce);for(let i=0;i<5;i++){mesh(new THREE.BoxGeometry(.7,.7,.7),new THREE.MeshLambertMaterial({color:0xe6fbff,emissive:0x3a7a9a,transparent:true,opacity:.9}),-1.9+(i%2)*.75,.35+(i>2?.7:0),-.6+(i%3)*.6,GLW.meltIce)}
   addCol(x,z,1.7);}
- // la serre
  {const[x,z]=GLW.gh,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);const face=Math.atan2(B[0]-x,B[1]-z);g.rotation.y=face;scene.add(g);GLW.ghG=g;GLW.ghY=y;
   const loc=(lx,lz)=>{const v=new THREE.Vector3(lx,0,lz).applyAxisAngle(new THREE.Vector3(0,1,0),face);return[x+v.x,z+v.z]};GLW.loc=loc;
   g.add(new THREE.Mesh(new THREE.BoxGeometry(7,3.2,5),new THREE.MeshLambertMaterial({color:0xd6fff0,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide})).translateY(1.6));
@@ -77,18 +69,15 @@ if(IS_MARS){
    pg.scale.setScalar(.01);GLW.plants.push(pg)});
   GLW.lamp=new THREE.Mesh(new THREE.SphereGeometry(.45,12,8),new THREE.MeshBasicMaterial({color:0x555566}));GLW.lamp.position.set(0,2.8,0);g.add(GLW.lamp);
   GLW.heat=mesh(new THREE.BoxGeometry(.8,.6,.5),new THREE.MeshLambertMaterial({color:0x666677,emissive:0x000000}),-3,.3,1.8,g);
-  // la tomate géante (récompense), devant la serre
   const tg=new THREE.Group();const[tx,tz]=loc(3.6,4.6);tg.position.set(tx,H(tx,tz),tz);scene.add(tg);GLW.tom=tg;GLW.tomP=[tx,tz];
   const tb=mesh(new THREE.SphereGeometry(1.15,24,16),new THREE.MeshLambertMaterial({color:0xe8323f,emissive:0x400a0a}),0,1.05,0,tg);tb.scale.y=.88;
   for(let i=0;i<5;i++){const l=mesh(new THREE.ConeGeometry(.2,.9,5),lam(0x2f9a4a),Math.sin(i*1.26)*.35,2,Math.cos(i*1.26)*.35,tg);l.rotation.set(Math.cos(i*1.26)*1.2,0,-Math.sin(i*1.26)*1.2)}
   mesh(new THREE.CylinderGeometry(.08,.1,.4,6),lam(0x2f9a4a),0,2.1,0,tg);tg.scale.setScalar(.01);tg.visible=false;
   GLW.home=loc(-5.5,7.5);
   addCol(x,z,4.2);}
- // la grotte de glace, tournée vers la base
  GLW.lair=makeLair(GLW.lp[0],GLW.lp[1],Math.atan2(B[0]-GLW.lp[0],B[1]-GLW.lp[1]),0xbff3ff);GL.lair=GLW.lair;
  {const L=GLW.lair;GLW.arena=[L.x+L.fwd.x*17,L.z+L.fwd.z*17];}
 }
-// les blocs de glace des cratères
 const ICE=[];
 const labelTex=txt=>{const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.font='700 84px Fredoka,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=14;x.strokeStyle='#3b2f7a';x.strokeText(txt,128,66);x.fillStyle='#fff';x.fillText(txt,128,66);return new THREE.CanvasTexture(c)};
 if(IS_MARS){
@@ -119,14 +108,12 @@ function iceHit(b){
   const gain=first?3:1;NOYAU.SAVE.stars+=gain;updHUD();b.g.visible=false;
   GT.ice[C.i]++;save();
   if(GT.ice[C.i]<2){say(pick(['Bravo ! Encore un bloc !','Exact ! Frappe un autre bloc !','Super ! Encore un !']));return}
-  // cratère terminé : un gros glaçon pour la base
   C.blocks.forEach(o=>{if(o.g.visible){burst(new THREE.Vector3(o.x,o.y+1.2,o.z),0xdff8ff,26,6)}o.g.visible=false});ig.on=false;iceBanner(false);ig.i=-1;
   const n=GT.ice.filter(v=>v>=2).length;toast(`🧊 Glace : ${n}/3 cratères`);
   if(n>=3)monGiveCrystal(GL,0,me.p.clone().add(new THREE.Vector3(0,1.5,0)),'Assez de glace pour la base ! Épreuve 2 : va au fondoir, près de la base, pour la faire fondre.');
   else{NOYAU.SFX.crystal();say(`Un gros glaçon pour la base ! Encore ${3-n} cratère${3-n>1?'s':''}. Suis le rayon.`);setObjective()}}});
 }
 
-/* ---------- Épreuve 2 : le fondoir (rythme + questions) ---------- */
 function openMelter(){
  let round=GT.melt,hits=0,ang=0,last=performance.now(),qOn=false,closed=false;
  const Z=AGE()<=6?40:AGE()<=8?31:25;const spd=()=>(AGE()<=6?95:130)+round*(AGE()<=6?22:32)+hits*8;
@@ -155,13 +142,11 @@ function meltDone(){
  monGiveCrystal(GL,1,new THREE.Vector3(GLW.melt[0],H(...GLW.melt)+2.5,GLW.melt[1]),'Le réservoir est plein d’eau ! Épreuve 3 : va à la serre et fais pousser des légumes.');
 }
 
-/* ---------- Épreuve 3 : la serre (besoins des plantes + noms de légumes) ---------- */
 const VEG={first:[['tomate','🍅'],['carotte','🥕'],['radis','🌱'],['salade','🥬'],['poivron','🫑'],['navet','🌱']],
  syl:[['tomate','🍅','to|ma|te'],['salade','🥬','sa|la|de'],['radis','🌱','ra|dis'],['patate','🥔','pa|ta|te'],['navet','🌱','na|vet'],['carotte','🥕','ca|rot|te']],
  l1:[['radis','🌱'],['navet','🌱'],['tomate','🍅'],['salade','🥬'],['patate','🥔'],['chou','🥬']],
  l2:[['carotte','🥕'],['poireau','🥬'],['haricot','🫘'],['poivron','🫑'],['courgette','🥒'],['citrouille','🎃']],
  l3:[['aubergine','🍆'],['concombre','🥒'],['épinard','🥬'],['potiron','🎃'],['betterave','🟣'],['artichaut','🌿']]};
-// les légumes à écrire suivent la difficulté des mots de l'enfant (spCeil, edu_sons.js)
 function vegPicker(){const lv=spLv(),L=SPELL_LV[lv];const c=spCeil(),list=L.mode==='first'?VEG.first:L.mode==='syl'?VEG.syl:c<=1?VEG.l1:c<=3?VEG.l2:VEG.l3;let pool=shuffle(list);return()=>{if(!pool.length)pool=shuffle(list);return pool.pop()}}
 function openSerre(){
  if(!GT.needs){
@@ -189,7 +174,6 @@ function serreSpell(){
   {pick:pk,each:()=>{GT.serre=Math.min(4,GT.serre+1);save()}});
 }
 
-/* ---------- Le film d’annonce (~20 s) ---------- */
 const filmBubbles=[];
 function ggBubble(pos,v,life,size){const m=new THREE.Mesh(new THREE.SphereGeometry(size||.6,14,10),new THREE.MeshLambertMaterial({color:0xe6fbff,emissive:0x4a9ac0,transparent:true,opacity:.75}));m.position.copy(pos);scene.add(m);const b={m,v,life};filmBubbles.push(b);return b}
 function updFilmBubbles(dt){for(let i=filmBubbles.length-1;i>=0;i--){const b=filmBubbles[i];b.life-=dt;b.m.position.addScaledVector(b.v,dt);b.v.y-=1.2*dt;b.m.rotation.y+=dt*2;if(b.life<=0){burst(b.m.position,0xdff8ff,8,3);scene.remove(b.m);b.m.geometry.dispose();filmBubbles.splice(i,1)}}}
@@ -228,7 +212,6 @@ function glouglouIntro(){
 GL.ready=()=>IS_MARS&&SV.panels&&WS.intro;
 GL.intro=()=>glouglouIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function ggPlace(){
  if(!IS_MARS)return;const L=GLW.lair;
  if(GL.s.friend){GG.g.visible=true;GG.mood(true);GG.scT=GG.sc=.8;GG.seed.visible=false;GG.p.set(GLW.home[0],0,GLW.home[1]);GG.p.y=H(GG.p.x,GG.p.z);GG.stars.visible=false;GG.flip(false)}
@@ -246,7 +229,6 @@ GL.start=()=>{
 };
 GL.busy=()=>ig.on;
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 GL.trials=()=>{const n=GT.ice.filter(v=>v>=2).length;return[
  {d:GL.s.crys[0],e:'🧊',t:'Casse les blocs de glace dans 3 cratères : frappe le bloc qui porte la bonne réponse',p:`${n}/3`},
  {d:GL.s.crys[1],e:'⚙️',t:'Fais tourner le fondoir pour changer la glace en eau',p:`${GT.melt}/4`},
@@ -271,7 +253,6 @@ GL.strike=R=>{
  if(!best)return false;me.monHit=true;iceHit(best);return true;
 };
 
-/* ---------- Interactions ---------- */
 if(IS_MARS){
  ITEMS.push({pos:()=>new THREE.Vector3(GLW.melt[0],0,GLW.melt[1]),r:3.6,icon:'⚙️',label:'Fondoir',cond:()=>!me.car&&GL.s.film&&!GL.s.friend,act:()=>{
   if(GL.s.crys[1]){say('Le réservoir de la base est plein d’eau. Bravo !');return}
@@ -292,7 +273,6 @@ if(IS_MARS){
   else say(pick(['Glouglou : « Gloup ! Tu savais ? Sous le sol de Mars, il y a de la glace. Miam ! »','Glouglou : « Les plantes ont besoin de lumière, d’eau et de chaleur. Et moi, de câlins ! »','Glouglou : « Ma tomate géante est la plus belle de Mars ! »','Glouglou : « Quand j’ai soif, je deviens grognonne. Maintenant, je bois juste un petit peu ! »']))}});
 }
 
-/* ---------- Session 2 : le combat en 3 phases ---------- */
 const F3={bub:[],popped:0,shot:0,ang:0,slime:[],slT:0,res:[],cut:0,fly:0,introT:0};
 const arenaV=()=>new THREE.Vector3(GLW.arena[0],H(...GLW.arena),GLW.arena[1]);
 function clearBubbles(){for(const b of F3.bub){scene.remove(b.m);b.m.geometry.dispose()}F3.bub=[]}
@@ -315,11 +295,9 @@ GL.fight={
   if(fight.mode==='intro'){F3.introT+=dt;GG.p.lerp(A,Math.min(1,dt*.9));GG.p.y=H(GG.p.x,GG.p.z);GG.yaw+=angDiff(GG.yaw,Math.atan2(me.p.x-GG.p.x,me.p.z-GG.p.z))*Math.min(1,dt*3);if(F3.introT>3.6)fightPhase()}
   if(fight.mode==='stun'){GG.yaw+=dt*.8;if(fight.ph===1)GG.flip(true);if(Math.random()<dt*1.3){MSFX.hic();floatText('Hic !',GG.p.clone().add(new THREE.Vector3(0,4.5,0)),'#fff')}}
   else if(fight.mode!=='act'&&fight.mode!=='intro')GG.yaw+=angDiff(GG.yaw,Math.atan2(me.p.x-GG.p.x,me.p.z-GG.p.z))*Math.min(1,dt*3);
-  // bulles gelées
   for(let i=F3.bub.length-1;i>=0;i--){const b=F3.bub[i];b.life-=dt;b.m.position.x+=b.v.x*dt;b.m.position.z+=b.v.z*dt;b.m.position.y=H(b.m.position.x,b.m.position.z)+1.4+Math.sin(t*3+i)*.3;b.m.rotation.y+=dt;
    if(NOYAU.state==='play'&&b.m.position.distanceTo(me.p.clone().add(new THREE.Vector3(0,1,0)))<1.3){MSFX.pop();burst(b.m.position,0xdff8ff,14,4);floatText('Brrr !',me.p.clone().add(new THREE.Vector3(0,2.4,0)),'#9ff3ff');bumpHero({p:b.m.position.clone()});b.life=0}
    if(b.life<=0){scene.remove(b.m);b.m.geometry.dispose();F3.bub.splice(i,1)}}
-  // traces de bave
   for(let i=F3.slime.length-1;i>=0;i--){const s=F3.slime[i];s.l-=dt;s.m.material.opacity=Math.max(0,s.l/6)*.5;if(s.l<=0){scene.remove(s.m);s.m.geometry.dispose();s.m.material.dispose();F3.slime.splice(i,1)}}
   if(F3.res.length)placeStraws();
   animGG(GG,dt,t,fight.ph===1&&fight.mode==='act');
@@ -382,33 +360,27 @@ function rewardFilm(done){
  ],()=>{GLW.tom.scale.setScalar(1);showFriendCard(GL,()=>showTeaser(GL.next,()=>{say('Glouglou habite maintenant près de la serre. Et certains jours, elle viendra jouer au boss du jour !');done()}))});
 }
 
-/* ---------- Mise à jour ---------- */
 let ggZ=0,ggIdle=0;
 GL.upd=(dt,t)=>{
  if(!IS_MARS)return;
- // eau du réservoir, plantes, tomate
  const wt=!GL.s.film?1:GL.s.crys[1]||GL.s.friend?1:Math.max(.04,GT.melt/4*.9);if(!film.on)GLW.water.scale.y+=(wt-GLW.water.scale.y)*Math.min(1,dt*1.5);
  GLW.plants.forEach((p,i)=>{const tg=GT.serre>i||GL.s.crys[2]?1:.01;const s=p.scale.x+(tg-p.scale.x)*Math.min(1,dt*2.5);p.scale.setScalar(s)});
  GLW.crank.rotation.x+=dt*(GL.s.film&&GL.s.crys[0]&&!GL.s.crys[1]?1.5:0);
- // blocs de glace
  for(const C of ICE)for(const b of C.blocks){if(!b.g.visible)continue;const s=b.m.scale.x+(1-b.m.scale.x)*Math.min(1,dt*6);b.m.scale.set(s,s*1.15,s);
   if(b.wob>0){b.wob-=dt;b.m.rotation.z=Math.sin(b.wob*40)*.25*b.wob}b.mat.emissive.setHex(b.hint&&Math.sin(t*10)>0?0xffd23d:0x2a6a8a);b.lab.position.y=3.3+Math.sin(t*2+b.k)*.12}
  if(GL.s.film&&!GL.s.crys[0]&&NOYAU.state==='play'&&!me.car){
   if(!ig.on){for(const C of ICE)if(GT.ice[C.i]<2&&Math.hypot(me.p.x-C.cx,me.p.z-(C.cz+5))<13){iceStart(C.i);break}}
   else{const C=ICE[ig.i];if(Math.hypot(me.p.x-C.cx,me.p.z-(C.cz+5))>24)iceStop()}}
  if(ig.on&&me.car)iceStop();
- // la grotte
  const L=GLW.lair;if(!GL.s.friend&&!fight.on)L.setSlots(monCrys(GL));L.glow.material.opacity=.18+Math.sin(t*3)*.08;
  if(GL.s.film&&!GL.s.friend&&!fight.on&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(GL)===2&&Math.hypot(me.p.x-L.front[0],me.p.z-L.front[1])<7)fightStart(GL);
  if(film.on||fight.on)return;
- // Glouglou endormie dans sa grotte, ou amie près de la serre
  if(GL.s.film&&!GL.s.friend){animGG(GG,dt,t,false);ggZ-=dt;const d=Math.hypot(me.p.x-L.x,me.p.z-L.z);if(ggZ<=0&&d<32&&NOYAU.state==='play'){ggZ=2.6;floatText('Z z z',GG.p.clone().add(new THREE.Vector3(0,4.5,0)),'#bff3ff');if(d<18)MSFX.snore()}}
  else if(GL.s.friend){ggIdle+=dt;const a=t*.35;const tx=GLW.home[0]+Math.sin(a)*1.6,tz=GLW.home[1]+Math.cos(a*1.3)*1.2;GG.yaw+=angDiff(GG.yaw,Math.atan2(tx-GG.p.x,tz-GG.p.z))*Math.min(1,dt*2);GG.p.x=tx;GG.p.z=tz;GG.p.y=H(tx,tz);animGG(GG,dt,t,true);
   if(ggIdle>14&&NOYAU.state==='play'&&Math.hypot(me.p.x-GG.p.x,me.p.z-GG.p.z)<22){ggIdle=0;MSFX.burp();GG.wob=.5;floatText('Burp !',GG.p.clone().add(new THREE.Vector3(0,3.6,0)),'#9ff3ff');for(let i=0;i<3;i++)ggBubble(ggMouth(),new THREE.Vector3((Math.random()-.5)*2,2+Math.random()*2,(Math.random()-.5)*2),2.4,.25+Math.random()*.25)}
   updFilmBubbles(dt)}
 };
 
-/* ---------- Boss du jour : Glouglou rejoint le Professeur Tourbillon (à tour de rôle) ---------- */
 GL.daily={n:'Glouglou',e:'🐌',ball:0xdff8ff,
  hello:'Glouglou : « Gloup ! Aujourd’hui, c’est moi le boss du jour ! Attrape-moi si tu peux ! » Attends qu’elle ait le hoquet, puis frappe !',
  stun:['Elle a le hoquet ! Vite, frappe !','Hic ! Maintenant !','Elle s’est arrêtée, vas-y !'],win:'Glouglou rit et repart en glissant : « Gloup gloup, c’était trop drôle ! »',
@@ -419,14 +391,11 @@ GL.daily={n:'Glouglou',e:'🐌',ball:0xdff8ff,
   if(phase==='dizzy'&&Math.random()<dt*1.2){MSFX.hic();floatText('Hic !',tm.p.clone().add(new THREE.Vector3(0,4.5,0)),'#fff')}}};
 jeuTest({vegPicker,GG,GLW,GT,ICE,ig,F3,iceHit,openMelter,openSerre});
 
-/* ---------------- src/m03_bourrasque.js ---------------- */
-// le vent de la tempête : un souffle continu qui suit la force de la tempête
 let brWindN=null;
 function brWind(k){if(!NOYAU.AC)return;if(!brWindN){const b=NOYAU.AC.createBuffer(1,NOYAU.AC.sampleRate*2,NOYAU.AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
   const s=NOYAU.AC.createBufferSource();s.buffer=b;s.loop=true;const f=NOYAU.AC.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.8;const g=NOYAU.AC.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(NOYAU.master);s.start();brWindN={g,f}}
  brWindN.g.gain.setTargetAtTime(k*.22,NOYAU.AC.currentTime,.4);brWindN.f.frequency.setTargetAtTime(420+Math.sin(performance.now()/900)*160,NOYAU.AC.currentTime,.3)}
 
-/* ---------- Le modèle : un long dragon de poussière (une chaîne de boules qui suit la tête) ---------- */
 const BR_SIL=new THREE.MeshBasicMaterial({color:0x1a0f0a});
 function makeDragon(n){
  const g=new THREE.Group();const parts=[];
@@ -484,7 +453,6 @@ function makeDragon(n){
 const DR=makeDragon(12);scene.add(DR.g);DR.g.visible=false;
 const BT=BR.s.tr;
 
-/* ---------- La tempête (brouillard, poussière qui vole, vent) ---------- */
 const brStorm={k:0,tg:0,fog0:scene.fog?{near:scene.fog.near,far:scene.fog.far,col:scene.fog.color.clone()}:null,
  skyH:window.__sky.material.uniforms.h.value.clone(),skyT:window.__sky.material.uniforms.t.value.clone(),col:new THREE.Color(0xa8714a)};
 if(IS_MARS){window.__sky.material.uniforms.h.value=brStorm.skyH.clone();window.__sky.material.uniforms.t.value=brStorm.skyT.clone()}
@@ -501,7 +469,6 @@ function updStorm(dt){
  brWind(NOYAU.state==='menu'?0:k);
 }
 
-/* ---------- Les Ronchonbots cerfs-volants (le gag) ---------- */
 const brKiteLines=[];
 function kiteLine(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));const l=new THREE.Line(g,new THREE.LineBasicMaterial({color:0xfff2d0}));l.frustumCulled=false;scene.add(l);return l}
 function setLine(l,a,b){const p=l.geometry.attributes.position.array;p[0]=a.x;p[1]=a.y;p[2]=a.z;p[3]=b.x;p[4]=b.y;p[5]=b.z;l.geometry.attributes.position.needsUpdate=true}
@@ -515,21 +482,16 @@ function updKites(dt,t){
   setLine(r.kLine,r.g.position.clone().add(new THREE.Vector3(0,.6,0)),new THREE.Vector3(r.p.x,r.p.y+.1,r.p.z));
   if(r.kite<=0){r.kLine.visible=false;r.g.rotation.set(0,r.yaw,0);NOYAU.SFX.boing();floatText('Boing !',r.p.clone().add(new THREE.Vector3(0,2,0)),'#fff')}}
 }
-// des robots « pour du faux » (film, tornade) : un modèle qui flotte au bout d’une ficelle
 function fakeKites(n,at){const out=[];for(let i=0;i<n;i++){const r=makeRobot();scene.add(r.g);const l=kiteLine();out.push({r,l,a:i/n*Math.PI*2,ph:Math.random()*6,at:at.clone(),up:0})}return out}
 function clearFakeKites(list){for(const k of list){scene.remove(k.r.g);scene.remove(k.l);k.l.geometry.dispose()}list.length=0}
 
-/* ---------- Le décor : aire d’atterrissage, balises, antennes, nid, arène, portes du vent ---------- */
 const BRW={};
-// (rayon de collision ≥ 2,5 : la caméra les contourne au lieu de passer dedans)
 const brRock=(x,z,h,r)=>{const m=mesh(new THREE.CylinderGeometry(r*.8,r*1.1,h,7),lam(Math.random()<.5?0xa8471f:0xb9562a,{flatShading:true}),x,H(x,z)+h/2-.6,z,scene);m.rotation.y=Math.random()*3;addCol(x,z,Math.max(2.5,r*1.02));return m};
 if(IS_MARS){
  BRW.cp=[-8,-34];BRW.bea=[[-52,-94],[74,14],[-8,100]];BRW.rel=[[-58,-38],[-4,40],[-68,30]];BRW.lp=[-20,-162];
- // aire d’atterrissage
  {const[x,z]=BRW.cp,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);BRW.padG=g;
   mesh(new THREE.CylinderGeometry(4,4.2,.25,28),lam(0x3b2f7a),0,.12,0,g);mesh(new THREE.TorusGeometry(3.4,.14,6,32),glowM(0xffc23d),0,.3,0,g).rotation.x=Math.PI/2;
   const hm=new THREE.Group();hm.position.y=.28;g.add(hm);for(const s of[-1,1])mesh(new THREE.BoxGeometry(.35,.06,2.2),glowM(0xffc23d),s*.75,0,0,hm);mesh(new THREE.BoxGeometry(1.5,.06,.35),glowM(0xffc23d),0,0,0,hm);
-  // la capsule (invisible tant qu’elle n’est pas posée)
   const c=new THREE.Group();scene.add(c);BRW.cap=c;
   mesh(new THREE.ConeGeometry(1.1,1.9,16),lam(0xf5efe3),0,1.55,0,c);mesh(new THREE.CylinderGeometry(1.1,1.2,.5,16),lam(0xf08a3c),0,.45,0,c);
   mesh(new THREE.SphereGeometry(.28,10,8),new THREE.MeshBasicMaterial({color:0x7fe3ff}),0,1.4,.85,c);
@@ -539,7 +501,6 @@ if(IS_MARS){
   for(let k=0;k<4;k++){const a=k*Math.PI/2+.4;const s=mesh(new THREE.CylinderGeometry(.02,.02,3,4),lam(0xffffff),Math.sin(a)*1.3,-1.3,Math.cos(a)*1.3,ch);s.rotation.set(Math.cos(a)*.45,0,-Math.sin(a)*.45)}
   BRW.flame=new THREE.Mesh(new THREE.ConeGeometry(.6,2.2,12),glowM(0xffa23d,.85));BRW.flame.rotation.x=Math.PI;BRW.flame.position.y=-.9;c.add(BRW.flame);
   c.position.set(x,y+.25,z);c.visible=false;BRW.capY=y+.25;addCol(x,z,1.3).off=true;BRW.capCol=COL[COL.length-1]}
- // trois balises météo renversées par le vent
  BRW.beaG=BRW.bea.map(([x0,z0],i)=>{const p={x:x0,z:z0};pushOut(p,2);const x=p.x,z=p.z,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
   const pole=new THREE.Group();g.add(pole);
   for(let k=0;k<3;k++){const a=k*2.1;const l=mesh(new THREE.CylinderGeometry(.07,.07,1.6,6),lam(0x3b2f7a),Math.sin(a)*.45,.7,Math.cos(a)*.45,pole);l.rotation.set(Math.cos(a)*.3,0,-Math.sin(a)*.3)}
@@ -548,17 +509,14 @@ if(IS_MARS){
   const lamp=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8),new THREE.MeshBasicMaterial({color:0x553322}));lamp.position.y=3.15;pole.add(lamp);
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(.25,.25,40,8,1,true),glowM(0xffa23d,.2));beam.position.y=20;g.add(beam);beam.visible=false;
   addCol(x,z,.7);return{g,pole,cups,lamp,beam,x,z,y,i}});
- // trois antennes relais tordues par le vent
  BRW.relG=BRW.rel.map(([x0,z0],i)=>{const p={x:x0,z:z0};pushOut(p,2);const x=p.x,z=p.z,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
   mesh(new THREE.BoxGeometry(1.4,.5,1.4),lam(0x3b2f7a),0,.25,0,g);const mast=new THREE.Group();mast.position.y=.5;g.add(mast);
   mesh(new THREE.CylinderGeometry(.12,.16,4,8),lam(0xf5efe3),0,2,0,mast);const dish=mesh(new THREE.SphereGeometry(.9,14,8,0,Math.PI*2,0,Math.PI/2.4),new THREE.MeshLambertMaterial({color:0xf5efe3,side:THREE.DoubleSide}),0,3.9,0,mast);dish.rotation.x=-1.1;
   const led=new THREE.Mesh(new THREE.SphereGeometry(.22,10,8),new THREE.MeshBasicMaterial({color:0x553322}));led.position.y=4.3;mast.add(led);
   addCol(x,z,1);return{g,mast,led,x,z,y,i}});
- // le nid de Bourrasque, son arène et la gorge du vent
- const[lx,lz]=BRW.lp;const fw=new THREE.Vector3(-lx,0,-lz).normalize();/* la gorge s’ouvre vers le vaisseau */BRW.fwd=fw;const sd=new THREE.Vector3(-fw.z,0,fw.x);
+ const[lx,lz]=BRW.lp;const fw=new THREE.Vector3(-lx,0,-lz).normalize(); BRW.fwd=fw;const sd=new THREE.Vector3(-fw.z,0,fw.x);
  const at=(d,s=0)=>[lx+fw.x*d+sd.x*s,lz+fw.z*d+sd.z*s];BRW.at=at;
  BRW.arena=at(22);BRW.arenaR=17;
- // on dégage les rochers du décor dans l’arène et dans la gorge (pour bien voir le dragon)
  {const inZone=(x,z)=>{const dx=x-lx,dz=z-lz;const d=dx*fw.x+dz*fw.z,l=Math.abs(dx*sd.x+dz*sd.z);return Math.hypot(x-BRW.arena[0],z-BRW.arena[1])<22||d>38&&d<82&&l<9||Math.hypot(dx,dz)<9};
   for(const c of COL)if(inZone(c.x,c.z)&&!c.id)c.off=true;
   const im=scene.children.find(o=>o.isInstancedMesh&&o.count===340);
@@ -567,22 +525,17 @@ if(IS_MARS){
   const m=mesh(new THREE.SphereGeometry(7,14,8,0,Math.PI*2,0,Math.PI/2),lam(0xb05a2c,{flatShading:true}),0,-.6,0,g);m.scale.set(1,.55,1);
   for(let i=0;i<10;i++){const a=i/10*Math.PI*2;const r=mesh(new THREE.ConeGeometry(.9+(i%3)*.3,3.5+(i%4),6),lam(0x8a3a18,{flatShading:true}),Math.sin(a)*6,2.2,Math.cos(a)*6,g);r.rotation.set(Math.cos(a)*.4,0,-Math.sin(a)*.4)}
   addCol(lx,lz,6.5)}
- // le gros nuage de poussière au-dessus du nid (on le voit de loin)
  {const g=new THREE.Group();g.position.set(lx,H(lx,lz)+16,lz);scene.add(g);BRW.cloud=g;BRW.cloudP=[];
   const cm=new THREE.MeshLambertMaterial({color:0xc98a5a,transparent:true,opacity:.55,depthWrite:false});BRW.cloudM=cm;
   for(let i=0;i<14;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(3+Math.random()*2.5,12,8),cm);g.add(s);BRW.cloudP.push({s,a:i/14*Math.PI*2,r:3+Math.random()*6,y:(Math.random()-.5)*4,sp:.3+Math.random()*.4})}
   g.visible=false}
- // la ceinture de rochers de l’arène (ouverte vers le nid et vers la gorge)
  {const[ax,az]=BRW.arena;const back=Math.atan2(-fw.x,-fw.z),front=Math.atan2(fw.x,fw.z);
   for(let i=0;i<46;i++){const a=i/46*Math.PI*2;if(Math.abs(angDiff(a,back))<.6||Math.abs(angDiff(a,front))<.27)continue;brRock(ax+Math.sin(a)*20.5,az+Math.cos(a)*20.5,1.8+((i*7)%3)*.5,1.7)}}
- // la gorge du vent : deux murs de rochers
  for(let d=41;d<=74;d+=3)for(const s of[-1,1]){const[x,z]=at(d,s*6);brRock(x,z,2.6+((d*3)%3)*.5,1.6)}
- // l’arche d’entrée avec ses trois trous pour les cristaux
  {const[x,z]=at(77);const y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=Math.atan2(fw.x,fw.z);scene.add(g);BRW.arch=g;
   for(const s of[-1,1]){mesh(new THREE.BoxGeometry(1.6,7,1.6),lam(0x8a3a18,{flatShading:true}),s*5,3.5,0,g);addCol(x+sd.x*s*5,z+sd.z*s*5,1.1)}
   mesh(new THREE.BoxGeometry(11.6,1.4,1.8),lam(0xa8471f,{flatShading:true}),0,7.4,0,g);
   BRW.slots=[-2.4,0,2.4].map(sx=>{const s=new THREE.Mesh(new THREE.OctahedronGeometry(.42),new THREE.MeshLambertMaterial({color:0x6a5a4a,emissive:0x111111}));s.scale.y=1.4;s.position.set(sx,7.4,1);g.add(s);return s})}
- // les trois portes du vent dans la gorge (on les ouvre de l’extérieur vers l’arène : 2, 1, 0)
  BRW.gates=[47,58,69].map((d,i)=>{const[x,z]=at(d);const y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
   const m=new THREE.MeshLambertMaterial({color:0xd9a066,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide});
   const v1=mesh(new THREE.ConeGeometry(4.8,7,18,1,true),m,0,3.5,0,g);v1.rotation.x=Math.PI;const v2=mesh(new THREE.ConeGeometry(3.4,6,14,1,true),m,0,3,0,g);v2.rotation.x=Math.PI;
@@ -590,14 +543,11 @@ if(IS_MARS){
   return{g,v1,v2,cols,x,z,y,i,d,hits:0,open:false,shrink:1}});
  BR.lair={front:BRW.arena};
 }
-// le chemin de session 1 : où en est-on ?
 const brTrial=()=>!BR.s.film||BR.s.friend?0:!BR.s.crys[0]?1:!BR.s.crys[1]?2:!BR.s.crys[2]?3:0;
 
-/* ---------- La boussole (épreuve 2) ---------- */
 const brCmp=document.createElement('div');brCmp.id='compass';brCmp.className='hide';
 brCmp.innerHTML='<div class="cw"><div class="rose" id="cRose"><b class="n">N</b><b class="e">E</b><b class="s">S</b><b class="o">O</b></div><i id="cNeedle"></i></div><span id="cTxt"></span>';$('hud').appendChild(brCmp);
 const DIR8=['le Nord','le Nord-Est','l’Est','le Sud-Est','le Sud','le Sud-Ouest','l’Ouest','le Nord-Ouest'];
-// sur la carte, le Nord est en haut (vers -z) et l’Est à droite (vers +x)
 const brBearing=(dx,dz)=>{const a=Math.atan2(dx,-dz);return((a%(Math.PI*2))+Math.PI*2)%(Math.PI*2)};
 const brDir=(dx,dz)=>DIR8[Math.round(brBearing(dx,dz)/(Math.PI/4))%8];
 function brRel(dx,dz){const f=new THREE.Vector3(Math.sin(me.yaw),0,Math.cos(me.yaw));const a=angDiff(Math.atan2(f.x,f.z),Math.atan2(dx,dz));
@@ -607,7 +557,6 @@ let brCmpSayT=0,brCmpLast='';
 function updCompass(dt){
  const on=brTrial()===2&&NOYAU.state!=='menu'&&!film.on;brCmp.classList.toggle('hide',!on);if(!on)return;
  const b=brNextBeacon();if(!b)return;const dx=b.x-me.p.x,dz=b.z-me.p.z,d=Math.hypot(dx,dz);
- // l’écran regarde vers l’avant de la caméra
  const fx=-Math.sin(NOYAU.camYaw),fz=-Math.cos(NOYAU.camYaw),rx=-fz,rz=fx;const scr=(vx,vz)=>Math.atan2(vx*rx+vz*rz,vx*fx+vz*fz);
  $('cRose').style.transform=`rotate(${scr(0,-1)}rad)`;$('cNeedle').style.transform=`rotate(${scr(dx,dz)}rad)`;
  const dir=brDir(dx,dz);$('cTxt').textContent=`${dir.replace(/^l[ea’] ?/,'').replace(/^’/,'')} · ${Math.round(d)} m`;
@@ -615,7 +564,6 @@ function updCompass(dt){
   say(`Bip : « Sans mes lunettes, je ne vois rien ! La balise ${BT.bea.filter(Boolean).length+1} est vers ${dir}${AGE()<=7?', '+brRel(dx,dz):''}. Regarde la boussole ! »`)}
 }
 
-/* ---------- Épreuve 1 : la capsule dans la tempête (garder la capsule au-dessus de l’aire, puis répondre) ---------- */
 const CAP_T=[['🪂 Réponds pour ouvrir le parachute !','La capsule tombe dans la tempête ! Garde-la au-dessus de l’aire d’atterrissage avec les flèches.'],
  ['🔥 Réponds pour allumer les rétrofusées !','Le parachute est ouvert ! Mais le vent souffle encore. Garde la capsule au-dessus de l’aire.'],
  ['🦿 Réponds pour sortir les pieds de la capsule !','Les rétrofusées sont allumées ! Dernier palier : garde-la bien au milieu.']];
@@ -647,7 +595,6 @@ function openLanding(){
    if(L.g>=1){NOYAU.SFX.ok();$l('#lI').textContent='Bravo ! Pile au-dessus !';setTimeout(ask,500);qOn=true}}
   requestAnimationFrame(loop)};requestAnimationFrame(loop);
 }
-// le petit film de l’atterrissage, avec parachute puis flammes
 function landingFilm(){
  const[x,z]=BRW.cp,y=BRW.capY;const c=BRW.cap;const v=(a,b,cc)=>new THREE.Vector3(a,b,cc);c.visible=true;BRW.chute.visible=true;BRW.flame.visible=false;c.position.set(x+6,y+45,z-4);
  playFilm([
@@ -663,7 +610,6 @@ function landingFilm(){
   monGiveCrystal(BR,0,v(x,y+3,z),'Épreuve 2 : retrouve les 3 balises météo renversées par le vent. Sans ses lunettes, Bip ne voit rien : regarde la boussole !');setObjective()});
 }
 
-/* ---------- Épreuve 2 : les balises météo ---------- */
 function fixBeacon(b){
  askQ({kind:b.i===1?'sp':'m',easy:false,title:'🧭 Réponds pour rallumer la balise météo !',done:first=>{NOYAU.SAVE.stars+=first?3:1;BT.bea[b.i]=true;save();updHUD();
   MSFX.beep();burst(new THREE.Vector3(b.x,b.y+3.4,b.z),0xffa23d,40,6);const n=BT.bea.filter(Boolean).length;brStorm.tg=[.75,.55,.4,0][n];
@@ -671,7 +617,6 @@ function fixBeacon(b){
   else{const nb=brNextBeacon();const dir=nb?brDir(nb.x-me.p.x,nb.z-me.p.z):'';toast(`🧭 Balises : ${n}/3`);say(`La balise s’allume ! Encore ${3-n}. La prochaine est vers ${dir}.`);brCmpSayT=16;brCmpLast=dir;setObjective()}}});
 }
 
-/* ---------- Épreuve 3 : les antennes relais et les messages radio (lire, puis écrire le nombre) ---------- */
 const RADIO_MSG={
  a:[{m:'Ici la station météo. Le vent a fait tomber 3 antennes.',q:'Combien d’antennes sont tombées ?',a:3,f:'Le vent a fait tomber 3 antennes.'},
   {m:'Bourrasque a 2 yeux jaunes et 4 petites cornes.',q:'Combien de cornes a Bourrasque ?',a:4,f:'Bourrasque a 4 petites cornes.'},
@@ -709,7 +654,6 @@ function openRadioMsg(o){
    else setTimeout(()=>{toast(`📡 Messages : ${BT.radio}/3`);say(`Message reçu ! Encore ${3-BT.radio} antenne${3-BT.radio>1?'s':''} à redresser. Suis le rayon.`);setObjective()},2600)}})};
 }
 
-/* ---------- Le film d’annonce (~22 s) ---------- */
 let brFilmKites=[];
 function bourrasqueIntro(){
  const[bx,bz]=P.base,by=H(bx,bz);const v=(x,y,z)=>new THREE.Vector3(x,y,z);const B=v(bx,by,bz);const LP=v(BRW.lp[0],H(...BRW.lp),BRW.lp[1]);
@@ -746,7 +690,6 @@ function bourrasqueIntro(){
 BR.ready=()=>IS_MARS&&SV.panels&&WS.intro&&monAfter(GL)&&!tour.on;
 BR.intro=()=>bourrasqueIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 BR.start=()=>{
  if(!IS_MARS)return;const fr=BR.s.friend;
  bipGog.visible=!BR.s.film||fr;
@@ -763,7 +706,6 @@ BR.start=()=>{
 };
 BR.busy=()=>brLand.on;
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 BR.trials=()=>[
  {d:BR.s.crys[0],e:'🛬',t:'Guide la capsule de ravitaillement dans la tempête',p:`${Math.min(3,BT.cap)}/3`},
  {d:BR.s.crys[1],e:'🧭',t:'Retrouve les 3 balises météo avec la boussole',p:`${BT.bea.filter(Boolean).length}/3`},
@@ -803,7 +745,6 @@ BR.force=p=>{
  if(brTrial()===3)for(const o of BRW.relG){if(BT.relay[o.i])continue;if(Math.hypot(o.x-p.x,o.z-p.z)<7){straightenRelay(o);return}}
 };
 
-/* ---------- Interactions ---------- */
 if(IS_MARS){
  ITEMS.push({pos:()=>new THREE.Vector3(BRW.cp[0],0,BRW.cp[1]),r:5,icon:'🛬',label:'Capsule',cond:()=>!me.car&&brTrial()===1&&monCur()===BR,act:()=>openLanding()});
  for(const b of BRW.beaG)ITEMS.push({pos:()=>new THREE.Vector3(b.x,0,b.z),r:3.8,icon:'🧭',label:'Balise',cond:()=>!me.car&&brTrial()===2&&!BT.bea[b.i]&&monCur()===BR,act:()=>fixBeacon(b)});
@@ -818,7 +759,6 @@ if(IS_MARS){
   else say(pick(['Bourrasque : « Fffrouuu ! Tu savais ? Sur Mars, certaines tempêtes couvrent presque toute la planète pendant des semaines ! »','Bourrasque : « Maintenant, je souffle juste un petit peu… pour faire voler les cerfs-volants ! »','Bourrasque : « Saute, puis utilise ton Élan : c’est ma Tornade ! »','Bourrasque : « Je ne suis plus tout seul dans ma tempête : j’ai des amis ! »']))}});
 }
 
-/* ---------- Session 2 : le combat en 3 phases ---------- */
 const BF={clouds:[],who:0,eyeT:0,eyeOn:false,blinks:0,ang:0,stunP:new THREE.Vector3(),balls:[],shot:0,torn:new THREE.Vector3(),blow:0,kites:[],introT:0};
 const brEyes=new THREE.Group();for(const s of[-1,1]){const e=new THREE.Mesh(new THREE.SphereGeometry(.38,12,8),glowM(0xfff27a));e.position.x=s*.6;brEyes.add(e)}scene.add(brEyes);brEyes.visible=false;
 const brCloudM=new THREE.MeshLambertMaterial({color:0xe3ab7a,emissive:0x3a1a08,transparent:true,opacity:.62,depthWrite:false});
@@ -841,11 +781,9 @@ BR.fight={
   const A=brArena();
   if(fight.mode==='intro'){BF.introT+=dt;DR.hp.lerp(A.clone().add(new THREE.Vector3(Math.sin(t)*6,5+BF.introT,Math.cos(t)*6)),Math.min(1,dt*1.2));if(BF.introT>3.6)fightPhase()}
   if(fight.mode==='stun'||fight.mode==='q'){DR.hp.lerp(BF.stunP,Math.min(1,dt*4));if(fight.mode==='stun'&&Math.random()<dt*.9){MSFX.sneeze();floatText('Atchoum !',DR.hp.clone().add(new THREE.Vector3(0,2.4,0)),'#ffd6a0');burst(DR.hp.clone(),0xd9a066,16,4)}}
-  // boules de poussière
   for(let i=BF.balls.length-1;i>=0;i--){const b=BF.balls[i];b.life-=dt;b.m.position.addScaledVector(b.v,dt);b.m.position.y=H(b.m.position.x,b.m.position.z)+1+Math.abs(Math.sin(b.life*5))*.4;b.m.rotation.x+=dt*5;
    if(NOYAU.state==='play'&&b.m.position.distanceTo(me.p.clone().add(new THREE.Vector3(0,1,0)))<1.3){bumpHero({p:b.m.position.clone()});burst(b.m.position,0xd9a066,14,3);b.life=0}
    if(b.life<=0){scene.remove(b.m);BF.balls.splice(i,1)}}
-  // cerfs-volants de la tornade
   for(const q of BF.kites){q.up=Math.min(1,q.up+dt*.7);q.a+=dt*1.6;const c=BF.torn;const x=c.x+Math.sin(q.a)*5,z=c.z+Math.cos(q.a)*5;q.r.g.position.set(x,H(x,z)+q.up*(4+Math.sin(t*2+q.ph)*1.5),z);q.r.g.rotation.z=Math.sin(t*4+q.ph)*.6;q.r.g.rotation.y+=dt*3;
    setLine(q.l,q.r.g.position.clone().add(new THREE.Vector3(0,.6,0)),new THREE.Vector3(c.x,H(c.x,c.z)+.2,c.z))}
   if(DR.g.visible)DR.update(dt,t,brGY);
@@ -900,7 +838,6 @@ BR.fight={
     BRW.cloudM.color.setHex(0xfff4e6);BRW.cloudM.opacity=.35;for(const G of BRW.gates){G.open=true;G.g.visible=false;G.cols.forEach(c=>c.off=true)}},()=>rideFilm(done))},6800);
  }
 };
-// le vol sur le dos de Bourrasque (le « wow » de la récompense)
 function rideFilm(done){
  const A=brArena();const v=(x,y,z)=>new THREE.Vector3(x,y,z);const C=v(60,0,-30);let a0=Math.atan2(A.x-C.x,A.z-C.z),ang=a0;const R=Math.hypot(A.x-C.x,A.z-C.z);
  const seat=()=>{const p=DR.pts[2];hero.g.position.copy(p).add(v(0,.7,0));hero.g.rotation.set(0,Math.atan2(DR.pts[0].x-DR.pts[3].x,DR.pts[0].z-DR.pts[3].z),0);hero.legL.rotation.x=hero.legR.rotation.x=-1.2;hero.armL.rotation.x=-2.6};
@@ -919,33 +856,26 @@ function rideFilm(done){
   showFriendCard(BR,()=>showTeaser(BR.next,()=>{done();showUnlock('tornade');say('Bourrasque vole maintenant au-dessus de son nid. Essaie ta Tornade : saute, puis utilise ton Élan ! Et certains jours, il viendra jouer au boss du jour.')}))});
 }
 
-/* ---------- Mise à jour ---------- */
 let brKiteT=8;
 BR.upd=(dt,t)=>{
  if(!IS_MARS)return;
  updStorm(dt);updKites(dt,t);updCompass(dt);
  if(brRadioPend){brRadioT-=dt;if(brRadioT<=0&&NOYAU.state==='play'&&!NOYAU.cut&&$('modal').classList.contains('hide')){const o=brRadioPend;brRadioPend=null;if(!BT.rdone[o.i])openRadioMsg(o)}}
- // nuage du nid
  if(BRW.cloud.visible){for(const c of BRW.cloudP){c.a+=dt*c.sp;c.s.position.set(Math.sin(c.a)*c.r,c.y+Math.sin(t+c.a)*.6,Math.cos(c.a)*c.r)}BRW.cloud.rotation.y+=dt*.1}
- // balises, antennes, portes
  for(const b of BRW.beaG){const ok=BT.bea[b.i]||BR.s.crys[1]||BR.s.friend||!BR.s.film;b.pole.rotation.z+=((ok?0:1.25)-b.pole.rotation.z)*Math.min(1,dt*3);b.cups.rotation.y+=dt*(ok?6:.5);
   if(ok&&BR.s.film)b.lamp.material.color.setHex(Math.sin(t*4+b.i)>0?0xffa23d:0xffe0a0);b.beam.visible=brTrial()===2&&BT.bea[b.i]}
  for(const o of BRW.relG){const ok=BT.relay[o.i]||BR.s.crys[2]||BR.s.friend||!BR.s.film;o.mast.rotation.z+=((ok?0:.95)-o.mast.rotation.z)*Math.min(1,dt*3)}
  for(const G of BRW.gates){if(!G.g.visible)continue;if(G.open){G.shrink=Math.max(0,G.shrink-dt*2);G.g.scale.setScalar(Math.max(.01,G.shrink));if(G.shrink<=0)G.g.visible=false;continue}
   const sp=(monSession(BR)===2?6-G.hits*1.6:8);G.v1.rotation.y+=dt*sp;G.v2.rotation.y-=dt*sp*1.3;G.g.scale.set(1,1+Math.sin(t*3+G.i)*.05,1)}
  if(!BR.s.friend&&!fight.on)BRW.slots.forEach((s,i)=>{const on=i<monCrys(BR);s.material.color.setHex(on?0xffc46b:0x6a5a4a);s.material.emissive.setHex(on?0xa0581a:0x111111)});
- // la boussole remplace le rayon : Bip ne voit plus rien dans la tempête
  const tr=brTrial();if(tr===2&&!film.on){beam.visible=false;arrow.visible=false}else if(!film.on)beam.visible=true;
  if(!film.on&&!fight.on)brStorm.tg=tr===2?[.75,.55,.4,0][BT.bea.filter(Boolean).length]:0;
  if(tr===2&&!film.on&&NOYAU.state==='play'){brKiteT-=dt;if(brKiteT<=0){brKiteT=16;for(const r of robots){if(r.alive&&r.state!=='poof'&&!(r.kite>0)&&Math.hypot(r.p.x-me.p.x,r.p.z-me.p.z)<38){if(kiteRobot(r,9)){say(pick(['Ha ha ! Le vent fait voler un Ronchonbot comme un cerf-volant !','Regarde ! Un Ronchonbot cerf-volant !']));break}}}}}
- // session 2 : on entre dans l’arène
  if(BR.s.film&&!BR.s.friend&&!fight.on&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(BR)===2&&BRW.gates.every(G=>G.open)){const A=brArena();if(Math.hypot(me.p.x-A.x,me.p.z-A.z)<13)fightStart(BR)}
  if(film.on||fight.on)return;
- // Bourrasque ami : il fait des boucles au-dessus de son nid
  if(BR.s.friend){const A=brArena();const a=t*.4;DR.hp.lerp(new THREE.Vector3(A.x+Math.sin(a)*10,A.y+11+Math.sin(a*2)*2,A.z+Math.cos(a)*10),Math.min(1,dt*2));DR.update(dt,t,brGY)}
 };
 
-/* ---------- Boss du jour : Bourrasque rejoint le Professeur Tourbillon et Glouglou (à tour de rôle) ---------- */
 BR.daily={n:'Bourrasque',e:'🐉',ball:0xd9a066,
  hello:'Bourrasque : « Fffrouuu ! Aujourd’hui, c’est moi le boss du jour ! » Attends qu’il ait le tournis, puis frappe !',
  stun:['Il s’est emmêlé dans sa queue ! Vite, frappe !','Il a le tournis ! Maintenant !','Il s’est arrêté, vas-y !'],win:'Bourrasque s’envole en riant : « Fffrouuu, c’était trop drôle ! »',
@@ -955,10 +885,8 @@ BR.daily={n:'Bourrasque',e:'🐉',ball:0xd9a066,
   for(let i=0;i<D.pts.length;i++){const a=t*sp+i*.8,r=1.2+i*.22;D.pts[i].set(Math.sin(a)*r,(D.pts.length-i)*.55+1,Math.cos(a)*r)}D.update(dt,t)}};
 jeuTest({BT,BRW,DR,BF,brLand,brStorm,kiteRobot,get brTrial(){return brTrial()}});
 
-/* ---------------- src/m04_croquevis.js ---------------- */
-/* ---------- Le modèle : une boule de métal rouillée avec un gros aimant sur la tête ---------- */
 const CR_SIL=new THREE.MeshBasicMaterial({color:0x14121c});
-function makeHorse(s,par){// un aimant en fer à cheval (rouge, bouts argentés)
+function makeHorse(s,par){
  const g=new THREE.Group();if(par)par.add(g);
  const red=lam(0xe23b4e),sil=lam(0xe9edf5);
  const u=mesh(new THREE.TorusGeometry(.5*s,.17*s,8,16,Math.PI),red,0,0,0,g);u.rotation.z=Math.PI;
@@ -973,24 +901,18 @@ function makeCroq(){
  const dark=lam(0x3b2f7a),white=lam(0xffffff);
  const ball=add(new THREE.IcosahedronGeometry(1.15,1),metal,0,0,0);
  for(let i=0;i<7;i++){const a=i*2.4,b=(i%3-1)*.6;add(new THREE.SphereGeometry(.28+(i%2)*.1,8,6),rust,Math.sin(a)*1.02*Math.cos(b),Math.sin(b)*1.02,Math.cos(a)*1.02*Math.cos(b))}
- // rivets
  for(let i=0;i<10;i++){const a=i/10*Math.PI*2;add(new THREE.SphereGeometry(.08,6,4),lam(0xd9dde8),Math.sin(a)*1.13,-.15,Math.cos(a)*1.13)}
- // les yeux (gros et ronds)
  const eyes=[],pupils=[];
  for(const s of[-1,1]){const e=add(new THREE.SphereGeometry(.34,14,10),white,.42*s,.55,.82);eyes.push(e);
   const pu=new THREE.Mesh(new THREE.SphereGeometry(.15,10,8),new THREE.MeshBasicMaterial({color:0x1a1530}));pu.position.set(0,0,.25);e.add(pu);pupils.push(pu)}
  const brows=[-1,1].map(s=>{const b=add(new THREE.BoxGeometry(.42,.09,.1),dark,.42*s,.95,.9);b.rotation.z=-.35*s;return b});
- // la bouche et ses dents-boulons
  const mouth=new THREE.Group();mouth.position.set(0,-.22,1.0);body.add(mouth);
  const lip=add(new THREE.TorusGeometry(.48,.09,6,16,Math.PI),dark,0,0,0,mouth);lip.rotation.z=Math.PI;
  const inside=new THREE.Mesh(new THREE.CircleGeometry(.44,16,Math.PI,Math.PI),new THREE.MeshBasicMaterial({color:0x2a0f1a}));inside.position.z=.02;mouth.add(inside);
  for(let i=0;i<4;i++){add(new THREE.BoxGeometry(.13,.15,.08),lam(0xf5efe3),-.27+i*.18,-.06,.06,mouth)}
- // le gros aimant sur la tête
  const horse=makeHorse(1.05,body);horse.position.set(0,1.25,0);horse.rotation.y=Math.PI/2;
  horse.traverse(o=>{if(o.isMesh)parts.push([o,o.material])});
- // quatre petites pattes à roulettes
  const feet=[];for(const[x,z]of[[-.6,.5],[.6,.5],[-.6,-.5],[.6,-.5]]){const f=add(new THREE.CylinderGeometry(.24,.24,.2,12),dark,x,-1.02,z);f.rotation.z=Math.PI/2;feet.push(f)}
- // étoiles de tournis
  const stars=new THREE.Group();stars.position.y=3.2;g.add(stars);stars.visible=false;
  for(let i=0;i<5;i++){const s=new THREE.Mesh(starGeo,starMat);s.scale.setScalar(.42);const a=i*Math.PI*2/5;s.position.set(Math.sin(a)*1.2,0,Math.cos(a)*1.2);stars.add(s)}
  const glow=new THREE.Mesh(new THREE.SphereGeometry(1.6,14,10),glowM(0xff4d4d,.0));glow.position.y=1.15;g.add(glow);
@@ -1011,7 +933,6 @@ const CRM=makeCroq();scene.add(CRM.g);CRM.g.visible=false;
 const CT=CR.s.tr;
 const crTrial=()=>!CR.s.film||CR.s.friend?0:!CR.s.crys[0]?1:!CR.s.crys[1]?2:!CR.s.crys[2]?3:0;
 
-/* ---------- Le radar de Pip (volé, puis rendu en radar à glace) ---------- */
 const pipRadar=new THREE.Group();
 {const dishM=new THREE.MeshLambertMaterial({color:0xe9edf5,side:THREE.DoubleSide});pipRadar.userData.dishM=dishM;
  mesh(new THREE.CylinderGeometry(.04,.04,.4,6),lam(0x3b2f7a),0,.2,0,pipRadar);
@@ -1020,10 +941,9 @@ const pipRadar=new THREE.Group();
  if(IS_MARS&&pip.head){pipRadar.position.set(.28,.3,-.05);pip.head.add(pipRadar)}}
 function pipRadarLook(){if(!IS_MARS)return;const fr=CR.s.friend;pipRadar.visible=!CR.s.film||fr;pipRadar.userData.dishM.color.setHex(fr?0xffd23d:0xe9edf5);pipRadar.userData.dishM.emissive.setHex(fr?0x5a3a00:0x000000);pipRadar.scale.setScalar(fr?1.35:1)}
 
-/* ---------- Le décor : tas de ferraille, cage, arches de course, casse, tours, poteaux ---------- */
 const CRW={};
 const junkM=[0x8e98ab,0xc0622a,0x5d6475,0xb7bfcc,0xa8471f];
-function makeJunk(par,n,r){// un petit tas de ferraille : boîtes, tuyaux, roues, ressorts
+function makeJunk(par,n,r){
  for(let i=0;i<n;i++){const a=i*2.39,d=Math.sqrt(i/n)*r,c=lam(junkM[i%5],{flatShading:true});let o;
   if(i%4===0)o=mesh(new THREE.BoxGeometry(.9,.6,.7),c,0,0,0,par);else if(i%4===1){o=mesh(new THREE.CylinderGeometry(.22,.22,1.4,8),c,0,0,0,par);o.rotation.z=1.3}
   else if(i%4===2)o=mesh(new THREE.TorusGeometry(.42,.14,6,12),lam(0x2a2540),0,0,0,par);else o=mesh(new THREE.CylinderGeometry(.35,.35,.5,6),c,0,0,0,par);
@@ -1031,14 +951,12 @@ function makeJunk(par,n,r){// un petit tas de ferraille : boîtes, tuyaux, roues
 }
 if(IS_MARS){
  CRW.piles=[[58,-22],[104,-4],[84,30]];CRW.cage=[36,-14];CRW.lp=[132,-36];
- CRW.arches=[[50,-4],[66,12],[92,18],[112,-6],[104,-32],[80,-28],[58,-12]];// 0 = départ, la dernière = la ligne d’arrivée
- // trois tas de ferraille (un cache la pièce : on ne sait pas lequel !)
+ CRW.arches=[[50,-4],[66,12],[92,18],[112,-6],[104,-32],[80,-28],[58,-12]];
  CRW.pileG=CRW.piles.map(([x0,z0],i)=>{const p={x:x0,z:z0};pushOut(p,2.5);const x=p.x,z=p.z,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
   const heap=new THREE.Group();g.add(heap);makeJunk(heap,16,1.8);
   const lid=new THREE.Group();lid.position.y=1.6;g.add(lid);mesh(new THREE.CylinderGeometry(.9,1.1,.25,10),lam(0xb7bfcc,{flatShading:true}),0,0,0,lid);
   const q=new THREE.Mesh(new THREE.SphereGeometry(.28,10,8),glowM(0xffd27a));q.position.y=.35;lid.add(q);
   const col=addCol(x,z,1.7);return{g,heap,lid,q,x,z,y,i,col,hits:0,asking:false,wob:0}});
- // la cage de Croquevis (pièce n° 2) et sa console
  {const[x,z]=CRW.cage,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);CRW.cageG=g;
   mesh(new THREE.CylinderGeometry(2.1,2.3,.3,16),lam(0x5d6475),0,.15,0,g);
   const bars=new THREE.Group();g.add(bars);CRW.bars=bars;
@@ -1051,7 +969,6 @@ if(IS_MARS){
   const con=new THREE.Group();con.position.set(-3.2,0,2.4);g.add(con);CRW.con=[x-3.2,z+2.4];
   mesh(new THREE.BoxGeometry(1.1,1.1,.7),lam(0x3b2f7a),0,.55,0,con);const scr=new THREE.Mesh(new THREE.PlaneGeometry(.8,.5),new THREE.MeshBasicMaterial({color:0xff6f61}));scr.position.set(0,.85,.36);con.add(scr);CRW.scr=scr;
   CRW.cageCol=addCol(x,z,2.2);addCol(x-3.2,z+2.4,.7);}
- // les arches de la course avec Pip
  CRW.archG=CRW.arches.map(([x0,z0],i)=>{const p={x:x0,z:z0};pushOut(p,3);const x=p.x,z=p.z,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
   const nx=CRW.arches[Math.min(CRW.arches.length-1,i+1)],pv=CRW.arches[Math.max(0,i-1)];g.rotation.y=Math.atan2(nx[0]-pv[0],nx[1]-pv[1])+Math.PI/2;
   const m=new THREE.MeshLambertMaterial({color:i===CRW.arches.length-1?0xffd23d:i===0?0x52f06b:0x38d9f5,emissive:0x0a2030});
@@ -1061,7 +978,6 @@ if(IS_MARS){
  CRW.finish=new THREE.Group();scene.add(CRW.finish);{const e=CRW.archG[CRW.archG.length-1];CRW.finish.position.set(e.x,e.y,e.z);
   const pc=new THREE.Group();pc.position.y=1.4;CRW.finish.add(pc);CRW.piece3=pc;mesh(new THREE.CylinderGeometry(.06,.06,1.2,6),lam(0xe9edf5),0,0,0,pc);
   const t=new THREE.Mesh(new THREE.SphereGeometry(.16,10,8),glowM(0x7fe3ff));t.position.y=.66;pc.add(t);pc.add(new THREE.Mesh(new THREE.SphereGeometry(.9,12,8),glowM(0xffd27a,.2)))}
- // la casse de Croquevis : son repaire, une arène entourée de ferraille et de poteaux de métal
  const[lx,lz]=CRW.lp;CRW.lair=makeLair(lx,lz,Math.atan2(-lx,-lz),0xb7bfcc);CR.lair=CRW.lair;const L=CRW.lair;
  const fw=L.fwd,sd=new THREE.Vector3(-fw.z,0,fw.x);CRW.fwd=fw;
  const at=(d,s=0)=>[lx+fw.x*d+sd.x*s,lz+fw.z*d+sd.z*s];CRW.at=at;
@@ -1070,15 +986,12 @@ if(IS_MARS){
   for(const c of COL)if(inZone(c.x,c.z)&&!c.id&&c!==L.col)c.off=true;
   const im=scene.children.find(o=>o.isInstancedMesh&&o.count===340);
   if(im){const m=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();for(let i=0;i<im.count;i++){im.getMatrixAt(i,m);m.decompose(p,q,sc);if(inZone(p.x,p.z)){sc.set(0,0,0);m.compose(p,q,sc);im.setMatrixAt(i,m)}}im.instanceMatrix.needsUpdate=true}}
- // une ceinture de ferraille autour de l’arène (ouverte vers la casse et vers la base)
  {const[ax,az]=CRW.arena;const back=Math.atan2(-fw.x,-fw.z),front=Math.atan2(fw.x,fw.z);
   for(let i=0;i<30;i++){const a=i/30*Math.PI*2;if(Math.abs(angDiff(a,back))<.55||Math.abs(angDiff(a,front))<.4)continue;const x=ax+Math.sin(a)*16,z=az+Math.cos(a)*16;
    const g=new THREE.Group();g.position.set(x,H(x,z),z);scene.add(g);makeJunk(g,7,1.3);addCol(x,z,1.6)}}
- // six poteaux de métal (phase 2 : il fonce et se colle dessus)
  CRW.posts=[];{const[ax,az]=CRW.arena;for(let i=0;i<6;i++){const a=i/6*Math.PI*2+.3;const x=ax+Math.sin(a)*13.2,z=az+Math.cos(a)*13.2;const g=new THREE.Group();g.position.set(x,H(x,z),z);scene.add(g);
   mesh(new THREE.CylinderGeometry(.45,.55,4.2,10),lam(0xb7bfcc),0,2.1,0,g);mesh(new THREE.TorusGeometry(.5,.1,6,14),lam(0xe23b4e),0,3.6,0,g).rotation.x=Math.PI/2;
   const sp=new THREE.Mesh(new THREE.SphereGeometry(.25,8,6),glowM(0x7fe3ff));sp.position.y=4.4;g.add(sp);addCol(x,z,.6);CRW.posts.push({g,x,z,a})}}
- // trois tours de Ronchonbots collés les uns aux autres par les aimants de Croquevis
  CRW.towers=[32,39,46].map((d,i)=>{const[x,z]=at(d,i===1?2.2:-2.2);const y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
   const bots=[0,1,2].map(k=>{const r=makeRobot();r.g.position.y=k*1.5;r.g.rotation.y=k*.7;g.add(r.g);return r});
   const mg=makeHorse(1,g);mg.position.y=4.9;
@@ -1087,7 +1000,6 @@ if(IS_MARS){
 const crArena=()=>new THREE.Vector3(CRW.arena[0],H(...CRW.arena),CRW.arena[1]);
 const crTowerNext=()=>CRW.towers.slice().reverse().find(T=>!CT.towers[T.i])||null;
 
-/* ---------- Le détecteur de Bip (épreuve 1 : chaud / froid) ---------- */
 const crDet=document.createElement('div');crDet.id='crDet';crDet.className='hide';
 crDet.innerHTML='<b>📡</b><div class="dbar"><i id="crDetI"></i></div><span id="crDetT"></span>';$('hud').appendChild(crDet);
 function crPileNear(){let b=null,bd=1e9;for(const o of CRW.pileG||[]){if(CT.pile[o.i])continue;const d=Math.hypot(o.x-me.p.x,o.z-me.p.z);if(d<bd){bd=d;b=o}}return[b,bd]}
@@ -1105,7 +1017,6 @@ function updDetector(dt){
   say(d<8?'Bip : « Bip-bip-bip ! Ça brûle ! Frappe le tas de ferraille avec ton épée ! »':`Bip : « ${d<20?'Chaud, chaud !':d<40?'Tiède…':'Froid, brrr !'} Écoute mon détecteur : plus il bipe vite, plus tu es près.${dir} »`)}
 }
 
-/* ---------- Épreuve 1 : les tas de ferraille ---------- */
 const CR_FINDS=[{e:'🧦',t:'Une vieille chaussette en métal !',s:'Ha ha ! C’est la chaussette de Croquevis… en métal ! Pas de pièce ici.'},
  {e:'🥪',t:'Un sandwich aux boulons !',s:'Beurk ! Un sandwich aux boulons, le goûter de Croquevis ! Pas de pièce ici.'}];
 function openPile(o){
@@ -1118,7 +1029,6 @@ function openPile(o){
   setObjective()}}),700);
 }
 
-/* ---------- Épreuve 2 : la cage (mot de passe, droïde, pièce qui s’enfuit) ---------- */
 const crPiece={on:false,a:0,t:0};
 function openCage2(){
  if(CT.cage===0){askQ({kind:'sp',easy:false,title:'🔐 Écris le mot de passe de la console',intro:'Croquevis a fermé sa cage avec un mot de passe : un mot à écrire !',done:first=>{NOYAU.SAVE.stars+=first?3:1;CT.cage=1;save();updHUD();
@@ -1137,7 +1047,6 @@ function catchPiece(){
   monGiveCrystal(CR,1,p.clone().add(new THREE.Vector3(0,1,0)),'La parabole ! Épreuve 3 : Pip veut faire la course jusqu’à la dernière pièce. Va le voir à la ligne de départ, à côté de la première arche verte !')}});
 }
 
-/* ---------- Épreuve 3 : la course avec Pip ---------- */
 const crRace={on:false,next:1,pipP:0,t:0,count:0,paused:false,asked:false,slow:0};
 const archPos=i=>{const a=CRW.archG[Math.min(i,CRW.archG.length-1)];return new THREE.Vector3(a.x,a.y,a.z)};
 function pipAlong(prog){const i=Math.min(CRW.archG.length-2,Math.floor(prog)),k=clamp(prog-i,0,1);const a=archPos(i),b=archPos(i+1);const p=a.lerp(b,k);p.y=H(p.x,p.z);return p}
@@ -1148,20 +1057,17 @@ function crRaceStart(){
 function crRaceStop(msg){crRace.on=false;crRace.paused=false;if(msg)say(msg);setObjective()}
 function updRace3(dt,t){
  if(!crRace.on)return;
- if(NOYAU.state!=='play'||NOYAU.cut)return;// la course s’arrête pendant les questions
+ if(NOYAU.state!=='play'||NOYAU.cut)return;
  if(crRace.count>0){const before=Math.ceil(crRace.count);crRace.count-=dt;const now=Math.ceil(crRace.count);
   if(now!==before&&now>0&&now<=3){bigText(String(now));MSFX.tick()}if(crRace.count<=0){bigText('Partez !');NOYAU.SFX.go&&NOYAU.SFX.go();MSFX.honk()}return}
- // Pip roule : il ralentit s’il est trop en avance, accélère un peu s’il est loin derrière (jamais frustrant)
  const heroProg=crRace.next-1+clamp(1-me.p.distanceTo(archPos(crRace.next))/Math.max(1,archPos(crRace.next-1).distanceTo(archPos(crRace.next))),0,1);
  let sp=AGE()<=6?4.4:AGE()<=8?5.2:5.9;const lead=crRace.pipP-heroProg;if(lead>.45)sp*=.35;else if(lead>.15)sp*=.7;else if(lead<-1)sp*=1.25;if(crRace.slow>0){crRace.slow-=dt;sp*=.3}
  const seg=Math.min(CRW.archG.length-2,Math.floor(crRace.pipP));const len=archPos(seg).distanceTo(archPos(seg+1));crRace.pipP=Math.min(CRW.archG.length-1.05,crRace.pipP+sp*dt/len);
- // l’arche suivante
  const a=archPos(crRace.next);
  if(Math.hypot(me.p.x-a.x,me.p.z-a.z)<4.2){const A=CRW.archG[crRace.next];burst(a.clone().add(new THREE.Vector3(0,3,0)),0x38d9f5,30,6);NOYAU.SFX.ring&&NOYAU.SFX.ring();NOYAU.SAVE.stars++;updHUD();
   if(crRace.next>=CRW.archG.length-1){crRaceWin();return}
   crRace.next++;
   if(crRace.next===3&&!crRace.asked){crRace.asked=true;crRace.paused=true;askQ({kind:'m',easy:false,title:'🏁 Turbo ! Réponds pour foncer',done:first=>{crRace.paused=false;NOYAU.SAVE.stars+=first?3:1;updHUD();crRace.slow=first?4:2;bigText('Turbo !');NOYAU.SFX.turbo&&NOYAU.SFX.turbo();say('Turbo ! Pip a le hoquet de klaxon : fonce !');MSFX.honk()}})}}
- // trop loin : on recommence plus tard
  if(me.p.distanceTo(a)>75)crRaceStop('Pip : « Tu t’es perdu ? Je t’attends à la ligne de départ ! »');
 }
 function crRaceWin(){
@@ -1172,7 +1078,6 @@ function crRaceWin(){
   monGiveCrystal(CR,2,p.clone().add(new THREE.Vector3(0,2,0)),'')}}),2400);
 }
 
-/* ---------- Le film d’annonce (~21 s) ---------- */
 function croqIntro(){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const[px,pz]=pip.home;const py=H(px,pz);const PP=v(px,py,pz);
  const C=CRM;C.g.visible=true;C.sil(true);C.mood(false);const far=v(px+30,0,pz+14);far.y=H(far.x,far.z);C.g.position.copy(far);
@@ -1208,12 +1113,11 @@ function croqIntro(){
   CR.s.film=true;save();CR.start();setObjective();crDetSay=6;
   setTimeout(()=>{if(NOYAU.state==='play'&&!NOYAU.cut)say('Épreuve 1 : la pièce est cachée dans un des tas de ferraille. Plus le détecteur bipe vite, plus tu es près !')},300)});
 }
-let crHoldPip=null;// pendant le film et la course, Pip est placé ici
+let crHoldPip=null;
 function crReleasePip(){crHoldPip=null;if(Q.pip<2&&pip.home){pip.p.set(pip.home[0],H(...pip.home),pip.home[1]);pip.g.position.copy(pip.p)}}
 CR.ready=()=>IS_MARS&&SV.panels&&WS.intro&&monAfter(BR)&&!tour.on;
 CR.intro=()=>croqIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function crPlace(){
  if(!IS_MARS)return;const L=CRW.lair,fr=CR.s.friend;
  if(fr){CRM.g.visible=true;CRM.mood(true);CRM.g.scale.setScalar(1);const h=L.front;CRM.g.position.set(h[0]+L.fwd.x*2,0,h[1]+L.fwd.z*2);CRM.g.position.y=H(CRM.g.position.x,CRM.g.position.z);CRM.g.rotation.y=L.face}
@@ -1235,7 +1139,6 @@ CR.start=()=>{
 };
 CR.busy=()=>crRace.on;
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 CR.trials=()=>[
  {d:CR.s.crys[0],e:'🔍',t:'Cache-cache : trouve la pièce cachée dans un tas de ferraille (écoute le détecteur)',p:`${CT.found}/3`},
  {d:CR.s.crys[1],e:'🤖',t:'Ouvre la cage de Croquevis : mot de passe, droïde, puis attrape la pièce',p:`${Math.min(3,CT.cage)}/3`},
@@ -1273,7 +1176,6 @@ CR.strike=R=>{
  return false;
 };
 
-/* ---------- Interactions ---------- */
 if(IS_MARS){
  ITEMS.push({pos:()=>new THREE.Vector3(CRW.con[0],0,CRW.con[1]),r:3.4,icon:'🔐',label:'Console',cond:()=>!me.car&&crTrial()===2&&CT.cage<2&&monCur()===CR,act:openCage2});
  for(const o of CRW.pileG)ITEMS.push({pos:()=>new THREE.Vector3(o.x,0,o.z),r:3.6,icon:'🔍',label:'Ferraille',cond:()=>!me.car&&crTrial()===1&&!CT.pile[o.i]&&!o.asking&&monCur()===CR,act:()=>say('Frappe le tas de ferraille deux fois avec ton épée pour voir ce qu’il cache !')});
@@ -1285,7 +1187,6 @@ if(IS_MARS){
   CRM.wob=.8;CRM.chew=1.2;MSFX.crunch();
   if(Math.random()<.35){setTimeout(()=>{MSFX.burpB();for(let k=0;k<3;k++)burst(CRM.g.position.clone().add(new THREE.Vector3(0,2,0)),0xb7bfcc,16,5)},500);say('Croquevis : « Crunch crunch… BURP ! Oh pardon ! Des boulons à la confiture, c’est mon dessert préféré ! »')}
   else say(pick(['Croquevis : « Tu savais ? Mars est rouge à cause de la rouille ! Miam, de la rouille… »','Croquevis : « Je ne mange plus les radars. Juste les vieux boulons tout rouillés ! »','Croquevis : « Attention, ne laisse pas le glisseur près de moi… CLANG ! Trop tard, je suis collé ! »','Croquevis : « Les rovers roulent tout doucement pour ne pas se coincer. Moi, je roule très vite ! »']))}});
- // Pip : la course (épreuve 3), puis sa danse et son klaxon une fois Croquevis devenu ami
  const pi=ITEMS.find(it=>it.label==='Pip');
  if(pi){const orig=pi.act;pi.act=()=>{
   if(crTrial()===3&&monCur()===CR){if(!crRace.on)crRaceStart();return}
@@ -1298,7 +1199,6 @@ function pipDance(talk){
  if(talk)say(pick(['Pip : « Pouet pouet ! Mon radar à glace sent de la glace cachée sous le sol de Mars ! Les vrais radars autour de Mars en ont trouvé beaucoup. »','Pip : « Bip-bop, je danse ! Merci de m’avoir rendu mon radar ! »','Pip : « Pouet ! Les vrais rovers roulent tout doucement… mais ils peuvent danser ? Moi oui ! »']));
 }
 
-/* ---------- Session 2 : le combat en 3 phases ---------- */
 const CF={p:new THREE.Vector3(),mags:[],pull:null,ch:null,blow:0,spin:0,bolts:[],shot:0,introT:0,stunP:new THREE.Vector3(),ang:0};
 {const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));CF.pull=new THREE.Line(g,new THREE.LineBasicMaterial({color:0x7fe3ff}));CF.pull.frustumCulled=false;CF.pull.visible=false;scene.add(CF.pull)}
 function crClearMags(){for(const m of CF.mags)scene.remove(m.g);CF.mags=[]}
@@ -1318,11 +1218,9 @@ CR.fight={
   const A=crArena();
   if(fight.mode==='intro'){CF.introT+=dt;CF.p.lerp(A,Math.min(1,dt*.9));CF.p.y=H(CF.p.x,CF.p.z);if(CF.introT>3.4)fightPhase()}
   if(fight.mode==='stun'||fight.mode==='q'){if(Math.random()<dt*.8){floatText(pick(['Tout tourne…','Crunch ?','Oh là là…']),CF.p.clone().add(new THREE.Vector3(0,3.6,0)),'#ffd27a')}}
-  // boulons crachés
   for(let i=CF.bolts.length-1;i>=0;i--){const b=CF.bolts[i];b.life-=dt;b.m.position.addScaledVector(b.v,dt);b.m.position.y=H(b.m.position.x,b.m.position.z)+.6+Math.abs(Math.sin(b.life*6))*.6;b.m.rotation.x+=dt*7;b.m.rotation.z+=dt*5;
    if(NOYAU.state==='play'&&b.m.position.distanceTo(me.p.clone().add(new THREE.Vector3(0,.8,0)))<1.2){bumpHero({p:b.m.position.clone()});burst(b.m.position,0xb7bfcc,12,3);b.life=0}
    if(b.life<=0){scene.remove(b.m);CF.bolts.splice(i,1)}}
-  // le modèle suit la position du combat
   CRM.g.position.copy(CF.p);if(fight.mode!=='stun'&&fight.mode!=='q'&&!(fight.ph===2&&fight.mode==='act')){const d=me.p.clone().sub(CF.p);CRM.g.rotation.y+=angDiff(CRM.g.rotation.y,Math.atan2(d.x,d.z))*Math.min(1,dt*5)}
   CRM.anim(dt,t,{dizzy:fight.mode==='stun'||fight.mode==='q',roll:CF.rolling?8:0,hop:fight.mode==='intro'});
  },
@@ -1331,7 +1229,6 @@ CR.fight={
    begin(){crMakeMags();MSFX.magnet()},again(){crMakeMags();MSFX.magnet()},
    upd(dt,t){const sp=AGE()<=6?.55:.8;
     for(const m of CF.mags){m.a+=dt*sp;m.g.position.set(CF.p.x+Math.sin(m.a)*4.2,CF.p.y+1.6+Math.sin(t*3+m.a)*.3,CF.p.z+Math.cos(m.a)*4.2);m.g.rotation.y=m.a+Math.PI/2;m.g.rotation.z=Math.sin(t*4+m.a)*.2}
-    // l’épée est attirée : le chevalier glisse doucement vers Croquevis
     const d=CF.p.clone().sub(me.p);d.y=0;const L=d.length();
     if(NOYAU.state==='play'&&L>3.2&&L<22){me.p.addScaledVector(d.normalize(),dt*(AGE()<=6?.9:1.4));CF.pull.visible=true;const a=CF.pull.geometry.attributes.position.array;
      const h=me.p.clone().add(new THREE.Vector3(Math.sin(me.yaw)*.6,1.2,Math.cos(me.yaw)*.6));const c=CF.p.clone().add(new THREE.Vector3(0,2.6,0));a[0]=h.x;a[1]=h.y;a[2]=h.z;a[3]=c.x;a[4]=c.y;a[5]=c.z;CF.pull.geometry.attributes.position.needsUpdate=true;
@@ -1347,7 +1244,6 @@ CR.fight={
    upd(dt,t){const ch=CF.ch;if(!ch)return;ch.t+=dt;const A=crArena();
     if(ch.st==='wind'){const w=AGE()<=6?2.6:1.8;CRM.glow.material.opacity=(Math.sin(t*14)>0?.35:.12)*Math.min(1,ch.t/w);CRM.wob=Math.max(CRM.wob,.15);CF.rolling=false;
      if(ch.t>w&&NOYAU.state==='play'){ch.st='go';ch.t=0;const d=me.p.clone().sub(CF.p);d.y=0;if(d.length()<.1)d.set(1,0,0);ch.dir=d.normalize();
-      // le bout de la course : le bord de l’arène, juste devant un poteau
       const o=CF.p.clone().sub(A).setY(0);const b=o.dot(ch.dir),c=o.lengthSq()-12*12;const s=-b+Math.sqrt(Math.max(0,b*b-c));ch.end=CF.p.clone().addScaledVector(ch.dir,s);
       let best=CRW.posts[0],bd=1e9;for(const P of CRW.posts){const dd=Math.hypot(P.x-ch.end.x,P.z-ch.end.z);if(dd<bd){bd=dd;best=P}}ch.post=best;const pp=new THREE.Vector3(best.x,0,best.z);const toC=A.clone().sub(pp).setY(0).setLength(1.5);ch.end=pp.add(toC);ch.end.y=H(ch.end.x,ch.end.z);
       const d2=ch.end.clone().sub(CF.p);d2.y=0;ch.dir=d2.normalize();MSFX.whirr();floatText('Vrrooum !',CF.p.clone().add(new THREE.Vector3(0,3,0)),'#ff6f61');if(ch.first){ch.first=false;say('Attention, il fonce ! Saute de côté !')}}}
@@ -1378,7 +1274,6 @@ CR.fight={
     for(const T of CRW.towers){T.g.visible=false;T.col.off=true}},()=>crRewardFilm(done))},6000);
  }
 };
-// le radar à glace de Pip et sa danse (le « wow » de la récompense)
 function crRewardFilm(done){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const PP=crHoldPip.clone();const C=CF.p.clone();
  const pieces=[0,1,2].map(i=>{const m=new THREE.Mesh(new THREE.OctahedronGeometry(.3),glowM(0xffd27a));m.position.copy(C).add(v(0,2.4,0));scene.add(m);return m});
@@ -1396,47 +1291,37 @@ function crRewardFilm(done){
   showFriendCard(CR,()=>showTeaser(CR.next,()=>{done();say('Croquevis vit maintenant dans sa casse. Va voir Pip : il danse et klaxonne ! Et certains jours, Croquevis viendra jouer au boss du jour.')}))});
 }
 
-/* ---------- Mise à jour ---------- */
 let crZ=0,crIdle=0,crHonkT=20;
 CR.upd=(dt,t)=>{
  if(!IS_MARS)return;
  updDetector(dt);updRace3(dt,t);
  const tr=crTrial();
- // le détecteur remplace le rayon pendant le cache-cache (sauf pour les plus petits, qui gardent la flèche)
  if(tr===1&&!film.on){beam.visible=false;if(AGE()>6)arrow.visible=false}
- // tas de ferraille
  for(const o of CRW.pileG){if(o.wob>0){o.wob-=dt;o.heap.rotation.z=Math.sin(o.wob*30)*.12*o.wob}if(o.lid.visible){o.lid.rotation.y+=dt*.5;o.q.material.opacity=1;o.lid.position.y=1.6+(tr===1?Math.abs(Math.sin(t*2.4+o.i))*.15:0)}}
- // la pièce qui s’enfuit (épreuve 2)
  if(crPiece.on&&CRW.piece2.visible){crPiece.t+=dt;crPiece.a+=dt*(AGE()<=6?.7:1.05);const r=Math.min(6,crPiece.t*2.5);CRW.piece2.position.set(Math.sin(crPiece.a)*r,.8+Math.abs(Math.sin(t*7))*.5,Math.cos(crPiece.a)*r);CRW.piece2.rotation.y+=dt*5;
   if(NOYAU.state==='play'&&!NOYAU.cut&&crPiece.t>1.5){const p=CRW.piece2.getWorldPosition(new THREE.Vector3());if(Math.hypot(p.x-me.p.x,p.z-me.p.z)<2)catchPiece()}}
  else if(CRW.piece2.visible){CRW.piece2.rotation.y+=dt*1.5}
  if(CRW.piece3.visible){CRW.piece3.rotation.y+=dt*2;CRW.piece3.position.y=1.4+Math.sin(t*2)*.15}
- // arches : la prochaine brille
  if(tr===3)for(const a of CRW.archG){a.g.visible=true;const nxt=crRace.on&&a.i===crRace.next;a.m.emissive.setHex(nxt&&Math.sin(t*8)>0?0x7a5a00:a.i<(crRace.on?crRace.next:0)?0x0a3a10:0x0a2030)}
  else if(CRW.archG[0].g.visible){for(const a of CRW.archG)a.g.visible=false;CRW.finish.visible=false}
- // Pip : sur la ligne de départ pendant l’épreuve 3, il roule pendant la course, il danse une fois ami
  if(!film.on){if(tr===3&&monCur()===CR){crHoldPip=crRace.on&&crRace.count<=0?pipAlong(crRace.pipP):(()=>{const s=archPos(0).add(new THREE.Vector3(-2.5,0,2));s.y=H(s.x,s.z);return s})()}else if(!fight.on&&crHoldPip&&tr!==3&&!CR.s.friend)crReleasePip()}
  if(crHoldPip){pip.p.copy(crHoldPip);pip.g.position.copy(pip.p);if(crRace.on&&crRace.count<=0&&NOYAU.state==='play'){const nx=pipAlong(crRace.pipP+.05);pip.g.rotation.y=Math.atan2(nx.x-pip.p.x,nx.z-pip.p.z);pip.wheelM.forEach(w=>w.rotation.x+=dt*14);
    pip.g.position.y+=Math.abs(Math.sin(t*(Q.pip>=2?8:14)))*(Q.pip>=2?.06:.18)}}
  if(pipDanceT>0){pipDanceT-=dt;pip.g.rotation.y+=dt*9;pip.g.position.y+=Math.abs(Math.sin(t*10))*.4;pip.head.rotation.z=Math.sin(t*12)*.3;if(pipDanceT<=0)pip.head.rotation.z=0}
  if(CR.s.friend&&pipRadar.visible){pipRadar.rotation.y+=dt*2.5;pipRadar.userData.tip.material.color.setHex(Math.sin(t*5)>0?0x7fe3ff:0xffffff)}
  if(CR.s.friend&&Q.pip>=2&&NOYAU.state==='play'&&!me.car){crHonkT-=dt;if(crHonkT<=0){crHonkT=30+Math.random()*20;pipDance(false)}}
- // tours de Ronchonbots
  for(const T of CRW.towers){if(!T.g.visible)continue;if(T.wob>0){T.wob-=dt}T.bots.forEach((r,k)=>{if(T.fly>0)return;r.g.rotation.z=Math.sin(t*3+k)*.08+(T.wob>0?Math.sin(T.wob*30)*.2*T.wob:0)});T.mg.rotation.y+=dt*2;
   if(T.fly>0){T.fly+=dt;T.bots.forEach((r,k)=>{const a=k*2.1+T.i;r.g.position.set(Math.sin(a)*T.fly*5,k*1.5+T.fly*6-T.fly*T.fly*3,Math.cos(a)*T.fly*5);r.g.rotation.x+=dt*8});T.mg.position.y=4.9+T.fly*10;
    if(T.fly>1.3){T.g.visible=false;T.bots.forEach(r=>burst(r.g.getWorldPosition(new THREE.Vector3()),0xffe14d,16,5));NOYAU.SFX.poof&&NOYAU.SFX.poof()}}}
- // la casse
  const L=CRW.lair;if(!CR.s.friend&&!fight.on)L.setSlots(monCrys(CR));L.glow.material.opacity=.18+Math.sin(t*3)*.08;
  if(CR.s.film&&!CR.s.friend&&!fight.on&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(CR)===2&&!crTowerNext()){const A=crArena();if(Math.hypot(me.p.x-A.x,me.p.z-A.z)<12)fightStart(CR)}
  if(film.on||fight.on)return;
- // Croquevis grignote dans sa casse (endormi), ou joue devant, une fois ami
  if(CR.s.film&&!CR.s.friend){CRM.anim(dt,t,{});crZ-=dt;const d=Math.hypot(me.p.x-L.x,me.p.z-L.z);if(crZ<=0&&d<34&&NOYAU.state==='play'){crZ=2.8;const sl=monSession(CR)<2;floatText(sl?'Z z z… crunch':'Crunch !',CRM.g.position.clone().add(new THREE.Vector3(0,4,0)),'#ffd27a');CRM.chew=.8;if(d<20)sl?MSFX.snore():MSFX.crunch()}}
  else if(CR.s.friend){crIdle+=dt;const a=t*.5;const h=L.front;const x=h[0]+L.fwd.x*2+Math.sin(a)*2,z=h[1]+L.fwd.z*2+Math.cos(a)*2;const pp=CRM.g.position;
   CRM.g.rotation.y+=angDiff(CRM.g.rotation.y,Math.atan2(x-pp.x,z-pp.z))*Math.min(1,dt*3);pp.set(x,H(x,z),z);CRM.anim(dt,t,{roll:2});
   if(crIdle>12&&NOYAU.state==='play'&&Math.hypot(me.p.x-pp.x,me.p.z-pp.z)<24){crIdle=0;CRM.chew=1.2;MSFX.crunch();floatText(pick(['Crunch crunch !','Miam, un boulon !','Burp ! Pardon !']),pp.clone().add(new THREE.Vector3(0,3.6,0)),'#ffd27a')}}
 };
 
-/* ---------- Boss du jour : Croquevis rejoint le Professeur Tourbillon et ses amis (à tour de rôle) ---------- */
 CR.daily={n:'Croquevis',e:'🔩',ball:0xb7bfcc,
  hello:'Croquevis : « Crunch ! Aujourd’hui, c’est moi le boss du jour ! Tu ne m’attraperas pas ! » Attends qu’il ait le tournis, puis frappe !',
  stun:['Il s’est collé tout seul ! Vite, frappe !','Il a le tournis ! Maintenant !','Clang ! Il est coincé, vas-y !'],win:'Croquevis roule en riant : « Crunch crunch, c’était trop drôle ! »',
@@ -1448,8 +1333,6 @@ CR.daily={n:'Croquevis',e:'🔩',ball:0xb7bfcc,
 pipRadarLook();
 jeuTest({CT,CRW,CRM,CF,crRace,crPiece,get crTrial(){return crTrial()},get crHoldPip(){return crHoldPip},pipRadar,crRaceStart,openCage2});
 
-/* ---------------- src/m05_magmatou.js ---------------- */
-/* ---------- Le modèle : un chat de roche noire avec des fissures de lave ---------- */
 const MG_SIL=new THREE.MeshBasicMaterial({color:0x14121c});
 function makeMagma(){
  const g=new THREE.Group();const body=new THREE.Group();body.position.y=1.05;g.add(body);const parts=[];
@@ -1457,7 +1340,6 @@ function makeMagma(){
  const crack=new THREE.MeshBasicMaterial({color:0xff7a1a});
  const add=(geo,mat,x,y,z,par)=>{const o=mesh(geo,mat,x,y,z,par||body);parts.push([o,mat]);return o};
  const torso=add(new THREE.SphereGeometry(1,14,10),rock,0,0,0);torso.scale.set(.85,.8,1.25);
- // fissures de lave sur le dos
  for(let i=0;i<6;i++){const c=add(new THREE.BoxGeometry(.09,.06,.55),crack,Math.sin(i*1.7)*.45,.72-Math.abs(i-2.5)*.05,-.7+i*.28);c.rotation.y=Math.sin(i*2.3)*.7}
  const head=new THREE.Group();head.position.set(0,.75,1.05);body.add(head);
  add(new THREE.SphereGeometry(.68,14,10),rock,0,0,0,head);
@@ -1468,11 +1350,8 @@ function makeMagma(){
  const brows=[-1,1].map(s=>{const b=add(new THREE.BoxGeometry(.3,.07,.08),lam(0x2a1a20),.27*s,.38,.55,head);b.rotation.z=-.4*s;return b});
  add(new THREE.SphereGeometry(.11,8,6),lam(0xff8aa8),0,-.05,.66,head);
  const mouth=add(new THREE.TorusGeometry(.13,.035,6,12,Math.PI),lam(0x2a1a20),0,-.2,.6,head);mouth.rotation.z=Math.PI;
- // moustaches de feu
  for(const s of[-1,1])for(let k=0;k<3;k++){const w=add(new THREE.BoxGeometry(.55,.025,.025),crack,.42*s,-.06+(k-1)*.07,.55,head);w.rotation.z=(k-1)*.18*s;w.rotation.y=-.25*s}
- // pattes
  const legs=[];for(const[x,z]of[[-.45,.7],[.45,.7],[-.45,-.7],[.45,-.7]]){const l=add(new THREE.CylinderGeometry(.17,.2,.7,8),rock,x,-.7,z);legs.push(l);add(new THREE.SphereGeometry(.2,8,6),rock,x,-1.02,z+.08)}
- // la queue : une chaîne de boules, le bout brille (phase 3 : on l’attrape)
  const tail=[];for(let i=0;i<7;i++){const t=add(new THREE.SphereGeometry(.17-i*.008,8,6),i===6?crack:rock,0,.2,-1.25-i*.28);tail.push(t)}
  const tip=new THREE.Mesh(new THREE.SphereGeometry(.45,12,8),glowM(0xff9a3a,.35));tail[6].add(tip);
  const stars=new THREE.Group();stars.position.y=2.9;g.add(stars);stars.visible=false;
@@ -1500,36 +1379,29 @@ const MGM=makeMagma();scene.add(MGM.g);MGM.g.visible=false;
 const MT=MG.s.tr;
 const mgTrial=()=>!MG.s.film||MG.s.friend?0:!MG.s.crys[0]?1:!MG.s.crys[1]?2:!MG.s.crys[2]?3:0;
 
-/* ---------- Le décor : tunnel de lave (rivière, portes, salle du coffre), salle chaude, grotte froide ---------- */
 const MGW={stones:[],lamps:[],doors:[],cracks:[],ices:[],perches:[]};
 if(IS_MARS){
  MGW.zone=[144,200,-32,38];
- // on enlève les rochers naturels de la zone
  {const[x0,x1,z0,z1]=MGW.zone;const inZ=(x,z)=>x>x0&&x<x1&&z>z0&&z<z1;
   for(const c of COL)if(inZ(c.x,c.z)&&!c.id)c.off=true;
   const im=scene.children.find(o=>o.isInstancedMesh&&o.count===340);
   if(im){const m=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();for(let i=0;i<im.count;i++){im.getMatrixAt(i,m);m.decompose(p,q,sc);if(inZ(p.x,p.z)){sc.set(0,0,0);m.compose(p,q,sc);im.setMatrixAt(i,m)}}im.instanceMatrix.needsUpdate=true}}
- // murs de basalte (une seule géométrie instanciée)
  const wallP=[];
- for(let x=147;x<=197;x+=2.7)wallP.push([x,34.5]);// mur nord du tunnel, jusqu’au coin
- for(let x=147;x<=183;x+=2.7)wallP.push([x,21.5]);// mur sud du tunnel (ouvert vers le couloir)
- for(let z=19;z>=-3;z-=2.7)wallP.push([183.5,z]);// couloir des portes, côté ouest
- for(let z=32;z>=-3;z-=2.7)wallP.push([197,z]);// couloir des portes, côté est
- // la salle du coffre : un cercle ouvert au nord (couloir) et à l’ouest (vers la salle chaude)
+ for(let x=147;x<=197;x+=2.7)wallP.push([x,34.5]);
+ for(let x=147;x<=183;x+=2.7)wallP.push([x,21.5]);
+ for(let z=19;z>=-3;z-=2.7)wallP.push([183.5,z]);
+ for(let z=32;z>=-3;z-=2.7)wallP.push([197,z]);
  MGW.chest=[190,-10];for(let i=0;i<16;i++){const a=i/16*Math.PI*2;if(Math.abs(angDiff(a,0))<.5||Math.abs(angDiff(a,-Math.PI/2))<.5)continue;wallP.push([190+Math.sin(a)*7.2,-10+Math.cos(a)*7.2])}
  {const im=new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0),lam(0x3a2a2e,{flatShading:true}),wallP.length);im.castShadow=im.receiveShadow=true;
   const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=new THREE.Vector3(),v=new THREE.Vector3();
   wallP.forEach(([x,z],i)=>{const k=1.5+((i*37)%10)/12;e.set(i*.7,i*1.3,i*.4);q.setFromEuler(e);s.set(k,k*(1.4+((i*13)%5)/6),k);v.set(x,H(x,z)+k*.6,z);m.compose(v,q,s);im.setMatrixAt(i,m);addCol(x,z,k*1.05)});
   scene.add(im);MGW.walls=im}
- // arches du plafond du tunnel (le reste du plafond s’est effondré : on voit le ciel par les trous)
  MGW.ribs=[];for(const x of[151,160,169,178,190]){const z=x===190?28:28;const g=new THREE.Group();g.position.set(x,H(x,z),z);scene.add(g);
   const r=mesh(new THREE.TorusGeometry(6.6,.75,6,14,Math.PI),lam(0x3a2a2e,{flatShading:true}),0,0,0,g);r.rotation.y=Math.PI/2;
   for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.BoxGeometry(.12,.12,1.4),glowM(0xff7a1a,.8));const a=.5+k*1.05;c.position.set(.5,Math.sin(a)*6.6,Math.cos(a)*6.6);g.add(c)}MGW.ribs.push(g)}
- // la rivière de lave et ses pierres
  MGW.pool={x0:153.5,x1:178.5,z0:22.6,z1:33.4};
  {const P=MGW.pool;let mx=-1e9;for(let x=P.x0;x<=P.x1;x+=1)for(let z=P.z0;z<=P.z1;z+=1)mx=Math.max(mx,H(x,z));MGW.lavaY=mx+.15;
   const lava=new THREE.Mesh(new THREE.BoxGeometry(P.x1-P.x0,3,P.z1-P.z0),new THREE.MeshBasicMaterial({color:0xff5a14}));lava.position.set((P.x0+P.x1)/2,MGW.lavaY-1.5,(P.z0+P.z1)/2);scene.add(lava);MGW.lava=lava;
-  // la croûte qui flotte et les bulles
   MGW.crust=[];for(let i=0;i<9;i++){const c=new THREE.Mesh(new THREE.CircleGeometry(.6+(i%3)*.35,7),lam(0x5a2a1a,{flatShading:true}));c.rotation.x=-Math.PI/2;c.position.set(P.x0+2+i*2.6,MGW.lavaY+.03,P.z0+1.5+((i*7)%9));scene.add(c);MGW.crust.push(c)}
   MGW.bub=[];for(let i=0;i<5;i++){const b=new THREE.Mesh(new THREE.SphereGeometry(.35,10,6),glowM(0xffb04d,.9));b.visible=false;scene.add(b);MGW.bub.push({m:b,t:Math.random()*3})}
 }
@@ -1540,25 +1412,21 @@ if(IS_MARS){
   const s=mesh(new THREE.CylinderGeometry(r,r*1.15,1.6,8),lam(0x4a3a3e,{flatShading:true}),0,-.8,0,g);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.07,6,20),glowM(0xffb04d,.7));ring.rotation.x=Math.PI/2;ring.position.y=-.02;g.add(ring);
   const pl={x,z,r,top:-999};PLATS.push(pl);return{g,x,z,r,top,pl,i,up:0}});
- // les trois cristaux lumineux (sur les pierres 1, 3 et 4)
  MGW.lamps=[1,3,4].map((si,i)=>{const S=MGW.stones[si];const g=new THREE.Group();g.position.set(S.x+(i===2?0:.5),0,S.z-.6);S.g.add(g);g.position.set(i===2?0:.5,0,-.6);
   const mat=new THREE.MeshLambertMaterial({color:0x8a6a7a,emissive:0x221018,flatShading:true});
   for(let k=0;k<3;k++){const c=mesh(new THREE.OctahedronGeometry(.32+k*.08),mat,(k-1)*.32,.45+k*.12,0,g);c.scale.y=1.8;c.rotation.z=(k-1)*.35}
   const halo=new THREE.Mesh(new THREE.SphereGeometry(1.3,12,8),glowM(0xffd27a,0));halo.position.y=.7;g.add(halo);
   return{g,mat,halo,si,i,lit:false}});
- // le cristal de la première épreuve sort d’une bulle de lave, sur la berge est
  MGW.c1=[181,28];
- // les portes aux énigmes (couloir nord-sud)
  MGW.doors=[20,11,2].map((z,i)=>{const x=190.25,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
   const slab=mesh(new THREE.BoxGeometry(12.6,4.4,1),lam(0x5a4246,{flatShading:true}),0,2.2,0,g);
   const cv=document.createElement('canvas');cv.width=512;cv.height=160;const tex=new THREE.CanvasTexture(cv);
   const face=new THREE.Mesh(new THREE.PlaneGeometry(7,2.2),new THREE.MeshBasicMaterial({map:tex,transparent:true}));face.position.set(0,2.6,.52);g.add(face);
   const paw=new THREE.Group();paw.position.set(0,1,.55);g.add(paw);const pm=glowM(0xffa04d);
   mesh(new THREE.SphereGeometry(.34,10,8),pm,0,0,0,paw).scale.set(1,.8,.3);for(let k=0;k<4;k++)mesh(new THREE.SphereGeometry(.13,8,6),pm,(k-1.5)*.24,.36+Math.abs(k-1.5)*-.05,0,paw).scale.z=.3;
-  const flap=mesh(new THREE.BoxGeometry(1.4,1.1,1.1),lam(0x2a1a20),3.8,.55,.05,g);// la chatière (d’où sortent les pelotes)
+  const flap=mesh(new THREE.BoxGeometry(1.4,1.1,1.1),lam(0x2a1a20),3.8,.55,.05,g);
   const cols=[-5.4,-2.7,0,2.7,5.4].map(dx=>addCol(x+dx,z,1.45));
   return{g,slab,tex,cv,face,paw,flap,cols,x,z,y,i,seq:null,asking:false,down:0}});
- // la salle du coffre rare et ses quatre fissures
  {const[x,z]=MGW.chest,y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);MGW.chestG=g;
   const box=new THREE.Group();g.add(box);mesh(new THREE.BoxGeometry(1.8,1.1,1.2),lam(0x7b4bb3),0,.55,0,box);
   const lid=new THREE.Group();lid.position.set(0,1.1,-.6);box.add(lid);mesh(new THREE.CylinderGeometry(.6,.6,1.8,12,1,false,0,Math.PI),lam(0x8f5fd0),0,0,.6,lid).rotation.z=Math.PI/2;MGW.lid=lid;
@@ -1573,7 +1441,6 @@ if(IS_MARS){
    const disc=new THREE.Mesh(new THREE.CircleGeometry(1.3,20),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.12,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.position.y=-.02;cg.add(disc);
    const beam=new THREE.Mesh(new THREE.CylinderGeometry(.55,.75,4,12,1,true),glowM(col,0));beam.position.y=2;cg.add(beam);
    return{g:cg,m,disc,beam,x:cx,z:cz,i,flash:0}})}
- // la salle chaude (repaire + arène) et la grotte froide (neige carbonique)
  MGW.lp=[155,-8];
  {const[lx,lz]=MGW.lp;const face=Math.atan2(167.4-lx,3.6-lz);MGW.lair=makeLair(lx,lz,face,0x5a3036);MG.lair=MGW.lair;const L=MGW.lair;
   L.g.traverse(o=>{if(o.isMesh&&o.material&&o.material.emissive&&o.material!==L.slab.material&&!L.slots.includes(o)){o.material.color.setHex(0x4a3236);o.material.emissive.setHex(0x3a0a00)}});
@@ -1582,17 +1449,14 @@ if(IS_MARS){
   const[ax,az]=MGW.arena;const back=Math.atan2(-L.fwd.x,-L.fwd.z);
   for(let i=0;i<12;i++){const a=i/12*Math.PI*2;if(Math.abs(angDiff(a,back))<.45)continue;if(Math.abs(angDiff(a,Math.atan2(190-ax,-10-az)))<.4)continue;if(Math.abs(angDiff(a,Math.PI))<.45)continue;
    const x=ax+Math.sin(a)*15.5,z=az+Math.cos(a)*15.5;const s=1.4+(i%3)*.4;const r=mesh(new THREE.DodecahedronGeometry(s,0),lam(0x3a2a2e,{flatShading:true}),x,H(x,z)+s*.4,z,scene);r.scale.y=1.5;addCol(x,z,s)}
-  // cinq rochers chauds (phase 1 : il bondit de l’un à l’autre)
   for(let i=0;i<5;i++){const a=i/5*Math.PI*2+.4;const x=ax+Math.sin(a)*8.5,z=az+Math.cos(a)*8.5;const y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
    mesh(new THREE.CylinderGeometry(1.1,1.5,1.5,7),lam(0x4a3236,{flatShading:true}),0,.75,0,g);const top=new THREE.Mesh(new THREE.CircleGeometry(1,7),new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:.7}));top.rotation.x=-Math.PI/2;top.position.y=1.52;g.add(top);
    addCol(x,z,1.25);MGW.perches.push({g,top,x,z,y:y+1.5,i})}}
- // la grotte froide : trois blocs de neige carbonique, à l’ombre
  MGW.ices=[[150,-26],[164,-28],[178,-25]].map(([x,z],i)=>{const y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);
   const m=new THREE.MeshLambertMaterial({color:0xf4fbff,emissive:0x4a7a9a,flatShading:true,transparent:true,opacity:.95});
   const b=mesh(new THREE.DodecahedronGeometry(1.1,0),m,0,.9,0,g);b.scale.set(1.2,1,1.1);mesh(new THREE.DodecahedronGeometry(.6,0),m,.9,.4,.5,g);
   const mist=new THREE.Mesh(new THREE.SphereGeometry(1.9,12,8),glowM(0xdff6ff,.18));mist.position.y=.7;mist.scale.y=.5;g.add(mist);
   const col=addCol(x,z,1.3);return{g,b,mist,col,x,z,y,i,hits:0,asking:false,wob:0}});
- // une petite ombre fraîche : un rocher en surplomb au-dessus des blocs
  {const o=mesh(new THREE.BoxGeometry(34,1.2,7),lam(0x3a2a2e,{flatShading:true}),164,H(164,-31)+5.2,-31,scene);o.rotation.z=.04;for(const x of[149,179]){mesh(new THREE.BoxGeometry(2.2,5.4,2.2),lam(0x3a2a2e,{flatShading:true}),x,H(x,-32)+2.7,-32,scene);addCol(x,-32,1.4)}}
 }
 const mgArena=()=>new THREE.Vector3(MGW.arena[0],H(...MGW.arena),MGW.arena[1]);
@@ -1600,7 +1464,6 @@ const mgIceNext=()=>MGW.ices.find(o=>!MT.ice[o.i])||null;
 const mgInPool=(x,z)=>{const P=MGW.pool;return x>P.x0&&x<P.x1&&z>P.z0&&z<P.z1};
 const mgHelmet=makePilotHelmet(2.2);scene.add(mgHelmet);mgHelmet.visible=false;
 
-/* ---------- Les suites de nombres (épreuve 2), selon l’âge ---------- */
 let mgSeqMiss=0;
 function mgSeq(){
  const a=AGE()-(mgSeqMiss>=2?1:0);const R=n=>Math.floor(Math.random()*n);
@@ -1620,13 +1483,12 @@ function mgDrawDoor(D,solved){
  const t=D.seq?(solved?D.seq.seq.concat(D.seq.ans).join(' · '):D.seq.seq.join(' · ')+' · ?'):'🐾';c.fillStyle=solved?'#9ff3a0':'#ffd27a';c.fillText(t,256,84);D.tex.needsUpdate=true;
 }
 
-/* ---------- Épreuve 1 : la rivière de lave et les cristaux lumineux ---------- */
 const MG_KINDS=['m','sp','m'];
 function mgStoneUp(i,instant){const S=MGW.stones[i];if(!S||S.up)return;S.up=1;
  if(instant){S.g.position.y=S.top;S.pl.top=S.top;S.g.visible=true;return}
  S.g.visible=true;const t0=performance.now();MSFX.stone();burst(new THREE.Vector3(S.x,MGW.lavaY+.3,S.z),0xff7a1a,24,5);
  const an=()=>{const k=Math.min(1,(performance.now()-t0)/1100);S.g.position.y=lerp(MGW.lavaY-1.7,S.top,1-(1-k)*(1-k));if(k<1)requestAnimationFrame(an);else S.pl.top=S.top};an()}
-function mgStonesFor(n){return n<=0?2:n===1?4:5}// pierres levées après n cristaux allumés
+function mgStonesFor(n){return n<=0?2:n===1?4:5}
 function lightLamp(Lp){
  Lp.asking=true;say('Le cristal lumineux tremble ! Réponds pour l’allumer.');
  setTimeout(()=>askQ({kind:MG_KINDS[Lp.i],easy:false,title:'💡 Réponds pour allumer le cristal lumineux !',done:first=>{Lp.asking=false;NOYAU.SAVE.stars+=first?3:1;updHUD();
@@ -1637,7 +1499,6 @@ function lightLamp(Lp){
   else{const[x,z]=MGW.c1;const pc=new THREE.Vector3(x,H(x,z)+1.6,z);MSFX.blub();setTimeout(()=>{burst(pc,0xff7a1a,50,8);MSFX.ptou();monGiveCrystal(MG,0,pc,'Le premier cristal sort d’une bulle de lave ! Épreuve 2 : les portes aux énigmes, dans le couloir au bout du tunnel. Suis le rayon !')},700)}
   setObjective()}}),700);
 }
-// tomber dans la lave : jamais de mal, juste les fesses qui chauffent
 let mgSafe=null,mgOuchT=0;
 function mgLava(dt){
  if(me.car||!MGW.pool)return;mgOuchT-=dt;
@@ -1652,7 +1513,6 @@ function mgLava(dt){
   else if(Math.random()<.4)say(pick(['Pschhh ! Tes fesses fument ! Saute un peu plus loin.','Hop, Bip te rattrape ! Essaie encore.']))}
 }
 
-/* ---------- Épreuve 2 : les portes aux énigmes ---------- */
 const mgYarn=[];
 function mgMakeYarn(){const g=new THREE.Group();const m=lam(pick([0xff6f61,0xffa04d,0xc77dff]));mesh(new THREE.SphereGeometry(.45,10,8),m,0,0,0,g);
  for(let k=0;k<3;k++){const t=mesh(new THREE.TorusGeometry(.46,.05,5,14),lam(0xfff4e0),0,0,0,g);t.rotation.set(k*1.1,k*.7,0)}return g}
@@ -1662,10 +1522,10 @@ function mgYarnUpd(dt){
  for(let i=mgYarn.length-1;i>=0;i--){const y=mgYarn[i];y.life-=dt;if(NOYAU.state!=='play'&&!y.back)continue;
   y.m.position.addScaledVector(y.v,dt);const gy=H(y.m.position.x,y.m.position.z);y.m.position.y=y.back?y.m.position.y:gy+.45;y.m.rotation.x+=dt*y.v.length()*1.5;
   if(Math.random()<dt*5)burst(y.m.position.clone().add(new THREE.Vector3(0,.5,0)),0x8a8a8a,2,1.2);
-  if(y.back){// renvoyée par l’épée : elle file vers Magmatou
+  if(y.back){
    const tgt=MF.p.clone().add(new THREE.Vector3(0,1.4,0));const d=tgt.clone().sub(y.m.position);y.v.copy(d.setLength(16));y.m.position.y+=(tgt.y-y.m.position.y)*Math.min(1,dt*4);
    if(y.m.position.distanceTo(tgt)<1.6){scene.remove(y.m);mgYarn.splice(i,1);mgTangle();continue}}
-  else if(NOYAU.state==='play'&&me.inv<=0&&Math.hypot(y.m.position.x-me.p.x,y.m.position.z-me.p.z)<1.1&&me.p.y<gy+1.6){// pas de cœur perdu : juste une poussée
+  else if(NOYAU.state==='play'&&me.inv<=0&&Math.hypot(y.m.position.x-me.p.x,y.m.position.z-me.p.z)<1.1&&me.p.y<gy+1.6){
    const d=me.p.clone().sub(y.m.position).setY(0).setLength(7);me.v.x=d.x;me.v.z=d.z;me.v.y=4;me.ground=false;me.inv=.9;NOYAU.SFX.boing();floatText(pick(['Pouf !','Pfiou, ça chauffe !','Boing !']),me.p.clone().add(new THREE.Vector3(0,2.3,0)),'#fff');y.life=0}
   if(y.life<=0){burst(y.m.position,0xffa04d,10,3);scene.remove(y.m);mgYarn.splice(i,1)}}
 }
@@ -1698,7 +1558,6 @@ function mgDoorsUpd(dt){
   mgSpawnYarn(fp,new THREE.Vector3((me.p.x-fp.x)*.25,0,1),AGE()<=6?3.2:4.2);floatText('Keuh… PTOU !',fp.clone().add(new THREE.Vector3(0,1.6,0)),'#ffa04d')}
 }
 
-/* ---------- Épreuve 3 : le coffre rare (retenir l’ordre des fissures) ---------- */
 const mgSimon={pend:false,on:false,seq:[],pos:0,show:false,t:0,step:0,fails:0,cool:0};
 function mgSimonLen(){return(AGE()<=6?3:AGE()<=8?4:5)+(MT.chest>=1?1:0)-Math.min(2,mgSimon.fails>=2?1+(mgSimon.fails>=4?1:0):0)}
 function mgSimonStart(){
@@ -1740,7 +1599,6 @@ function mgChestOpen(instant){
   monGiveCrystal(MG,2,p,'')},700);
 }
 
-/* ---------- Le film d’annonce (~21 s) ---------- */
 let mgYarnBip=null;
 function magmaIntro(){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const C=MGM;
@@ -1775,7 +1633,6 @@ function magmaIntro(){
     C.g.position.x=168+k*16;mgHelmet.position.x=C.g.position.x+1.5;C.g.position.y=MGW.lavaY+Math.abs(Math.sin(k*18))*1.2},
    cam:k=>[v(146,MGW.lavaY+7,36),v(168,MGW.lavaY+1,28)],snap:true}
  ],()=>{scene.remove(hole);mgHelmet.visible=false;C.sil(false);MG.s.film=true;save();
-  // Bip emmène le chevalier (et le glisseur) à l’entrée du tunnel
   fadeTo(()=>{const ex=147,ez=28;me.p.set(ex,H(ex,ez),ez);me.v.set(0,0,0);me.yaw=Math.PI/2;NOYAU.camYaw=me.yaw+Math.PI;hero.g.position.copy(me.p);
    car.p.set(140,H(140,32)+.6,32);car.yaw=Math.PI/2;car.spd=0;car.col.x=car.p.x;car.col.z=car.p.z;sp.g.position.copy(car.p);sp.g.rotation.set(0,car.yaw,0);MG.start();setObjective()},
    ()=>{setTimeout(()=>{if(NOYAU.state==='play'&&!NOYAU.cut)say('Épreuve 1 : frappe le cristal lumineux sur la pierre avec ton épée. Attention : la lave, ça chauffe les fesses !')},300)});
@@ -1784,7 +1641,6 @@ function magmaIntro(){
 MG.ready=()=>IS_MARS&&SV.panels&&WS.intro&&monAfter(CR)&&!tour.on;
 MG.intro=()=>magmaIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function mgPlace(){
  if(!IS_MARS)return;const L=MGW.lair,fr=MG.s.friend;
  MGM.setCool(0);MGM.g.scale.setScalar(1);MGM.stars.visible=false;MGM.body.rotation.set(0,0,0);
@@ -1806,7 +1662,6 @@ MG.start=()=>{
 };
 MG.busy=()=>mgSimon.on||mgSimon.pend;
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 MG.trials=()=>[
  {d:MG.s.crys[0],e:'🌋',t:'Traverse la rivière de lave et allume les 3 cristaux lumineux',p:`${Math.min(3,MT.lamp)}/3`},
  {d:MG.s.crys[1],e:'🔢',t:'Ouvre les 3 portes aux énigmes (des suites de nombres)',p:`${Math.min(3,MT.door)}/3`},
@@ -1846,7 +1701,6 @@ MG.strike=R=>{
  return false;
 };
 
-/* ---------- Interactions ---------- */
 if(IS_MARS){
  ITEMS.push({pos:()=>new THREE.Vector3(MGW.chest[0],0,MGW.chest[1]+4.5),r:5,icon:'🧰',label:'Coffre',cond:()=>!me.car&&mgTrial()===3&&monCur()===MG&&!mgSimon.on,act:()=>mgSimonStart()});
  ITEMS.push({pos:()=>new THREE.Vector3(MGW.lair.front[0],0,MGW.lair.front[1]),r:6,icon:'🐈',label:'Repaire',cond:()=>!me.car&&MG.s.film&&!MG.s.friend&&!fight.on,act:()=>{
@@ -1859,7 +1713,6 @@ if(IS_MARS){
   else say(pick(['Magmatou : « Ron ron… Tu savais ? Mars a de vrais tunnels creusés par la lave, il y a très longtemps. C’est ma maison ! »','Magmatou : « Brrr ! La neige carbonique, c’est trop froid pour mes pattes ! »','Magmatou : « Le casque doré te va très bien. Je l’avais juste gardé au chaud… »','Magmatou : « Miaou ! Sur Mars, la lave ne coule plus depuis très longtemps. Moi, je suis la dernière petite flamme ! »']))}});
 }
 
-/* ---------- Session 2 : le combat en 3 phases ---------- */
 const MF={p:new THREE.Vector3(),jump:null,perch:0,cool:0,shot:0,ret:0,ang:0,lickT:0,lick:false,grab:0,introT:0,snowT:0};
 function mgTangle(){
  if(!fight.on||fight.ph!==1||fight.mode!=='act')return;MF.ret++;const need=AGE()<=6?1:2;NOYAU.SFX.hit();burst(MF.p.clone().add(new THREE.Vector3(0,1.4,0)),0xffa04d,30,6);MGM.wob=.8;
@@ -1867,7 +1720,7 @@ function mgTangle(){
  if(MF.ret>=need){mgClearYarn();MGM.mood(false);fightStun('Il est tout emmêlé dans sa propre laine ! Ha ha ! Frappe-le vite !')}
  else say(`Bravo ! Encore ${need-MF.ret} pelote à lui renvoyer !`);
 }
-function mgSnow(p){// l’Élan souffle de la neige carbonique (une fois le sac rempli)
+function mgSnow(p){
  for(let k=0;k<3;k++)burst(p.clone().add(new THREE.Vector3(0,.8+k*.4,0)),0xeefaff,18,6+k);MSFX.cold();
 }
 MG.forceAny=p=>{if(IS_MARS&&MT.ice.every(Boolean)&&!MG.s.friend&&fight.on&&fight.m===MG)mgSnow(p)};
@@ -1884,7 +1737,6 @@ MG.fight={
   if(fight.mode==='intro'){MF.introT+=dt;MF.p.lerp(A,Math.min(1,dt*.9));MF.p.y=H(MF.p.x,MF.p.z);if(MF.introT>3.4)fightPhase()}
   if((fight.mode==='stun'||fight.mode==='q')&&Math.random()<dt*.8)floatText(pick(['Brrr…','Miaou ?','Tout tourne…']),MF.p.clone().add(new THREE.Vector3(0,3.4,0)),'#ffd27a');
   mgYarnUpd(dt);
-  // le casque doré est posé dans la salle, Magmatou le surveille
   mgHelmet.position.set(A.x-MGW.fwd.x*3,A.y+.55,A.z-MGW.fwd.z*3);mgHelmet.rotation.y+=dt;
   MGM.g.position.copy(MF.p);
   const st=fight.mode==='stun'||fight.mode==='q';
@@ -1931,7 +1783,6 @@ MG.fight={
     MF.p.copy(A);MF.p.y=H(A.x,A.z);MGM.g.position.copy(MF.p)},()=>mgRewardFilm(done))},6000);
  }
 };
-// le casque doré revient (le « wow » de la récompense)
 function mgRewardFilm(done){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const C=MF.p.clone();const K=()=>me.p.clone();
  mgHelmet.visible=true;mgHelmet.position.copy(C).add(v(0,2.6,0));mgHelmet.scale.setScalar(1.6);
@@ -1949,37 +1800,29 @@ function mgRewardFilm(done){
   showFriendCard(MG,()=>showTeaser(MG.next,()=>{done();say('Magmatou vit maintenant dans sa salle chaude, au bout du tunnel de lave. Et certains jours, il viendra jouer au boss du jour !')}))});
 }
 
-/* ---------- Mise à jour ---------- */
 let mgZ=0,mgIdle=0,mgBubT=0;
 MG.upd=(dt,t)=>{
  if(!IS_MARS)return;
  const tr=mgTrial();
  if(!film.on)mgLava(dt);
- // la lave bouillonne
  MGW.crust.forEach((c,i)=>{c.position.x+=Math.sin(t*.3+i)*dt*.3;c.rotation.z+=dt*.05});
  mgBubT-=dt;for(const b of MGW.bub){b.t-=dt;if(b.t<=0){b.t=1.5+Math.random()*3;const P=MGW.pool;b.m.position.set(lerp(P.x0+1,P.x1-1,Math.random()),MGW.lavaY,lerp(P.z0+1,P.z1-1,Math.random()));b.m.visible=true;b.m.scale.setScalar(.2);if(Math.hypot(b.m.position.x-me.p.x,b.m.position.z-me.p.z)<22&&Math.random()<.5)MSFX.blub()}
   if(b.m.visible){const s=b.m.scale.x+dt*.9;b.m.scale.setScalar(s);if(s>1.1){b.m.visible=false;burst(b.m.position.clone(),0xffa04d,5,2)}}}
  MGW.lava.material.color.setHSL(.05+Math.sin(t*1.3)*.012,1,.5+Math.sin(t*2.1)*.04);
- // cristaux lumineux : le prochain clignote
  MGW.lamps.forEach(Lp=>{if(!Lp.lit){const nx=tr===1&&Lp.i===MT.lamp;Lp.mat.emissive.setHex(nx&&Math.sin(t*5)>0?0x6a3a10:0x221018)}else Lp.halo.material.opacity=.25+Math.sin(t*3+Lp.i)*.08;Lp.g.rotation.y+=dt*.6});
  mgDoorsUpd(dt);if(!fight.on)mgYarnUpd(dt);mgSimonUpd(dt);
- // la salle du coffre : la suite de fissures commence quand on entre
  if(tr===3&&!mgSimon.on&&!mgSimon.pend&&MT.chest<2&&NOYAU.state==='play'&&!NOYAU.cut&&Math.hypot(me.p.x-MGW.chest[0],me.p.z-MGW.chest[1])<6.5)mgSimonStart();
- // les blocs de neige carbonique fument
  for(const o of MGW.ices){if(!o.g.visible)continue;o.mist.scale.set(1+Math.sin(t*2+o.i)*.1,.5,1+Math.cos(t*2+o.i)*.1);if(o.wob>0){o.wob-=dt;o.b.rotation.z=Math.sin(o.wob*30)*.1*o.wob}}
- // le repaire
  const L=MGW.lair;if(!MG.s.friend&&!fight.on)L.setSlots(monCrys(MG));L.glow.material.opacity=.18+Math.sin(t*3)*.08;
  MGW.perches.forEach((P,i)=>P.top.material.opacity=.5+Math.sin(t*2+i)*.2);
  if(MG.s.film&&!MG.s.friend&&!fight.on&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(MG)===2&&!mgIceNext()){const A=mgArena();if(Math.hypot(me.p.x-A.x,me.p.z-A.z)<12)fightStart(MG)}
  if(film.on||fight.on)return;
- // Magmatou fait la sieste devant son repaire (en boule), ou joue devant, une fois ami
  if(MG.s.film&&!MG.s.friend){MGM.anim(dt,t,{curl:true});mgZ-=dt;const d=Math.hypot(me.p.x-L.x,me.p.z-L.z);if(mgZ<=0&&d<34&&NOYAU.state==='play'){mgZ=2.8;const sl=monSession(MG)<2;floatText(sl?'Ron… ron… z z z':'Miaou ?',MGM.g.position.clone().add(new THREE.Vector3(0,3.4,0)),'#ffa04d');if(d<20)sl?MSFX.mrrr():MSFX.meow()}}
  else if(MG.s.friend){mgIdle+=dt;const a=t*.45;const h=L.front;const x=h[0]+L.fwd.x*2+Math.sin(a)*2.2,z=h[1]+L.fwd.z*2+Math.cos(a)*2.2;const pp=MGM.g.position;
   MGM.g.rotation.y+=angDiff(MGM.g.rotation.y,Math.atan2(x-pp.x,z-pp.z))*Math.min(1,dt*3);pp.set(x,H(x,z),z);MGM.anim(dt,t,{run:.5});
   if(mgIdle>12&&NOYAU.state==='play'&&Math.hypot(me.p.x-pp.x,me.p.z-pp.z)<24){mgIdle=0;MSFX.mrrr();floatText(pick(['Ron ron !','Miaou !','Keuh… PTOU ! Oups.']),pp.clone().add(new THREE.Vector3(0,3.2,0)),'#ffa04d')}}
 };
 
-/* ---------- Boss du jour : Magmatou rejoint le Professeur Tourbillon et ses amis (à tour de rôle) ---------- */
 MG.daily={n:'Magmatou',e:'🐈',ball:0xff7a1a,
  hello:'Magmatou : « Miaou ! Aujourd’hui, c’est moi le boss du jour ! Attrape-moi si tu peux ! » Attends qu’il ait le tournis, puis frappe !',
  stun:['Il fait sa toilette ! Vite, frappe !','Il a le tournis ! Maintenant !','Il s’est emmêlé dans sa laine, vas-y !'],win:'Magmatou ronronne en riant : « Ron ron, c’était trop drôle ! »',
@@ -1990,8 +1833,6 @@ MG.daily={n:'Magmatou',e:'🐈',ball:0xff7a1a,
   if(phase==='dizzy'&&Math.random()<dt*1){MSFX.meow();floatText('Miaou ?',tm.p.clone().add(new THREE.Vector3(0,4.5,0)),'#ffa04d')}}};
 jeuTest({MT,MGW,MGM,MF,mgSimon,mgYarn,get mgTrial(){return mgTrial()},lightLamp,mgStoneUp,mgSeq});
 
-/* ---------------- src/m06_ronflor.js ---------------- */
-/* ---------- Le modèle : un géant en pyjama étoilé, avec un bonnet de nuit ---------- */
 const RF_SIL=new THREE.MeshBasicMaterial({color:0x14121c});
 function makeRonflor(){
  const g=new THREE.Group();const lie=new THREE.Group();g.add(lie);const B=new THREE.Group();lie.add(B);const parts=[];
@@ -2009,7 +1850,6 @@ function makeRonflor(){
  const lids=[-1,1].map(s=>{const l=add(new THREE.TorusGeometry(.32,.07,6,12,Math.PI),lam(0x2a2040),.6*s,.45,1.45,head);l.rotation.z=Math.PI;return l});
  const eyes=[-1,1].map(s=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.38,12,8),lam(0xffffff));e.position.set(.6*s,.45,1.38);head.add(e);const p=new THREE.Mesh(new THREE.SphereGeometry(.17,8,6),new THREE.MeshBasicMaterial({color:0x1a1030}));p.position.set(0,0,.3);e.add(p);e.visible=false;parts.push([e,e.material]);return e});
  const mouth=add(new THREE.SphereGeometry(.38,12,8),new THREE.MeshBasicMaterial({color:0x5a1a3a}),0,-.75,1.45,head);mouth.scale.set(1,.35,.5);
- // le bonnet de nuit, avec son pompon
  const cap=new THREE.Group();cap.position.set(0,1.1,-.2);cap.rotation.x=-.5;head.add(cap);
  add(new THREE.ConeGeometry(1.45,3,12),new THREE.MeshLambertMaterial({color:0xe23b4e,flatShading:true}),0,1.4,0,cap);
  add(new THREE.TorusGeometry(1.45,.32,8,18),lam(0xfff4e0),0,0,0,cap).rotation.x=Math.PI/2;
@@ -2023,7 +1863,7 @@ function makeRonflor(){
  C.setEyes=k=>{C.open=k;eyes.forEach(e=>{e.visible=k>0;e.scale.set(1,Math.max(.15,k),1)});lids.forEach(l=>l.visible=k<.99)};
  C.anim=(dt,t,o={})=>{
   if(C.wob>0){C.wob-=dt;B.rotation.z=Math.sin(C.wob*25)*.12*C.wob}else B.rotation.z*=.9;
-  const br=o.snore!=null?o.snore:(.5+.5*Math.sin(t*1.6));// respiration : le ventre gonfle
+  const br=o.snore!=null?o.snore:(.5+.5*Math.sin(t*1.6));
   torso.scale.set(1+br*.06,1.08+br*.05,.95+br*.12);mouth.scale.set(1,.25+(o.yawn?1.4:br*.5),.5);
   const w=o.walk?t*3.2:0;legs.forEach((l,i)=>l.rotation.x=o.walk?Math.sin(w+(i?Math.PI:0))*.45:0);
   arms.forEach((a,i)=>{const s=i?1:-1;if(o.sleepwalk){a.rotation.x=-1.45+Math.sin(t*2+i)*.06;a.rotation.z=.08*s}else if(o.hug){a.rotation.x=-1.2;a.rotation.z=-.55*s}else if(o.wave&&i){a.rotation.x=0;a.rotation.z=2.4+Math.sin(t*7)*.35}else{a.rotation.x=o.walk?-Math.sin(w+(i?Math.PI:0))*.35:0;a.rotation.z=.25*s}});
@@ -2037,7 +1877,6 @@ function makeRonflor(){
 }
 const RFM=makeRonflor();scene.add(RFM.g);RFM.g.visible=false;
 
-/* ---------- Le gros coussin de Bip (volé, puis rendu : coussin-trampoline de la base) ---------- */
 function makeCushion(s){
  const g=new THREE.Group();const m=new THREE.MeshLambertMaterial({color:0xff8fc8,flatShading:true});
  const c=mesh(new THREE.SphereGeometry(1.2*s,16,10),m,0,.45*s,0,g);c.scale.set(1.25,.42,1.25);
@@ -2049,12 +1888,10 @@ const rfCush=makeCushion(1.3);scene.add(rfCush);rfCush.visible=false;
 const RT=RF.s.tr;
 const rfTrial=()=>!RF.s.film||RF.s.friend?0:!RF.s.crys[0]?1:!RF.s.crys[1]?2:!RF.s.crys[2]?3:0;
 
-/* ---------- Le décor : le volcan en trois étages, les tremplins, le sommet ---------- */
 const RFW={V:[-148,4],tiers:[],pads:[],rocks:[],stones:[],spots:[],robots:[],zs:[],rings:[]};
 const rfAt=(a,r,y)=>new THREE.Vector3(RFW.V[0]+Math.sin(a)*r,y,RFW.V[1]+Math.cos(a)*r);
 if(IS_MARS){
  const[vx,vz]=RFW.V;
- // on enlève les rochers naturels autour du volcan
  {const inZ=(x,z)=>Math.hypot(x-vx,z-vz)<40;for(const c of COL)if(inZ(c.x,c.z)&&!c.id)c.off=true;
   const im=scene.children.find(o=>o.isInstancedMesh&&o.count===340);
   if(im){const m=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();for(let i=0;i<im.count;i++){im.getMatrixAt(i,m);m.decompose(p,q,sc);if(inZ(p.x,p.z)){sc.set(0,0,0);m.compose(p,q,sc);im.setMatrixAt(i,m)}}im.instanceMatrix.needsUpdate=true}}
@@ -2065,14 +1902,11 @@ if(IS_MARS){
   const cyl=mesh(new THREE.CylinderGeometry(r,r+1.6,top-bot,12+i*2),lam(cols[i],{flatShading:true}),0,(top+bot)/2,0,g);cyl.rotation.y=i*.3;
   const lid=new THREE.Mesh(new THREE.CircleGeometry(r-.05,12+i*2),lam(tops[i],{flatShading:true}));lid.rotation.x=-Math.PI/2;lid.rotation.z=i*.3;lid.position.y=top+.02;lid.receiveShadow=true;g.add(lid);
   const col=addCol(vx,vz,r+.2);col.top=top;PLATS.push({x:vx,z:vz,r:r-.3,top});
-  // coulées de lave froide (décor) sur la paroi
   for(let k=0;k<5;k++){const a=k*1.3+i;const st=mesh(new THREE.BoxGeometry(1.2,h>5?4.6:4.4,.3),lam(0x5a2a1a,{flatShading:true}),Math.sin(a)*(r+.75),top-2.2,Math.cos(a)*(r+.75),g);st.rotation.y=a}
   RFW.tiers.push({r,top,g})});
- // le cratère : un bord de rochers et de la vapeur
  const T3=RFW.tiers[2];
  {const rim=mesh(new THREE.TorusGeometry(13.2,.7,6,24),lam(0x8a3418,{flatShading:true}),vx,T3.top+.2,vz,scene);rim.rotation.x=Math.PI/2;
   RFW.steam=[];for(let i=0;i<6;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(1.2,10,8),glowM(0xffffff,.0));s.position.set(vx,T3.top+1,vz);scene.add(s);RFW.steam.push({m:s,t:i*.4,v:new THREE.Vector3()})}}
- // tremplins en spirale (un par étage), chacun bloqué par une pierre ponce
  RFW.ang=[Math.PI/2,Math.PI/2+1.7,Math.PI/2+3.4];
  const padR=[31,23,16],landR=[23,16,9.5];
  RFW.ang.forEach((a,i)=>{const p0=rfAt(a,padR[i],0);const y=i===0?H(p0.x,p0.z):RFW.tiers[i-1].top;
@@ -2081,16 +1915,13 @@ if(IS_MARS){
   for(let k=0;k<3;k++){const r=new THREE.Mesh(new THREE.TorusGeometry(.9+k*.25,.04,6,24),glowM(0x52f06b,.4));r.rotation.x=Math.PI/2;r.position.y=.6+k*.5;g.add(r)}
   const L=rfAt(a+(i===2?0:.12),landR[i],RFW.tiers[i].top);
   const pad={x:p0.x,z:p0.z,y,g,top,target:{x:L.x,z:L.z,y:L.y},cd:1e9,rf:i};pads.push(pad);
-  // la pierre ponce (légère, pleine de trous)
   const rg=new THREE.Group();rg.position.set(p0.x,y,p0.z);scene.add(rg);
   const rm=new THREE.MeshLambertMaterial({color:0xd8c3a5,flatShading:true});const rk=mesh(new THREE.DodecahedronGeometry(1.5,0),rm,0,1.4,0,rg);
   for(let k=0;k<7;k++){const h=new THREE.Mesh(new THREE.SphereGeometry(.22,6,5),lam(0x6a5040));const aa=k*.9;h.position.set(Math.sin(aa)*1.3,.4+Math.cos(aa*1.7)*.8,Math.cos(aa)*1.3);rk.add(h)}
   const rcol=addCol(p0.x,p0.z,1.6);if(i>0)rcol.top=y+2.8;
   RFW.pads.push(pad);RFW.rocks.push({g:rg,rk,col:rcol,x:p0.x,z:p0.z,y,i,asking:false,wob:0})});
  RFW.landTop=rfAt(RFW.ang[2],9.5,T3.top);
- // Ronflor dort au centre, la tête tournée vers ce côté
  RFW.aH=RFW.ang[2]+1.25;
- // les trois capteurs du sismomètre (épreuve 3), de plus en plus près de sa tête
  RFW.spots=[[RFW.aH-.55,11.6],[RFW.aH-.3,9.4],[RFW.aH-.1,7.4]].map(([a,r],i)=>{const p=rfAt(a,r,T3.top);const g=new THREE.Group();g.position.copy(p);scene.add(g);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(1.4,.08,6,24),glowM(0x52f06b,.8));ring.rotation.x=Math.PI/2;ring.position.y=.08;g.add(ring);
   const disc=new THREE.Mesh(new THREE.CircleGeometry(1.35,20),new THREE.MeshBasicMaterial({color:0x52f06b,transparent:true,opacity:.15,depthWrite:false}));disc.rotation.x=-Math.PI/2;disc.position.y=.05;g.add(disc);
@@ -2098,22 +1929,18 @@ if(IS_MARS){
   mesh(new THREE.SphereGeometry(.55,14,8,0,Math.PI*2,0,Math.PI/2),lam(0xd9dde8),0,.25,0,sen);mesh(new THREE.CylinderGeometry(.75,.8,.25,14),lam(0xb58a4a),0,.12,0,sen);
   const led=new THREE.Mesh(new THREE.SphereGeometry(.12,8,6),glowM(0x52f06b));led.position.set(0,.85,0);sen.add(led);
   return{g,ring,disc,sen,led,x:p.x,z:p.z,i}});
- // l’écran du sismomètre (au-dessus du dernier capteur)
  {const cv=document.createElement('canvas');cv.width=256;cv.height=96;const tex=new THREE.CanvasTexture(cv);
   const scr=new THREE.Mesh(new THREE.PlaneGeometry(2.8,1.05),new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide}));
   const s3=RFW.spots[2];scr.position.set(s3.x,T3.top+2.6,s3.z);scr.visible=false;scene.add(scr);RFW.scr={m:scr,cv,tex,hist:new Array(64).fill(0)}}
- // les pierres chantantes (session 2) : une par étage
  RFW.stones=[[RFW.ang[0]+.7,23.5,0],[RFW.ang[1]+.7,16.5,1],[RFW.ang[2]-1.1,10.5,2]].map(([a,r,t],i)=>{const p=rfAt(a,r,RFW.tiers[t].top);const g=new THREE.Group();g.position.copy(p);scene.add(g);
   const m=new THREE.MeshLambertMaterial({color:0x7a6a9a,emissive:0x1a1030,flatShading:true});const s=mesh(new THREE.OctahedronGeometry(.9,0),m,0,1.1,0,g);s.scale.y=1.6;
   const halo=new THREE.Mesh(new THREE.SphereGeometry(1.5,12,8),glowM(0xc77dff,0));halo.position.y=1.2;g.add(halo);
   const col=addCol(p.x,p.z,.9);col.top=p.y+2.5;
   return{g,s,m,halo,x:p.x,z:p.z,y:p.y,i,asking:false,wob:0}});
- // la pierre-carillon (phase 1 du combat), devant sa tête
  {const p=rfAt(RFW.aH,9.2,T3.top);const g=new THREE.Group();g.position.copy(p);scene.add(g);g.visible=false;
   const m=new THREE.MeshLambertMaterial({color:0xffd27a,emissive:0x5a3a00,flatShading:true});mesh(new THREE.CylinderGeometry(.9,1.1,1.2,8),m,0,.6,0,g);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.09,6,28),glowM(0xffe14d,.9));ring.rotation.x=Math.PI/2;ring.position.y=1.25;g.add(ring);
   RFW.bell={g,m,ring,x:p.x,z:p.z,y:p.y}}
- // la bulle de sommeil (le « repaire ») : les trois cristaux la font éclater
  {const g=new THREE.Group();g.position.set(vx,T3.top,vz);scene.add(g);
   const bub=new THREE.Mesh(new THREE.SphereGeometry(7,20,14),new THREE.MeshLambertMaterial({color:0xc9b8ff,emissive:0x3a2a6a,transparent:true,opacity:.28,depthWrite:false}));bub.position.y=2.5;g.add(bub);
   const slots=[-1,0,1].map(k=>{const s=new THREE.Mesh(new THREE.OctahedronGeometry(.45),new THREE.MeshLambertMaterial({color:0x6a7a8a,emissive:0x111111}));s.scale.y=1.4;g.add(s);return{s,k}});
@@ -2126,11 +1953,9 @@ if(IS_MARS){
    const t0=performance.now();const an=()=>{const k=Math.min(1,(performance.now()-t0)/500);bub.scale.setScalar(1+k*.3);bub.material.opacity=.28*(1-k);if(k<1)requestAnimationFrame(an);else g.visible=false};an()};
   L.close=()=>{L.open=false;col.off=false;g.visible=true;bub.scale.setScalar(1);bub.material.opacity=.28};
   RFW.lair=L;RF.lair=L}
- // des Ronchonbots endormis autour du volcan : ils sautent à chaque ronflement (le gag !)
  [[RFW.ang[0]-.35,34,-1],[RFW.ang[0]+.4,36,-1],[RFW.ang[0]+1.2,24,0],[RFW.ang[1]+1.1,23,0],[RFW.ang[1]+1.2,16,1],[RFW.ang[2]+2.6,40,-1]].forEach(([a,r,t],i)=>{
   const p=rfAt(a,r,0);p.y=t<0?H(p.x,p.z):RFW.tiers[t].top;const R=makeRobot();R.g.position.copy(p);R.g.rotation.y=a+Math.PI+(i%2?.4:-.4);scene.add(R.g);
   RFW.robots.push({R,p,base:p.y,vy:0,air:false,i})});
- // le coussin-trampoline de la base (récompense)
  {const bx=-24,bz=-21;const g=makeCushion(2);g.position.set(bx,H(bx,bz),bz);scene.add(g);g.visible=false;
   const pl={x:bx,z:bz,r:2.6,top:-999};PLATS.push(pl);RFW.tramp={g,pl,x:bx,z:bz,y:H(bx,bz),cd:0,sq:0}}
 }
@@ -2139,7 +1964,6 @@ const rfOnTop=()=>Math.hypot(me.p.x-RFW.V[0],me.p.z-RFW.V[1])<RFW.tiers[2].r+.3&
 const rfNear=r=>Math.hypot(me.p.x-RFW.V[0],me.p.z-RFW.V[1])<r;
 const rfCenter=()=>new THREE.Vector3(RFW.V[0],T3top(),RFW.V[1]);
 
-/* ---------- Le grand ronflement (toutes les quelques secondes) ---------- */
 let rfSnoreT=4;
 function rfRobotsHop(k){for(const o of RFW.robots){if(!o.air){o.air=true;o.vy=(5+Math.random()*3)*k;if(Math.random()<.45)floatText(pick(['Waaah !','Bip ?!','Hiii !','Boing !']),o.p.clone().add(new THREE.Vector3(0,2.2,0)),'#fff')}}}
 function rfSteam(n){for(const s of RFW.steam.slice(0,n)){s.t=0;s.m.position.set(RFW.V[0]+(Math.random()-.5)*3,T3top()+1,RFW.V[1]+(Math.random()-.5)*3);s.v.set((Math.random()-.5)*1.5,3+Math.random()*2,(Math.random()-.5)*1.5);s.m.scale.setScalar(.6)}}
@@ -2147,13 +1971,11 @@ function rfSnore(){
  const d=Math.hypot(me.p.x-RFW.V[0],me.p.z-RFW.V[1]);if(d<90)MSFX.ronf();rfSteam(6);rfRobotsHop(1);
  const c=rfCenter().add(new THREE.Vector3(0,6,0));if(d<120)floatText('RRRON… PSCHHH !',c,'#ffd27a');
  if(d<70){NOYAU.camShake=Math.max(NOYAU.camShake,d<36?.5:.25)}
- // les secousses font sauter le chevalier (sans jamais de mal)
  if(d<31&&me.ground&&NOYAU.state==='play'&&!me.car&&!(rfTrial()===3&&rfOnTop())){me.v.y=Math.max(me.v.y,5);me.ground=false;floatText('Hop !',me.p.clone().add(new THREE.Vector3(0,2.3,0)),'#ffd27a');
   if(!RT.shakeSaid){RT.shakeSaid=true;save();setTimeout(()=>say('Ouh là ! Quand Ronflor ronfle, tout le volcan tremble… et les Ronchonbots sautent en l’air ! Ha ha !'),400)}}
  if(rfTrial()===2&&!rfShard&&RT.shards<3&&d<75)setTimeout(rfLaunchShard,500);
 }
 
-/* ---------- Épreuve 1 : l’escalade (3 tremplins, 3 pierres ponces) ---------- */
 const RF_K1=['m','sp','m'],RF_K3=['sp','m','m'],RF_KN=['m','sp','m'];
 function rfRockHit(o){
  o.asking=true;o.wob=.5;NOYAU.SFX.hit();burst(new THREE.Vector3(o.x,o.y+1.4,o.z),0xd8c3a5,24,5);floatText('Toc !',new THREE.Vector3(o.x,o.y+3.4,o.z),'#ffd27a');
@@ -2171,12 +1993,10 @@ function rfRockRoll(o,instant){
   say(o.i<2?'Le tremplin est libre ! Saute dessus pour monter à l’étage suivant.':'Le dernier tremplin est libre ! Saute jusqu’au sommet du volcan !')},700);
 }
 
-/* ---------- Épreuve 2 : les éclats de cristal qui s’enfuient ---------- */
 let rfShard=null;
 function rfMakeShard(){const g=new THREE.Group();const m=new THREE.MeshLambertMaterial({color:0xffd27a,emissive:0xa05a10,flatShading:true});
  for(let k=0;k<3;k++){const c=mesh(new THREE.OctahedronGeometry(.32+k*.06),m,(k-1)*.28,.3+k*.1,0,g);c.scale.y=1.7;c.rotation.z=(k-1)*.4}
  const h=new THREE.Mesh(new THREE.SphereGeometry(1.1,10,8),glowM(0xffd27a,.3));h.position.y=.4;g.add(h);
- // de petits pieds qui courent (c’est un éclat très peureux !)
  for(const s of[-1,1])mesh(new THREE.SphereGeometry(.14,6,5),lam(0x3b2f7a),.2*s,-.15,0,g);
  return g}
 function rfLaunchShard(){
@@ -2194,7 +2014,6 @@ function rfShardUpd(dt){
  const p=S.g.position;const dx=p.x-me.p.x,dz=p.z-me.p.z,d=Math.hypot(dx,dz);
  S.hop+=dt*10;
  if(d<8&&d>.01){const sp=AGE()<=6?2.3:3.3;let nx=p.x+dx/d*sp*dt,nz=p.z+dz/d*sp*dt;
-  // il reste autour du volcan
   const rx=nx-RFW.V[0],rz=nz-RFW.V[1],rr=Math.hypot(rx,rz);const rc=clamp(rr,34,52);nx=RFW.V[0]+rx/rr*rc;nz=RFW.V[1]+rz/rr*rc;
   if(rr>51.5||rr<34.5){const t=new THREE.Vector3(-rz/rr,0,rx/rr);const sg=t.x*dx+t.z*dz>0?1:-1;nx+=t.x*sg*sp*dt;nz+=t.z*sg*sp*dt}
   p.x=nx;p.z=nz;S.g.rotation.y=Math.atan2(dx,dz);if(Math.random()<dt*2)floatText(pick(['Hiii !','Pas moi !','Zoum !']),p.clone().add(new THREE.Vector3(0,1.8,0)),'#ffd27a')}
@@ -2211,7 +2030,6 @@ function rfCatch(){
  setTimeout(()=>askQ({kind:n===2?'sp':'m',easy:false,title:`💎 Éclat de cristal ${n}/3`,done:first=>{NOYAU.SAVE.stars+=first?3:1;updHUD();fin()}}),800);
 }
 
-/* ---------- Épreuve 3 : le sismomètre (avancer seulement pendant qu’il ronfle) ---------- */
 const rfFz={ph:'snore',t:0,ref:null,grace:0};
 const rfSnoreDur=()=>AGE()<=6?3.8:3,rfEyeDur=()=>AGE()<=6?1.6:2.2,rfTol=()=>AGE()<=6?1.1:.65;
 function rfFreezeUpd(dt){
@@ -2222,7 +2040,6 @@ function rfFreezeUpd(dt){
    floatText('… ?',RFM.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,2.5,0)),'#ffe14d');
    if(!RT.eyeSaid){RT.eyeSaid=true;save();say('Chut ! Il ouvre un œil : ne bouge plus ! Tu avances seulement quand il ronfle.')}}}
  else{
-  // un petit temps pour s’arrêter (l’élan du chevalier), puis on ne bouge plus
   if(rfFz.t<(AGE()<=6?.7:.45)||!rfFz.ref)rfFz.ref=me.p.clone();
   else if(Math.hypot(me.p.x-rfFz.ref.x,me.p.z-rfFz.ref.z)>rfTol()){rfCaught();return}
   if(rfFz.t>rfEyeDur()){rfFz.ph='snore';rfFz.t=0;RFM.setEyes(0);MSFX.ronf();rfSteam(3);rfRobotsHop(.7);floatText('RRRON…',rfCenter().add(new THREE.Vector3(0,6,0)),'#ffd27a')}}
@@ -2253,7 +2070,6 @@ function rfDrawScreen(t){
  c.fillStyle='#9ff3a0';c.font='700 15px sans-serif';c.fillText('SÉISMES',8,18);S.tex.needsUpdate=true;
 }
 
-/* ---------- Le film d’annonce (~22 s) ---------- */
 const rfFilmBots=[];
 function ronflorIntro(){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const C=RFM;
@@ -2300,7 +2116,6 @@ function ronflorIntro(){
 RF.ready=()=>IS_MARS&&SV.panels&&WS.intro&&monAfter(MG)&&!tour.on;
 RF.intro=()=>ronflorIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function rfPlace(){
  if(!IS_MARS)return;const fr=RF.s.friend;const C=RFM;C.g.scale.setScalar(1);C.stars.visible=false;C.nb.visible=false;C.B.rotation.set(0,0,0);
  if(fr){C.g.visible=true;C.sil(false);C.setLie(0);C.setEyes(1);const p=rfAt(RFW.aH,1,T3top());C.g.position.copy(p);C.g.rotation.y=RFW.ang[2];
@@ -2326,7 +2141,6 @@ RF.start=()=>{
 };
 RF.busy=()=>!!(rfFz.asking||(rfTrial()===3&&rfOnTop()));
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 const rfStoneNext=()=>RFW.stones.find(o=>!RT.notes[o.i])||null;
 RF.trials=()=>[
  {d:RF.s.crys[0],e:'🦘',t:'Grimpe sur le volcan : libère les 3 tremplins (pierres ponces)',p:`${Math.min(3,RT.pads)}/3`},
@@ -2335,7 +2149,6 @@ RF.trials=()=>[
 RF.target=()=>{
  const tr=rfTrial();const far=!rfNear(48);
  if(tr===1){if(RT.pads<3){const o=RFW.rocks[RT.pads];return[o.x,o.z,far?'Épreuve 1 : va au volcan de Ronflor, à l’ouest':`Épreuve 1 : frappe la pierre ponce qui bloque le tremplin (${RT.pads}/3)`]}
-  // tous les tremplins sont libres : on vise le prochain tremplin selon l’étage
   const lv=me.p.y>RFW.tiers[1].top-.8?2:me.p.y>RFW.tiers[0].top-.8?1:0;const pd=RFW.pads[lv];return[pd.x,pd.z,'Saute de tremplin en tremplin jusqu’au sommet !']}
  if(tr===2){if(rfShard&&rfShard.st==='run')return[rfShard.g.position.x,rfShard.g.position.z,`Épreuve 2 : attrape l’éclat de cristal ! (${RT.shards}/3)`];
   const p=rfAt(Math.atan2(me.p.x-RFW.V[0],me.p.z-RFW.V[1]),39,0);return[p.x,p.z,`Épreuve 2 : reste au pied du volcan, un éclat va sauter au prochain ronflement (${RT.shards}/3)`]}
@@ -2372,7 +2185,6 @@ RF.strike=R=>{
  return false;
 };
 
-/* ---------- Interactions ---------- */
 if(IS_MARS){
  ITEMS.push({pos:()=>{const S=RFW.spots[Math.min(2,RT.sis)];return new THREE.Vector3(S.x,0,S.z)},r:1.6,icon:'📈',label:'Poser',cond:()=>!me.car&&rfTrial()===3&&RT.sis<3&&!rfFz.asking&&rfOnTop()&&monCur()===RF,act:()=>rfPlant(RFW.spots[RT.sis])});
  ITEMS.push({pos:()=>new THREE.Vector3(RFW.lair.front[0],0,RFW.lair.front[1]),r:4,icon:'😴',label:'Ronflor',cond:()=>!me.car&&RF.s.film&&!RF.s.friend&&!fight.on&&rfOnTop()&&monSession(RF)!==1,act:()=>{
@@ -2383,7 +2195,6 @@ if(IS_MARS){
   say(pick(['Ronflor : « Ahhh… bien dormi ! Tu savais ? Olympus Mons, le plus haut volcan du système solaire, est sur Mars. Environ 22 kilomètres de haut ! »','Ronflor : « Quand je ronfle, le sol tremble. La sonde InSight a écouté les vrais séismes de Mars ! »','Ronflor : « Ton coussin-trampoline t’attend à la base. Boiiing ! »','Ronflor : « RRRON… Oh pardon, je m’étais rendormi debout. »']))}});
 }
 
-/* ---------- Session 2 : le réveil en douceur, en 3 phases ---------- */
 const RFF={introT:0,beat:0,beatHit:false,streak:0,ringT:0,jumped:0,bub:0,bubT:0,zT:0,popped:0,sleepy:0,said:false};
 function rfZ(){const g=new THREE.Group();const m=glowM(0xc9b8ff,.95);
  const a=new THREE.Mesh(new THREE.BoxGeometry(.9,.18,.18),m);a.position.y=.45;g.add(a);const b=new THREE.Mesh(new THREE.BoxGeometry(.9,.18,.18),m);b.position.y=-.45;g.add(b);
@@ -2456,7 +2267,6 @@ RF.fight={
   setTimeout(()=>{fadeTo(()=>{rfPlace();rfCush.visible=false;const T=RFW.tramp;me.p.set(T.x+5,H(T.x+5,T.z+3),T.z+3);me.v.set(0,0,0);me.yaw=Math.atan2(T.x-me.p.x,T.z-me.p.z);hero.g.position.copy(me.p)},()=>rfRewardFilm(done))},6500);
  }
 };
-// le coussin-trampoline arrive à la base (le « wow » de la récompense)
 function rfRewardFilm(done){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const T=RFW.tramp;const TP=v(T.x,T.y,T.z);
  T.g.visible=true;T.g.scale.setScalar(.01);
@@ -2472,40 +2282,32 @@ function rfRewardFilm(done){
   showFriendCard(RF,()=>showTeaser(RF.next,()=>{done();say('Ronflor est maintenant ton ami : il fait la sieste au sommet de son volcan. Et certains jours, il viendra jouer au boss du jour !')}))});
 }
 
-/* ---------- Mise à jour ---------- */
 let rfIdle=0,rfStoneSaid=false;
 RF.upd=(dt,t)=>{
  if(!IS_MARS)return;
  const tr=rfTrial();const C=RFM;
- // les Ronchonbots endormis retombent (et se rendorment)
  for(const o of RFW.robots){if(o.air){o.vy-=GRAV*dt;o.R.g.position.y+=o.vy*dt;o.R.g.rotation.x+=dt*5;if(o.R.g.position.y<=o.base){o.R.g.position.y=o.base;o.air=false;o.R.g.rotation.x=0;burst(o.R.g.position.clone(),0xe08a57,6,2)}}else o.R.b.position.y=.86+Math.sin(t*1.5+o.i)*.03}
  for(const s of RFW.steam){s.t+=dt;if(s.t<2.5){s.m.position.addScaledVector(s.v,dt);s.m.scale.setScalar(.6+s.t*1.2);s.m.material.opacity=.35*(1-s.t/2.5)}else s.m.material.opacity=0}
  RFW.rocks.forEach(o=>{if(o.wob>0){o.wob-=dt;o.rk.rotation.z=Math.sin(o.wob*30)*.15*o.wob}if(o.g.visible&&tr===1&&o.i===RT.pads)o.rk.material.emissive.setHex(Math.sin(t*5)>0?0x3a2a10:0)});
  RFW.stones.forEach(o=>{const on=monSession(RF)===2&&!RT.notes[o.i];o.halo.material.opacity=on?.25+Math.sin(t*4+o.i)*.1:0;o.s.rotation.y+=dt*(on?1.5:.3);if(o.wob>0){o.wob-=dt;o.s.rotation.z=Math.sin(o.wob*30)*.2*o.wob}});
  RFW.spots.forEach(S=>{if(S.sen.visible)S.led.material.color.setHex(Math.sin(t*6+S.i)>0?0x52f06b:0x1a5a2a);if(tr===3&&S.i===RT.sis)S.ring.material.color.setHex(rfFz.ph==='eye'?0xff6f61:0x52f06b)});
  rfDrawScreen(t);
- // le coussin-trampoline de la base
  {const T=RFW.tramp;T.cd-=dt;if(T.g.visible){T.sq=Math.max(0,T.sq-dt*3);T.g.scale.set(1+T.sq*.15,1-T.sq*.35,1+T.sq*.15);
   if(RF.s.friend&&NOYAU.state==='play'&&!me.car&&T.cd<=0&&me.ground&&Math.hypot(me.p.x-T.x,me.p.z-T.z)<2.6&&me.p.y>T.y+.6){T.cd=.5;T.sq=1;me.v.y=Math.sqrt(2*GRAV*13);me.ground=false;NOYAU.SFX.boing();burst(me.p.clone(),0xff8fc8,24,5);floatText(pick(['BOIIING !','Youpiii !','Jusqu’au ciel !']),me.p.clone().add(new THREE.Vector3(0,2.4,0)),'#ff8fc8')}}}
  if(film.on)return;
  rfShardUpd(dt);
- // l’épreuve 1 est finie quand on arrive au sommet
  if(tr===1&&RT.pads>=3&&rfOnTop()&&NOYAU.state==='play'&&!NOYAU.cut){RT.top=true;monGiveCrystal(RF,0,me.p.clone().add(new THREE.Vector3(0,1.6,0)),'Tu es au sommet du volcan ! Épreuve 2 : chaque ronflement fait sauter un éclat de cristal. Il s’enfuit au pied du volcan : attrape-le !');rfSnoreT=Math.min(rfSnoreT,3)}
  rfFreezeUpd(dt);
  if(fight.on)return;
  const L=RFW.lair;if(!RF.s.friend)L.setSlots(monCrys(RF));L.glow.material.opacity=.18+Math.sin(t*3)*.08;L.slots.forEach((s,i)=>{const a=t*.6+i*2.1;s.position.set(Math.sin(a)*4,8.5+Math.sin(t*2+i)*.3,Math.cos(a)*4);s.rotation.y+=dt*2});
- // le grand ronflement régulier (sauf pendant l’épreuve du sismomètre au sommet)
  if(RF.s.film&&!RF.s.friend&&NOYAU.state==='play'&&!NOYAU.cut&&!(tr===3&&rfOnTop())){rfSnoreT-=dt;if(rfSnoreT<=0){rfSnoreT=AGE()<=6?7:8;rfSnore()}}
- // il dort au sommet, ou il fait coucou une fois ami
  if(RF.s.film&&!RF.s.friend){const ph=(t%2.6)/2.6;C.anim(dt,t,{snore:tr===3&&rfOnTop()?(rfFz.ph==='snore'?.5+.5*Math.sin(rfFz.t*4):0):ph})}
  else if(RF.s.friend){C.anim(dt,t,{wave:rfNear(30)});rfIdle+=dt;if(rfIdle>14&&NOYAU.state==='play'&&rfNear(40)){rfIdle=0;MSFX.yawn();floatText(pick(['Coucou !','Bâââille…','RRRON… oh, pardon !']),C.head.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,2.5,0)),'#ffd27a')}}
- // session 2 : une fois les trois notes, on arrive au sommet et le réveil commence
  if(RF.s.film&&!RF.s.friend&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(RF)===2){
   if(!rfStoneNext()&&rfOnTop()&&Math.hypot(me.p.x-RFW.V[0],me.p.z-RFW.V[1])<12.5)fightStart(RF);
   else if(!rfStoneSaid&&rfNear(40)){rfStoneSaid=true;say('Le repaire est ouvert ! Mais Ronflor dort trop fort. Trouve les 3 pierres chantantes du volcan : elles gardent les notes de sa berceuse.')}}
 };
 
-/* ---------- Boss du jour : Ronflor rejoint le Professeur Tourbillon et ses amis (à tour de rôle) ---------- */
 RF.daily={n:'Ronflor',e:'😴',ball:0xc77dff,
  hello:'Ronflor : « Bâââille… Aujourd’hui, c’est moi le boss du jour ! Mais je suis un peu endormi… » Attends qu’il ait le tournis, puis frappe !',
  stun:['Il s’est endormi debout ! Vite, frappe !','Il bâille très fort ! Maintenant !','RRRON… il ronfle ! Vas-y !'],win:'Ronflor rit en bâillant : « Hi hi, quel bon réveil ! »',
@@ -2516,10 +2318,8 @@ RF.daily={n:'Ronflor',e:'😴',ball:0xc77dff,
   if(phase==='dizzy'&&Math.random()<dt*1){MSFX.snore();floatText('Z z z…',tm.p.clone().add(new THREE.Vector3(0,4.5,0)),'#c9b8ff')}}};
 jeuTest({RT,RFW,RFM,RFF,rfFz,get rfShard(){return rfShard},get rfTrial(){return rfTrial()},rfCatch,rfLaunchShard,rfSnore,rfPlant,rfOnTop});
 
-/* ---------------- src/m07_megaronchon.js ---------------- */
-/* ---------- Le modèle : une tour de Ronchonbots, la couronne et le gros nez tout en haut ---------- */
 const MR_SIL=new THREE.MeshBasicMaterial({color:0x14121c});
-const MR_PH=1.05;// hauteur d’un étage (un Ronchonbot)
+const MR_PH=1.05;
 function makeTower(n){
  const g=new THREE.Group();const pivot=new THREE.Group();g.add(pivot);const pieces=[];const parts=[];
  for(let i=0;i<n;i++){const R=makeRobot();R.g.position.set(0,i*MR_PH,0);const ry=i%2?.3:-.3;R.g.rotation.y=ry;pivot.add(R.g);
@@ -2529,7 +2329,6 @@ function makeTower(n){
  mesh(new THREE.CylinderGeometry(.42,.5,.24,10),gold,0,0,0,crown);
  for(let k=0;k<5;k++){const a=k*Math.PI*2/5;mesh(new THREE.ConeGeometry(.11,.34,6),gold,Math.sin(a)*.42,.26,Math.cos(a)*.42,crown);mesh(new THREE.SphereGeometry(.07,6,5),lam(0xff6f9f),Math.sin(a)*.42,.45,Math.cos(a)*.42,crown)}
  const nose=mesh(new THREE.SphereGeometry(.27,12,8),lam(0xff6f61),0,.92,.7,top.g);
- // deux Ronchonbots font les bras, accrochés au milieu de la tour
  const arms=[-1,1].map(s=>{const R=makeRobot();R.g.scale.setScalar(.8);R.g.rotation.z=-1.1*s;R.g.rotation.y=s*.4;pivot.add(R.g);return R});
  const stars=new THREE.Group();pivot.add(stars);stars.visible=false;
  for(let i=0;i<5;i++){const s=new THREE.Mesh(starGeo,starMat);s.scale.setScalar(.5);const a=i*Math.PI*2/5;s.position.set(Math.sin(a)*1.4,0,Math.cos(a)*1.4);stars.add(s)}
@@ -2539,18 +2338,14 @@ function makeTower(n){
  C.count=()=>pieces.filter(p=>p.st==='stack').length;
  C.height=()=>C.count()*MR_PH;
  C.headPos=()=>{const tp=pieces.filter(p=>p.st==='stack').sort((a,b)=>b.slot-a.slot)[0]||pieces[0];return tp.R.g.getWorldPosition(new THREE.Vector3()).add(new THREE.Vector3(0,1.1,0))};
- // remettre la tour debout avec k étages (le haut, avec sa couronne, reste toujours au sommet)
  C.reset=k=>{k=k==null?n:k;let s=0;pieces.forEach((p,i)=>{p.tw=null;const on=i>=n-k;p.st=on?'stack':'gone';p.R.g.visible=on;if(on){p.slot=s++;p.R.g.position.set(0,p.slot*MR_PH,0);p.R.g.rotation.set(0,p.ry,0)}});
   C.bend=0;pivot.rotation.set(0,0,0);arms.forEach(a=>a.g.visible=true)};
  const tween=(p,to,rx,d,h,after)=>{p.tw={a:p.R.g.position.clone(),b:to,ra:p.R.g.rotation.x,rb:rx,t:0,d,h,after}};
- // un étage s’envole (« Wiii ! ») : ceux du dessus redescendent d’un cran
  C.pop=()=>{const st=pieces.filter(p=>p.st==='stack').sort((a,b)=>a.slot-b.slot);if(st.length<=1)return null;const p=st[Math.min(1,st.length-2)];const sl=p.slot;
   p.st='fly';const a=Math.random()*Math.PI*2;tween(p,new THREE.Vector3(Math.sin(a)*9,p.slot*MR_PH+4,Math.cos(a)*9),Math.PI*3,1.1,5,()=>{p.st='gone';p.R.g.visible=false});
   for(const q of st)if(q.slot>sl)q.slot--;return p};
- // la tour s’écroule (à partir de l’étage k) : les robots tombent en tas autour
  C.collapse=(from=0)=>{pivot.rotation.set(0,0,0);C.bend=0;arms.forEach(a=>a.g.visible=false);
   pieces.filter(p=>p.st==='stack'&&p.slot>=from).forEach((p,j)=>{p.st='fall';const a=j*2.4+Math.random(),r=1.6+Math.random()*2.6;tween(p,new THREE.Vector3(Math.sin(a)*r,.05,Math.cos(a)*r),Math.PI/2*(j%2?1:-1),.7+j*.05,2.5,null)})};
- // … et se rempile (dans le désordre, c’est le gag)
  C.restack=(upside)=>{const st=pieces.filter(p=>p.st==='stack');let s=st.length;
   pieces.filter(p=>p.st==='fall').forEach((p,j)=>{p.st='stack';p.slot=s++;tween(p,new THREE.Vector3(0,p.slot*MR_PH,0),upside&&j===1?Math.PI:0,.6+j*.12,1.5,null)});arms.forEach(a=>a.g.visible=true)};
  C.anim=(dt,t,o={})=>{
@@ -2576,13 +2371,11 @@ function makeTower(n){
 const MR_N=()=>AGE()<=6?8:12;
 const MRM=makeTower(12);scene.add(MRM.g);MRM.g.visible=false;
 
-/* ---------- Bidons de carburant (volés, puis rendus) ---------- */
 function makeCan(){const g=new THREE.Group();const m=lam(0x52f06b,{emissive:0x1a6a2a});
  mesh(new THREE.CylinderGeometry(.42,.42,.9,12),m,0,.45,0,g);mesh(new THREE.CylinderGeometry(.2,.2,.18,10),lam(0xffc23d),0,.98,0,g);
  mesh(new THREE.TorusGeometry(.43,.05,6,16),lam(0x2a7a3a),0,.3,0,g).rotation.x=Math.PI/2;mesh(new THREE.TorusGeometry(.43,.05,6,16),lam(0x2a7a3a),0,.65,0,g).rotation.x=Math.PI/2;return g}
 const MRT=MR.s.tr;
 
-/* ---------- Questions : remplir en comptant, compter les robots qui restent (au niveau de l’enfant) ---------- */
 function mrLv(){const c=M_CONCEPTS[mIdx()];return c?c.lv:0}
 function mrQ(kind,a){
  const lv=mrLv();const Q=(txt,say,ans,full,x)=>Object.assign({txt,say,ans,full,cid:'ext'},x||{});
@@ -2600,7 +2393,6 @@ function mrQ(kind,a){
    const b=rint(3,6),k=rint(3,9);return Q(`${b*k} ÷ ${b}`,`On partage ${b*k} bidons dans ${b} réservoirs, autant dans chacun. Combien par réservoir ?`,k,`${b*k} divisé par ${b}, ça fait ${k} bidons par réservoir !`)}
   if(i===1){const n=rint(12,48);return Q(`${n} × 10`,`Chaque bidon contient 10 litres. Combien de litres dans ${n} bidons ?`,n*10,`${n} fois 10, ça fait ${n*10} litres !`)}
   const x=rint(6,9),y=rint(6,9);return Q(`${x} × ${y}`,`${x} caisses de ${y} bidons. Combien de bidons en tout ?`,x*y,`${x} fois ${y}, ça fait ${x*y} bidons !`)}
- // la tour : a = {before, gone} (les vrais robots de la tour pour les petits)
  const b=a&&a.before||8,g=Math.max(1,Math.min(b-1,a&&a.gone||1)),r=b-g;
  if(lv===0)return Q('Combien ?','Compte les robots encore debout dans la tour. Combien en reste-t-il ?',r,`Il reste ${r} robots !`,{dots:[r]});
  if(lv===1)return Q(`${b} − ${g}`,`La tour avait ${b} robots. ${g} ${g>1?'sont tombés':'est tombé'}. Combien en reste-t-il ?`,r,`${b} moins ${g}, ça fait ${r} : il reste ${r} robots !`);
@@ -2612,31 +2404,24 @@ function mrQ(kind,a){
   const n=rint(6,9),k=rint(3,9);return Q(`${n*k} ÷ ${n}`,`${n*k} robots se rangent en ${n} rangées égales. Combien de robots par rangée ?`,k,`${n*k} divisé par ${n}, ça fait ${k} robots par rangée !`)}
  const x=rint(3,9),y=rint(3,9);return Q(`${x} × ${y}`,`Le fort a ${x} tours de ${y} robots. Combien de robots en tout ?`,x*y,`${x} fois ${y}, ça fait ${x*y} robots !`);
 }
-// une question de la tour, au niveau normal de l’enfant (aussi pour recharger l’épée pendant le combat)
 function mrAskTower(title,info,done){askQ({kind:'m',M:mrQ('tower',info),easy:false,title,done:first=>{NOYAU.SAVE.stars+=first?3:1;updHUD();done&&done(first)}})}
 
-/* ---------- Le décor : le fort, l’arène, la course, les réservoirs ---------- */
 const MRW={T:[108,-112],drops:[],pumps:[],tanks:[],guards:[],minis:[],bolts:[],runners:[],msg:null,holo:null};
 if(IS_MARS){
  const[tx,tz]=MRW.T;const face=Math.atan2(-tx,-tz);const fwd=new THREE.Vector3(Math.sin(face),0,Math.cos(face));const side=new THREE.Vector3(fwd.z,0,-fwd.x);
  MRW.fwd=fwd;MRW.side=side;
  const at=(f,s)=>[tx+fwd.x*f+side.x*s,tz+fwd.z*f+side.z*s];
  MRW.A=at(19,0);MRW.Z3=at(24,-4);MRW.miniP=[at(33,-8),at(37,0),at(33,8)];
- // on enlève les rochers naturels autour du fort, de l’arène et des réservoirs
  const TK=[[-10,9],[-12.5,-2],[-8,-12]];MRW.TK=TK;
  {const inZ=(x,z)=>Math.hypot(x-tx-fwd.x*20,z-tz-fwd.z*20)<34||TK.some(([a,b])=>Math.hypot(x-a,z-b)<4.5);for(const c of COL)if(inZ(c.x,c.z)&&!c.id)c.off=true;
   const im=scene.children.find(o=>o.isInstancedMesh&&o.count===340);
   if(im){const m=new THREE.Matrix4(),p=new THREE.Vector3(),q=new THREE.Quaternion(),sc=new THREE.Vector3();for(let i=0;i<im.count;i++){im.getMatrixAt(i,m);m.decompose(p,q,sc);if(inZ(p.x,p.z)){sc.set(0,0,0);m.compose(p,q,sc);im.setMatrixAt(i,m)}}im.instanceMatrix.needsUpdate=true}}
- // le fort des Ronchonbots : une grotte de ferraille violette, avec des drapeaux
  MRW.lair=makeLair(tx,tz,face,0x8f86b3);MR.lair=MRW.lair;
  for(const s of[-1,1]){const[fx,fz]=at(4,s*7.5);const fy=H(fx,fz);mesh(new THREE.CylinderGeometry(.12,.12,9),lam(0x3b2f7a),fx,fy+4.5,fz,scene);
   const fl=mesh(new THREE.BoxGeometry(2.4,1.4,.08),lam(0xf08a3c),fx+side.x*1.2*s,fy+8.2,fz+side.z*1.2*s,scene);fl.rotation.y=face+Math.PI/2}
- // l’arène : un cercle de bidons vides (décor)
  {const[ax,az]=MRW.A;const ring=new THREE.Mesh(new THREE.TorusGeometry(13,.25,6,48),glowM(0xffc23d,.5));ring.rotation.x=Math.PI/2;ring.position.set(ax,H(ax,az)+.15,az);scene.add(ring);MRW.ring=ring;ring.visible=false}
  MRW.tcol=addCol(MRW.A[0],MRW.A[1],1.8);MRW.tcol.off=true;
- // les 3 petites tours (session 2)
  MRW.minis=MRW.miniP.map(([x,z],i)=>{const C=makeTower(AGE()<=6?4:6);C.crown.visible=false;C.g.position.set(x,H(x,z),z);C.g.rotation.y=face+Math.PI;C.g.scale.setScalar(.85);scene.add(C.g);const col=addCol(x,z,1.2);return{C,x,z,i,col,asking:false,done:false}});
- // la course du carburant : départ, gouttes, stations, arrivée (le long du canyon)
  const RS=RACE_SAMPLES;MRW.S0=6;MRW.S1=142;
  const arch=(k,col,txt)=>{const s=RS[k],n=RS[Math.min(RS.length-1,k+3)];const a=new THREE.Group();a.position.set(s.x,s.y,s.z);a.lookAt(n.x,s.y,n.z);scene.add(a);
   for(const x of[-5.5,5.5])mesh(new THREE.BoxGeometry(.7,6,.7),lam(0x3b2f7a),x,3,0,a);mesh(new THREE.BoxGeometry(11.5,1.1,.5),lam(col),0,6.2,0,a);
@@ -2646,20 +2431,16 @@ if(IS_MARS){
  MRW.startA=arch(MRW.S0,0x52f06b,'COURSE DU CARBURANT');MRW.endA=arch(MRW.S1,0xffffff,'ARRIVÉE');
  MRW.pumps=[44,84,120].map((k,i)=>{const a=arch(k,0xffc23d,'⛽ STATION '+(i+1));const s=RS[k];return{a,k,x:s.x,z:s.z,i,done:false}});
  for(let k=0;k<10;k++){const s=RS[16+k*12];const m=new THREE.Mesh(new THREE.SphereGeometry(.55,12,10),glowM(0x52f06b,.9));m.scale.y=1.4;m.position.set(s.x+Math.sin(k*1.7)*2,s.y+1.6,s.z+Math.cos(k*1.3)*2);m.visible=false;scene.add(m);MRW.drops.push({m,k,on:false})}
- // les réservoirs de la Comète
  MRW.tanks=TK.map(([x,z],i)=>{const y=H(x,z);const g=new THREE.Group();g.position.set(x,y,z);scene.add(g);g.rotation.y=Math.atan2(-x,-z);
   mesh(new THREE.CylinderGeometry(1.3,1.4,.4,16),lam(0x5b4a8f),0,.2,0,g);
   const glass=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.1,3,18,1,true),new THREE.MeshLambertMaterial({color:0xcfefff,transparent:true,opacity:.35,depthWrite:false,side:THREE.DoubleSide}));glass.position.y=1.9;g.add(glass);
   mesh(new THREE.CylinderGeometry(1.18,1.18,.25,18),lam(0xbfc6d6),0,3.45,0,g);
   const fuel=mesh(new THREE.CylinderGeometry(1.02,1.02,1,18),new THREE.MeshLambertMaterial({color:0x52f06b,emissive:0x1a6a2a,transparent:true,opacity:.85}),0,.4,0,g);fuel.scale.y=.02;
-  // la pompe et son bouton
   const pump=new THREE.Group();pump.position.set(1.9,0,0);g.add(pump);mesh(new THREE.BoxGeometry(.8,1.6,.7),lam(0xf08a3c),0,.8,0,pump);
   const btn=new THREE.Mesh(new THREE.SphereGeometry(.26,12,8),glowM(0x888888));btn.position.set(0,1.75,0);pump.add(btn);
   const col=addCol(x,z,1.5);const pp=new THREE.Vector3(1.9,0,0).applyAxisAngle(new THREE.Vector3(0,1,0),g.rotation.y);
   return{g,glass,fuel,btn,x,z,y,i,col,px:x+pp.x,pz:z+pp.z,lvl:0,asking:false}});
- // Ronchonbots assis sur les réservoirs
  MRW.guards=[];MRW.tanks.forEach(T=>{const n=AGE()<=6?1:2;for(let j=0;j<n;j++){const R=makeRobot();R.g.position.set(T.x+(n>1?(j?.5:-.5):0),T.y+3.6,T.z);R.g.rotation.y=Math.atan2(-T.x,-T.z)+(j?.5:-.5);scene.add(R.g);MRW.guards.push({R,T,j,st:'sit',tw:null,home:R.g.position.clone()})}});
- // le Capitaine Grisaille en hologramme (messages secrets)
  {const B=makeBoss();const hm=new THREE.MeshBasicMaterial({color:0x5fd3ff,transparent:true,opacity:.62,depthWrite:false});
   B.g.traverse(o=>{if(o.isMesh)o.material=hm});B.shield.visible=false;B.dizzy.visible=false;B.g.scale.setScalar(.45);B.g.visible=false;scene.add(B.g);
   const board=new THREE.Mesh(new THREE.BoxGeometry(5.5,.25,1.6),hm);board.position.y=.2;board.visible=false;B.g.add(board);B.board=board;MRW.holo=B}
@@ -2667,7 +2448,6 @@ if(IS_MARS){
 const mrA=()=>new THREE.Vector3(MRW.A[0],H(MRW.A[0],MRW.A[1]),MRW.A[1]);
 const mrNear=(p,r)=>Math.hypot(me.p.x-p[0],me.p.z-p[1])<r;
 
-/* ---------- Le chronomètre de la course ---------- */
 const mrChrono=document.createElement('div');mrChrono.id='mrChrono';
 mrChrono.style.cssText='position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(38,33,77,.85);color:#fff;font:700 24px Fredoka,sans-serif;padding:6px 18px;border-radius:18px;border:3px solid #52f06b;display:none;pointer-events:none;white-space:nowrap';
 document.body.appendChild(mrChrono);
@@ -2689,7 +2469,6 @@ function mrRaceUpd(dt){
  for(const P of MRW.pumps)if(!P.done&&Math.hypot(car.p.x-P.x,car.p.z-P.z)<7){P.done=true;P.a.visible=false;mrRace.asking=true;car.spd*=.3;NOYAU.SFX.ring();MRT.pumps=Math.max(MRT.pumps,P.i+1);
   say(P.i===0?'Station 1 ! Le chrono s’arrête pendant la question. Réponds pour faire le plein de turbo !':`Station ${P.i+1} ! Réponds pour le turbo.`);
   setTimeout(()=>askQ({kind:['m','sp','m'][P.i],easy:false,title:`⛽ Station ${P.i+1}/3 : réponds pour le turbo !`,done:first=>{mrRace.asking=false;NOYAU.SAVE.stars+=first?3:1;updHUD();car.turbo=1.6;NOYAU.SFX.turbo();bigText('Turbo !');save()}}),500)}
- // trop loin de la piste : on arrête doucement
  let bd=1e9;for(let k=0;k<RACE_SAMPLES.length;k+=3){const p=RACE_SAMPLES[k];bd=Math.min(bd,Math.hypot(p.x-car.p.x,p.z-car.p.z))}
  if(bd>45){mrRaceStop('Oups, tu es sorti du canyon ! La course recommence sous l’arche verte quand tu veux.');return}
  const e=RACE_SAMPLES[MRW.S1];if(Math.hypot(car.p.x-e.x,car.p.z-e.z)<7)mrRaceWin();
@@ -2702,7 +2481,6 @@ function mrRaceWin(){
  monGiveCrystal(MR,0,car.p.clone().add(new THREE.Vector3(0,2,0)),msg+' Épreuve 2 : retourne à la Comète et remplis ses 3 réservoirs. Attention, des Ronchonbots sont assis dessus !');
 }
 
-/* ---------- Épreuve 2 : les réservoirs (chasser les Ronchonbots, puis remplir en comptant) ---------- */
 function mrGuardsOn(i){return MRW.guards.filter(G=>G.T.i===i&&G.st==='sit')}
 function mrShoo(G,how){
  if(G.st!=='sit')return;G.st='fly';const p0=G.R.g.position.clone();const d=new THREE.Vector3(MRW.T[0]-p0.x,0,MRW.T[1]-p0.z).normalize();
@@ -2726,7 +2504,6 @@ function mrPump(T){
   else setTimeout(()=>say(`Glou glou glou ! Réservoir plein. Encore ${3-n} réservoir${3-n>1?'s':''} !`),1300);setObjective()}}),700);
 }
 
-/* ---------- Épreuve 3 : les messagers et le secret de Grisaille ---------- */
 const MR_MSGS=['« Message secret numéro 1 : Ronchonbots, empilez-vous tous… jusqu’au ciel ! »','« Message secret numéro 2 : et prenez le carburant de la Comète. Chut, c’est un secret ! »','« Message secret numéro 3 : mon grand secret, c’est… » Oh ! Le message est bloqué. Réponds pour le débloquer !'];
 function mrMakeMsg(){const R=makeRobot();R.g.scale.setScalar(.85);const disc=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.12,16),glowM(0x7fe3ff));disc.position.set(0,1.95,0);R.g.add(disc);
  const halo=new THREE.Mesh(new THREE.SphereGeometry(1.1,12,8),glowM(0x7fe3ff,.25));halo.position.y=1.9;R.g.add(halo);return{R,disc}}
@@ -2754,7 +2531,6 @@ function mrCatchMsg(){
   askQ({kind:i===1?'m':'sp',easy:false,title:`📼 Message secret ${i+1}/3`,done:first=>{NOYAU.SAVE.stars+=first?3:1;updHUD();H0g.g.visible=false;MRT.msgs=i+1;save();
    if(MRT.msgs>=3)mrSecretFilm();else{say(`Message ${i+1} sur 3 ! Un autre messager sort du fort… attrape-le !`);setTimeout(mrSpawnMsg,1500)}setObjective()}})},4200);
 }
-// le petit film du secret de Grisaille
 function mrSecretFilm(){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const B=MRW.holo;const A=mrA();const P0=A.clone().addScaledVector(MRW.side,-6).add(v(0,3,0));
  B.g.visible=true;B.g.scale.setScalar(1);B.g.position.copy(P0);B.board.visible=true;B.g.rotation.set(0,Math.atan2(MRW.fwd.x,MRW.fwd.z),0);
@@ -2770,11 +2546,10 @@ function mrSecretFilm(){
   monGiveCrystal(MR,2,mrA().add(new THREE.Vector3(0,3,0)),'')});
 }
 
-/* ---------- Le film d’annonce (~21 s) ---------- */
 const mrFilmCans=[];
 function megaIntro(){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const C=MRM;const S=shipG.position.clone();
- const CP=S.clone().add(v(9,0,7));CP.y=H(CP.x,CP.z);// les bidons, au pied de la Comète
+ const CP=S.clone().add(v(9,0,7));CP.y=H(CP.x,CP.z);
  const GP=S.clone().add(v(40,0,-22));GP.y=H(GP.x,GP.z);
  for(let i=0;i<3;i++){const c=makeCan();const p=CP.clone().add(v((i-1)*1.1,0,(i%2)*.8));p.y=H(p.x,p.z);c.position.copy(p);c.scale.setScalar(1.3);scene.add(c);mrFilmCans.push(c)}
  C.reset(MR_N());C.g.visible=false;C.sil(true);C.g.position.copy(GP);C.g.rotation.y=Math.atan2(CP.x-GP.x,CP.z-GP.z);C.g.scale.setScalar(1);
@@ -2810,7 +2585,6 @@ function megaIntro(){
 MR.ready=()=>IS_MARS&&SV.panels&&WS.intro&&monAfter(RF)&&!tour.on&&!race.on;
 MR.intro=()=>megaIntro();
 
-/* ---------- Placement selon l’avancée ---------- */
 function mrPlace(){
  if(!IS_MARS)return;const C=MRM;const fr=MR.s.friend;C.g.scale.setScalar(1);
  if(!MR.s.film){C.g.visible=false;MRW.tcol.off=true;return}
@@ -2820,7 +2594,6 @@ function mrPlace(){
 MR.start=()=>{
  if(!IS_MARS)return;const fr=MR.s.friend,L=MRW.lair;const st=MR.s.film&&!fr;
  if(mrRace.on)mrRaceStop();MRW.startA.visible=st&&!MR.s.crys[0];
- // réservoirs : pleins si l’épreuve est faite (ou ami)
  MRW.tanks.forEach(T=>{const full=fr||MR.s.crys[1]||MRT.tanks[T.i];T.lvl=full?1:0;T.fuel.scale.y=full?2.9:.02;T.fuel.position.y=full?.4+1.45:.41;T.g.visible=MR.s.film||fr;T.col.off=!T.g.visible;T.asking=false});
  MRW.guards.forEach(G=>{const on=st&&!MR.s.crys[1]&&!MRT.guards[G.T.i];G.st=on?'sit':'gone';G.tw=null;G.R.g.visible=on;G.R.g.position.copy(G.home)});
  if(MRW.msg){scene.remove(MRW.msg.R.g);MRW.msg=null}MRW.holo.g.visible=false;
@@ -2831,7 +2604,6 @@ MR.start=()=>{
 };
 MR.busy=()=>!!(mrRace.on||MRW.tanks.some(T=>T.asking)||(MRW.msg&&MRW.msg.st==='caught')||MRW.minis.some(o=>o.asking));
 
-/* ---------- Session 1 : cibles, carnet, mini-carte ---------- */
 const mrTankNext=()=>MRW.tanks.find(T=>!MRT.tanks[T.i])||null;
 const mrMiniNext=()=>MRW.minis.find(o=>!MRT.mini[o.i])||null;
 MR.trials=()=>[
@@ -2862,7 +2634,6 @@ MR.map=(c,tx,tz)=>{
  c.fillText(MR.s.friend?'🤖':'😤',tx(MRW.A[0]),tz(MRW.A[1]));
 };
 
-/* ---------- Session 2 : les petites tours (combien de robots restent ?) ---------- */
 function mrMiniHit(o){
  o.asking=true;const C=o.C;const n=C.count();const gone=Math.max(1,Math.min(n-1,Math.round(n*(.3+Math.random()*.35))));
  NOYAU.SFX.hit();MSFX.tumble();NOYAU.camShake=.25;
@@ -2887,7 +2658,6 @@ MR.force=p=>{
  if(monSession(MR)===2&&!fight.on){const o=mrMiniNext();if(o&&!o.asking&&Math.hypot(o.x-p.x,o.z-p.z)<8)mrMiniHit(o)}
 };
 
-/* ---------- Interactions ---------- */
 if(IS_MARS){
  ITEMS.push({pos:()=>{const T=mrTankNext()||MRW.tanks[0];return new THREE.Vector3(T.px,0,T.pz)},r:2.6,icon:'⛽',label:'Remplir',cond:()=>!me.car&&mrTrial()===2&&!!mrTankNext()&&!mrTankNext().asking&&monCur()===MR,act:()=>mrPump(mrTankNext())});
  ITEMS.push({pos:()=>new THREE.Vector3(MRW.A[0],0,MRW.A[1]),r:5,icon:'🤖',label:'Méga-Ronchon',cond:()=>!me.car&&MR.s.film&&!MR.s.friend&&!fight.on&&monSession(MR)===1.5,act:()=>{
@@ -2897,7 +2667,6 @@ if(IS_MARS){
   say(pick(['Méga-Ronchon : « Bip bip ! Tu savais ? Pour quitter Mars, une fusée doit aller à environ 5 kilomètres par seconde. Sur Terre, il en faut 11 ! »','Méga-Ronchon : « On s’empile pour voir les étoiles. Un jour, on ira sur la Lune avec toi ! »','Méga-Ronchon : « At… at… ATCHOUM ! Oh pardon, ça chatouille d’être tout en haut ! »','Méga-Ronchon : « Bravo, Chevalier ! Tu as vu la Comète décoller ? Quel bruit ! »']))}});
 }
 
-/* ---------- Session 2 : le combat, en 3 phases ---------- */
 const MRF={introT:0,bendT:0,bent:0,bolts:0,boltT:0,run:0,runT:0,up:0,said:false};
 function mrClearFight(){for(const b of MRW.bolts)scene.remove(b.g);MRW.bolts.length=0;for(const r of MRW.runners)scene.remove(r.R.g);MRW.runners.length=0;MRW.ring&&(MRW.ring.visible=false)}
 function mrBolt(){const g=new THREE.Group();const m=lam(0xbfc6d6,{flatShading:true});mesh(new THREE.CylinderGeometry(.5,.5,.35,6),m,0,0,0,g).rotation.x=Math.PI/2;mesh(new THREE.CylinderGeometry(.18,.18,1.4,8),lam(0x8e98ab),0,0,0,g).rotation.z=Math.PI/2;
@@ -2921,7 +2690,6 @@ MR.fight={
  phases:[
   {intro:'Phase 1 : quand Méga-Ronchon se penche vers toi, souffle sur son gros nez avec ton Élan (ou chatouille-le avec ton épée) !',hint:'Quand il se penche : Élan ou épée sur son nez',nope:'Attends qu’il se penche, puis vise son nez !',
    begin(){MRF.bendT=0;MRF.bent=0},again(){MRF.bendT=0;MRF.bent=0},
-   // il reste droit, se penche vers toi en grognant, reste penché (c’est le moment !), puis se redresse
    upd(dt,t){const wait=AGE()<=6?2.2:2,down=AGE()<=6?3.2:2.5,per=wait+1+down+.8;const prev=MRF.bendT;MRF.bendT=(MRF.bendT+dt)%per;const ph=MRF.bendT;
     if(prev<wait&&ph>=wait){MSFX.stomp();floatText('Grrr… je me penche !',MRM.headPos(),'#ffb35c')}
     MRF.bent=ph<wait?0:ph<wait+1?(ph-wait)*1.15:ph<wait+1+down?1.15:Math.max(0,1.15-(ph-wait-1-down)*1.5)},
@@ -2970,10 +2738,8 @@ function mrNoseTry(p,r){
 function mrRunnerPoof(r){const i=MRW.runners.indexOf(r);if(i<0)return;MRW.runners.splice(i,1);scene.remove(r.R.g);NOYAU.SFX.poof();burst(r.p.clone().add(new THREE.Vector3(0,1,0)),0xffe14d,24,5);
  MRF.run++;const need=AGE()<=6?4:5;floatText(`Pouf ! ${MRF.run}/${need}`,r.p.clone().add(new THREE.Vector3(0,2,0)),'#ffe14d');
  if(MRF.run>=need)fightStun('Plus personne pour remonter ! La tour vacille… Frappe-la avec ton épée !')}
-// la question de la phase : combien de robots restent dans la tour ? (niveau normal de l’enfant)
 MR.fightAsk=onOk=>{const b=mrBeforeHit||MRM.count()+1,g=Math.max(1,b-MRM.count());mrAskTower('⚡ Recharge ton épée : combien de robots ?',{before:b,gone:g},onOk)};
 
-/* ---------- La récompense : le décollage filmé et le rang de Chevalier ---------- */
 function mrRewardFilm(done){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const S=shipG.position.clone();const y0=S.y;const C=MRM;
  const TP=S.clone().add(v(14,0,-8));TP.y=H(TP.x,TP.z);C.g.visible=true;C.g.position.copy(TP);C.g.rotation.y=Math.atan2(S.x-TP.x,S.z-TP.z);C.reset(MR_N());MRW.tcol.off=true;
@@ -3002,11 +2768,9 @@ function mrRewardFilm(done){
    say(WS.boss?'Méga-Ronchon est ton ami : il garde son fort, à l’est. La Comète a le plein : quand tu veux, monte dedans pour aller sur la Lune !':'Méga-Ronchon est ton ami ! Pour partir sur la Lune, il reste à retrouver les trois cristaux de Mars et à battre le Capitaine Grisaille.')}))});
 }
 
-/* ---------- Mise à jour ---------- */
 let mrIdle=0,mrMsgT=0,mrSnoreT=0;
 MR.upd=(dt,t)=>{
  if(!IS_MARS)return;const tr=mrTrial();const C=MRM;
- // les gardiens qui s’envolent
  for(const G of MRW.guards){if(G.st==='fly'&&G.tw){G.tw.t+=dt;const q=Math.min(1,G.tw.t/1.4);G.R.g.position.lerpVectors(G.tw.a,G.tw.b,q);G.R.g.position.y+=Math.sin(q*Math.PI)*6;G.R.g.rotation.x+=dt*10;if(q>=1){G.st='gone';G.R.g.visible=false}}
   else if(G.st==='sit'){G.R.b.rotation.z=Math.sin(t*2+G.j)*.1;G.R.eyeM.color.setHex(Math.hypot(G.home.x-me.p.x,G.home.z-me.p.z)<10?0xffb35c:0xfff2b0)}}
  MRW.tanks.forEach(T=>{const want=MRT.tanks[T.i]||MR.s.friend?1:0;if(T.lvl<want){T.lvl=Math.min(1,T.lvl+dt*.6)}const s=Math.max(.02,(T.lvl>0?T.lvl:0)*2.9);if(Math.abs(T.fuel.scale.y-s)>.01&&T.lvl>0){T.fuel.scale.y=s;T.fuel.position.y=.4+s/2}
@@ -3017,7 +2781,6 @@ MR.upd=(dt,t)=>{
  mrRaceUpd(dt);
  if(tr===1&&!mrRace.on&&me.car&&!race.on&&NOYAU.state==='play'&&!NOYAU.cut){const s=RACE_SAMPLES[MRW.S0];if(Math.hypot(car.p.x-s.x,car.p.z-s.z)<8)mrRaceStart()}
  if(tr===3){mrMsgUpd(dt);if(!MRW.msg&&MRT.msgs<3&&mrNear(MRW.Z3,45)){mrMsgT+=dt;if(mrMsgT>1.2){mrMsgT=0;mrSpawnMsg();if(MRT.msgs===0)say('Regarde ! Un Ronchonbot messager sort du fort avec un disque qui brille. Attrape-le !')}}}
- // les petites tours rigolent
  MRW.minis.forEach(o=>{if(o.C.g.visible)o.C.anim(dt,t,{})});
  if(fight.on)return;
  const L=MRW.lair;if(!MR.s.friend)L.setSlots(monCrys(MR));L.glow.material.opacity=.18+Math.sin(t*3)*.08;
@@ -3025,11 +2788,9 @@ MR.upd=(dt,t)=>{
   if(se===1.5){mrSnoreT+=dt;if(mrSnoreT>4&&mrNear(MRW.A,40)){mrSnoreT=0;MSFX.snore();floatText('Z z z…',C.headPos(),'#c9b8ff')}}
   else if(Math.random()<dt*.15&&mrNear(MRW.A,35))floatText(pick(['Grrr !','C’est notre carburant !','On veut les étoiles !']),C.headPos(),'#ffb35c')}
  else if(MR.s.friend){C.anim(dt,t,{happy:1,wave:mrNear(MRW.A,25)});mrIdle+=dt;if(mrIdle>15&&NOYAU.state==='play'&&mrNear(MRW.A,40)){mrIdle=0;MRM.wob=.6;MSFX.giggle();floatText(pick(['Coucou Chevalier !','At… atchoum !','Bip bip !']),C.headPos(),'#fff')}}
- // session 2 : une fois les petites tours tombées, on entre dans l’arène
  if(MR.s.film&&!MR.s.friend&&NOYAU.state==='play'&&!NOYAU.cut&&monSession(MR)===2&&!mrMiniNext()&&mrNear(MRW.A,14)&&!me.car)fightStart(MR);
 };
 
-/* ---------- Boss du jour : Méga-Ronchon rejoint le Professeur Tourbillon et ses amis (à tour de rôle) ---------- */
 MR.daily={n:'Méga-Ronchon',e:'🤖',ball:0x52f06b,
  hello:'Méga-Ronchon : « Bip bip ! Aujourd’hui, c’est nous le boss du jour ! » Attends que la tour ait le tournis, puis frappe !',
  stun:['La tour a le tournis ! Vite, frappe !','ATCHOUM ! Il a éternué ! Maintenant !','Les robots se cognent ! Vas-y !'],win:'Méga-Ronchon s’écroule en riant : « Hi hi, bien joué, Chevalier ! »',

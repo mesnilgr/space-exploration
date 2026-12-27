@@ -7,6 +7,39 @@ export function parse(src){
   return acorn.parse(src,{ecmaVersion:'latest',sourceType:'module',allowAwaitOutsideFunction:true});
 }
 
+// Le même code sans ses commentaires : le texte construit est plus léger à télécharger (un tiers de la partie « noyau » d'un monstre est du commentaire).
+// On s'appuie sur l'analyseur, pas sur une recherche de texte : un « // » dans une chaîne ou un modèle de texte n'est pas un commentaire.
+// Une ligne qui ne contenait qu'un commentaire disparaît ; un commentaire au milieu du code laisse une espace, ou un saut de ligne s'il en contenait un.
+export function sansCommentaires(src){
+  const C=[];
+  acorn.parse(src,{ecmaVersion:'latest',sourceType:'module',allowAwaitOutsideFunction:true,onComment:(bloc,texte,debut,fin)=>C.push([debut,fin,bloc&&/[\n\u2028\u2029]/.test(texte)])});
+  let out='',pos=0;
+  for(const [a,b,saut] of C){
+    let d=a,f=b;
+    while(d>pos&&(src[d-1]===' '||src[d-1]==='\t'))d--;
+    while(f<src.length&&(src[f]===' '||src[f]==='\t'))f++;
+    const seul=(d===0||src[d-1]==='\n')&&(f===src.length||src[f]==='\n');
+    if(seul){out+=src.slice(pos,d);pos=Math.min(src.length,f+1)}          // toute la ligne s'en va, son saut de ligne aussi
+    else{out+=src.slice(pos,a)+(saut?'\n':b<src.length&&src[b]!=='\n'&&a>0&&src[a-1]!=='\n'?' ':'');pos=b}
+  }
+  return out+src.slice(pos);
+}
+// Deux codes ont-ils exactement la même structure ? (types des nœuds, noms, valeurs ; les positions ne comptent pas)
+// La construction s'en sert pour prouver que retirer les commentaires n'a rien changé au programme.
+export function memeArbre(a,b){
+  if(a===b)return true;
+  if(typeof a!==typeof b||a===null||b===null||typeof a!=='object'){
+    if(a instanceof RegExp||b instanceof RegExp)return String(a)===String(b);
+    return typeof a==='bigint'&&typeof b==='bigint'?a===b:Object.is(a,b);
+  }
+  if(a instanceof RegExp||b instanceof RegExp)return String(a)===String(b);
+  if(Array.isArray(a)!==Array.isArray(b))return false;
+  if(Array.isArray(a)){if(a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(!memeArbre(a[i],b[i]))return false;return true}
+  for(const k in a){if(k==='start'||k==='end'||k==='loc'||k==='range')continue;if(!memeArbre(a[k],b[k]))return false}
+  for(const k in b){if(k==='start'||k==='end'||k==='loc'||k==='range')continue;if(!(k in a))return false}
+  return true;
+}
+
 function patNames(p,out){
   if(!p)return out;
   switch(p.type){

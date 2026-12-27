@@ -25,7 +25,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {fileURLToPath} from 'node:url';
-import {parse,analyse} from './portee.mjs';
+import {parse,analyse,sansCommentaires,memeArbre} from './portee.mjs';
 
 const THREE_URL='https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 // Après ces fichiers, on rend la main au navigateur (le menu reste vivant pendant la construction du monde).
@@ -111,9 +111,12 @@ export function construire({fichiers,entete=EN_TETE_JS,enTeteNoms=EN_TETE_NOMS,r
       if(!corps.endsWith('\n'))corps+='\n';
       if(repos.test(mo.f)){corps+='await rest();\n';stables.add('rest');besoins.add('rest')}
     }
-    const texte=`// Fichier construit par outils/construire.mjs à partir de src/ : ne pas le modifier à la main.\n// Lieu « ${lieu} » : ce code n’est chargé que lorsque le chevalier est sur ce monde.\n`
-      +`export default async function(${NS}){\nconst {${[...stables].sort().join(',')}}=${NS};\n${corps}}\n`;
-    try{parse(texte)}catch(e){return {erreurs:[`paquet ${lieu} : le code construit est invalide (${e.message})`]}}
+    const brut=`export default async function(${NS}){\nconst {${[...stables].sort().join(',')}}=${NS};\n${corps}}\n`;
+    // le texte livré est sans commentaires (plus léger) ; on vérifie que le programme est resté exactement le même
+    let texte;
+    try{const net=sansCommentaires(brut);if(!memeArbre(parse(brut),parse(net)))return {erreurs:[`paquet ${lieu} : retirer les commentaires a changé le programme`]};
+      texte=`// Construit par outils/construire.mjs à partir de src/ (commentaires retirés) : ne pas modifier à la main. Lieu « ${lieu} ».\n`+net}
+    catch(e){return {erreurs:[`paquet ${lieu} : le code construit est invalide (${e.message})`]}}
     paquets[lieu]={nom:`lieux/${lieu}.${crypto.createHash('sha256').update(texte).digest('hex').slice(0,8)}.js`,texte};
   }
 
@@ -130,6 +133,9 @@ export function construire({fichiers,entete=EN_TETE_JS,enTeteNoms=EN_TETE_NOMS,r
     if(i===dernierLieu)js+=charge;
   });
   js+='}\n';
+  // le noyau livré est sans commentaires, lui aussi, avec la même vérification
+  try{const net=sansCommentaires(js);if(!memeArbre(parse(js),parse(net)))return {erreurs:['noyau : retirer les commentaires a changé le programme']};js=net}
+  catch(e){return {erreurs:[`noyau : le code construit est invalide (${e.message})`]}}
   return {js,paquets,noms,prete,vivants:prete.filter(vivant)};
 }
 
@@ -144,7 +150,7 @@ if(process.argv[1]&&path.resolve(process.argv[1])===fileURLToPath(import.meta.ur
   const dossier=path.join(RACINE,'lieux');fs.mkdirSync(dossier,{recursive:true});
   for(const f of fs.readdirSync(dossier))if(/^[a-z0-9]+\.[0-9a-f]{8}\.js$/.test(f))fs.unlinkSync(path.join(dossier,f));
   for(const p of Object.values(r.paquets))fs.writeFileSync(path.join(RACINE,p.nom),p.texte);
-  const precharge=Object.keys(r.noms).length?`<script>/* (écrit par la construction) le paquet du monde en cours se télécharge pendant que la page se prépare */try{var w=(JSON.parse(localStorage.getItem('etoiles.save')||'{}')||{}).world,p=${JSON.stringify(r.noms)}[w==='lune'||w==='terre'||w==='saturne'?w:'mars'];if(p){var l=document.createElement('link');l.rel='modulepreload';l.href=p;document.head.appendChild(l)}}catch(e){}</script>\n`:'';
+  const precharge=Object.keys(r.noms).length?`<script>/* (écrit par la construction) le paquet du monde en cours se télécharge pendant que la page se prépare */try{var w=(JSON.parse(localStorage.getItem('etoiles.save')||'{}')||{}).world,N=${JSON.stringify(r.noms)},p=typeof w==='string'&&Object.prototype.hasOwnProperty.call(N,w)?N[w]:w==='terre'?null:N.mars;if(p){var l=document.createElement('link');l.rel='modulepreload';l.href=p;document.head.appendChild(l)}}catch(e){}</script>\n`:'';
   const html=lire('src/head.html')+precharge+'<script type="module">\n'+r.js+'</script></body></html>\n';
   fs.writeFileSync(path.join(RACINE,'index.html'),html);
   const ko=n=>Math.round(n/1024)+' Ko';

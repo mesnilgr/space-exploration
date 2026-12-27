@@ -53,8 +53,8 @@ function gyBoost(){if(Q.cos.feet!=='bottesgeyser')return 1;MSFX.gyPetit();burst(
 // sur les autres planètes et sur Titan : Bip prévient (une fois) qu’Encelade appelle
 GY.always=dt=>{
  if(GYS.told||state!=='play'||cut||GY.s.friend||GY.s.film||!monAfter(TB)||tour.on||boss.on||fight.on)return;
- if(IS_SAT?!onTitan():monCur())return;
- GYS.toldT+=dt;if(GYS.toldT>10&&$('modal').classList.contains('hide')&&!voixParle()){GYS.told=true;say(IS_SAT?'Bip bip ! Pschhh ! Tu entends ? Un geyser gronde, tout près de Saturne. Retourne à la Comète et décolle de Titan !':'Bip bip ! Un message radio de Saturne : « Pschhh ! Mon chapeau ! » Monte dans la Comète et touche Saturne !')}
+ if(SAT?!onTitan():monCur())return;
+ GYS.toldT+=dt;if(GYS.toldT>10&&$('modal').classList.contains('hide')&&!voixParle()){GYS.told=true;say(SAT?'Bip bip ! Pschhh ! Tu entends ? Un geyser gronde, tout près de Saturne. Retourne à la Comète et décolle de Titan !':'Bip bip ! Un message radio de Saturne : « Pschhh ! Mon chapeau ! » Monte dans la Comète et touche Saturne !')}
 };
 jeuTest({GY,GYS,gyBoost});
 //==== LIEU saturne ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
