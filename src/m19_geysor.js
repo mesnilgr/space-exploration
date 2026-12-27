@@ -28,6 +28,36 @@ Object.assign(MSFX,{
  gyFloc:()=>{tone(1700,.2,'sine',.15,1.2);tone(2550,.24,'sine',.07,1,.06)}
 });
 const gyV=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+/* ---------- Le monstre ---------- */
+const GY=addMonster({id:'geysor',day:19,planet:'saturne',n:'Geysor',e:'⛲',where:'Encelade · une petite lune de Saturne',crysC:0x9ff3ff,crysE:'💧',
+ why:'Il n’était pas méchant : Geysor était très triste d’avoir perdu son beau chapeau, parti dans l’espace ! Il bouchait les geysers pour qu’aucun autre chapeau ne s’envole.',
+ fact:'Encelade, une petite lune de Saturne toute blanche, crache de l’eau gelée ! De grands jets sortent de ses fissures et montent très haut dans l’espace. Sous la glace se cache un océan d’eau salée.',
+ factMore:'La sonde Cassini a découvert ces jets en 2005, puis elle est passée au travers pour les goûter. Une partie de la glace retombe en neige, et le reste forme un anneau de Saturne : l’anneau E. Les savants appellent les fissures les « rayures de tigre ».',
+ reward:'les bottes-geyser 👢 : un super saut, deux fois plus haut, sur toutes les planètes',
+ story:'Un geyser a envoyé le chapeau de Geysor en orbite autour d’Encelade ! Vexé, il bouche tous les geysers et il a chipé le bonnet de Bip. Les trois épreuves donnent les trois cristaux qui ouvrent sa grotte.',
+ fightT:'Le combat des bouchons : 3 phases (déboucher du plus petit au plus grand, l’attirer sur un geyser, déboucher du plus grand au plus petit), puis le toucher quand il a le tournis',
+ wakeT:'Geysor se rassoit sur son geyser ! Recommence le même truc.',
+ nextT:['Bravo ! Pschhh ! Attention, il change de truc !','Super ! Dernière phase !'],
+ againT:['Ton épée est rechargée ! Encore une fois !','Super ! Il remet ses bouchons… recommence !'],
+ next:{id:'grelon',e:'🏄',where:'Saturne · les anneaux',txt:'Youhou ! Quelqu’un surfe sur les anneaux de Saturne… C’est Madame Grêlon ! Et derrière elle, qui essaie de la suivre en criant ? On dirait… le Capitaine Grisaille !'}});
+GY.s.tr=Object.assign({h:0,m:0,f:0,kid:[false,false,false]},GY.s.tr||{});
+const GYS={asking:false,round:-1,ann:false,moving:false,hop:-1,sk:false,melt:0,n:0,Q:null,got:0,need:0,told:false,toldT:0,goT:0,saidT:0,hatSaid:false,wallT:0,landQ:0};
+
+/* ---------- Récompense : le chapeau retombe, et les bottes-geyser ---------- */
+COSTUMES.push({id:'bottesgeyser',slot:'feet',n:'Bottes-geyser de Geysor (super saut)',e:'👢'});
+{const g=new THREE.Group(),parts=[];for(const L of[hero.legL,hero.legR]){const b=new THREE.Group();b.position.y=-.62;L.add(b);mesh(new THREE.CylinderGeometry(.17,.19,.34,12),lam(0x35c3c1),0,.02,0,b);mesh(new THREE.TorusGeometry(.17,.05,6,14),lam(0xffffff),0,.18,0,b).rotation.x=Math.PI/2;const s=mesh(new THREE.SphereGeometry(.2,10,8),lam(0x35c3c1),0,-.13,.09,b);s.scale.set(1,.55,1.5);mesh(new THREE.CylinderGeometry(.07,.11,.1,8),lam(0xffc23d),0,-.24,0,b);parts.push(b)}
+ cosParts.bottesgeyser=g;Object.defineProperty(g,'visible',{get(){return this._v},set(v){this._v=v;for(const p of parts)p.visible=v}});g.visible=Q.cos.feet==='bottesgeyser'}
+// le super saut : deux fois plus haut, avec un petit jet sous les pieds (appelé par act('jump'))
+function gyBoost(){if(Q.cos.feet!=='bottesgeyser')return 1;MSFX.gyPetit();burst(me.p.clone().add(gyV(0,.2,0)),0xdff6ff,18,4);floatText('Pschitt !',me.p.clone().add(gyV(0,2.4,0)),'#9ff3ff');return Math.SQRT2}
+// sur les autres planètes et sur Titan : Bip prévient (une fois) qu’Encelade appelle
+GY.always=dt=>{
+ if(GYS.told||state!=='play'||cut||GY.s.friend||GY.s.film||!monAfter(TB)||tour.on||boss.on||fight.on)return;
+ if(IS_SAT?!onTitan():monCur())return;
+ GYS.toldT+=dt;if(GYS.toldT>10&&$('modal').classList.contains('hide')&&!voixParle()){GYS.told=true;say(IS_SAT?'Bip bip ! Pschhh ! Tu entends ? Un geyser gronde, tout près de Saturne. Retourne à la Comète et décolle de Titan !':'Bip bip ! Un message radio de Saturne : « Pschhh ! Mon chapeau ! » Monte dans la Comète et touche Saturne !')}
+};
+jeuTest({GY,GYS,gyBoost});
+//==== LIEU saturne ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
 const gyG=(u,v,h=0)=>gyV(ENCE[0]+u,encH(u,v)+h,ENCE[1]+v);
 const gyD=(p,u,v)=>Math.hypot(p.x-ENCE[0]-u,p.z-ENCE[1]-v);
 
@@ -85,20 +115,6 @@ function makeVent(p,r=1.5){
 // un bouchon de glace avec son nombre
 function makeCork(){const g=new THREE.Group();scene.add(g);mesh(new THREE.CylinderGeometry(1.15,.8,1.5,12),lam(0xd9f4ff,{flatShading:true,emissive:0x24506a}),0,.8,0,g);mesh(new THREE.CylinderGeometry(1.2,1.2,.22,12),lam(0x35c3c1),0,1.6,0,g);
  const T=bmTag(2.4,1.3);T.s.position.y=3.1;g.add(T.s);g.visible=false;return{g,T,n:0,st:'off',t:0}}
-
-/* ---------- Le monstre ---------- */
-const GY=addMonster({id:'geysor',day:19,planet:'saturne',n:'Geysor',e:'⛲',where:'Encelade · une petite lune de Saturne',crysC:0x9ff3ff,crysE:'💧',
- why:'Il n’était pas méchant : Geysor était très triste d’avoir perdu son beau chapeau, parti dans l’espace ! Il bouchait les geysers pour qu’aucun autre chapeau ne s’envole.',
- fact:'Encelade, une petite lune de Saturne toute blanche, crache de l’eau gelée ! De grands jets sortent de ses fissures et montent très haut dans l’espace. Sous la glace se cache un océan d’eau salée.',
- factMore:'La sonde Cassini a découvert ces jets en 2005, puis elle est passée au travers pour les goûter. Une partie de la glace retombe en neige, et le reste forme un anneau de Saturne : l’anneau E. Les savants appellent les fissures les « rayures de tigre ».',
- reward:'les bottes-geyser 👢 : un super saut, deux fois plus haut, sur toutes les planètes',
- story:'Un geyser a envoyé le chapeau de Geysor en orbite autour d’Encelade ! Vexé, il bouche tous les geysers et il a chipé le bonnet de Bip. Les trois épreuves donnent les trois cristaux qui ouvrent sa grotte.',
- fightT:'Le combat des bouchons : 3 phases (déboucher du plus petit au plus grand, l’attirer sur un geyser, déboucher du plus grand au plus petit), puis le toucher quand il a le tournis',
- wakeT:'Geysor se rassoit sur son geyser ! Recommence le même truc.',
- nextT:['Bravo ! Pschhh ! Attention, il change de truc !','Super ! Dernière phase !'],
- againT:['Ton épée est rechargée ! Encore une fois !','Super ! Il remet ses bouchons… recommence !'],
- next:{id:'grelon',e:'🏄',where:'Saturne · les anneaux',txt:'Youhou ! Quelqu’un surfe sur les anneaux de Saturne… C’est Madame Grêlon ! Et derrière elle, qui essaie de la suivre en criant ? On dirait… le Capitaine Grisaille !'}});
-GY.s.tr=Object.assign({h:0,m:0,f:0,kid:[false,false,false]},GY.s.tr||{});
 const GYT=GY.s.tr;
 const gyTrial=()=>!GY.s.film||GY.s.friend?0:!GY.s.crys[0]?1:!GY.s.crys[1]?2:!GY.s.crys[2]?3:0;
 // Geysor vient le lendemain de Tambourix (ou aussitôt après lui en mode « Rejouer la mission »)
@@ -137,7 +153,6 @@ function gyBeam(dirs,bloc){
 /* ---------- Le lieu ---------- */
 const GYW={PAD:[-1,21],SHIP:[0,-55],LAND:[0,-45],GU:[-8,10,-4],T2:[-28,25],T3:[30,26],LR:[0,54],AR:[0,33],FV:[[0,-8],[8,0],[-8,0],[0,8.5]],KC:[[-22,40],[22,42],[20,14]],
  hops:[],curt:[],bridges:[],stars:[],mir:[],flocs:[],kids:[],vents:[],corks:[]};
-const GYS={asking:false,round:-1,ann:false,moving:false,hop:-1,sk:false,melt:0,n:0,Q:null,got:0,need:0,told:false,toldT:0,goT:0,saidT:0,hatSaid:false,wallT:0,landQ:0};
 const GYF={p:gyV(0,0,0),order:[],i:0,desc:false,st:'',t:0,act:0,miss:0,wrong:0,jy:0};
 let GYM=null,GYBALL=null,GYHAT=null,GYBON=null,GYBEAM=null,GYBLOC=null,GYLAMP=null,GYBIG=null,GYBV=null,GYSIT=null,GYTAG=null;
 if(IS_SAT){
@@ -446,13 +461,6 @@ GY.fight={
 };
 function gyCorkStrike(R){if(me.monHit)return false;let b=null,bd=R+1.7;for(const C of GYW.corks){if(C.st!=='on')continue;const d=gyD(me.p,C.u,C.v);if(d<bd){bd=d;b=C}}if(!b)return false;gyUncork(b);return true}
 GY.fightAsk=onOk=>gyAsk({kind:['m','sp','m'][fight.ph],title:'⚡ Recharge ton épée : réponds juste !'},onOk);
-
-/* ---------- Récompense : le chapeau retombe, et les bottes-geyser ---------- */
-COSTUMES.push({id:'bottesgeyser',slot:'feet',n:'Bottes-geyser de Geysor (super saut)',e:'👢'});
-{const g=new THREE.Group(),parts=[];for(const L of[hero.legL,hero.legR]){const b=new THREE.Group();b.position.y=-.62;L.add(b);mesh(new THREE.CylinderGeometry(.17,.19,.34,12),lam(0x35c3c1),0,.02,0,b);mesh(new THREE.TorusGeometry(.17,.05,6,14),lam(0xffffff),0,.18,0,b).rotation.x=Math.PI/2;const s=mesh(new THREE.SphereGeometry(.2,10,8),lam(0x35c3c1),0,-.13,.09,b);s.scale.set(1,.55,1.5);mesh(new THREE.CylinderGeometry(.07,.11,.1,8),lam(0xffc23d),0,-.24,0,b);parts.push(b)}
- cosParts.bottesgeyser=g;Object.defineProperty(g,'visible',{get(){return this._v},set(v){this._v=v;for(const p of parts)p.visible=v}});g.visible=Q.cos.feet==='bottesgeyser'}
-// le super saut : deux fois plus haut, avec un petit jet sous les pieds (appelé par act('jump'))
-function gyBoost(){if(Q.cos.feet!=='bottesgeyser')return 1;MSFX.gyPetit();burst(me.p.clone().add(gyV(0,.2,0)),0xdff6ff,18,4);floatText('Pschitt !',me.p.clone().add(gyV(0,2.4,0)),'#9ff3ff');return Math.SQRT2}
 function gyBoots(on){Q.cos.feet=on?'bottesgeyser':null;applyCostumes();save()}
 function gyRewardFilm(done){
  const v=gyV,E=GYM,K=gyG(...GYW.AR),t0=()=>performance.now()/1000;let f1=0,f2=0,f3=0;const BP=()=>K.clone().add(v(-3,2.2,-2.4)),KP=gyG(GYW.AR[0]+3.4,GYW.AR[1]-2);E.g.position.copy(K);E.g.rotation.set(0,Math.PI,0);E.g.scale.setScalar(1.05);E.bon.visible=true;E.hat.visible=false;me.p.copy(KP);me.v.set(0,0,0);me.yaw=Math.PI;hero.g.position.copy(KP);hero.g.rotation.y=Math.PI;
@@ -496,12 +504,6 @@ GY.upd=(dt,t)=>{
  else E.anim(dt,t,{happy:1,salute:near&&Math.sin(t*.8)>.4});
  if(GY.s.film&&!GY.s.friend&&state==='play'&&!cut&&monSession(GY)===2&&!gyKidNext()&&!GYS.asking&&!(me.padFly>0)&&!GYW.kids.some(k=>k.st==='fly')&&gyD(me.p,...GYW.AR)<9)fightStart(GY);
 };
-// sur les autres planètes et sur Titan : Bip prévient (une fois) qu’Encelade appelle
-GY.always=dt=>{
- if(GYS.told||state!=='play'||cut||GY.s.friend||GY.s.film||!monAfter(TB)||tour.on||boss.on||fight.on)return;
- if(IS_SAT?!onTitan():monCur())return;
- GYS.toldT+=dt;if(GYS.toldT>10&&$('modal').classList.contains('hide')&&!voixParle()){GYS.told=true;say(IS_SAT?'Bip bip ! Pschhh ! Tu entends ? Un geyser gronde, tout près de Saturne. Retourne à la Comète et décolle de Titan !':'Bip bip ! Un message radio de Saturne : « Pschhh ! Mon chapeau ! » Monte dans la Comète et touche Saturne !')}
-};
 
 /* ---------- Boss du jour : Geysor rejoint les boss de Saturne (à tour de rôle) ---------- */
 GY.daily={n:'Geysor',e:'⛲',ball:0x9ff3ff,
@@ -511,3 +513,4 @@ GY.daily={n:'Geysor',e:'⛲',ball:0x9ff3ff,
  G:null,make(){if(!this.G){const E=makeGeysor();E.g.scale.setScalar(.85);E.hat.visible=true;this.G=E}return this.G},
  upd(dt,t,phase){const E=this.G;if(!E)return;E.anim(dt,t,{dizzy:phase==='dizzy',steam:phase==='spin',happy:phase!=='dizzy',talk:phase!=='dizzy'&&Math.sin(t*2)>.5});
   if(phase==='spin')E.g.rotation.y+=dt*9;else E.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
+jeuTest({GYT,GYW,GYF,get GYM(){return GYM},get gyTrial(){return gyTrial()},gyGo,gyHome,gyTurn,gyBeam,gyUncork,gyFlocQ,gyOrdre,gyTurns});

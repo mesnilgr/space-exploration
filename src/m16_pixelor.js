@@ -33,8 +33,55 @@ Object.assign(MSFX,{
 
 /* ---------- Les modèles : Pixelor (un lutin en cubes qui peut éclater en pixels) et les satellites de Bip ---------- */
 const pxV=(x,y,z)=>new THREE.Vector3(x,y,z);
-const pxG=(x,z,h=0)=>pxV(x,H(x,z)+h,z);
 const PX_BOX=new THREE.BoxGeometry(1,1,1);
+// un satellite : une boîte dorée, deux panneaux solaires, une parabole et une antenne
+function makeSat(s=1){
+ const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);inner.scale.setScalar(s);
+ mesh(PX_BOX,lam(0xe8c04a,{emissive:0x3a2a00,flatShading:true}),0,0,0,inner).scale.set(1.3,1.1,1.1);
+ const pm=new THREE.MeshLambertMaterial({color:0x3b5bdb,emissive:0x0a1440});
+ const panels=[-1,1].map(k=>{const p=mesh(PX_BOX,pm,k*1.9,0,0,inner);p.scale.set(2.3,.06,1);mesh(PX_BOX,lam(0xbfc6d6),k*.75,0,0,inner).scale.set(.5,.08,.08);return p});
+ const dish=new THREE.Group();dish.position.set(0,.75,0);inner.add(dish);
+ const d=mesh(new THREE.SphereGeometry(.55,14,8,0,Math.PI*2,0,Math.PI/2.6),lam(0xf2f4ff,{side:THREE.DoubleSide}),0,.15,0,dish);d.rotation.x=Math.PI;
+ mesh(new THREE.CylinderGeometry(.04,.04,.5,6),lam(0xbfc6d6),0,-.05,0,dish);
+ const ant=new THREE.Group();ant.position.set(.4,-.55,.3);inner.add(ant);mesh(new THREE.CylinderGeometry(.03,.03,.9,5),lam(0xbfc6d6),0,-.4,0,ant);
+ const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:0x444455}));lamp.position.set(-.4,.62,.4);inner.add(lamp);
+ const S={g,inner,panels,pm,dish,ant,lamp,lit:0};
+ S.light=k=>{S.lit=k;pm.emissive.setHex(k>0?0x3a6aff:0x0a1440);pm.emissiveIntensity=.3+k*.7;lamp.material.color.setHex(k>=1?0x52ff8a:k>0?0xffd23d:0x444455)};
+ return S;
+}
+// des petits cubes de toutes les couleurs qui retombent : le feu d’artifice de pixels
+const PX_FX=[],PX_COLS=[0xff5fc8,0x4fd6a0,0xffe14d,0x4fa8ff,0xff8a3d,0xb06bff];
+function pxFxUpd(dt){for(let i=PX_FX.length-1;i>=0;i--){const f=PX_FX[i];f.t+=dt;f.v.y-=9*dt;f.m.position.addScaledVector(f.v,dt);f.m.rotation.x+=dt*5;f.m.rotation.y+=dt*4;
+ if(f.t>f.life){scene.remove(f.m);PX_FX.splice(i,1)}else if(f.t>f.life-.3)f.m.scale.multiplyScalar(.9)}}
+
+/* ---------- Le monstre ---------- */
+const PX=addMonster({id:'pixelor',day:16,planet:'saturne',n:'Pixelor',e:'👾',where:'Saturne · les satellites',crysC:0xff8fdc,crysE:'🛰️',
+ why:'Il n’était pas méchant : Pixelor adore les petites lumières qui clignotent… alors il démontait les satellites pour jouer avec leurs puces lumineuses ! Et quand on le surprend, il a si peur qu’il se transforme en pixels.',
+ fact:'Un satellite tombe tout le temps vers sa planète… mais il avance si vite de côté qu’il la rate à chaque fois : alors il tourne autour ! La Station spatiale fait le tour de la Terre en à peu près une heure et demie.',
+ factMore:'Les lunes sont des satellites naturels : Saturne en a plus de 270 connues. La sonde Cassini, un satellite fabriqué par les humains, a tourné autour de Saturne pendant 13 ans, de 2004 à 2017.',
+ reward:'un feu d’artifice de pixels 🎆 et un mini-satellite compagnon 🛰️ qui tourne autour de toi, sur toutes les planètes',
+ story:'Pixelor, le lutin des satellites, a démonté les trois satellites de Bip et volé leurs puces lumineuses ! Répare les satellites, à l’ouest de la Comète : les trois épreuves donnent les trois cristaux qui ouvrent sa grotte.',
+ fightT:'Le combat sur la grille : 3 phases (le trouver avec les coordonnées, renvoyer ses cubes, compléter son portrait dans le miroir), puis le toucher quand il se pixelise',
+ wakeT:'Pixelor s’est remonté ! Recommence le même truc.',
+ nextT:['Bravo ! Pixelor se remonte : « Bloup ! » Attention, il change de truc !','Super ! Phase suivante !'],
+ againT:['Ton épée est rechargée ! Encore une fois !','Super ! Il se remonte… recommence !'],
+ next:{id:'brumax',e:'☁️',where:'Titan · la grande lune de Saturne',txt:'Un gros nuage orange avec deux yeux… Quand il souffle, tout devient brouillard ! Et on entend de tout petits « Atchoum ! » gelés… C’est Brumax, sur Titan !'}});
+PX.s.tr=Object.assign({sh:0,sy:0,co:0,wall:[false,false,false]},PX.s.tr||{});
+const PXS={ann:false,saidT:0,told:false,toldT:0,shape:[],pcs:[],cell:null,miss:0,boo:false,kidT:0,round:-1};
+let PXM=null,PXK=[],PXSAT=null;// Pixelor, ses Pixelinets, le mini-satellite compagnon
+// le mini-satellite compagnon existe sur toutes les planètes (il n’apparaît qu’une fois Pixelor ami)
+PXSAT=makeSat(.22);scene.add(PXSAT.g);PXSAT.g.visible=false;PXSAT.light(1);
+// sur toutes les planètes : le feu d’artifice, le mini-satellite compagnon, et Bip prévient (une fois) que Pixelor attend sur Saturne
+PX.always=(dt,t)=>{
+ pxFxUpd(dt);
+ if(PX.s.friend&&!film.on){PXSAT.g.visible=hero.g.visible;const to=hero.g.position.clone().add(pxV(Math.cos(t*1.6)*1.3,2.5+Math.sin(t*3)*.15,Math.sin(t*1.6)*1.3));PXSAT.g.position.lerp(to,Math.min(1,dt*5));PXSAT.g.rotation.y+=dt*1.5}
+ if(IS_SAT||PXS.told||state!=='play'||cut||PX.s.friend||PX.s.film||!monAfter(AX)||monCur()||tour.on||boss.on)return;
+ PXS.toldT+=dt;if(PXS.toldT>10&&$('modal').classList.contains('hide')){PXS.told=true;MSFX.bloup();
+  say('Bip bip ! Un message radio de Saturne : « Bloup-bloup ! » Une petite ombre toute carrée saute sur mes satellites… Monte dans la Comète et touche Saturne !')}
+};
+jeuTest({PX,PXS,get PXM(){return PXM},get PXSAT(){return PXSAT},PX_FX});
+//==== LIEU saturne ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
+const pxG=(x,z,h=0)=>pxV(x,H(x,z)+h,z);
 function makePixelor(o={}){
  const g=new THREE.Group(),B=new THREE.Group();g.add(B);const parts=[];
  const body=lam(o.col||0x4fd6a0,{flatShading:true}),dark=lam(o.dark||0x24946c,{flatShading:true}),white=lam(0xffffff),black=lam(0x15131c),pink=lam(0xff8fc4),tip=glowM(o.tip||0xff5fc8);
@@ -66,42 +113,9 @@ function makePixelor(o={}){
  };
  E.anim(0,0);return E;
 }
-// un satellite : une boîte dorée, deux panneaux solaires, une parabole et une antenne
-function makeSat(s=1){
- const g=new THREE.Group(),inner=new THREE.Group();g.add(inner);inner.scale.setScalar(s);
- mesh(PX_BOX,lam(0xe8c04a,{emissive:0x3a2a00,flatShading:true}),0,0,0,inner).scale.set(1.3,1.1,1.1);
- const pm=new THREE.MeshLambertMaterial({color:0x3b5bdb,emissive:0x0a1440});
- const panels=[-1,1].map(k=>{const p=mesh(PX_BOX,pm,k*1.9,0,0,inner);p.scale.set(2.3,.06,1);mesh(PX_BOX,lam(0xbfc6d6),k*.75,0,0,inner).scale.set(.5,.08,.08);return p});
- const dish=new THREE.Group();dish.position.set(0,.75,0);inner.add(dish);
- const d=mesh(new THREE.SphereGeometry(.55,14,8,0,Math.PI*2,0,Math.PI/2.6),lam(0xf2f4ff,{side:THREE.DoubleSide}),0,.15,0,dish);d.rotation.x=Math.PI;
- mesh(new THREE.CylinderGeometry(.04,.04,.5,6),lam(0xbfc6d6),0,-.05,0,dish);
- const ant=new THREE.Group();ant.position.set(.4,-.55,.3);inner.add(ant);mesh(new THREE.CylinderGeometry(.03,.03,.9,5),lam(0xbfc6d6),0,-.4,0,ant);
- const lamp=new THREE.Mesh(new THREE.SphereGeometry(.13,8,6),new THREE.MeshBasicMaterial({color:0x444455}));lamp.position.set(-.4,.62,.4);inner.add(lamp);
- const S={g,inner,panels,pm,dish,ant,lamp,lit:0};
- S.light=k=>{S.lit=k;pm.emissive.setHex(k>0?0x3a6aff:0x0a1440);pm.emissiveIntensity=.3+k*.7;lamp.material.color.setHex(k>=1?0x52ff8a:k>0?0xffd23d:0x444455)};
- return S;
-}
-// des petits cubes de toutes les couleurs qui retombent : le feu d’artifice de pixels
-const PX_FX=[],PX_COLS=[0xff5fc8,0x4fd6a0,0xffe14d,0x4fa8ff,0xff8a3d,0xb06bff];
 const PX_FXM=PX_COLS.map(c=>new THREE.MeshBasicMaterial({color:c}));
 function pxFire(pos,n=50,spd=7,up=1){for(let i=0;i<n;i++){if(PX_FX.length>220)break;const m=new THREE.Mesh(PX_BOX,PX_FXM[i%PX_FXM.length]);m.scale.setScalar(.22+Math.random()*.2);m.position.copy(pos);scene.add(m);
  const a=Math.random()*Math.PI*2,e=Math.random()*Math.PI*.5*up;PX_FX.push({m,v:pxV(Math.cos(a)*Math.cos(e)*spd,(Math.sin(e)*spd+2)*up,Math.sin(a)*Math.cos(e)*spd),t:0,life:1.2+Math.random()*.8})}}
-function pxFxUpd(dt){for(let i=PX_FX.length-1;i>=0;i--){const f=PX_FX[i];f.t+=dt;f.v.y-=9*dt;f.m.position.addScaledVector(f.v,dt);f.m.rotation.x+=dt*5;f.m.rotation.y+=dt*4;
- if(f.t>f.life){scene.remove(f.m);PX_FX.splice(i,1)}else if(f.t>f.life-.3)f.m.scale.multiplyScalar(.9)}}
-
-/* ---------- Le monstre ---------- */
-const PX=addMonster({id:'pixelor',day:16,planet:'saturne',n:'Pixelor',e:'👾',where:'Saturne · les satellites',crysC:0xff8fdc,crysE:'🛰️',
- why:'Il n’était pas méchant : Pixelor adore les petites lumières qui clignotent… alors il démontait les satellites pour jouer avec leurs puces lumineuses ! Et quand on le surprend, il a si peur qu’il se transforme en pixels.',
- fact:'Un satellite tombe tout le temps vers sa planète… mais il avance si vite de côté qu’il la rate à chaque fois : alors il tourne autour ! La Station spatiale fait le tour de la Terre en à peu près une heure et demie.',
- factMore:'Les lunes sont des satellites naturels : Saturne en a plus de 270 connues. La sonde Cassini, un satellite fabriqué par les humains, a tourné autour de Saturne pendant 13 ans, de 2004 à 2017.',
- reward:'un feu d’artifice de pixels 🎆 et un mini-satellite compagnon 🛰️ qui tourne autour de toi, sur toutes les planètes',
- story:'Pixelor, le lutin des satellites, a démonté les trois satellites de Bip et volé leurs puces lumineuses ! Répare les satellites, à l’ouest de la Comète : les trois épreuves donnent les trois cristaux qui ouvrent sa grotte.',
- fightT:'Le combat sur la grille : 3 phases (le trouver avec les coordonnées, renvoyer ses cubes, compléter son portrait dans le miroir), puis le toucher quand il se pixelise',
- wakeT:'Pixelor s’est remonté ! Recommence le même truc.',
- nextT:['Bravo ! Pixelor se remonte : « Bloup ! » Attention, il change de truc !','Super ! Phase suivante !'],
- againT:['Ton épée est rechargée ! Encore une fois !','Super ! Il se remonte… recommence !'],
- next:{id:'brumax',e:'☁️',where:'Titan · la grande lune de Saturne',txt:'Un gros nuage orange avec deux yeux… Quand il souffle, tout devient brouillard ! Et on entend de tout petits « Atchoum ! » gelés… C’est Brumax, sur Titan !'}});
-PX.s.tr=Object.assign({sh:0,sy:0,co:0,wall:[false,false,false]},PX.s.tr||{});
 const PXT=PX.s.tr;
 const pxTrial=()=>!PX.s.film||PX.s.friend?0:!PX.s.crys[0]?1:!PX.s.crys[1]?2:!PX.s.crys[2]?3:0;
 // Pixelor vient le lendemain d’Anneaurex (ou aussitôt après lui en mode « Rejouer la mission »)
@@ -134,9 +148,7 @@ function pxSymQ(k,W,R){const lv=clamp(cuLv(),0,5);
 /* ---------- Le décor (uniquement sur les anneaux de Saturne) ---------- */
 const PXW={S1:[-84,-34],PCS:[[-77,-26],[-91,-27],[-76,-42],[-92,-41],[-80,-19]],SYM:[-112,-36],SAT2:[-124,-36],G:[-104,2],SAT3:[-95,19],LR:[-128,2],
  WALLS:[[-91,-12],[-91,16],[-117,-12]],SS:2.4,CS:3,sats:[],pieces:[],holes:[],sym:null,fsym:null,mounds:[],signs:[],walls:[],kids:[],parts:[],board:null};
-const PXS={ann:false,saidT:0,told:false,toldT:0,shape:[],pcs:[],cell:null,miss:0,boo:false,kidT:0,round:-1};
 const PXF={p:pxV(0,0,0),st:'wait',t:0,cell:null,miss:0,cubes:[],back:0,throwT:0};
-let PXM=null,PXK=[],PXSAT=null;// Pixelor, ses Pixelinets, le mini-satellite compagnon
 const pxAgeK=()=>AGE()<=6?0:AGE()<=8?1:2;
 const pxN=()=>[3,4,5][pxAgeK()];// taille de la grille des coordonnées
 const PX_LET='ABCDE',PX_COLN=['rouge','bleue','jaune','verte','violette'],PX_COLC=[0xff5a4f,0x4fa8ff,0xffd23d,0x52d36b,0xb06bff];
@@ -232,8 +244,6 @@ if(IS_SAT){
   return{g,cubes,i,x,z,st:'up',t:0}});
  // le mini-satellite compagnon (la récompense) suit le chevalier
 }
-// le mini-satellite compagnon existe sur toutes les planètes (il n’apparaît qu’une fois Pixelor ami)
-PXSAT=makeSat(.22);scene.add(PXSAT.g);PXSAT.g.visible=false;PXSAT.light(1);
 
 /* ---------- Le film d’annonce (~21 s) ---------- */
 function pxIntro(){
@@ -542,14 +552,6 @@ PX.upd=(dt,t)=>{
  // session 2 : une fois les murs tombés, le combat commence sur la grande grille
  if(PX.s.film&&!PX.s.friend&&state==='play'&&!cut&&monSession(PX)===2&&!pxWallNext()&&!me.car&&Math.hypot(me.p.x-PXW.G[0],me.p.z-PXW.G[1])<10)fightStart(PX);
 };
-// sur toutes les planètes : le feu d’artifice, le mini-satellite compagnon, et Bip prévient (une fois) que Pixelor attend sur Saturne
-PX.always=(dt,t)=>{
- pxFxUpd(dt);
- if(PX.s.friend&&!film.on){PXSAT.g.visible=hero.g.visible;const to=hero.g.position.clone().add(pxV(Math.cos(t*1.6)*1.3,2.5+Math.sin(t*3)*.15,Math.sin(t*1.6)*1.3));PXSAT.g.position.lerp(to,Math.min(1,dt*5));PXSAT.g.rotation.y+=dt*1.5}
- if(IS_SAT||PXS.told||state!=='play'||cut||PX.s.friend||PX.s.film||!monAfter(AX)||monCur()||tour.on||boss.on)return;
- PXS.toldT+=dt;if(PXS.toldT>10&&$('modal').classList.contains('hide')){PXS.told=true;MSFX.bloup();
-  say('Bip bip ! Un message radio de Saturne : « Bloup-bloup ! » Une petite ombre toute carrée saute sur mes satellites… Monte dans la Comète et touche Saturne !')}
-};
 
 /* ---------- Boss du jour : Pixelor rejoint les boss de Saturne (à tour de rôle) ---------- */
 PX.daily={n:'Pixelor',e:'👾',ball:0xff8fdc,
@@ -559,3 +561,4 @@ PX.daily={n:'Pixelor',e:'👾',ball:0xff8fdc,
  G:null,make(){if(!this.G){const E=makePixelor();E.g.scale.setScalar(1.1);this.G=E}return this.G},
  upd(dt,t,phase){const E=this.G;if(!E)return;E.anim(dt,t,{px:phase==='dizzy'?.35:0,dizzy:phase==='dizzy',hop:phase==='spin'?0:5,talk:phase!=='dizzy'&&Math.sin(t*2)>.5});
   if(phase==='spin')E.g.rotation.y+=dt*9;else E.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
+jeuTest({PXT,PXW,PXF,get pxTrial(){return pxTrial()},px1Hit,px1Setup,px2Setup,px3Dig,px3Next,pxWallHit,pxWallNext,pxHide,pxCellPos,pxCellOf,pxGeo,pxSymQ,pxFire});

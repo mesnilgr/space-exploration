@@ -169,6 +169,8 @@ function showTeaser(n,then){
  const txt='Bip : regarde cette ombre… '+n.txt;parler(txt);MSFX.snore();md.querySelector('#tSay').onclick=()=>parler(txt);
  md.querySelector('#tOk').onclick=()=>{SFX.tap();closeModal();then&&then()};
 }
+// (pour les essais automatiques : un monstre peut être joué de bout en bout sans ses mini-jeux)
+jeuTest({monGiveCrystal,monLairOpen,monCrys,fightStun,fightPhase,fightWin,updFilm,playFilm,monStart,monTarget});
 $('mBes').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');showBestiaire()});
 
 /* ---------- Carnet de mission, rayon, mini-carte, boucle ---------- */

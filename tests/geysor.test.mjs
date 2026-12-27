@@ -78,6 +78,6 @@ test('les bottes-geyser : dans la garde-robe, super saut seulement quand on les 
 });
 
 test('tout ce que l’outil d’essai expose existe vraiment', () => {
-  const noms = boucle.match(/window\.__game=\{([^\n]*)/)[1].match(/\bgy[A-Z]\w*/g);
+  const noms = src.match(/^jeuTest\(\{[^\n]*/gm).join(' ').match(/\bgy[A-Z]\w*/g);
   for (const n of new Set(noms)) assert.ok(new RegExp(`(function ${n}\\(|const ${n}=)`).test(src), `${n} n’existe pas`);
 });

@@ -25,6 +25,24 @@ Object.assign(MSFX,{
  snip:()=>{noise(.06,.35,5200);tone(2200,.06,'square',.06,.5)}
 });
 
+/* ---------- Le monstre ---------- */
+const CX=addMonster({id:'cratator',day:9,planet:'lune',n:'Cratator',e:'🦀',where:'La Lune · le grand cratère, à l’est',crysC:0xff9a5c,crysE:'🦀',
+ why:'Il n’était pas méchant : Cratator voulait juste jouer au buggy ! Mais sur la Lune, il saute si haut qu’il se perd tout le temps dans les cratères…',
+ fact:'Sur la Lune, on pèse environ 6 fois moins que sur la Terre. Alors on saute très haut, et on retombe tout doucement, comme au ralenti !',
+ factMore:'C’est parce que la Lune est bien plus petite que la Terre : elle attire les objets moins fort. En 1971 et 1972, des astronautes ont roulé sur la Lune avec un vrai buggy, le Rover lunaire, aux grandes roues en grillage.',
+ reward:'le buggy lunaire 🚙, pour rouler partout sur la Lune (turbo et sauts au ralenti !)',
+ story:'Cratator, le crabe des cratères, a coupé trois roues du buggy lunaire ! Rattrape les roues, chasse les Pinçous, programme le pilote automatique, gagne la course des cratères… puis va jouer à la joute en buggy dans son cratère !',
+ fightT:'La joute en buggy dans le cratère : 3 phases (esquiver ses pinces, le faire tourner, sauter par-dessus)',
+ wakeT:'Clac clac ! Cratator s’est remis debout ! Recommence le même truc.',
+ nextT:['Bravo ! Cratator change de truc… clac clac !','Super ! Il est furieux… et un peu content aussi !'],
+ againT:['Ton buggy est rechargé ! Encore une fois !','Super ! Recommence le même truc !'],
+ next:{id:'phasou',e:'🌗',where:'La Lune · les cratères qui brillent la nuit',txt:'Une ombre toute ronde… puis en demi-lune… puis en croissant. Elle change de forme ! Et là… elle est coincée dans un trou ! C’est Phasou…'}});
+CX.s.tr=Object.assign({wheel:[false,false,false],pin:[false,false],droid:false,best:0,shell:[false,false,false],jumped:false},CX.s.tr||{});
+const cxLockCar=()=>!!(IS_MOON&&(CXR.on||fight.on&&fight.m===CX));
+const CXR={on:false,next:0,t:0,asking:false,said:false};
+jeuTest({CX,CXR});
+//==== LIEU lune ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
+
 /* ---------- Le modèle du crabe (Cratator, ou un bébé Pinçou) ---------- */
 function makeCrab(o={}){
  const small=!!o.small;const g=new THREE.Group();const B=new THREE.Group();B.position.y=.75;g.add(B);
@@ -109,24 +127,9 @@ function makeBuggy(){
  mesh(new THREE.SphereGeometry(.12,8,6),glowM(0xffe14d),.55,.75,1.66,g);mesh(new THREE.SphereGeometry(.12,8,6),glowM(0xffe14d),-.55,.75,1.66,g);
  return{g,wheels,flag,orange};
 }
-
-/* ---------- Le monstre ---------- */
-const CX=addMonster({id:'cratator',day:9,planet:'lune',n:'Cratator',e:'🦀',where:'La Lune · le grand cratère, à l’est',crysC:0xff9a5c,crysE:'🦀',
- why:'Il n’était pas méchant : Cratator voulait juste jouer au buggy ! Mais sur la Lune, il saute si haut qu’il se perd tout le temps dans les cratères…',
- fact:'Sur la Lune, on pèse environ 6 fois moins que sur la Terre. Alors on saute très haut, et on retombe tout doucement, comme au ralenti !',
- factMore:'C’est parce que la Lune est bien plus petite que la Terre : elle attire les objets moins fort. En 1971 et 1972, des astronautes ont roulé sur la Lune avec un vrai buggy, le Rover lunaire, aux grandes roues en grillage.',
- reward:'le buggy lunaire 🚙, pour rouler partout sur la Lune (turbo et sauts au ralenti !)',
- story:'Cratator, le crabe des cratères, a coupé trois roues du buggy lunaire ! Rattrape les roues, chasse les Pinçous, programme le pilote automatique, gagne la course des cratères… puis va jouer à la joute en buggy dans son cratère !',
- fightT:'La joute en buggy dans le cratère : 3 phases (esquiver ses pinces, le faire tourner, sauter par-dessus)',
- wakeT:'Clac clac ! Cratator s’est remis debout ! Recommence le même truc.',
- nextT:['Bravo ! Cratator change de truc… clac clac !','Super ! Il est furieux… et un peu content aussi !'],
- againT:['Ton buggy est rechargé ! Encore une fois !','Super ! Recommence le même truc !'],
- next:{id:'phasou',e:'🌗',where:'La Lune · les cratères qui brillent la nuit',txt:'Une ombre toute ronde… puis en demi-lune… puis en croissant. Elle change de forme ! Et là… elle est coincée dans un trou ! C’est Phasou…'}});
-CX.s.tr=Object.assign({wheel:[false,false,false],pin:[false,false],droid:false,best:0,shell:[false,false,false],jumped:false},CX.s.tr||{});
 const CXT=CX.s.tr;
 const cxTrial=()=>!CX.s.film||CX.s.friend?0:!CX.s.crys[0]?1:!CX.s.crys[1]?2:!CX.s.crys[2]?3:0;
 const cxBuggyOk=()=>IS_MOON&&(CX.s.friend||CX.s.crys[0]);
-const cxLockCar=()=>!!(IS_MOON&&(CXR.on||fight.on&&fight.m===CX));
 
 /* ---------- Les questions : longueurs (L) et durées (D), au niveau de l’enfant ---------- */
 function cxQ(type,i){
@@ -172,7 +175,6 @@ function cxAsk(o,done){if(o.M&&!o.intro)o.intro=o.M.say;askQ(Object.assign({easy
 const CXW={BP:[16,-18],CON:[23,-23],CA:[130,20],LR:[156,22],WZ:[[-14,-44],[52,-6],[-34,24]],
  PATH:[[26,-8],[48,-22],[62,-44],[86,-52],[108,-70],[126,-94],[146,-80],[152,-52],[146,-24],[130,-6]],
  wheels:[],pins:[],rings:[],ramps:[],aramps:[],shells:[],bw:[]};
-const CXR={on:false,next:0,t:0,asking:false,said:false};
 const CXF={p:new THREE.Vector3(),yaw:0,st:'aim',t:0,dir:new THREE.Vector3(),trav:0,max:0,sum:0,lastA:null,half:0,cd:0,introT:0,said:false,saidFoot:false};
 if(IS_MOON){
  const[ax,az]=CXW.CA;
@@ -602,3 +604,4 @@ CX.daily={n:'Cratator',e:'🦀',ball:0xff9a5c,
  upd(dt,t,phase){const C=this.G;if(!C)return;C.anim(dt,t,{dizzy:phase==='dizzy',walk:phase==='spin'||phase==='flee',clac:phase!=='dizzy',happy:phase==='dizzy'});
   if(phase==='spin')C.g.rotation.y+=dt*9;else C.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z);
   if(phase==='dizzy'&&Math.random()<dt*.5)cxAie(C,false)}};
+jeuTest({CXT,CXW,CXM,CXF,cxCatchWheel,cxPincouHit,cxConsole,cxRaceStart,cxRaceFinish,cxShell,cxLaunch,cxQ,cxPark,get cxTrial(){return cxTrial()}});

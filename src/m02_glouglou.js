@@ -5,6 +5,26 @@
    Session 2 : combat dans sa grotte de glace — 1. couper ses bulles  2. la faire éternuer avec l’Élan  3. couper ses pailles pour la dégonfler.
    Récompense : l’arrosoir-canon (déguisement : l’Élan arrose) et une tomate géante à la serre. */
 
+/* ---------- Le monstre ---------- */
+const GL=addMonster({id:'glouglou',day:2,planet:'mars',n:'Glouglou',e:'🐌',where:'Mars · la grotte de glace',crysC:0x9ff3ff,crysE:'🧊',
+ why:'Elle n’était pas méchante : elle avait juste très soif, et la soif la rend grognonne.',
+ fact:'Il y a de la glace sous le sol de Mars. Et une plante a besoin de lumière, d’eau et de chaleur pour pousser.',
+ factMore:'En 2008, l’atterrisseur Phoenix a gratté le sol près du pôle Nord de Mars : juste dessous, il a trouvé de la glace d’eau.',
+ reward:'l’arrosoir-canon (ton Élan arrose tout !) et une tomate géante à la serre',
+ story:'Glouglou, la limace mange-glace, a bu toute l’eau de la base et avalé la graine de tomate géante ! Refais de l’eau pour la base, puis va la voir dans sa grotte de glace.',
+ fightT:'Combats Glouglou dans sa grotte : 3 phases (bulles, éternuement, pailles)',
+ next:{id:'bourrasque',e:'🐉',where:'Mars · dans la tempête',txt:'Une ombre géante tourne dans la poussière… Elle fait « Fffrouuuu ! ». C’est Bourrasque, le dragon de poussière ! Quand il souffle, les Ronchonbots s’envolent comme des cerfs-volants…'}});
+GL.s.tr=Object.assign({ice:[0,0,0],melt:0,serre:0,needs:false},GL.s.tr||{});
+
+/* ---------- Récompense : l’arrosoir-canon (déguisement) ---------- */
+COSTUMES.push({id:'arrosoir',slot:'back',n:'Arrosoir-canon de Glouglou',e:'🚿'});
+{const a=new THREE.Group();a.position.set(0,.55,-.34);a.scale.setScalar(.5);
+ mesh(new THREE.CylinderGeometry(.42,.48,.8,14),lam(0x3fbf6a),0,0,0,a);const sp=mesh(new THREE.CylinderGeometry(.07,.11,.9,8),lam(0x3fbf6a),.55,.25,0,a);sp.rotation.z=-1;
+ mesh(new THREE.CylinderGeometry(.18,.12,.12,10),lam(0xffc23d),.92,.55,0,a).rotation.z=-1;mesh(new THREE.TorusGeometry(.3,.06,6,14,Math.PI),lam(0x2f9a4a),0,.45,0,a);
+ hero.torso.add(a);a.visible=false;cosParts.arrosoir=a;}
+jeuTest({GL});
+//==== LIEU mars ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
+
 /* ---------- Le modèle (réutilisé pour le combat, l’amie et le boss du jour) ---------- */
 const GG_SIL=new THREE.MeshBasicMaterial({color:0x0a0812});
 function makeGlouglou(){
@@ -40,17 +60,6 @@ function animGG(G,dt,t,moving){
  if(G.wob>0){G.wob-=dt;G.body.rotation.z=Math.sin(G.wob*30)*.15*G.wob}
  G.stars.rotation.y+=dt*4;G.g.position.copy(G.p);G.g.rotation.y=G.yaw;
 }
-
-/* ---------- Le monstre ---------- */
-const GL=addMonster({id:'glouglou',day:2,planet:'mars',n:'Glouglou',e:'🐌',where:'Mars · la grotte de glace',crysC:0x9ff3ff,crysE:'🧊',
- why:'Elle n’était pas méchante : elle avait juste très soif, et la soif la rend grognonne.',
- fact:'Il y a de la glace sous le sol de Mars. Et une plante a besoin de lumière, d’eau et de chaleur pour pousser.',
- factMore:'En 2008, l’atterrisseur Phoenix a gratté le sol près du pôle Nord de Mars : juste dessous, il a trouvé de la glace d’eau.',
- reward:'l’arrosoir-canon (ton Élan arrose tout !) et une tomate géante à la serre',
- story:'Glouglou, la limace mange-glace, a bu toute l’eau de la base et avalé la graine de tomate géante ! Refais de l’eau pour la base, puis va la voir dans sa grotte de glace.',
- fightT:'Combats Glouglou dans sa grotte : 3 phases (bulles, éternuement, pailles)',
- next:{id:'bourrasque',e:'🐉',where:'Mars · dans la tempête',txt:'Une ombre géante tourne dans la poussière… Elle fait « Fffrouuuu ! ». C’est Bourrasque, le dragon de poussière ! Quand il souffle, les Ronchonbots s’envolent comme des cerfs-volants…'}});
-GL.s.tr=Object.assign({ice:[0,0,0],melt:0,serre:0,needs:false},GL.s.tr||{});
 const GT=GL.s.tr;
 const GG=makeGlouglou();scene.add(GG.g);GG.g.visible=false;
 
@@ -429,10 +438,4 @@ GL.daily={n:'Glouglou',e:'🐌',ball:0xdff8ff,
  upd(dt,t,phase){const G=this.G;if(!G)return;G.stars.visible=phase==='dizzy';G.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z);G.sc+=(G.scT-G.sc)*Math.min(1,dt*3);
   const w=Math.sin(t*(phase==='spin'?9:3.5))*.06;G.body.scale.set(G.sc*(1-w*.5),G.sc*(1+w),G.sc*(1+w*.6));G.stars.rotation.y+=dt*4;
   if(phase==='dizzy'&&Math.random()<dt*1.2){MSFX.hic();floatText('Hic !',tm.p.clone().add(new THREE.Vector3(0,4.5,0)),'#fff')}}};
-
-/* ---------- Récompense : l’arrosoir-canon (déguisement) ---------- */
-COSTUMES.push({id:'arrosoir',slot:'back',n:'Arrosoir-canon de Glouglou',e:'🚿'});
-{const a=new THREE.Group();a.position.set(0,.55,-.34);a.scale.setScalar(.5);
- mesh(new THREE.CylinderGeometry(.42,.48,.8,14),lam(0x3fbf6a),0,0,0,a);const sp=mesh(new THREE.CylinderGeometry(.07,.11,.9,8),lam(0x3fbf6a),.55,.25,0,a);sp.rotation.z=-1;
- mesh(new THREE.CylinderGeometry(.18,.12,.12,10),lam(0xffc23d),.92,.55,0,a).rotation.z=-1;mesh(new THREE.TorusGeometry(.3,.06,6,14,Math.PI),lam(0x2f9a4a),0,.45,0,a);
- hero.torso.add(a);a.visible=false;cosParts.arrosoir=a;}
+jeuTest({vegPicker,GG,GLW,GT,ICE,ig,F3,iceHit,openMelter,openSerre});

@@ -30,6 +30,43 @@ Object.assign(MSFX,{
  shieldUp:()=>{[262,330,392,523,659].forEach((f,i)=>tone(f,.35,'sine',.12,1.02,i*.08));noise(.5,.05,5200,.3)}
 });
 
+/* ---------- Le monstre ---------- */
+const MX=addMonster({id:'meteorix',day:12,planet:'lune',n:'Météorix',e:'☄️',where:'La Lune · les trois dômes, au sud-est',crysC:0xffb36b,crysE:'☄️',
+ why:'Elle n’était pas méchante : Météorix voulait juste quelqu’un pour jouer à la balle ! Mais à force de tomber du ciel, elle bousculait tout… et elle disait « Pardon ! » à chaque fois.',
+ fact:'Les cratères de la Lune ont été creusés par des météorites tombées pendant des milliards d’années. Sur la Lune, il n’y a pas d’air pour les freiner : même les petits cailloux arrivent jusqu’au sol.',
+ factMore:'Sur la Terre, l’air freine les petits cailloux de l’espace et les fait briller très fort : ce sont les étoiles filantes. Et comme il n’y a ni vent ni pluie sur la Lune, ses cratères restent là pendant des millions d’années.',
+ reward:'la raquette-épée 🏓 (à porter) et un morceau de météorite pour la base de Mars',
+ story:'Météorix, la pluie de cailloux vivante, a gobé les piles des boucliers des trois dômes de Bip ! Sans bouclier, les Caillounets tombent dessus en criant « Pardon ! ». Protège les dômes, puis va jouer au tennis avec elle dans son cratère !',
+ fightT:'Le tennis du cratère : 3 phases (la renvoyer, un échange, deux Caillounets puis elle)',
+ wakeT:'Oh ! Météorix a fini d’avoir le tournis. Recommence le même truc !',
+ nextT:['Bravo ! Météorix rigole… et elle va plus vite !','Super ! Elle perd quelques cailloux… « Pardon ! »'],
+ againT:['Ton épée est rechargée ! Encore une fois !','Super ! Recommence le même truc !'],
+ next:{id:'echo',e:'🦜',where:'La Lune · la base de Grisaille',txt:'Une ombre avec des plumes… elle répète tout ce qu’on dit… « tout ce qu’on dit ! » C’est Écho, le perroquet qui répète tout !'}});
+MX.s.tr=Object.assign({d1:0,q1:0,field:[false,false,false],cnt:[false,false,false],droid:false,pile:false,pw:false,shield:false,gate:[false,false,false]},MX.s.tr||{});
+
+/* ---------- Le décor (uniquement sur la Lune) ---------- */
+const MXW={D:[[110,-56],[132,-80],[108,-102]],F:[[146,-64],[150,-92],[124,-106]],A:[150,-120],LR:[171,-99],CH:[94,-114],FV:[116,-78],domes:[],fields:[],gates:[]};
+
+/* ---------- Récompenses : la raquette-épée et le morceau de météorite ---------- */
+COSTUMES.push({id:'raquette',slot:'hand',n:'Raquette-épée de Météorix',e:'🏓'});
+{const g=new THREE.Group();g.position.y=1.5;const fm=lam(0xff8a3d,{emissive:0x5a2208});
+ const rim=mesh(new THREE.TorusGeometry(.3,.045,8,24),fm,0,0,0,g);
+ const net=new THREE.Mesh(new THREE.CircleGeometry(.29,20),new THREE.MeshBasicMaterial({color:0xfff4d6,transparent:true,opacity:.35,side:THREE.DoubleSide}));g.add(net);
+ for(let k=-2;k<=2;k++){mesh(new THREE.BoxGeometry(.012,.56,.012),lam(0xfff4d6),k*.11,0,0,g);mesh(new THREE.BoxGeometry(.56,.012,.012),lam(0xfff4d6),0,k*.11,0,g)}
+ g.rotation.y=Math.PI/2;hero.saber.add(g);cosParts.raquette=g;g.visible=Q.cos.hand==='raquette'}
+function mxRockObj(s){const g=new THREE.Group();const r=mesh(new THREE.DodecahedronGeometry(.55*s,1),lam(0x55505c,{flatShading:true}),0,0,0,g);r.scale.set(1.2,.9,1);
+ for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.BoxGeometry(.04*s,.04*s,.4*s),glowM(0xff8a3d));c.position.set(Math.sin(i*1.6)*.5*s,Math.cos(i*2.1)*.3*s,Math.cos(i*1.6)*.5*s);c.lookAt(0,0,0);g.add(c)}return g}
+// le morceau de météorite, exposé à côté de la base de Mars
+if(IS_MARS){const bx=-29,bz=-18;const g=new THREE.Group();g.position.set(bx,H(bx,bz),bz);scene.add(g);
+ mesh(new THREE.CylinderGeometry(.7,.85,1,10),lam(0xe9edf5),0,.5,0,g);const rk=mxRockObj(1.1);rk.position.y=1.55;g.add(rk);
+ const gl=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),glowM(0xffb36b,.18));gl.position.y=1.55;g.add(gl);
+ g.visible=MX.s.friend;const col=addCol(bx,bz,.9);col.off=!MX.s.friend;MXW.marsRock={g,rk};
+ ITEMS.push({pos:()=>g.position,r:3.5,icon:'☄️',label:'Morceau de météorite',cond:()=>MX.s.friend&&!me.car,act:()=>{SFX.tap();
+  say('Le morceau de météorite de Météorix ! Une météorite, c’est un caillou de l’espace tombé sur une planète ou une lune. Sur la Lune, sans air pour les freiner, elles ont creusé des milliers de cratères.')}})}
+MX.always=(dt,t)=>{if(MXW.marsRock){MXW.marsRock.rk.rotation.y+=dt*.4}};
+jeuTest({MX,MXW});
+//==== LIEU lune ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
+
 /* ---------- Les modèles : un Caillounet, ou Météorix elle-même ---------- */
 function makeCaillou(o={}){
  const g=new THREE.Group();const B=new THREE.Group();B.position.y=.55;g.add(B);
@@ -94,20 +131,6 @@ function makeMeteorix(){
  };
  return M;
 }
-
-/* ---------- Le monstre ---------- */
-const MX=addMonster({id:'meteorix',day:12,planet:'lune',n:'Météorix',e:'☄️',where:'La Lune · les trois dômes, au sud-est',crysC:0xffb36b,crysE:'☄️',
- why:'Elle n’était pas méchante : Météorix voulait juste quelqu’un pour jouer à la balle ! Mais à force de tomber du ciel, elle bousculait tout… et elle disait « Pardon ! » à chaque fois.',
- fact:'Les cratères de la Lune ont été creusés par des météorites tombées pendant des milliards d’années. Sur la Lune, il n’y a pas d’air pour les freiner : même les petits cailloux arrivent jusqu’au sol.',
- factMore:'Sur la Terre, l’air freine les petits cailloux de l’espace et les fait briller très fort : ce sont les étoiles filantes. Et comme il n’y a ni vent ni pluie sur la Lune, ses cratères restent là pendant des millions d’années.',
- reward:'la raquette-épée 🏓 (à porter) et un morceau de météorite pour la base de Mars',
- story:'Météorix, la pluie de cailloux vivante, a gobé les piles des boucliers des trois dômes de Bip ! Sans bouclier, les Caillounets tombent dessus en criant « Pardon ! ». Protège les dômes, puis va jouer au tennis avec elle dans son cratère !',
- fightT:'Le tennis du cratère : 3 phases (la renvoyer, un échange, deux Caillounets puis elle)',
- wakeT:'Oh ! Météorix a fini d’avoir le tournis. Recommence le même truc !',
- nextT:['Bravo ! Météorix rigole… et elle va plus vite !','Super ! Elle perd quelques cailloux… « Pardon ! »'],
- againT:['Ton épée est rechargée ! Encore une fois !','Super ! Recommence le même truc !'],
- next:{id:'echo',e:'🦜',where:'La Lune · la base de Grisaille',txt:'Une ombre avec des plumes… elle répète tout ce qu’on dit… « tout ce qu’on dit ! » C’est Écho, le perroquet qui répète tout !'}});
-MX.s.tr=Object.assign({d1:0,q1:0,field:[false,false,false],cnt:[false,false,false],droid:false,pile:false,pw:false,shield:false,gate:[false,false,false]},MX.s.tr||{});
 const MXT=MX.s.tr;
 const mxTrial=()=>!MX.s.film||MX.s.friend?0:!MX.s.crys[0]?1:!MX.s.crys[1]?2:!MX.s.crys[2]?3:0;
 function mxAsk(o,done){askQ(Object.assign({easy:false},o,{done:first=>{SAVE.stars+=first?3:1;updHUD();done&&done(first)}}))}
@@ -115,9 +138,6 @@ const mxV=(x,y,z)=>new THREE.Vector3(x,y,z);
 const mxG=(x,z)=>mxV(x,H(x,z),z);
 const mxNear=(p,r)=>Math.hypot(me.p.x-p[0],me.p.z-p[1])<r;
 const mxHD=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-
-/* ---------- Le décor (uniquement sur la Lune) ---------- */
-const MXW={D:[[110,-56],[132,-80],[108,-102]],F:[[146,-64],[150,-92],[124,-106]],A:[150,-120],LR:[171,-99],CH:[94,-114],FV:[116,-78],domes:[],fields:[],gates:[]};
 const MXS={rocks:[],asking:false,spawnT:2,lands:0,saidHint:false,active:false,kid:null,pileK:null,shieldT:0,testRocks:[]};
 const MXF={p:new THREE.Vector3(),home:new THREE.Vector3(),st:'wait',t:0,dir:new THREE.Vector3(),spd:6,air:0,miss:0,rally:0,queue:[],decoy:null,introT:0,hold:0,said:{}};
 let MXM=null;
@@ -572,23 +592,6 @@ function mxFightUpd(dt,t,need){
 }
 // la question de la phase (au niveau normal de l’enfant)
 MX.fightAsk=onOk=>mxAsk({kind:fight.ph===1?'sp':'m',title:'⚡ Recharge ton épée : réponds juste !'},onOk);
-
-/* ---------- Récompenses : la raquette-épée et le morceau de météorite ---------- */
-COSTUMES.push({id:'raquette',slot:'hand',n:'Raquette-épée de Météorix',e:'🏓'});
-{const g=new THREE.Group();g.position.y=1.5;const fm=lam(0xff8a3d,{emissive:0x5a2208});
- const rim=mesh(new THREE.TorusGeometry(.3,.045,8,24),fm,0,0,0,g);
- const net=new THREE.Mesh(new THREE.CircleGeometry(.29,20),new THREE.MeshBasicMaterial({color:0xfff4d6,transparent:true,opacity:.35,side:THREE.DoubleSide}));g.add(net);
- for(let k=-2;k<=2;k++){mesh(new THREE.BoxGeometry(.012,.56,.012),lam(0xfff4d6),k*.11,0,0,g);mesh(new THREE.BoxGeometry(.56,.012,.012),lam(0xfff4d6),0,k*.11,0,g)}
- g.rotation.y=Math.PI/2;hero.saber.add(g);cosParts.raquette=g;g.visible=Q.cos.hand==='raquette'}
-function mxRockObj(s){const g=new THREE.Group();const r=mesh(new THREE.DodecahedronGeometry(.55*s,1),lam(0x55505c,{flatShading:true}),0,0,0,g);r.scale.set(1.2,.9,1);
- for(let i=0;i<4;i++){const c=new THREE.Mesh(new THREE.BoxGeometry(.04*s,.04*s,.4*s),glowM(0xff8a3d));c.position.set(Math.sin(i*1.6)*.5*s,Math.cos(i*2.1)*.3*s,Math.cos(i*1.6)*.5*s);c.lookAt(0,0,0);g.add(c)}return g}
-// le morceau de météorite, exposé à côté de la base de Mars
-if(IS_MARS){const bx=-29,bz=-18;const g=new THREE.Group();g.position.set(bx,H(bx,bz),bz);scene.add(g);
- mesh(new THREE.CylinderGeometry(.7,.85,1,10),lam(0xe9edf5),0,.5,0,g);const rk=mxRockObj(1.1);rk.position.y=1.55;g.add(rk);
- const gl=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),glowM(0xffb36b,.18));gl.position.y=1.55;g.add(gl);
- g.visible=MX.s.friend;const col=addCol(bx,bz,.9);col.off=!MX.s.friend;MXW.marsRock={g,rk};
- ITEMS.push({pos:()=>g.position,r:3.5,icon:'☄️',label:'Morceau de météorite',cond:()=>MX.s.friend&&!me.car,act:()=>{SFX.tap();
-  say('Le morceau de météorite de Météorix ! Une météorite, c’est un caillou de l’espace tombé sur une planète ou une lune. Sur la Lune, sans air pour les freiner, elles ont creusé des milliers de cratères.')}})}
 function showMeteorite(then){
  const md=openModal(`<div class="card fact friend"><div class="ctop"><span class="tag">☄️ Nouveau trophée !</span><button class="say" id="sSay">🔊</button></div>
   <div class="fcard"><div class="emo" style="font-size:86px">🪨</div>
@@ -636,7 +639,6 @@ MX.upd=(dt,t)=>{
  // session 2 : une fois les gardiens passés, le combat commence au milieu du cratère
  if(MX.s.film&&!MX.s.friend&&state==='play'&&!cut&&monSession(MX)===2&&!mxGateNext()&&!me.car&&mxNear(MXW.A,12))fightStart(MX);
 };
-MX.always=(dt,t)=>{if(MXW.marsRock){MXW.marsRock.rk.rotation.y+=dt*.4}};
 
 /* ---------- Boss du jour : Météorix rejoint les boss de la Lune (à tour de rôle) ---------- */
 MX.daily={n:'Météorix',e:'☄️',ball:0xffb36b,
@@ -646,3 +648,4 @@ MX.daily={n:'Météorix',e:'☄️',ball:0xffb36b,
  G:null,make(){if(!this.G){const C=makeMeteorix();C.g.scale.setScalar(.9);this.G=C}return this.G},
  upd(dt,t,phase){const C=this.G;if(!C)return;C.anim(dt,t,{dizzy:phase==='dizzy',roll:phase==='spin'||phase==='flee'?10:0,fire:phase==='spin',happy:phase==='dizzy'});
   if(phase==='spin')C.g.rotation.y+=dt*9;else C.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
+jeuTest({MXT,MXS,MXF,get MXM(){return MXM},get mxTrial(){return mxTrial()},mx1Return,mx1Question,mx1Spawn,mxFieldHit,mxFieldNext,mx3Console,mx3Catch,mx3Password,mxGateReturn,mxGateNext,mxFightReturn,mxServe,mxInZone});

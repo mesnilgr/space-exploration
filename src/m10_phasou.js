@@ -25,6 +25,33 @@ Object.assign(MSFX,{
  beam:()=>{sweep('sine',[400,1200],[.4],.07,[800,2400]);tone(1568,.4,'sine',.05,1,.2)}
 });
 
+/* ---------- Le monstre ---------- */
+const PH=addMonster({id:'phasou',day:10,planet:'lune',n:'Phasou',e:'🌗',where:'La Lune · le grand cratère, à l’ouest',crysC:0xfff1b8,crysE:'🌕',
+ why:'Il n’était pas méchant : Phasou avait juste peur du noir ! Quand il devient nouvelle lune, tout sombre, il ne se voit plus lui-même… alors il a avalé la lumière de la lampe de Bip.',
+ fact:'La Lune fait le tour de ses phases en environ 29 jours et demi : nouvelle lune, croissant, demi-lune, pleine lune… puis ça recommence !',
+ factMore:'La Lune ne brille pas toute seule : c’est le Soleil qui l’éclaire, toujours sur une moitié. En tournant autour de la Terre, elle nous montre une partie plus ou moins grande de sa moitié éclairée. Quand elle grandit, on voit le côté droit éclairé ; quand elle décroît, le côté gauche (vu de chez nous, en France).',
+ reward:'la lampe-lune 🌕, une petite lune qui flotte au-dessus de ton épaule et éclaire la nuit',
+ story:'Phasou, le monstre qui change de forme, a avalé la lumière de la lampe de Bip ! Trouve les cristaux des pierres de phase, range les lunes dans l’ordre, rattrape les pages du calendrier… puis éclaire Phasou avec les miroirs de son cratère !',
+ fightT:'Les miroirs du cratère : 3 phases (l’éclairer quand il passe, le trou en face, les trois miroirs ensemble)',
+ wakeT:'Oh ! Phasou est redevenu tout sombre. Recommence le même truc !',
+ nextT:['Bravo ! Phasou change de forme… et de truc !','Super ! Il fait la moue… mais il rigole un peu aussi !'],
+ againT:['Ton épée est rechargée ! Encore une fois !','Super ! Recommence le même truc !'],
+ next:{id:'poussieron',e:'🐑',where:'La Lune · les traces des astronautes',txt:'Une ombre toute ronde et toute duveteuse… elle roule, elle grossit, et elle colle à tout ! Même au casque de Bip ! C’est Poussiéron…'}});
+PH.s.tr=Object.assign({stone:[false,false,false],circ:0,page:[false,false,false],mir:[false,false,false]},PH.s.tr||{});
+
+/* ---------- La lampe-lune (déguisement) : une petite lune qui flotte au-dessus de l’épaule et éclaire la nuit ---------- */
+COSTUMES.push({id:'lampelune',slot:'back',n:'Lampe-lune de Phasou (éclaire la nuit)',e:'🌕'});
+const phLamp=(()=>{const g=new THREE.Group();g.position.set(.32,.95,-.22);
+ mesh(new THREE.CylinderGeometry(.02,.02,.55,6),lam(0x8f86b3),0,.2,0,g);
+ const moon=new THREE.Group();moon.position.y=.62;g.add(moon);
+ const b=new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),glowM(0xfff1b8));moon.add(b);
+ const h=new THREE.Mesh(new THREE.SphereGeometry(.32,12,8),glowM(0xfff1b8,.3));moon.add(h);
+ const l=new THREE.PointLight(0xfff1c8,9,14,1.4);moon.add(l);
+ hero.torso.add(g);cosParts.lampelune=g;g.visible=Q.cos.back==='lampelune';return{g,moon,h}})();
+PH.always=(dt,t)=>{if(phLamp.g.visible){phLamp.moon.position.y=.62+Math.sin(t*2)*.06;phLamp.h.scale.setScalar(1+Math.sin(t*3)*.08)}};
+jeuTest({PH});
+//==== LIEU lune ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
+
 /* ---------- La matière « phase » : une boule éclairée d’un côté, comme la vraie Lune ---------- */
 function phMat(cl,cd){
  return new THREE.ShaderMaterial({uniforms:{L:{value:new THREE.Vector3(0,0,1)},cl:{value:new THREE.Color(cl)},cd:{value:new THREE.Color(cd)},glow:{value:0}},
@@ -85,20 +112,6 @@ function makePhasou(){
  };
  P.setPhase(.5);return P;
 }
-
-/* ---------- Le monstre ---------- */
-const PH=addMonster({id:'phasou',day:10,planet:'lune',n:'Phasou',e:'🌗',where:'La Lune · le grand cratère, à l’ouest',crysC:0xfff1b8,crysE:'🌕',
- why:'Il n’était pas méchant : Phasou avait juste peur du noir ! Quand il devient nouvelle lune, tout sombre, il ne se voit plus lui-même… alors il a avalé la lumière de la lampe de Bip.',
- fact:'La Lune fait le tour de ses phases en environ 29 jours et demi : nouvelle lune, croissant, demi-lune, pleine lune… puis ça recommence !',
- factMore:'La Lune ne brille pas toute seule : c’est le Soleil qui l’éclaire, toujours sur une moitié. En tournant autour de la Terre, elle nous montre une partie plus ou moins grande de sa moitié éclairée. Quand elle grandit, on voit le côté droit éclairé ; quand elle décroît, le côté gauche (vu de chez nous, en France).',
- reward:'la lampe-lune 🌕, une petite lune qui flotte au-dessus de ton épaule et éclaire la nuit',
- story:'Phasou, le monstre qui change de forme, a avalé la lumière de la lampe de Bip ! Trouve les cristaux des pierres de phase, range les lunes dans l’ordre, rattrape les pages du calendrier… puis éclaire Phasou avec les miroirs de son cratère !',
- fightT:'Les miroirs du cratère : 3 phases (l’éclairer quand il passe, le trou en face, les trois miroirs ensemble)',
- wakeT:'Oh ! Phasou est redevenu tout sombre. Recommence le même truc !',
- nextT:['Bravo ! Phasou change de forme… et de truc !','Super ! Il fait la moue… mais il rigole un peu aussi !'],
- againT:['Ton épée est rechargée ! Encore une fois !','Super ! Recommence le même truc !'],
- next:{id:'poussieron',e:'🐑',where:'La Lune · les traces des astronautes',txt:'Une ombre toute ronde et toute duveteuse… elle roule, elle grossit, et elle colle à tout ! Même au casque de Bip ! C’est Poussiéron…'}});
-PH.s.tr=Object.assign({stone:[false,false,false],circ:0,page:[false,false,false],mir:[false,false,false]},PH.s.tr||{});
 const PHT=PH.s.tr;
 const phTrial=()=>!PH.s.film||PH.s.friend?0:!PH.s.crys[0]?1:!PH.s.crys[1]?2:!PH.s.crys[2]?3:0;
 
@@ -467,16 +480,6 @@ function phDive(){// il plonge dans un autre trou que la dernière fois
 // la question de la phase (au niveau normal de l’enfant) : une énigme de calendrier, un mot, un calcul
 PH.fightAsk=onOk=>phAsk(fight.ph===0?{kind:'m',M:phQ(2),title:'⚡ Recharge ton épée : réponds juste !'}:{kind:fight.ph===1?'sp':'m',title:'⚡ Recharge ton épée : réponds juste !'},onOk);
 
-/* ---------- La lampe-lune (déguisement) : une petite lune qui flotte au-dessus de l’épaule et éclaire la nuit ---------- */
-COSTUMES.push({id:'lampelune',slot:'back',n:'Lampe-lune de Phasou (éclaire la nuit)',e:'🌕'});
-const phLamp=(()=>{const g=new THREE.Group();g.position.set(.32,.95,-.22);
- mesh(new THREE.CylinderGeometry(.02,.02,.55,6),lam(0x8f86b3),0,.2,0,g);
- const moon=new THREE.Group();moon.position.y=.62;g.add(moon);
- const b=new THREE.Mesh(new THREE.SphereGeometry(.17,16,12),glowM(0xfff1b8));moon.add(b);
- const h=new THREE.Mesh(new THREE.SphereGeometry(.32,12,8),glowM(0xfff1b8,.3));moon.add(h);
- const l=new THREE.PointLight(0xfff1c8,9,14,1.4);moon.add(l);
- hero.torso.add(g);cosParts.lampelune=g;g.visible=Q.cos.back==='lampelune';return{g,moon,h}})();
-
 /* ---------- La récompense : la lampe-lune ---------- */
 function phRewardFilm(done){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const C=PHM;const A=phLC();
@@ -500,7 +503,6 @@ function phRewardFilm(done){
 
 /* ---------- Mise à jour ---------- */
 let phIdle=0,phSnoreT=0;
-PH.always=(dt,t)=>{if(phLamp.g.visible){phLamp.moon.position.y=.62+Math.sin(t*2)*.06;phLamp.h.scale.setScalar(1+Math.sin(t*3)*.08)}};
 PH.upd=(dt,t)=>{
  if(!IS_MOON)return;const C=PHM;
  if(film.on)return;
@@ -524,3 +526,4 @@ PH.daily={n:'Phasou',e:'🌗',ball:0xfff1b8,
  G:null,make(){if(!this.G){const C=makePhasou();C.g.scale.setScalar(.9);this.G=C}return this.G},
  upd(dt,t,phase){const C=this.G;if(!C)return;C.setPhase(phase==='dizzy'?.5:(t*.3)%1);C.anim(dt,t,{dizzy:phase==='dizzy',hop:phase==='spin'||phase==='flee'?6:0,happy:phase==='dizzy'});
   if(phase==='spin')C.g.rotation.y+=dt*9;else C.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
+jeuTest({PHT,PHW,PHC,PHF,get PHM(){return PHM},phStoneHit,phCircHit,phCircSetup,phPageCatch,phMirror,phMirLight,phQ,get phTrial(){return phTrial()}});

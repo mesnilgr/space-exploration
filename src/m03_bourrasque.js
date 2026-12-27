@@ -20,11 +20,6 @@ Object.assign(MSFX,{
  rocket:()=>{noise(1.4,.3,420);tone(90,1.2,'sawtooth',.08,.8)},
  thud:()=>{tone(80,.4,'sine',.35,.5);noise(.3,.25,300)}
 });
-// le vent de la tempête : un souffle continu qui suit la force de la tempête
-let brWindN=null;
-function brWind(k){if(!AC)return;if(!brWindN){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
-  const s=AC.createBufferSource();s.buffer=b;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.8;const g=AC.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(master);s.start();brWindN={g,f}}
- brWindN.g.gain.setTargetAtTime(k*.22,AC.currentTime,.4);brWindN.f.frequency.setTargetAtTime(420+Math.sin(performance.now()/900)*160,AC.currentTime,.3)}
 
 /* ---------- Les lunettes de pilote (Bip, le héros, et celles que Bourrasque vole) ---------- */
 function makeGoggles(r){
@@ -35,6 +30,46 @@ function makeGoggles(r){
  return g;
 }
 const bipGog=makeGoggles(.26);bipGog.position.y=.08;bip.add(bipGog);
+
+/* ---------- Le monstre ---------- */
+const BR=addMonster({id:'bourrasque',day:3,planet:'mars',n:'Bourrasque',e:'🐉',where:'Mars · le nid des nuages',crysC:0xffc46b,crysE:'🌪️',
+ why:'Il n’était pas méchant : il s’ennuyait tout seul dans sa tempête, alors il soufflait sur tout le monde pour jouer.',
+ fact:'Sur Mars, certaines tempêtes de poussière couvrent presque toute la planète pendant des semaines.',
+ factMore:'En 2018, une tempête géante a caché le Soleil au rover Opportunity : ses panneaux solaires ne recevaient plus assez de lumière, et il ne s’est jamais réveillé.',
+ reward:'le coup Tornade (saute, puis Élan) et des lunettes de pilote',
+ story:'Bourrasque, le dragon de poussière, a soufflé une tempête sur la base et volé les lunettes de pilote de Bip ! Fais atterrir la capsule, retrouve les balises météo, lis les messages radio, puis va le voir dans son nid de nuages.',
+ fightT:'Combats Bourrasque dans son arène : 3 phases (les yeux dans le nuage, la queue, la tornade)',
+ wakeT:'Trop tard, il s’est réveillé ! Recommence le même truc.',
+ nextT:['Bravo ! Attention, il change de truc !','Super ! Phase suivante !'],
+ next:{id:'croquevis',e:'🔩',where:'Mars · près du glisseur',txt:'Une ombre ronde grignote quelque chose… Crunch, crunch ! C’est Croquevis, le mangeur de boulons ! Il aime tant le métal qu’il se colle tout seul au glisseur…'}});
+BR.s.tr=Object.assign({cap:0,bea:[false,false,false],relay:[false,false,false],rdone:[false,false,false],radio:0,rset:null,gates:[false,false,false]},BR.s.tr||{});
+// le coup Tornade marche partout (même sur la Lune)
+const twisters=[];
+function spawnTwister(){const f=new THREE.Vector3(Math.sin(me.yaw),0,Math.cos(me.yaw));const g=new THREE.Group();scene.add(g);
+ const m=new THREE.MeshBasicMaterial({color:0xffd6a0,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide});
+ for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(.6+k*.5,1.6,12,1,true),m);c.rotation.x=Math.PI;c.position.y=.8+k*1.2;g.add(c)}
+ g.position.copy(me.p);twisters.push({g,f,t:0,hit:new Set(),tour:false});MSFX.fff();floatText('Tornade !',me.p.clone().add(new THREE.Vector3(0,2.6,0)),'#ffd6a0')}
+BR.forceAny=p=>{if(hasMove('tornade')&&!me.ground&&!me.car)spawnTwister()};
+BR.always=dt=>{
+ for(let i=twisters.length-1;i>=0;i--){const w=twisters[i];w.t+=dt;w.g.position.addScaledVector(w.f,dt*10);w.g.position.y=H(w.g.position.x,w.g.position.z);w.g.rotation.y+=dt*14;w.g.scale.setScalar(1+w.t*.4);
+  if(Math.random()<dt*14)burst(w.g.position.clone().add(new THREE.Vector3(0,.6,0)),0xd9a066,4,4);
+  for(const r of robots){if(!r.alive||r.state==='poof'||w.hit.has(r))continue;if(Math.hypot(r.p.x-w.g.position.x,r.p.z-w.g.position.z)<2.4){w.hit.add(r);hitRobot(r,'force')}}
+  if(!w.tour&&tour.on&&Math.hypot(tm.p.x-w.g.position.x,tm.p.z-w.g.position.z)<4){w.tour=true;tourForce(w.g.position.clone())}
+  if(w.t>1.8){scene.remove(w.g);twisters.splice(i,1)}}
+};
+
+/* ---------- Récompenses : le coup Tornade et les lunettes de pilote ---------- */
+if(BR.s.friend&&!SAVE.moves.includes('tornade'))SAVE.moves.push('tornade');// le coup reste acquis, même sur la Lune
+MOVES.push({id:'tornade',n:'Tornade',e:'💨',how:'Deviens l’ami de Bourrasque',d:'Saute, puis touche Élan en l’air : une petite tornade part devant toi et emporte les robots !'});
+COSTUMES.push({id:'pilote',slot:'face',n:'Lunettes de pilote de Bourrasque',e:'🥽'});
+{const gg=makeGoggles(.3);gg.position.set(0,.06,0);hero.head.add(gg);gg.visible=false;cosParts.pilote=gg;}
+jeuTest({BR,twisters});
+//==== LIEU mars ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
+// le vent de la tempête : un souffle continu qui suit la force de la tempête
+let brWindN=null;
+function brWind(k){if(!AC)return;if(!brWindN){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+  const s=AC.createBufferSource();s.buffer=b;s.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=520;f.Q.value=.8;const g=AC.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(master);s.start();brWindN={g,f}}
+ brWindN.g.gain.setTargetAtTime(k*.22,AC.currentTime,.4);brWindN.f.frequency.setTargetAtTime(420+Math.sin(performance.now()/900)*160,AC.currentTime,.3)}
 
 /* ---------- Le modèle : un long dragon de poussière (une chaîne de boules qui suit la tête) ---------- */
 const BR_SIL=new THREE.MeshBasicMaterial({color:0x1a0f0a});
@@ -92,19 +127,6 @@ function makeDragon(n){
  return D;
 }
 const DR=makeDragon(12);scene.add(DR.g);DR.g.visible=false;
-
-/* ---------- Le monstre ---------- */
-const BR=addMonster({id:'bourrasque',day:3,planet:'mars',n:'Bourrasque',e:'🐉',where:'Mars · le nid des nuages',crysC:0xffc46b,crysE:'🌪️',
- why:'Il n’était pas méchant : il s’ennuyait tout seul dans sa tempête, alors il soufflait sur tout le monde pour jouer.',
- fact:'Sur Mars, certaines tempêtes de poussière couvrent presque toute la planète pendant des semaines.',
- factMore:'En 2018, une tempête géante a caché le Soleil au rover Opportunity : ses panneaux solaires ne recevaient plus assez de lumière, et il ne s’est jamais réveillé.',
- reward:'le coup Tornade (saute, puis Élan) et des lunettes de pilote',
- story:'Bourrasque, le dragon de poussière, a soufflé une tempête sur la base et volé les lunettes de pilote de Bip ! Fais atterrir la capsule, retrouve les balises météo, lis les messages radio, puis va le voir dans son nid de nuages.',
- fightT:'Combats Bourrasque dans son arène : 3 phases (les yeux dans le nuage, la queue, la tornade)',
- wakeT:'Trop tard, il s’est réveillé ! Recommence le même truc.',
- nextT:['Bravo ! Attention, il change de truc !','Super ! Phase suivante !'],
- next:{id:'croquevis',e:'🔩',where:'Mars · près du glisseur',txt:'Une ombre ronde grignote quelque chose… Crunch, crunch ! C’est Croquevis, le mangeur de boulons ! Il aime tant le métal qu’il se colle tout seul au glisseur…'}});
-BR.s.tr=Object.assign({cap:0,bea:[false,false,false],relay:[false,false,false],rdone:[false,false,false],radio:0,rset:null,gates:[false,false,false]},BR.s.tr||{});
 const BT=BR.s.tr;
 
 /* ---------- La tempête (brouillard, poussière qui vole, vent) ---------- */
@@ -567,20 +589,6 @@ BR.upd=(dt,t)=>{
  // Bourrasque ami : il fait des boucles au-dessus de son nid
  if(BR.s.friend){const A=brArena();const a=t*.4;DR.hp.lerp(new THREE.Vector3(A.x+Math.sin(a)*10,A.y+11+Math.sin(a*2)*2,A.z+Math.cos(a)*10),Math.min(1,dt*2));DR.update(dt,t,brGY)}
 };
-// le coup Tornade marche partout (même sur la Lune)
-const twisters=[];
-function spawnTwister(){const f=new THREE.Vector3(Math.sin(me.yaw),0,Math.cos(me.yaw));const g=new THREE.Group();scene.add(g);
- const m=new THREE.MeshBasicMaterial({color:0xffd6a0,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide});
- for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.ConeGeometry(.6+k*.5,1.6,12,1,true),m);c.rotation.x=Math.PI;c.position.y=.8+k*1.2;g.add(c)}
- g.position.copy(me.p);twisters.push({g,f,t:0,hit:new Set(),tour:false});MSFX.fff();floatText('Tornade !',me.p.clone().add(new THREE.Vector3(0,2.6,0)),'#ffd6a0')}
-BR.forceAny=p=>{if(hasMove('tornade')&&!me.ground&&!me.car)spawnTwister()};
-BR.always=dt=>{
- for(let i=twisters.length-1;i>=0;i--){const w=twisters[i];w.t+=dt;w.g.position.addScaledVector(w.f,dt*10);w.g.position.y=H(w.g.position.x,w.g.position.z);w.g.rotation.y+=dt*14;w.g.scale.setScalar(1+w.t*.4);
-  if(Math.random()<dt*14)burst(w.g.position.clone().add(new THREE.Vector3(0,.6,0)),0xd9a066,4,4);
-  for(const r of robots){if(!r.alive||r.state==='poof'||w.hit.has(r))continue;if(Math.hypot(r.p.x-w.g.position.x,r.p.z-w.g.position.z)<2.4){w.hit.add(r);hitRobot(r,'force')}}
-  if(!w.tour&&tour.on&&Math.hypot(tm.p.x-w.g.position.x,tm.p.z-w.g.position.z)<4){w.tour=true;tourForce(w.g.position.clone())}
-  if(w.t>1.8){scene.remove(w.g);twisters.splice(i,1)}}
-};
 
 /* ---------- Boss du jour : Bourrasque rejoint le Professeur Tourbillon et Glouglou (à tour de rôle) ---------- */
 BR.daily={n:'Bourrasque',e:'🐉',ball:0xd9a066,
@@ -590,9 +598,4 @@ BR.daily={n:'Bourrasque',e:'🐉',ball:0xd9a066,
  G:null,make(){if(!this.G){const D=makeDragon(8);D.mood(true);D.custom=true;D.g.scale.setScalar(.6);this.G=D}return this.G},
  upd(dt,t,phase){const D=this.G;if(!D)return;D.stars.visible=phase==='dizzy';const sp=phase==='dizzy'?1:phase==='flee'?12:6;
   for(let i=0;i<D.pts.length;i++){const a=t*sp+i*.8,r=1.2+i*.22;D.pts[i].set(Math.sin(a)*r,(D.pts.length-i)*.55+1,Math.cos(a)*r)}D.update(dt,t)}};
-
-/* ---------- Récompenses : le coup Tornade et les lunettes de pilote ---------- */
-if(BR.s.friend&&!SAVE.moves.includes('tornade'))SAVE.moves.push('tornade');// le coup reste acquis, même sur la Lune
-MOVES.push({id:'tornade',n:'Tornade',e:'💨',how:'Deviens l’ami de Bourrasque',d:'Saute, puis touche Élan en l’air : une petite tornade part devant toi et emporte les robots !'});
-COSTUMES.push({id:'pilote',slot:'face',n:'Lunettes de pilote de Bourrasque',e:'🥽'});
-{const gg=makeGoggles(.3);gg.position.set(0,.06,0);hero.head.add(gg);gg.visible=false;cosParts.pilote=gg;}
+jeuTest({BT,BRW,DR,BF,brLand,brStorm,kiteRobot,get brTrial(){return brTrial()}});
