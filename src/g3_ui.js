@@ -331,8 +331,8 @@ function pause(){if(state!=='play')return;const m=openModal(`<div class="card"><
  <div class="btns"><button class="btn main" id="pR">Reprendre</button><button class="btn" id="pS">🚀 Retour au vaisseau</button></div>
  ${Music.now()&&SAVE.music?`<p class="instr">🎵 En ce moment : ${Music.now().t}, ${/^[AEIOUÉ]/.test(Music.now().c)?'d’':'de '}${Music.now().c}${Music.now().w?` (${Music.now().w})`:''}</p>`:''}
  ${spLv()===2?`<p class="instr">🔤 Son de la semaine : <b>${esc(sonCur().t)}</b>, comme dans « ${esc(sonCur().ex)} » · ${sonStats(sonCur().id).acq} mots appris</p>`:''}
- <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pSons">🔤 Mes sons</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pB2">🐾 Bestiaire</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
- m.querySelector('#pR').onclick=resume;m.querySelector('#pSons').onclick=()=>{closeModal();state='play';showSons()};m.querySelector('#pB2').onclick=()=>{closeModal();state='play';showBestiaire()};m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};m.querySelector('#pJ').onclick=()=>{closeModal();state='play';showMission()};m.querySelector('#pW2').onclick=()=>{closeModal();state='play';showWardrobe()};
+ <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pSons">🔤 Mes sons</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pB2">🐾 Bestiaire</button><button class="btn" id="pCiel">🌙 Ciel du soir</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
+ m.querySelector('#pR').onclick=resume;m.querySelector('#pSons').onclick=()=>{closeModal();state='play';showSons()};m.querySelector('#pB2').onclick=()=>{closeModal();state='play';showBestiaire()};m.querySelector('#pCiel').onclick=()=>{closeModal();state='play';cielCarte()};m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};m.querySelector('#pJ').onclick=()=>{closeModal();state='play';showMission()};m.querySelector('#pW2').onclick=()=>{closeModal();state='play';showWardrobe()};
  m.querySelector('#pS').onclick=()=>{resume();if(!boss.on)rescue()};
  m.querySelector('#pM').onclick=e=>{SAVE.music=!SAVE.music;save();e.target.textContent='🎵 Musique : '+(SAVE.music?'oui':'non')};
  m.querySelector('#pQ').onclick=()=>{closeModal();showMenu()}}
@@ -346,6 +346,7 @@ function showMenu(){
  $('play').textContent=WS.intro?'Continuer':'C’est parti !';
  document.querySelector('#menu .title p').textContent=WV('Mission Mars : libère la planète rouge !','Mission Lune : rattrape le Capitaine Grisaille !','Mission Terre : protège notre maison !','Mission Saturne : glisse sur les anneaux !');
  document.title='Chevaliers des Étoiles : '+WV('Mission Mars','Mission Lune','Mission Terre','Mission Saturne');
+ cielBadge();
 }
 // « C'est parti » réagit dès que le doigt touche le bouton (même pendant qu'il « respire »)
 let playGo=0;const playStart=e=>{if(e&&e.preventDefault)e.preventDefault();const n=performance.now();if(n-playGo<800||state!=='menu'||!__boot.ready)return;playGo=n;audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()};
@@ -408,6 +409,8 @@ function parents(){
   <p style="font-size:14px;color:#7a6a9e">Par défaut : douce jusqu'à 6 ans, normale ensuite. La réserve se remplit dans le dôme de la base ou près du vaisseau.</p>
   <label class="tog"><input type="checkbox" id="pHurt" ${hurtOn()?'checked':''}> Les robots font perdre des cœurs (sinon ils ne font que repousser). Par défaut : à partir de 7 ans.</label>
   <label class="tog"><input type="checkbox" id="pMus" ${SAVE.music?'checked':''}> Musique</label>
+  <p>🌙 Ciel du soir : calculé pour <b>${esc(cielVille()[1])}</b>${cielS().v?'':' (ville devinée d’après l’heure de la tablette)'}. <button class="seg" id="pCielV">Changer de ville</button></p>
+  <p style="font-size:14px;color:#7a6a9e">Le jeu n’utilise jamais la position de la tablette : on choisit seulement une grande ville dans une liste, et ce choix reste sur la tablette.</p>
   <details style="font-size:14px;color:#7a6a9e;margin:4px 0 8px"><summary>🎼 Crédits de la musique</summary>${Object.values(TRACKS).filter(x=>x.rec).map(x=>`<div>${x.c}, « ${x.t} »${x.w?' ('+x.w+')':''} · ${x.p} · ${x.li}</div>`).join('')}<div>Extraits raccourcis, via Free Music Archive. Les extraits CC BY-SA restent sous cette licence.</div></details>
   <h3>Progression</h3><p>⭐ ${SAVE.stars} étoiles.</p>
   <p>Mars : cristaux ${SAVE.crys.filter(Boolean).length}/3 · boss ${SAVE.boss?'vaincu':'pas encore'} · balises ${SAVE.facts.length}/${FACTS.length}</p>
@@ -417,6 +420,7 @@ function parents(){
   <p>Saturne : ${satOpen()?`monstres amis ${monFriends('saturne').length} · balises ${SAVE.saturne.facts.length}/${FACTS_SAT.length}`:'s’ouvre quand Écho, le dernier monstre de la Lune, est devenu ami'}</p>
   <p>Monde actuel : <b>${WV('Mars','la Lune','la Terre','les anneaux de Saturne')}</b>.${SAVE.boss?' '+[['mars','sur Mars'],['lune','sur la Lune'],['terre','sur la Terre'],...(satOpen()?[['saturne','sur Saturne']]:[])].filter(w=>w[0]!==WORLD).map(w=>`<button class="seg pW" data-w="${w[0]}">Aller ${w[1]}</button>`).join(' '):''}</p>
   <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${WV('de Mars','de la Lune','de la Terre','de Saturne')}</button><span class="phint">La mission et ses monstres recommencent, les uns à la suite des autres. Les étoiles, coups et déguisements gagnés sont gardés.</span><button class="btn" id="pRes">Recommencer tout le jeu</button><span class="phint">Les statistiques de mots et de calculs ne sont jamais effacées.</span><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
+ m.querySelector('#pCielV').onclick=()=>cielChoixVille(parents);
  m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.m.idx=-1;SAVE.p.lv=-1;save();parents()};
  m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit(),av=S.lv;S.lv=+b.dataset.l;S.last=[];if(S.lv===2&&av!==2)sonSet(S.w.i);save();parents()};// (la semaine du son commence quand on passe aux mots entiers)
  const pSon=m.querySelector('#pSon');if(pSon)pSon.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit();if(b.dataset.d)sonSet(S.w.i+ +b.dataset.d);else S.w.auto=S.w.auto===false;save();parents()};
