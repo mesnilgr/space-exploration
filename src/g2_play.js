@@ -253,7 +253,7 @@ function act(a){
  if(state!=='play'||cut)return;
  if(a==='use'){const it=nearest();if(it)it.act();return}
  if(me.car){if(a==='jump'&&car.turboCd<=0){car.turbo=1.2;car.turboCd=3;SFX.turbo();bigText('Turbo !')}return}
- if(a==='jump'&&me.ground){me.v.y=8.6*(pw('speed')?1.3:1);me.ground=false;me.dj=false;SFX.jump()}
+ if(a==='jump'&&me.ground){me.v.y=8.6*(pw('speed')?1.3:1)*gyBoost();me.ground=false;me.dj=false;SFX.jump()}
  else if(a==='jump'&&!me.ground&&hasMove('comet')&&!me.dj){me.dj=true;me.v.y=Math.max(me.v.y,7.5);SFX.dive();burst(me.p.clone().add(new THREE.Vector3(0,.6,0)),0xffe14d,22,4);floatText('Saut comète !',me.p.clone().add(new THREE.Vector3(0,2.4,0)),'#ffe14d')}
  if(a==='saber')startSaber();
  if(a==='force'&&me.force<=0){me.force=forceCd();SFX.force();wave(me.p,0xc77dff);const tmp=me.p.clone();const FR=hasMove('star')?10.5:8.5;if(hasMove('star'))starRain();svForce(tmp);
@@ -327,7 +327,7 @@ function updHero(dt){
  if(!(me.padFly>0)){// pendant un saut de tremplin, la trajectoire reste balistique pour atterrir pile au sommet
  const grip=me.ground?(IS_SAT&&me.p.y<H(me.p.x,me.p.z)+.4?4.2:10):3;// sur la glace des anneaux, ça glisse un peu
  me.v.x=lerp(me.v.x,mx*spd,Math.min(1,dt*grip*ctl));me.v.z=lerp(me.v.z,mz*spd,Math.min(1,dt*grip*ctl));}
- me.v.y-=GRAV*dt;me.p.addScaledVector(me.v,dt);
+ me.v.y-=GRAV*(onEnc()?EN_G:1)*dt;me.p.addScaledVector(me.v,dt);
  if(!(me.padFly>0))pushOut(me.p,.45);// le vol du tremplin passe au-dessus des rochers
  const gy=groundAt(me.p.x,me.p.z,me.p.y);
  if(me.p.y<=gy){if(!me.ground&&me.v.y<-6){burst(me.p.clone(),0xe08a57,10,2);SFX.land()}me.p.y=gy;me.v.y=0;me.ground=true;me.dj=false}else if(me.p.y>gy+.3)me.ground=false;
@@ -421,8 +421,8 @@ function shortcutHome(tries=0){
   me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);me.yaw=Math.atan2(P.ship[0]-H0.x,P.ship[1]-H0.z);camYaw=me.yaw+Math.PI;setObjective()},
   ()=>say('Bip ! Je t’ai ramené au vaisseau avec les trois cristaux. Touche le vaisseau pour décoller !'));
 }
-// sur Titan, tout ce qui se passe sur les anneaux est loin : le rayon ramène d’abord à la Comète
-function objTarget(){const o=objTarget0();return onTitan()&&o[0]<600?[TITAN[0],TITAN[1]-46,'Balade-toi sur Titan, ou remonte dans la Comète pour retourner sur les anneaux']:o}
+// sur Titan ou Encelade, ce qui se passe ailleurs est loin : le rayon ramène d’abord à la Comète
+function objTarget(){const o=objTarget0();if(onEnc()&&!(o[0]>600&&o[1]<0))return[ENCE[0],ENCE[1]-50,'Balade-toi sur Encelade, ou remonte dans la Comète pour retourner sur les anneaux'];return onTitan()&&!(o[0]>600&&o[1]>0)?[TITAN[0],TITAN[1]-46,'Balade-toi sur Titan, ou remonte dans la Comète pour retourner sur les anneaux']:o}
 function objTarget0(){
  {const mt=monTarget();if(mt&&!race.on&&!boss.on&&(!tour.on||fight.on))return mt}
  {const dt=dailyTarget();if(dt&&!race.on&&!boss.on)return dt}
