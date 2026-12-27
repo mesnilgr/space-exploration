@@ -31,6 +31,34 @@ Object.assign(MSFX,{
 
 /* ---------- Les modèles ---------- */
 const bmV=(x,y,z)=>new THREE.Vector3(x,y,z);
+// des flocons qui tombent doucement (éternuements des Givrons)
+const BM_FL=[],BM_FLG=new THREE.OctahedronGeometry(.09),BM_FLM=new THREE.MeshBasicMaterial({color:0xffffff});
+function bmFlakesUpd(dt){for(let i=BM_FL.length-1;i>=0;i--){const f=BM_FL[i];f.t+=dt;f.m.position.y-=dt*.9;f.m.position.x+=Math.sin(f.t*3+f.a)*dt*.6;f.m.rotation.y+=dt*3;if(f.t>f.life){scene.remove(f.m);BM_FL.splice(i,1)}}}
+
+/* ---------- Le monstre ---------- */
+const BM=addMonster({id:'brumax',day:17,planet:'saturne',n:'Brumax',e:'☁️',where:'Titan · la grande lune de Saturne',crysC:0xffc27a,crysE:'🔶',
+ why:'Il n’était pas méchant : Brumax avait peur du noir ! Tout seul dans son brouillard, il voulait juste garder un peu de lumière avec lui… et en soufflant pour dire bonjour, il éteignait toutes les lanternes.',
+ fact:'Titan, la grande lune de Saturne, a des lacs, des rivières et de la pluie… mais de méthane, pas d’eau ! Il y fait si froid, environ 180 degrés sous zéro, que l’eau y est dure comme de la pierre.',
+ factMore:'Titan est plus grosse que la planète Mercure, et son brouillard orange cache le sol. En 2005, la petite sonde Huygens s’y est posée en parachute. La pluie y tombe tout doucement, en grosses gouttes.',
+ reward:'une barque à voile 🚣 pour te promener sur le lac de Titan, et des lanternes qui ne s’éteignent plus',
+ story:'Sur Titan, Brumax, le monstre de brouillard, a soufflé les trois lanternes de la famille Givrons et caché tout le village dans la brume ! Aide la famille : les trois épreuves donnent les trois cristaux qui ouvrent sa grotte.',
+ fightT:'Le combat dans la brume : 3 phases (trouver ses yeux, lui renvoyer son souffle, suivre le bon nuage), puis le toucher quand il devient solide',
+ wakeT:'Pfiou ! Brumax est redevenu tout flou. Recommence le même truc !',
+ nextT:['Bravo ! Brumax se remet en boule. Attention, il change de truc !','Super ! Phase suivante !'],
+ againT:['Ton épée est rechargée ! Encore une fois !','Super ! Il redevient flou… recommence !'],
+ next:{id:'tambourix',e:'🥁',where:'Saturne · les anneaux',txt:'Boum, boum, tac ! Boum, boum, tac ! Quelqu’un tape en rythme sur les blocs de glace… et les Ronchonbots essaient de danser. C’est Tambourix, le monstre-tambour !'}});
+BM.s.tr=Object.assign({f:0,b:0,r:0,cl:[false,false,false]},BM.s.tr||{});
+const BMS={asking:false,round:-1,ann:false,hid:-1,miss:0,snzT:0,crew:[],target:0,w:[],pour:0,want:0,drop:0,told:false,toldT:0,idle:0,moving:false,kidT:0};
+const BMB={on:false,p:bmV(0,0,0),yaw:0,spd:0,trip:false,n:0,free:false,wT:0};
+BMS.saidT0=0;
+// sur toutes les planètes : les flocons, et Bip prévient (une fois) que Titan appelle
+BM.always=(dt,t)=>{
+ bmFlakesUpd(dt);
+ if(IS_SAT||BMS.told||state!=='play'||cut||BM.s.friend||BM.s.film||!monAfter(PX)||monCur()||tour.on||boss.on)return;
+ BMS.toldT+=dt;if(BMS.toldT>10&&$('modal').classList.contains('hide')){BMS.told=true;MSFX.tchoum();say('Bip bip ! Un message radio de Titan, la grande lune de Saturne : « Atchoum ! À l’aide, il y a trop de brouillard ! » Monte dans la Comète et touche Saturne !')}
+};
+jeuTest({BM,BMS,BMB});
+//==== LIEU saturne ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
 const bmG=(u,v,h=0)=>bmV(TITAN[0]+u,titanH(u,v)+h,TITAN[1]+v);
 const bmD=(p,u,v)=>Math.hypot(p.x-TITAN[0]-u,p.z-TITAN[1]-v);
 // Brumax (et ses bébés, les Brumillons) : des boules de brume ; o.k = 0 invisible (seulement les yeux), 1 = solide
@@ -82,10 +110,7 @@ function makeGivron(o={}){
   mouth.scale.y=o.talk?.6+Math.abs(Math.sin(t*13)):E.snz>.5?1.8:.7};
  return E;
 }
-// des flocons qui tombent doucement (éternuements des Givrons)
-const BM_FL=[],BM_FLG=new THREE.OctahedronGeometry(.09),BM_FLM=new THREE.MeshBasicMaterial({color:0xffffff});
 function bmFlakes(p,n=12,r=1.6){for(let i=0;i<n&&BM_FL.length<160;i++){const m=new THREE.Mesh(BM_FLG,BM_FLM);m.position.copy(p).add(bmV((Math.random()-.5)*r*2,Math.random()*1.4,(Math.random()-.5)*r*2));scene.add(m);BM_FL.push({m,t:0,life:2.4+Math.random()*1.4,a:Math.random()*6,g:p.y-2.2})}}
-function bmFlakesUpd(dt){for(let i=BM_FL.length-1;i>=0;i--){const f=BM_FL[i];f.t+=dt;f.m.position.y-=dt*.9;f.m.position.x+=Math.sin(f.t*3+f.a)*dt*.6;f.m.rotation.y+=dt*3;if(f.t>f.life){scene.remove(f.m);BM_FL.splice(i,1)}}}
 // un nuage de brouillard : quelques images douces, plus légères à dessiner que de vraies boules
 const BM_TEX=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,31);g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.5,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
 function makePuff(s=1,col=0xffc27a){
@@ -115,20 +140,6 @@ function makeBarque(){
  const sm=mesh(new THREE.ShapeGeometry(sh,8),lam(0xffe14d,{side:THREE.DoubleSide,emissive:0xa87c00}),.06,1.35,.5,sail);sm.rotation.y=Math.PI/2+.35;const st=new THREE.Mesh(starGeo,starMat);st.scale.setScalar(.9);st.position.set(.25,2.2,-.05);st.rotation.y=Math.PI/2+.35;sail.add(st);sail.visible=false;
  return{g,sail};
 }
-
-/* ---------- Le monstre ---------- */
-const BM=addMonster({id:'brumax',day:17,planet:'saturne',n:'Brumax',e:'☁️',where:'Titan · la grande lune de Saturne',crysC:0xffc27a,crysE:'🔶',
- why:'Il n’était pas méchant : Brumax avait peur du noir ! Tout seul dans son brouillard, il voulait juste garder un peu de lumière avec lui… et en soufflant pour dire bonjour, il éteignait toutes les lanternes.',
- fact:'Titan, la grande lune de Saturne, a des lacs, des rivières et de la pluie… mais de méthane, pas d’eau ! Il y fait si froid, environ 180 degrés sous zéro, que l’eau y est dure comme de la pierre.',
- factMore:'Titan est plus grosse que la planète Mercure, et son brouillard orange cache le sol. En 2005, la petite sonde Huygens s’y est posée en parachute. La pluie y tombe tout doucement, en grosses gouttes.',
- reward:'une barque à voile 🚣 pour te promener sur le lac de Titan, et des lanternes qui ne s’éteignent plus',
- story:'Sur Titan, Brumax, le monstre de brouillard, a soufflé les trois lanternes de la famille Givrons et caché tout le village dans la brume ! Aide la famille : les trois épreuves donnent les trois cristaux qui ouvrent sa grotte.',
- fightT:'Le combat dans la brume : 3 phases (trouver ses yeux, lui renvoyer son souffle, suivre le bon nuage), puis le toucher quand il devient solide',
- wakeT:'Pfiou ! Brumax est redevenu tout flou. Recommence le même truc !',
- nextT:['Bravo ! Brumax se remet en boule. Attention, il change de truc !','Super ! Phase suivante !'],
- againT:['Ton épée est rechargée ! Encore une fois !','Super ! Il redevient flou… recommence !'],
- next:{id:'tambourix',e:'🥁',where:'Saturne · les anneaux',txt:'Boum, boum, tac ! Boum, boum, tac ! Quelqu’un tape en rythme sur les blocs de glace… et les Ronchonbots essaient de danser. C’est Tambourix, le monstre-tambour !'}});
-BM.s.tr=Object.assign({f:0,b:0,r:0,cl:[false,false,false]},BM.s.tr||{});
 const BMT=BM.s.tr;
 const bmTrial=()=>!BM.s.film||BM.s.friend?0:!BM.s.crys[0]?1:!BM.s.crys[1]?2:!BM.s.crys[2]?3:0;
 // Brumax vient le lendemain de Pixelor (ou aussitôt après lui en mode « Rejouer la mission »)
@@ -140,8 +151,6 @@ const bmLv=()=>AGE()<=6?0:AGE()<=8?1:2;
 const BMW={PAD:[12,14],SHIP:[0,-46],LAND:[0,-37],VIL:[0,-16],FOG:[-34,-14],L:TI_LAKES[0],DA:[10.5,6],DB:[49.5,6],RAIN:[-24,16],LR:[0,53],AR:[2,33],
  PUFFS:[[-40,-24],[-29,-26],[-45,-13],[-24,-12],[-37,-4],[-28,-1],[-35,-14]],TANKS:[[-31,10],[-17,11],[-24,25]],LANT:[[-6,-20],[6,-20],[0,-9]],CLOUDS:[[-13,29],[14,28],[1,18]],
  BUOYS:[[20,15],[30,-5],[40,14]],puffs:[],kids:[],crew:[],drops:[],tanks:[],lant:[],clouds:[],buoys:[],fp:[]};
-const BMS={asking:false,round:-1,ann:false,hid:-1,miss:0,snzT:0,crew:[],target:0,w:[],pour:0,want:0,drop:0,told:false,toldT:0,idle:0,moving:false,kidT:0};
-const BMB={on:false,p:bmV(0,0,0),yaw:0,spd:0,trip:false,n:0,free:false,wT:0};
 const BMF={p:bmV(0,0,0),st:'',t:0,hid:0,miss:0,waves:[],back:0,slots:[0,1,2],swaps:[],good:0,fog:0};
 let BMM=null,BMSAIL=null,BMSHIP=null,BMBALL=null,BMBUCK=null,BMTAG=null,BMDOCKT=null,BMAMB=null,BMR=null;
 // Atmosphère de Titan : le ciel et le brouillard changent dès que le chevalier (ou la caméra d’un film) est là-bas
@@ -408,7 +417,6 @@ const bmNear=(L,r)=>{let b=null,bd=r;for(const F of L){if(F.st!=='up'||!F.g.visi
 BM.strike=R=>{// l’épée passe à travers le brouillard : c’est l’Élan qu’il faut
  if(!IS_SAT||!onTitan()||me.monHit||fight.on||BMS.asking)return false;if(bmTrial()===1){const F=bmNear(BMW.puffs,R+1.6);if(F){me.monHit=true;floatText('Pschh…',F.g.position.clone().add(bmV(0,3,0)),'#ffe14d');if(performance.now()>BMS.saidT0){BMS.saidT0=performance.now()+7000;say('L’épée passe à travers le brouillard ! Souffle dessus avec ton Élan.')}return true}}
  return false};
-BMS.saidT0=0;
 BM.force=p=>{if(!IS_SAT||!onTitan()||fight.on||BMS.asking||BMB.on)return;
  if(bmTrial()===1){const F=bmNear(BMW.puffs,8.5);if(F)bmPuffBlow(F);return}
  if(monSession(BM)===2){const C=bmCloudNext();if(C&&bmD(p,C.u,C.v)<8.5)bmWake(C)}};
@@ -536,12 +544,6 @@ BM.upd=(dt,t)=>{
  else{E.g.rotation.y=near?Math.atan2(me.p.x-E.g.position.x,me.p.z-E.g.position.z):Math.PI;E.anim(dt,t,{happy:1,talk:false})}
  if(BM.s.film&&!BM.s.friend&&state==='play'&&!cut&&monSession(BM)===2&&!bmCloudNext()&&!BMS.asking&&bmD(me.p,...BMW.AR)<9)fightStart(BM);
 };
-// sur toutes les planètes : les flocons, et Bip prévient (une fois) que Titan appelle
-BM.always=(dt,t)=>{
- bmFlakesUpd(dt);
- if(IS_SAT||BMS.told||state!=='play'||cut||BM.s.friend||BM.s.film||!monAfter(PX)||monCur()||tour.on||boss.on)return;
- BMS.toldT+=dt;if(BMS.toldT>10&&$('modal').classList.contains('hide')){BMS.told=true;MSFX.tchoum();say('Bip bip ! Un message radio de Titan, la grande lune de Saturne : « Atchoum ! À l’aide, il y a trop de brouillard ! » Monte dans la Comète et touche Saturne !')}
-};
 
 /* ---------- Boss du jour : Brumax rejoint les boss de Saturne (à tour de rôle) ---------- */
 BM.daily={n:'Brumax',e:'☁️',ball:0xffb35c,
@@ -551,3 +553,4 @@ BM.daily={n:'Brumax',e:'☁️',ball:0xffb35c,
  G:null,make(){if(!this.G){const E=makeBrumax();E.g.scale.setScalar(1);this.G=E}return this.G},
  upd(dt,t,phase){const E=this.G;if(!E)return;E.anim(dt,t,{k:phase==='dizzy'?1:.6,dizzy:phase==='dizzy',puff:phase==='spin'?.8:0,talk:phase!=='dizzy'&&Math.sin(t*2)>.5});
   if(phase==='spin')E.g.rotation.y+=dt*9;else E.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
+jeuTest({BMT,BMW,BMF,get BMR(){return BMR},get BMM(){return BMM},get bmTrial(){return bmTrial()},bmGo,bmHome,bmCrewSet,bmPuffBlow,bmPour,bmBoard,bmSail});

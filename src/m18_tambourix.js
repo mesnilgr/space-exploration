@@ -33,11 +33,51 @@ Object.assign(MSFX,{
  tbYay:()=>{[523,659,784,1047].forEach((f,i)=>tone(f,.14,'triangle',.12,1,i*.1))},
  tbGla:()=>{[1047,1319,1568].forEach((f,i)=>MSFX.tbDing(i*.22));tone(2093,.5,'sine',.06,1,.66)}
 });
-const TB_COL=[0xff5a4f,0x4fa8ff,0xffd23d],TB_NOM=['rouge','bleu','jaune'];
-const tbSound=c=>[MSFX.tbBoum,MSFX.tbTac,MSFX.tbDing][c]();
 
 /* ---------- Les modèles ---------- */
 const tbV=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+/* ---------- Le monstre ---------- */
+const TB=addMonster({id:'tambourix',day:18,planet:'saturne',n:'Tambourix',e:'🥁',where:'Saturne · les anneaux',crysC:0xffc23d,crysE:'🥁',
+ why:'Il n’était pas méchant : Tambourix adore la musique… mais personne ne voulait danser avec lui ! Alors il a pris les baguettes de Bip pour jouer tout seul, de plus en plus fort.',
+ fact:'Saturne fait de la musique ! Elle envoie des ondes radio dans l’espace. La sonde Cassini les a enregistrées : transformées en sons, on dirait une drôle de chanson qui siffle et qui grince.',
+ factMore:'Dans l’espace, il n’y a pas d’air : on n’entendrait aucun tambour ! Mais les ondes radio voyagent dans le vide, comme la lumière. La sonde Cassini a tourné autour de Saturne pendant 13 ans, de 2004 à 2017.',
+ reward:'la danse de victoire 💃 (touche Tambourix pour danser avec lui) et le coup Tambour 🥁',
+ story:'Tambourix, le monstre-tambour, a chipé les trois baguettes du glaçophone de Bip ! Va jouer avec lui au nord-ouest de la Comète : les trois épreuves de rythme donnent les trois cristaux qui ouvrent sa grotte.',
+ fightT:'Le duel de rythme : 3 manches de plus en plus rapides (frapper sur le BOUM doré, renvoyer ses notes, continuer son motif), puis le toucher quand il a le tournis',
+ wakeT:'Tambourix a repris son rythme ! Recommence le même truc.',
+ nextT:['Bravo ! « Boum, boum, tac ! » Attention, il joue plus vite !','Super ! Manche suivante, encore plus vite !'],
+ againT:['Ton épée est rechargée ! Encore une fois !','Super ! Il reprend son rythme… recommence !'],
+ next:{id:'geysor',e:'⛲',where:'Encelade · une petite lune de Saturne',txt:'Pschhh ! De grands jets d’eau gelée montent vers le ciel… et un chapeau s’envole jusque dans l’espace ! C’est Geysor, sur Encelade, une petite lune de Saturne.'}});
+TB.s.tr=Object.assign({ry:0,ct:0,mo:0,kid:[false,false,false]},TB.s.tr||{});
+const TBS={asking:false,play:false,ann:false,round:-1,told:false,toldT:0,titan:false,hush:0,missSaid:0};
+const TBH={t:0,drum:0};// la danse du chevalier, le coup Tambour
+
+/* ---------- Récompenses : la danse de victoire et le coup Tambour ---------- */
+if(TB.s.friend&&!SAVE.moves.includes('tambour'))SAVE.moves.push('tambour');// le coup reste acquis, partout
+MOVES.push({id:'tambour',n:'Tambour',e:'🥁',how:'Deviens l’ami de Tambourix',d:'Touche Épée trois fois de suite : après ton Tourbillon, BOUM ! ton épée tape le sol comme un tambour et fait une onde de choc.'});
+const tbSaber0=startSaber;
+startSaber=function(){tbSaber0();if(me.mv==='spin'&&me.atk===me.atkDur&&hasMove('tambour')&&!me.car)TBH.drum=MV_DUR.spin+.03};
+function tbDrumUpd(dt){if(!TBH.drum)return;TBH.drum-=dt;if(TBH.drum>0)return;TBH.drum=0;if(state!=='play'||me.car)return;
+ MSFX.tbBoum();setTimeout(()=>MSFX.tbTac(),180);camShake=.3;wave(me.p,0xffc23d);burst(me.p.clone().add(tbV(0,.4,0)),0xffc23d,26,5);floatText('BOUM !',me.p.clone().add(tbV(0,2.6,0)),'#ffe14d');
+ me.hitSet.clear();me.bossHit=false;me.monHit=false;strike(4.6,false)}
+// la danse du chevalier : bras en l’air, hanches qui balancent (par-dessus l’animation normale)
+function tbDancePose(t){const h=hero,k=Math.sin(t*7);h.armL.rotation.set(-2.6+k*.5,0,-.35);h.armR.rotation.set(-2.6-k*.5,0,.35);h.hips.position.y=.95+Math.abs(Math.sin(t*7))*.16;
+ h.torso.rotation.y=Math.sin(t*3.5)*.5;h.legL.rotation.x=Math.max(0,k)*.9;h.legR.rotation.x=Math.max(0,-k)*.9;h.g.rotation.y=me.yaw+Math.sin(t*1.75)*Math.PI*.4}
+// sur toutes les planètes : la danse du chevalier, le coup Tambour, la musique baissée pendant le rythme, et Bip prévient (une fois)
+function tbHush(){return TBS.hush>0}
+TB.always=(dt,t)=>{
+ TBS.hush=Math.max(0,TBS.hush-dt);tbDrumUpd(dt);
+ if(TBH.t>0){TBH.t-=dt;tbDancePose(t)}
+ if(TB.s.friend||TB.s.film||!monAfter(BM)||state!=='play'||cut||tour.on||boss.on)return;
+ if(IS_SAT){if(!TBS.titan&&onTitan()&&!fight.on&&$('modal').classList.contains('hide')){TBS.toldT+=dt;if(TBS.toldT>8){TBS.titan=true;MSFX.tbCry();say('Boum, boum, tac ! Tu entends ? Ça vient des anneaux de Saturne ! Retourne à la Comète et décolle pour voir qui joue du tambour.')}}return}
+ if(TBS.told||monCur())return;
+ TBS.toldT+=dt;if(TBS.toldT>10&&$('modal').classList.contains('hide')){TBS.told=true;MSFX.tbCry();say('Bip bip ! Un message radio de Saturne : « Boum, boum, tac ! » Quelqu’un joue du tambour sur les anneaux… Monte dans la Comète et touche Saturne !')}
+};
+jeuTest({TB,TBS,TBH,tbHush});
+//==== LIEU saturne ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
+const TB_COL=[0xff5a4f,0x4fa8ff,0xffd23d],TB_NOM=['rouge','bleu','jaune'];
+const tbSound=c=>[MSFX.tbBoum,MSFX.tbTac,MSFX.tbDing][c]();
 const tbG=(x,z,h=0)=>tbV(x,H(x,z)+h,z);
 function makeTambourix(o={}){
  const g=new THREE.Group(),B=new THREE.Group();g.add(B);
@@ -126,20 +166,6 @@ function makeGlaco(){
  const sticks=[0,1,2].map(i=>{const s=new THREE.Group();s.position.set(-.6+i*.6,.92,1.35);g.add(s);const k=mesh(new THREE.CylinderGeometry(.04,.04,.9,6),lam(0xe8c88a),0,0,0,s);k.rotation.x=Math.PI/2;mesh(new THREE.SphereGeometry(.11,8,6),glowM(TB_COL[i]),0,0,.45,s);return s});
  return{g,bars,sticks};
 }
-
-/* ---------- Le monstre ---------- */
-const TB=addMonster({id:'tambourix',day:18,planet:'saturne',n:'Tambourix',e:'🥁',where:'Saturne · les anneaux',crysC:0xffc23d,crysE:'🥁',
- why:'Il n’était pas méchant : Tambourix adore la musique… mais personne ne voulait danser avec lui ! Alors il a pris les baguettes de Bip pour jouer tout seul, de plus en plus fort.',
- fact:'Saturne fait de la musique ! Elle envoie des ondes radio dans l’espace. La sonde Cassini les a enregistrées : transformées en sons, on dirait une drôle de chanson qui siffle et qui grince.',
- factMore:'Dans l’espace, il n’y a pas d’air : on n’entendrait aucun tambour ! Mais les ondes radio voyagent dans le vide, comme la lumière. La sonde Cassini a tourné autour de Saturne pendant 13 ans, de 2004 à 2017.',
- reward:'la danse de victoire 💃 (touche Tambourix pour danser avec lui) et le coup Tambour 🥁',
- story:'Tambourix, le monstre-tambour, a chipé les trois baguettes du glaçophone de Bip ! Va jouer avec lui au nord-ouest de la Comète : les trois épreuves de rythme donnent les trois cristaux qui ouvrent sa grotte.',
- fightT:'Le duel de rythme : 3 manches de plus en plus rapides (frapper sur le BOUM doré, renvoyer ses notes, continuer son motif), puis le toucher quand il a le tournis',
- wakeT:'Tambourix a repris son rythme ! Recommence le même truc.',
- nextT:['Bravo ! « Boum, boum, tac ! » Attention, il joue plus vite !','Super ! Manche suivante, encore plus vite !'],
- againT:['Ton épée est rechargée ! Encore une fois !','Super ! Il reprend son rythme… recommence !'],
- next:{id:'geysor',e:'⛲',where:'Encelade · une petite lune de Saturne',txt:'Pschhh ! De grands jets d’eau gelée montent vers le ciel… et un chapeau s’envole jusque dans l’espace ! C’est Geysor, sur Encelade, une petite lune de Saturne.'}});
-TB.s.tr=Object.assign({ry:0,ct:0,mo:0,kid:[false,false,false]},TB.s.tr||{});
 const TBT=TB.s.tr;
 const tbTrial=()=>!TB.s.film||TB.s.friend?0:!TB.s.crys[0]?1:!TB.s.crys[1]?2:!TB.s.crys[2]?3:0;
 // Tambourix vient le lendemain de Brumax (ou aussitôt après lui en mode « Rejouer la mission »), sur les anneaux (pas sur Titan)
@@ -168,12 +194,10 @@ const TBW={T1:[-62,108],T2:[-100,104],T3:[-80,141],AR:[-101,124],LR:[-124,124],G
  D1:[[-67,106],[-62,111],[-57,106]],BAND:[[-104,98],[-98,104],[-104,110]],D3:[[-85,139],[-80,139],[-75,139]],FD:[[-105,118],[-101,130],[-96,119]],
  KIDS:[[-75,120],[-90,112],[-90,134]],
  drums1:[],band:[],drums3:[],fdrums:[],board:null,fboard:null,kids:[],dancers:[],gla:null};
-const TBS={asking:false,play:false,ann:false,round:-1,told:false,toldT:0,titan:false,hush:0,missSaid:0};
 const TB1={t:0,beats:0,last:-1,good:0,miss:0};
 const TB2={B:null,seq:[],i:0,t:0,pp:.6,Q:null,notes:[],gap:0};
 const TB3={unit:[],st:'idle',i:0,t:0,pos:0,wrong:0};
 const TBF={p:tbV(0,0,0),t:0,bt:0,beat:0,gold:false,notes:[],back:0,throwT:0,unit:[],st:'idle',i:0,pos:0,wrong:0,show:0};
-const TBH={t:0,drum:0};// la danse du chevalier, le coup Tambour
 let TBM=null;
 const tbNear=([x,z],r)=>Math.hypot(me.p.x-x,me.p.z-z)<r;
 if(IS_SAT){
@@ -477,18 +501,6 @@ TB.fight={
  }
 };
 TB.fightAsk=onOk=>tbAsk({kind:['m','sp','m'][fight.ph],title:'⚡ Recharge ton épée : réponds juste !'},onOk);
-
-/* ---------- Récompenses : la danse de victoire et le coup Tambour ---------- */
-if(TB.s.friend&&!SAVE.moves.includes('tambour'))SAVE.moves.push('tambour');// le coup reste acquis, partout
-MOVES.push({id:'tambour',n:'Tambour',e:'🥁',how:'Deviens l’ami de Tambourix',d:'Touche Épée trois fois de suite : après ton Tourbillon, BOUM ! ton épée tape le sol comme un tambour et fait une onde de choc.'});
-const tbSaber0=startSaber;
-startSaber=function(){tbSaber0();if(me.mv==='spin'&&me.atk===me.atkDur&&hasMove('tambour')&&!me.car)TBH.drum=MV_DUR.spin+.03};
-function tbDrumUpd(dt){if(!TBH.drum)return;TBH.drum-=dt;if(TBH.drum>0)return;TBH.drum=0;if(state!=='play'||me.car)return;
- MSFX.tbBoum();setTimeout(()=>MSFX.tbTac(),180);camShake=.3;wave(me.p,0xffc23d);burst(me.p.clone().add(tbV(0,.4,0)),0xffc23d,26,5);floatText('BOUM !',me.p.clone().add(tbV(0,2.6,0)),'#ffe14d');
- me.hitSet.clear();me.bossHit=false;me.monHit=false;strike(4.6,false)}
-// la danse du chevalier : bras en l’air, hanches qui balancent (par-dessus l’animation normale)
-function tbDancePose(t){const h=hero,k=Math.sin(t*7);h.armL.rotation.set(-2.6+k*.5,0,-.35);h.armR.rotation.set(-2.6-k*.5,0,.35);h.hips.position.y=.95+Math.abs(Math.sin(t*7))*.16;
- h.torso.rotation.y=Math.sin(t*3.5)*.5;h.legL.rotation.x=Math.max(0,k)*.9;h.legR.rotation.x=Math.max(0,-k)*.9;h.g.rotation.y=me.yaw+Math.sin(t*1.75)*Math.PI*.4}
 function tbRewardFilm(done){
  const v=tbV,E=TBM,G=TBW.gla;const C=tbG(TBW.GLA[0]-2.5,TBW.GLA[1]);E.g.position.copy(tbG(C.x-3,C.z+2.5));E.g.scale.setScalar(1.1);const BP=tbG(TBW.GLA[0]+1.6,TBW.GLA[1]+1.5,1.7);
  const KP=tbG(C.x-.5,C.z-3);let back=0,bt=0;tbDancersAt(C.x-5,C.z-4,0);TBW.dancers.forEach(d=>d.stay=3);
@@ -528,16 +540,6 @@ TB.upd=(dt,t)=>{
  // session 2 : une fois les Tambourinets réveillés, le duel commence devant la grotte
  if(TB.s.film&&!TB.s.friend&&state==='play'&&!cut&&monSession(TB)===2&&!tbKidNext()&&!TBS.asking&&!me.car&&tbNear(TBW.AR,9))fightStart(TB);
 };
-// sur toutes les planètes : la danse du chevalier, le coup Tambour, la musique baissée pendant le rythme, et Bip prévient (une fois)
-function tbHush(){return TBS.hush>0}
-TB.always=(dt,t)=>{
- TBS.hush=Math.max(0,TBS.hush-dt);tbDrumUpd(dt);
- if(TBH.t>0){TBH.t-=dt;tbDancePose(t)}
- if(TB.s.friend||TB.s.film||!monAfter(BM)||state!=='play'||cut||tour.on||boss.on)return;
- if(IS_SAT){if(!TBS.titan&&onTitan()&&!fight.on&&$('modal').classList.contains('hide')){TBS.toldT+=dt;if(TBS.toldT>8){TBS.titan=true;MSFX.tbCry();say('Boum, boum, tac ! Tu entends ? Ça vient des anneaux de Saturne ! Retourne à la Comète et décolle pour voir qui joue du tambour.')}}return}
- if(TBS.told||monCur())return;
- TBS.toldT+=dt;if(TBS.toldT>10&&$('modal').classList.contains('hide')){TBS.told=true;MSFX.tbCry();say('Bip bip ! Un message radio de Saturne : « Boum, boum, tac ! » Quelqu’un joue du tambour sur les anneaux… Monte dans la Comète et touche Saturne !')}
-};
 
 /* ---------- Boss du jour : Tambourix rejoint les boss de Saturne (à tour de rôle) ---------- */
 TB.daily={n:'Tambourix',e:'🥁',ball:0xffc23d,
@@ -547,3 +549,4 @@ TB.daily={n:'Tambourix',e:'🥁',ball:0xffc23d,
  G:null,make(){if(!this.G){const E=makeTambourix();E.g.scale.setScalar(.8);this.G=E}return this.G},
  upd(dt,t,phase){const E=this.G;if(!E)return;if(phase!=='dizzy'&&Math.random()<dt*2.5)E.hit();E.anim(dt,t,{dizzy:phase==='dizzy',dance:phase==='spin',happy:phase!=='dizzy',talk:phase!=='dizzy'&&Math.sin(t*2)>.5});
   if(phase==='spin')E.g.rotation.y+=dt*9;else E.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
+jeuTest({TBT,TBW,TBF,TB1,TB2,TB3,get TBM(){return TBM},get tbTrial(){return tbTrial()},tb1Hit,tb2Wake,tb3Hit,tbKidWake,tbKidNext,tbCountQ,tbMotif,tbParty});

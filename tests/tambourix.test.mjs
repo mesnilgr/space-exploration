@@ -83,6 +83,6 @@ test('« Boum, boum, tac ! » joue de vrais bruits, et « tic-tac » reste dit p
 });
 
 test('tout ce que l’outil d’essai expose existe vraiment', () => {
-  const noms = boucle.match(/window\.__game=\{([^\n]*)/)[1].match(/\btb[A-Z0-9]\w*/g);
+  const noms = src.match(/^jeuTest\(\{[^\n]*/gm).join(' ').match(/\btb[A-Z0-9]\w*/g);
   for (const n of new Set(noms)) assert.ok(new RegExp(`(function ${n}\\(|const ${n}=)`).test(src), `${n} n’existe pas`);
 });

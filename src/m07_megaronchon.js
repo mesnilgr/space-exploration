@@ -26,6 +26,26 @@ Object.assign(MSFX,{
  wiii:()=>{sweep('square',[500,1400],[.5],.05,[1500,3000])}
 });
 
+/* ---------- Le monstre ---------- */
+const MR=addMonster({id:'megaronchon',day:7,planet:'mars',n:'Méga-Ronchon',e:'🤖',where:'Mars · le fort des Ronchonbots, à l’est du camp',crysC:0x52f06b,crysE:'⛽',
+ why:'Il n’était pas méchant : les Ronchonbots voulaient juste voir les étoiles de tout près ! Alors ils se sont empilés jusqu’au ciel… et ils ont pris le carburant pour s’envoler.',
+ fact:'Pour quitter Mars, une fusée doit aller à environ 5 kilomètres par seconde. Pour quitter la Terre, il faut environ 11 kilomètres par seconde !',
+ factMore:'C’est parce que Mars est plus petite et plus légère que la Terre : elle retient moins fort ce qui s’envole. Sur Mars, tu pèserais environ deux fois et demie moins que sur la Terre.',
+ reward:'le rang de Chevalier des Étoiles 🎖️ et le plein de la Comète (le décollage est filmé !)',
+ story:'Méga-Ronchon, la tour de tous les Ronchonbots, a volé le carburant de la Comète ! Fais la course du carburant dans le canyon, remplis les 3 réservoirs, découvre le secret du Capitaine Grisaille, puis fais tomber la tour.',
+ fightT:'Fais tomber Méga-Ronchon devant son fort : 3 phases (le nez qui chatouille, les boulons, les petits robots)',
+ wakeT:'Oh non, la tour s’est redressée ! Recommence le même truc.',
+ nextT:['Bravo ! Des robots tombent… mais la tour tient encore !','Super ! La tour vacille, encore un effort !'],
+ next:{id:'chut',e:'🤫',where:'La Lune · les cratères silencieux',txt:'Sur la Lune, une petite ombre se faufile sans faire le moindre bruit… Elle attrape les sons ! Bip veut rire… et rien ne sort ! C’est Chut…'}});
+MR.s.tr=Object.assign({drops:0,best:0,pumps:0,tanks:[false,false,false],guards:[false,false,false],msgs:0,mini:[false,false,false],raceSaid:false},MR.s.tr||{});
+if(SAVE.rang==null)SAVE.rang='';
+const mrTrial=()=>!MR.s.film||MR.s.friend?0:!MR.s.crys[0]?1:!MR.s.crys[1]?2:!MR.s.crys[2]?3:0;
+const mrRace={on:false,t:0,next:0,drops:0,cd:0,asking:false,last:0};
+function monRaceHold(){return IS_MARS&&(mrRace.on||mrTrial()===1)}
+function monRaceGuide(){return mrRace.on&&!mrRace.asking}
+jeuTest({MR,mrRace,get mrTrial(){return mrTrial()}});
+//==== LIEU mars ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
+
 /* ---------- Le modèle : une tour de Ronchonbots, la couronne et le gros nez tout en haut ---------- */
 const MR_SIL=new THREE.MeshBasicMaterial({color:0x14121c});
 const MR_PH=1.05;// hauteur d’un étage (un Ronchonbot)
@@ -89,22 +109,7 @@ const MRM=makeTower(12);scene.add(MRM.g);MRM.g.visible=false;
 function makeCan(){const g=new THREE.Group();const m=lam(0x52f06b,{emissive:0x1a6a2a});
  mesh(new THREE.CylinderGeometry(.42,.42,.9,12),m,0,.45,0,g);mesh(new THREE.CylinderGeometry(.2,.2,.18,10),lam(0xffc23d),0,.98,0,g);
  mesh(new THREE.TorusGeometry(.43,.05,6,16),lam(0x2a7a3a),0,.3,0,g).rotation.x=Math.PI/2;mesh(new THREE.TorusGeometry(.43,.05,6,16),lam(0x2a7a3a),0,.65,0,g).rotation.x=Math.PI/2;return g}
-
-/* ---------- Le monstre ---------- */
-const MR=addMonster({id:'megaronchon',day:7,planet:'mars',n:'Méga-Ronchon',e:'🤖',where:'Mars · le fort des Ronchonbots, à l’est du camp',crysC:0x52f06b,crysE:'⛽',
- why:'Il n’était pas méchant : les Ronchonbots voulaient juste voir les étoiles de tout près ! Alors ils se sont empilés jusqu’au ciel… et ils ont pris le carburant pour s’envoler.',
- fact:'Pour quitter Mars, une fusée doit aller à environ 5 kilomètres par seconde. Pour quitter la Terre, il faut environ 11 kilomètres par seconde !',
- factMore:'C’est parce que Mars est plus petite et plus légère que la Terre : elle retient moins fort ce qui s’envole. Sur Mars, tu pèserais environ deux fois et demie moins que sur la Terre.',
- reward:'le rang de Chevalier des Étoiles 🎖️ et le plein de la Comète (le décollage est filmé !)',
- story:'Méga-Ronchon, la tour de tous les Ronchonbots, a volé le carburant de la Comète ! Fais la course du carburant dans le canyon, remplis les 3 réservoirs, découvre le secret du Capitaine Grisaille, puis fais tomber la tour.',
- fightT:'Fais tomber Méga-Ronchon devant son fort : 3 phases (le nez qui chatouille, les boulons, les petits robots)',
- wakeT:'Oh non, la tour s’est redressée ! Recommence le même truc.',
- nextT:['Bravo ! Des robots tombent… mais la tour tient encore !','Super ! La tour vacille, encore un effort !'],
- next:{id:'chut',e:'🤫',where:'La Lune · les cratères silencieux',txt:'Sur la Lune, une petite ombre se faufile sans faire le moindre bruit… Elle attrape les sons ! Bip veut rire… et rien ne sort ! C’est Chut…'}});
-MR.s.tr=Object.assign({drops:0,best:0,pumps:0,tanks:[false,false,false],guards:[false,false,false],msgs:0,mini:[false,false,false],raceSaid:false},MR.s.tr||{});
 const MRT=MR.s.tr;
-if(SAVE.rang==null)SAVE.rang='';
-const mrTrial=()=>!MR.s.film||MR.s.friend?0:!MR.s.crys[0]?1:!MR.s.crys[1]?2:!MR.s.crys[2]?3:0;
 
 /* ---------- Questions : remplir en comptant, compter les robots qui restent (au niveau de l’enfant) ---------- */
 function mrLv(){const c=M_CONCEPTS[mIdx()];return c?c.lv:0}
@@ -195,10 +200,7 @@ const mrNear=(p,r)=>Math.hypot(me.p.x-p[0],me.p.z-p[1])<r;
 const mrChrono=document.createElement('div');mrChrono.id='mrChrono';
 mrChrono.style.cssText='position:fixed;top:66px;left:50%;transform:translateX(-50%);z-index:30;background:rgba(38,33,77,.85);color:#fff;font:700 24px Fredoka,sans-serif;padding:6px 18px;border-radius:18px;border:3px solid #52f06b;display:none;pointer-events:none;white-space:nowrap';
 document.body.appendChild(mrChrono);
-const mrRace={on:false,t:0,next:0,drops:0,cd:0,asking:false,last:0};
 const mrTarget=()=>AGE()<=6?85:AGE()<=8?70:60;
-function monRaceHold(){return IS_MARS&&(mrRace.on||mrTrial()===1)}
-function monRaceGuide(){return mrRace.on&&!mrRace.asking}
 function mrRaceStart(){
  if(mrRace.on||race.on)return;mrRace.on=true;mrRace.t=0;mrRace.next=0;mrRace.drops=0;mrRace.cd=3.2;mrRace.asking=false;mrRace.last=0;
  MRW.drops.forEach(d=>{d.on=true;d.m.visible=true});MRW.pumps.forEach(P=>{P.done=false;P.a.visible=true});MRW.endA.visible=true;if(!SAVE.race)rings.forEach(r=>r.m.visible=false);
@@ -565,3 +567,4 @@ MR.daily={n:'Méga-Ronchon',e:'🤖',ball:0x52f06b,
  upd(dt,t,phase){const C=this.G;if(!C)return;C.anim(dt,t,{dizzy:phase==='dizzy',walk:phase==='spin'||phase==='flee',happy:phase==='dizzy'});
   if(phase==='spin')C.g.rotation.y+=dt*10;else C.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z);
   if(phase==='dizzy'&&Math.random()<dt*.8){MSFX.giggle();floatText('Hi hi !',tm.p.clone().add(new THREE.Vector3(0,4,0)),'#ffe14d')}}};
+jeuTest({MRT,MRW,MRM,MRF,mrRaceStart,mrRaceWin,mrCatchMsg,mrSpawnMsg,mrPump,mrShoo,mrMiniHit,mrNoseTry,mrRunnerPoof,mrQ,get mrMsg(){return MRW.msg}});

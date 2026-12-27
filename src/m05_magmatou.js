@@ -27,6 +27,34 @@ Object.assign(MSFX,{
  door:()=>{noise(1.2,.2,180);tone(60,1.2,'sine',.22,.8)}
 });
 
+/* ---------- Le monstre ---------- */
+const MG=addMonster({id:'magmatou',day:5,planet:'mars',n:'Magmatou',e:'🐈',where:'Mars · le tunnel de lave',crysC:0xffa04d,crysE:'🔥',
+ why:'Il n’était pas méchant : il avait froid aux pattes ! Il voulait juste un coin tout chaud et brillant pour faire la sieste.',
+ fact:'Mars a de vrais tunnels creusés par d’anciennes coulées de lave. Depuis l’espace, on voit les trous de leur plafond, comme des puits.',
+ factMore:'La lave coulait comme une rivière : le dessus a refroidi et durci, la lave dessous a continué de couler… et a laissé un long tunnel vide. Un jour, des astronautes pourraient s’y abriter.',
+ reward:'le casque de pilote doré (un déguisement à porter)',
+ story:'Magmatou, le chat de lave, a volé le casque de pilote doré que Bip t’avait préparé ! Traverse la rivière de lave, résous les énigmes des portes, ouvre le coffre rare, puis va le voir dans sa salle chaude.',
+ fightT:'Combats Magmatou dans sa salle chaude : 3 phases (les rochers, les pelotes, la queue)',
+ wakeT:'Trop tard, il s’est réchauffé ! Recommence le même truc.',
+ nextT:['Bravo ! Attention, il change de truc !','Super ! Phase suivante !'],
+ next:{id:'ronflor',e:'😴',where:'Mars · Olympus Mons',txt:'Une ombre géante dort dans le plus grand volcan… RRRON… PSCHHH ! À chaque ronflement, les robots sautent en l’air ! C’est Ronflor…'}});
+MG.s.tr=Object.assign({lamp:0,door:0,chest:0,ice:[false,false,false],lavaSaid:false},MG.s.tr||{});
+
+/* ---------- Le casque de pilote doré (volé, puis rendu : un déguisement) ---------- */
+function makePilotHelmet(s){
+ const g=new THREE.Group();const gold=new THREE.MeshLambertMaterial({color:0xffc23d,emissive:0x5a3a00});
+ mesh(new THREE.SphereGeometry(.38*s,16,10,0,Math.PI*2,0,Math.PI/1.8),gold,0,0,0,g);
+ const vis=new THREE.Mesh(new THREE.SphereGeometry(.4*s,14,8,-.9,1.8,Math.PI/3.2,Math.PI/5),new THREE.MeshLambertMaterial({color:0x2a8ab8,emissive:0x0a3a5a,transparent:true,opacity:.85,side:THREE.DoubleSide}));vis.rotation.y=Math.PI/2;g.add(vis);
+ mesh(new THREE.BoxGeometry(.08*s,.06*s,.62*s),lam(0xe23b4e),0,.36*s,0,g);
+ for(const k of[-1,1]){const w=mesh(new THREE.BoxGeometry(.04*s,.16*s,.3*s),gold,.38*s*k,.08*s,-.04*s,g);w.rotation.z=.4*k}
+ const st=new THREE.Mesh(starGeo,starMat);st.scale.setScalar(.12*s);st.position.set(0,.22*s,.33*s);g.add(st);
+ return g;
+}
+COSTUMES.push({id:'pilotedor',slot:'hat',n:'Casque de pilote doré de Magmatou',e:'🪖'});
+{const h=makePilotHelmet(1);h.position.set(0,.02,0);hero.head.add(h);h.visible=false;cosParts.pilotedor=h;}
+jeuTest({MG});
+//==== LIEU mars ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
+
 /* ---------- Le modèle : un chat de roche noire avec des fissures de lave ---------- */
 const MG_SIL=new THREE.MeshBasicMaterial({color:0x14121c});
 function makeMagma(){
@@ -75,19 +103,6 @@ function makeMagma(){
  return C;
 }
 const MGM=makeMagma();scene.add(MGM.g);MGM.g.visible=false;
-
-/* ---------- Le monstre ---------- */
-const MG=addMonster({id:'magmatou',day:5,planet:'mars',n:'Magmatou',e:'🐈',where:'Mars · le tunnel de lave',crysC:0xffa04d,crysE:'🔥',
- why:'Il n’était pas méchant : il avait froid aux pattes ! Il voulait juste un coin tout chaud et brillant pour faire la sieste.',
- fact:'Mars a de vrais tunnels creusés par d’anciennes coulées de lave. Depuis l’espace, on voit les trous de leur plafond, comme des puits.',
- factMore:'La lave coulait comme une rivière : le dessus a refroidi et durci, la lave dessous a continué de couler… et a laissé un long tunnel vide. Un jour, des astronautes pourraient s’y abriter.',
- reward:'le casque de pilote doré (un déguisement à porter)',
- story:'Magmatou, le chat de lave, a volé le casque de pilote doré que Bip t’avait préparé ! Traverse la rivière de lave, résous les énigmes des portes, ouvre le coffre rare, puis va le voir dans sa salle chaude.',
- fightT:'Combats Magmatou dans sa salle chaude : 3 phases (les rochers, les pelotes, la queue)',
- wakeT:'Trop tard, il s’est réchauffé ! Recommence le même truc.',
- nextT:['Bravo ! Attention, il change de truc !','Super ! Phase suivante !'],
- next:{id:'ronflor',e:'😴',where:'Mars · Olympus Mons',txt:'Une ombre géante dort dans le plus grand volcan… RRRON… PSCHHH ! À chaque ronflement, les robots sautent en l’air ! C’est Ronflor…'}});
-MG.s.tr=Object.assign({lamp:0,door:0,chest:0,ice:[false,false,false],lavaSaid:false},MG.s.tr||{});
 const MT=MG.s.tr;
 const mgTrial=()=>!MG.s.film||MG.s.friend?0:!MG.s.crys[0]?1:!MG.s.crys[1]?2:!MG.s.crys[2]?3:0;
 
@@ -189,19 +204,6 @@ if(IS_MARS){
 const mgArena=()=>new THREE.Vector3(MGW.arena[0],H(...MGW.arena),MGW.arena[1]);
 const mgIceNext=()=>MGW.ices.find(o=>!MT.ice[o.i])||null;
 const mgInPool=(x,z)=>{const P=MGW.pool;return x>P.x0&&x<P.x1&&z>P.z0&&z<P.z1};
-
-/* ---------- Le casque de pilote doré (volé, puis rendu : un déguisement) ---------- */
-function makePilotHelmet(s){
- const g=new THREE.Group();const gold=new THREE.MeshLambertMaterial({color:0xffc23d,emissive:0x5a3a00});
- mesh(new THREE.SphereGeometry(.38*s,16,10,0,Math.PI*2,0,Math.PI/1.8),gold,0,0,0,g);
- const vis=new THREE.Mesh(new THREE.SphereGeometry(.4*s,14,8,-.9,1.8,Math.PI/3.2,Math.PI/5),new THREE.MeshLambertMaterial({color:0x2a8ab8,emissive:0x0a3a5a,transparent:true,opacity:.85,side:THREE.DoubleSide}));vis.rotation.y=Math.PI/2;g.add(vis);
- mesh(new THREE.BoxGeometry(.08*s,.06*s,.62*s),lam(0xe23b4e),0,.36*s,0,g);
- for(const k of[-1,1]){const w=mesh(new THREE.BoxGeometry(.04*s,.16*s,.3*s),gold,.38*s*k,.08*s,-.04*s,g);w.rotation.z=.4*k}
- const st=new THREE.Mesh(starGeo,starMat);st.scale.setScalar(.12*s);st.position.set(0,.22*s,.33*s);g.add(st);
- return g;
-}
-COSTUMES.push({id:'pilotedor',slot:'hat',n:'Casque de pilote doré de Magmatou',e:'🪖'});
-{const h=makePilotHelmet(1);h.position.set(0,.02,0);hero.head.add(h);h.visible=false;cosParts.pilotedor=h;}
 const mgHelmet=makePilotHelmet(2.2);scene.add(mgHelmet);mgHelmet.visible=false;
 
 /* ---------- Les suites de nombres (épreuve 2), selon l’âge ---------- */
@@ -592,3 +594,4 @@ MG.daily={n:'Magmatou',e:'🐈',ball:0xff7a1a,
  upd(dt,t,phase){const C=this.G;if(!C)return;C.anim(dt,t,{dizzy:phase==='dizzy',run:phase==='spin'||phase==='flee'?1:0,hop:phase==='flee'});
   if(phase==='spin')C.g.rotation.y+=dt*10;else C.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z);
   if(phase==='dizzy'&&Math.random()<dt*1){MSFX.meow();floatText('Miaou ?',tm.p.clone().add(new THREE.Vector3(0,4.5,0)),'#ffa04d')}}};
+jeuTest({MT,MGW,MGM,MF,mgSimon,mgYarn,get mgTrial(){return mgTrial()},lightLamp,mgStoneUp,mgSeq});

@@ -31,6 +31,58 @@ Object.assign(MSFX,{
  swish:()=>{noise(.3,.1,3800);tone(900,.2,'sine',.05,.4)}
 });
 
+/* ---------- Le monstre ---------- */
+const GS=addMonster({id:'glissouille',day:14,planet:'saturne',n:'Glissouille',e:'🦭',where:'Saturne · les anneaux de glace',crysC:0x9fe0ff,crysE:'🧊',
+ why:'Il n’était pas méchant : Glissouille voulait juste ne plus rater ses virages ! Avec la luge de Bip, il pensait enfin réussir… mais il a fini la tête dans la neige.',
+ fact:'Les anneaux de Saturne sont faits de milliards de morceaux de glace et de roche : certains sont petits comme un grain de poussière, d’autres gros comme une maison !',
+ factMore:'Les grands anneaux mesurent plus de 250 000 kilomètres d’un bord à l’autre, mais ils sont très fins : souvent une dizaine de mètres d’épaisseur seulement. La sonde Cassini les a photographiés de tout près.',
+ reward:'la luge de Bip 🛷 (pour glisser partout sur les anneaux) et la combinaison scintillante ✨',
+ story:'Glissouille, le phoque des anneaux, a pris la luge toute neuve de Bip ! Réussis les trois épreuves des anneaux de Saturne pour trouver les trois cristaux qui ouvrent sa grotte de glace.',
+ fightT:'La course-poursuite en luge : 3 phases (le rattraper, éviter ses boules de neige, le pousser dans la neige molle)',
+ wakeT:'Oh ! Glissouille est reparti en glissant. Rattrape-le encore !',
+ nextT:['Bravo ! Glissouille se secoue : « Brrr ! » Il repart plus vite !','Super ! Phase suivante : attention à lui !'],
+ againT:['Ton épée est rechargée ! Rattrape-le encore !','Super ! Il repart en glissant : fonce !'],
+ next:{id:'anneaurex',e:'🐍',where:'Saturne · les anneaux',txt:'Une longue ombre qui ondule entre les anneaux… elle avale les portes ! Et elle se fait des nœuds toute seule. C’est Anneaurex, le serpent des anneaux !'}});
+GS.s.tr=Object.assign({b:0,bq:0,tw:[false,false,false],sl:0,best:0,gate:[false,false,false]},GS.s.tr||{});
+// Glissouille vient dès qu’Écho est ami (aussi en mode « Rejouer la mission », sur la Lune comme sur Saturne)
+// Saturne s’ouvre quand Écho devient ami : Glissouille, le premier monstre de Saturne, y attend tout de suite
+// (avant, il n’arrivait que le lendemain : on arrivait sur une Saturne sans monstre)
+const glChain=()=>EC.s.friend;
+// fin de « Rejouer la mission » sur la Lune (Écho de nouveau ami) : les monstres de Saturne suivent aussi, l’un après l’autre
+if(EC.s.friend&&SAVE.mon.replay&&SAVE.mon.replay.lune&&!GS.s.friend)SAVE.mon.replay=Object.assign({},SAVE.mon.replay,{saturne:true});
+function satOpen(){return EC.s.friend||!!SAVE.saturne.intro||monFriends('saturne').length>0}
+function satCall(){return glChain()&&!GS.s.friend}
+function gsLockCar(){return IS_SAT&&fight.on&&fight.m===GS}
+const GSS={asking:false,saidT:0,slide:null,splT:0,emptyT:0,robo:null,hintT:0,told:false,toldT:0};
+// ailleurs que sur Saturne : Bip montre la Comète quand Glissouille attend
+function satShipHint(){if(IS_SAT||!WS.boss||!satCall()||monCur()||tour.on||fight.on)return null;/* seulement sur une planète déjà libérée : sinon sa mission garde le rayon */return[P.ship[0],P.ship[1],'Une ombre glisse sur Saturne ! Monte dans la Comète : cap sur Saturne']}
+function satTarget(){
+ if(boss.on)return[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille'];
+ for(const b of beacons)if(!WS.facts.includes(b.i))return[b.g.position.x,b.g.position.z,`Les anneaux de Saturne : trouve les balises bleues (${WS.facts.length}/${WFACTS.length})`];
+ if(GS.s.friend&&!me.car)return[car.p.x,car.p.z,'Glisse partout sur les anneaux avec ta luge !'];
+ return[P.ship[0],P.ship[1],'Monte dans la Comète pour voir ta galaxie'];
+}
+
+/* ---------- Récompenses : la luge et la combinaison scintillante ---------- */
+COSTUMES.push({id:'scintillante',slot:'suit',n:'Combinaison scintillante de Glissouille',e:'✨'});
+{const g=new THREE.Group();const cols=[0xffffff,0xbfe9ff,0xe7d2ff,0xfff3b0];
+ const add=(par,x,y,z,k)=>{const s=new THREE.Mesh(new THREE.OctahedronGeometry(.045,0),glowM(cols[k%4],.95));s.position.set(x,y,z);par.add(s);return s};
+ const parts=[];for(let k=0;k<26;k++){const a=k*2.4,y=.05+(k%9)*.09;parts.push(add(hero.torso,Math.sin(a)*.31,y,Math.cos(a)*.31,k))}
+ for(const L of[hero.legL,hero.legR])for(let k=0;k<6;k++){const a=k*2.1;parts.push(add(L,Math.sin(a)*.14,-.15-k*.1,Math.cos(a)*.14,k))}
+ for(const A of[hero.armL,hero.armR])for(let k=0;k<4;k++){const a=k*2.3;parts.push(add(A,Math.sin(a)*.1,-.1-k*.12,Math.cos(a)*.1,k+1))}
+ const shell=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.4,4,10),new THREE.MeshLambertMaterial({color:0xcfe8ff,transparent:true,opacity:.35,emissive:0x3a5a9a,depthWrite:false}));shell.position.y=.38;hero.torso.add(shell);
+ g.userData.parts=parts;g.userData.shell=shell;cosParts.scintillante=g;g.visible=false;
+ // les paillettes suivent la visibilité du groupe (elles sont attachées au héros, pas au groupe)
+ Object.defineProperty(g,'visible',{get(){return this._v},set(v){this._v=v;for(const p of parts)p.visible=v;shell.visible=v}});g.visible=false;}
+// ailleurs que sur Saturne : Bip prévient (une fois par partie) que Glissouille attend sur les anneaux
+GS.always=(dt,t)=>{
+ if(IS_SAT||GSS.told||state!=='play'||cut||!satCall()||monCur()||tour.on||boss.on)return;
+ GSS.toldT+=dt;if(GSS.toldT>10&&$('modal').classList.contains('hide')){GSS.told=true;MSFX.arf();setObjective();
+  say('Bip bip ! Un message radio de Saturne : « Wiiiiz… BONG ! » Une ombre glisse sur les anneaux… Monte dans la Comète et touche Saturne !')}
+};
+jeuTest({GS,GSS,satOpen,satCall,satShipHint});
+//==== LIEU saturne ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
+
 /* ---------- Les modèles : Glissouille, ses bébés les Glissounets, la luge ---------- */
 function makeSeal(o={}){
  const g=new THREE.Group();const B=new THREE.Group();B.position.y=.9;g.add(B);
@@ -83,42 +135,18 @@ function makeLuge(gold){
   const st=new THREE.Mesh(starGeo,starMat);st.scale.setScalar(.35);st.position.set(.57*s,.05,.1);st.rotation.y=Math.PI/2*s;g.add(st)}
  return g;
 }
-
-/* ---------- Le monstre ---------- */
-const GS=addMonster({id:'glissouille',day:14,planet:'saturne',n:'Glissouille',e:'🦭',where:'Saturne · les anneaux de glace',crysC:0x9fe0ff,crysE:'🧊',
- why:'Il n’était pas méchant : Glissouille voulait juste ne plus rater ses virages ! Avec la luge de Bip, il pensait enfin réussir… mais il a fini la tête dans la neige.',
- fact:'Les anneaux de Saturne sont faits de milliards de morceaux de glace et de roche : certains sont petits comme un grain de poussière, d’autres gros comme une maison !',
- factMore:'Les grands anneaux mesurent plus de 250 000 kilomètres d’un bord à l’autre, mais ils sont très fins : souvent une dizaine de mètres d’épaisseur seulement. La sonde Cassini les a photographiés de tout près.',
- reward:'la luge de Bip 🛷 (pour glisser partout sur les anneaux) et la combinaison scintillante ✨',
- story:'Glissouille, le phoque des anneaux, a pris la luge toute neuve de Bip ! Réussis les trois épreuves des anneaux de Saturne pour trouver les trois cristaux qui ouvrent sa grotte de glace.',
- fightT:'La course-poursuite en luge : 3 phases (le rattraper, éviter ses boules de neige, le pousser dans la neige molle)',
- wakeT:'Oh ! Glissouille est reparti en glissant. Rattrape-le encore !',
- nextT:['Bravo ! Glissouille se secoue : « Brrr ! » Il repart plus vite !','Super ! Phase suivante : attention à lui !'],
- againT:['Ton épée est rechargée ! Rattrape-le encore !','Super ! Il repart en glissant : fonce !'],
- next:{id:'anneaurex',e:'🐍',where:'Saturne · les anneaux',txt:'Une longue ombre qui ondule entre les anneaux… elle avale les portes ! Et elle se fait des nœuds toute seule. C’est Anneaurex, le serpent des anneaux !'}});
-GS.s.tr=Object.assign({b:0,bq:0,tw:[false,false,false],sl:0,best:0,gate:[false,false,false]},GS.s.tr||{});
 const GST=GS.s.tr;
 const glTrial=()=>!GS.s.film||GS.s.friend?0:!GS.s.crys[0]?1:!GS.s.crys[1]?2:!GS.s.crys[2]?3:0;
 const glV=(x,y,z)=>new THREE.Vector3(x,y,z);
 const glG=(x,z)=>glV(x,H(x,z),z);
 const glNear=(p,r)=>Math.hypot(me.p.x-p[0],me.p.z-p[1])<r;
 const glFree=()=>state==='play'&&!cut&&!me.car&&$('modal').classList.contains('hide');
-// Glissouille vient dès qu’Écho est ami (aussi en mode « Rejouer la mission », sur la Lune comme sur Saturne)
-// Saturne s’ouvre quand Écho devient ami : Glissouille, le premier monstre de Saturne, y attend tout de suite
-// (avant, il n’arrivait que le lendemain : on arrivait sur une Saturne sans monstre)
-const glChain=()=>EC.s.friend;
-// fin de « Rejouer la mission » sur la Lune (Écho de nouveau ami) : les monstres de Saturne suivent aussi, l’un après l’autre
-if(EC.s.friend&&SAVE.mon.replay&&SAVE.mon.replay.lune&&!GS.s.friend)SAVE.mon.replay=Object.assign({},SAVE.mon.replay,{saturne:true});
-function satOpen(){return EC.s.friend||!!SAVE.saturne.intro||monFriends('saturne').length>0}
-function satCall(){return glChain()&&!GS.s.friend}
-function gsLockCar(){return IS_SAT&&fight.on&&fight.m===GS}
 // une question au niveau normal de l’enfant (les épreuves du monstre ne sont pas « faciles »)
 function glAsk(o,done){askQ(Object.assign({easy:false},o,{done:first=>{SAVE.stars+=first?3:1;updHUD();done&&done(first)}}))}
 
 /* ---------- Le décor (uniquement sur les anneaux de Saturne) ---------- */
 const GSW={LR:[-30,120],A:[40,90],RX:24,RZ:16,TW:[[-8,-82],[9,-79],[1,-97]],DR:[[14,52],[22,66],[10,78]],PILE:[76,90],
  B:[[-44,-56],[-50,-62],[-56,-69],[-62,-75],[-68,-80],[-74,-86],[-80,-92]],blocks:[],towers:[],drifts:[],gates:[],crashB:[],kids:[]};
-const GSS={asking:false,saidT:0,slide:null,splT:0,emptyT:0,robo:null,hintT:0,told:false,toldT:0};
 const GSF={p:new THREE.Vector3(),a:0,mode:'loop',t:0,from:new THREE.Vector3(),to:new THREE.Vector3(),pile:false,balls:[],shot:0,spd:0};
 let GSM=null,GSC=null;// Glissouille, et la luge du film
 const glBH=i=>(AGE()<=6?.78:1)*[1.4,2.7,4,5.3,6.5,7.7,8.9][i];
@@ -372,14 +400,6 @@ GS.map=(c,tx,tz)=>{
  if(GS.s.friend&&sp.g.visible&&!me.car)c.fillText('🛷',tx(car.p.x),tz(car.p.z));
  c.fillText(GS.s.friend?'😊':'🦭',tx(GSW.LR[0]),tz(GSW.LR[1]));
 };
-// ailleurs que sur Saturne : Bip montre la Comète quand Glissouille attend
-function satShipHint(){if(IS_SAT||!WS.boss||!satCall()||monCur()||tour.on||fight.on)return null;/* seulement sur une planète déjà libérée : sinon sa mission garde le rayon */return[P.ship[0],P.ship[1],'Une ombre glisse sur Saturne ! Monte dans la Comète : cap sur Saturne']}
-function satTarget(){
- if(boss.on)return[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille'];
- for(const b of beacons)if(!WS.facts.includes(b.i))return[b.g.position.x,b.g.position.z,`Les anneaux de Saturne : trouve les balises bleues (${WS.facts.length}/${WFACTS.length})`];
- if(GS.s.friend&&!me.car)return[car.p.x,car.p.z,'Glisse partout sur les anneaux avec ta luge !'];
- return[P.ship[0],P.ship[1],'Monte dans la Comète pour voir ta galaxie'];
-}
 
 /* ---------- Session 2 : les congères des Glissounets ---------- */
 function glGateHit(D){
@@ -478,18 +498,6 @@ GS.fight={
  }
 };
 GS.fightAsk=onOk=>glAsk({kind:['m','sp','m'][fight.ph],title:'⚡ Recharge ton épée : réponds juste !'},onOk);
-
-/* ---------- Récompenses : la luge et la combinaison scintillante ---------- */
-COSTUMES.push({id:'scintillante',slot:'suit',n:'Combinaison scintillante de Glissouille',e:'✨'});
-{const g=new THREE.Group();const cols=[0xffffff,0xbfe9ff,0xe7d2ff,0xfff3b0];
- const add=(par,x,y,z,k)=>{const s=new THREE.Mesh(new THREE.OctahedronGeometry(.045,0),glowM(cols[k%4],.95));s.position.set(x,y,z);par.add(s);return s};
- const parts=[];for(let k=0;k<26;k++){const a=k*2.4,y=.05+(k%9)*.09;parts.push(add(hero.torso,Math.sin(a)*.31,y,Math.cos(a)*.31,k))}
- for(const L of[hero.legL,hero.legR])for(let k=0;k<6;k++){const a=k*2.1;parts.push(add(L,Math.sin(a)*.14,-.15-k*.1,Math.cos(a)*.14,k))}
- for(const A of[hero.armL,hero.armR])for(let k=0;k<4;k++){const a=k*2.3;parts.push(add(A,Math.sin(a)*.1,-.1-k*.12,Math.cos(a)*.1,k+1))}
- const shell=new THREE.Mesh(new THREE.CapsuleGeometry(.32,.4,4,10),new THREE.MeshLambertMaterial({color:0xcfe8ff,transparent:true,opacity:.35,emissive:0x3a5a9a,depthWrite:false}));shell.position.y=.38;hero.torso.add(shell);
- g.userData.parts=parts;g.userData.shell=shell;cosParts.scintillante=g;g.visible=false;
- // les paillettes suivent la visibilité du groupe (elles sont attachées au héros, pas au groupe)
- Object.defineProperty(g,'visible',{get(){return this._v},set(v){this._v=v;for(const p of parts)p.visible=v;shell.visible=v}});g.visible=false;}
 function glRewardFilm(done){
  const v=glV,E=GSM;const CP=GSF.p.clone();E.g.visible=true;E.g.scale.setScalar(1.4);
  const bpos=()=>me.p.clone().add(v(0,2.4,1));
@@ -531,12 +539,6 @@ GS.upd=(dt,t)=>{
  if(GS.s.film&&!GS.s.friend&&state==='play'&&!cut&&monSession(GS)===2&&!glGateNext()&&me.car&&Math.hypot(car.p.x-GSW.A[0],car.p.z-GSW.A[1])<38)fightStart(GS);
  if(monSession(GS)===2&&GST.gate[2]&&!sp.g.visible)glLugePark();
 };
-// ailleurs que sur Saturne : Bip prévient (une fois par partie) que Glissouille attend sur les anneaux
-GS.always=(dt,t)=>{
- if(IS_SAT||GSS.told||state!=='play'||cut||!satCall()||monCur()||tour.on||boss.on)return;
- GSS.toldT+=dt;if(GSS.toldT>10&&$('modal').classList.contains('hide')){GSS.told=true;MSFX.arf();setObjective();
-  say('Bip bip ! Un message radio de Saturne : « Wiiiiz… BONG ! » Une ombre glisse sur les anneaux… Monte dans la Comète et touche Saturne !')}
-};
 
 /* ---------- Boss du jour : Glissouille rejoint les boss de Saturne (à tour de rôle) ---------- */
 GS.daily={n:'Glissouille',e:'🦭',ball:0xffffff,
@@ -546,3 +548,4 @@ GS.daily={n:'Glissouille',e:'🦭',ball:0xffffff,
  G:null,make(){if(!this.G){const E=makeSeal();E.g.scale.setScalar(1);this.G=E}return this.G},
  upd(dt,t,phase){const E=this.G;if(!E)return;E.anim(dt,t,{dizzy:phase==='dizzy',slide:phase==='spin'||phase==='flee',talk:phase!=='dizzy'&&Math.sin(t*2)>.5});
   if(phase==='spin')E.g.rotation.y+=dt*7;else E.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
+jeuTest({GST,GSW,GSF,get GSM(){return GSM},get glTrial(){return glTrial()},gl1Q,gl2Hit,gl3Start,glGateHit,glGateNext,glCatch,glLugePark,glFree});

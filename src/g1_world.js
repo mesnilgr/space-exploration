@@ -5,6 +5,8 @@ const lerp=(a,b,t)=>a+(b-a)*t;
 const angDiff=(a,b)=>{let d=b-a;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return d};
 let seed=11;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const store={get(k,d){try{const v=localStorage.getItem('etoiles.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('etoiles.'+k,JSON.stringify(v))}catch(e){}}};
+// crochets pour les essais automatiques : chaque fichier y ajoute ses objets (jeuTest), l'ensemble devient window.__game une fois le jeu prêt
+const JEU_TEST={};const jeuTest=o=>{Object.defineProperties(JEU_TEST,Object.getOwnPropertyDescriptors(o))};
 // Le monde à construire (Mars, la Lune, la Terre ou les anneaux de Saturne) est choisi au chargement d'après la sauvegarde : un seul monde en mémoire à la fois.
 const WORLD=(w=>w==='lune'||w==='terre'||w==='saturne'?w:'mars')((store.get('save',{})||{}).world);
 const IS_MOON=WORLD==='lune',IS_EARTH=WORLD==='terre',IS_MARS=WORLD==='mars',IS_SAT=WORLD==='saturne';

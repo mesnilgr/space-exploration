@@ -25,6 +25,21 @@ Object.assign(MSFX,{
  quake:()=>{tone(36,1.4,'sine',.3,.7);noise(1.2,.2,120)}
 });
 
+/* ---------- Le monstre ---------- */
+const RF=addMonster({id:'ronflor',day:6,planet:'mars',n:'Ronflor',e:'😴',where:'Mars · le volcan de Ronflor, près d’Olympus Mons',crysC:0xffb86b,crysE:'💤',
+ why:'Il n’était pas méchant : il marche en dormant ! Il a pris le coussin de Bip sans même se réveiller, comme un doudou.',
+ fact:'Olympus Mons, sur Mars, est le plus haut volcan du système solaire : environ 22 kilomètres de haut, deux fois et demie la hauteur de l’Everest.',
+ factMore:'La sonde InSight, posée sur Mars en 2018, avait un sismomètre très sensible : elle a enregistré plus de 1 300 séismes martiens. Le sol de Mars tremble un peu… comme quand Ronflor ronfle !',
+ reward:'le coussin-trampoline de la base (on rebondit très haut)',
+ story:'Ronflor, le géant somnambule, a pris le gros coussin tout neuf de Bip ! Il dort au sommet de son volcan, à l’ouest. Grimpe avec les tremplins, attrape les éclats de cristal, pose le sismomètre, puis réveille-le en douceur.',
+ fightT:'Réveille Ronflor en douceur au sommet du volcan : 3 phases (la berceuse, les ronflements, les Z)',
+ wakeT:'Oh non, il s’est rendormi ! Recommence le même truc.',
+ nextT:['Bravo ! Il bâille… mais il dort encore un peu !','Super ! Encore un effort pour le réveiller !'],
+ next:{id:'megaronchon',e:'🤖',where:'Mars · le camp des Ronchonbots',txt:'Une tour géante, faite de Ronchonbots empilés les uns sur les autres… elle vacille… ATCHOUM ! C’est Méga-Ronchon…'}});
+RF.s.tr=Object.assign({pads:0,top:false,shards:0,sis:0,notes:[false,false,false],shakeSaid:false,eyeSaid:false},RF.s.tr||{});
+jeuTest({RF});
+//==== LIEU mars ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
+
 /* ---------- Le modèle : un géant en pyjama étoilé, avec un bonnet de nuit ---------- */
 const RF_SIL=new THREE.MeshBasicMaterial({color:0x14121c});
 function makeRonflor(){
@@ -80,19 +95,6 @@ function makeCushion(s){
  return g;
 }
 const rfCush=makeCushion(1.3);scene.add(rfCush);rfCush.visible=false;
-
-/* ---------- Le monstre ---------- */
-const RF=addMonster({id:'ronflor',day:6,planet:'mars',n:'Ronflor',e:'😴',where:'Mars · le volcan de Ronflor, près d’Olympus Mons',crysC:0xffb86b,crysE:'💤',
- why:'Il n’était pas méchant : il marche en dormant ! Il a pris le coussin de Bip sans même se réveiller, comme un doudou.',
- fact:'Olympus Mons, sur Mars, est le plus haut volcan du système solaire : environ 22 kilomètres de haut, deux fois et demie la hauteur de l’Everest.',
- factMore:'La sonde InSight, posée sur Mars en 2018, avait un sismomètre très sensible : elle a enregistré plus de 1 300 séismes martiens. Le sol de Mars tremble un peu… comme quand Ronflor ronfle !',
- reward:'le coussin-trampoline de la base (on rebondit très haut)',
- story:'Ronflor, le géant somnambule, a pris le gros coussin tout neuf de Bip ! Il dort au sommet de son volcan, à l’ouest. Grimpe avec les tremplins, attrape les éclats de cristal, pose le sismomètre, puis réveille-le en douceur.',
- fightT:'Réveille Ronflor en douceur au sommet du volcan : 3 phases (la berceuse, les ronflements, les Z)',
- wakeT:'Oh non, il s’est rendormi ! Recommence le même truc.',
- nextT:['Bravo ! Il bâille… mais il dort encore un peu !','Super ! Encore un effort pour le réveiller !'],
- next:{id:'megaronchon',e:'🤖',where:'Mars · le camp des Ronchonbots',txt:'Une tour géante, faite de Ronchonbots empilés les uns sur les autres… elle vacille… ATCHOUM ! C’est Méga-Ronchon…'}});
-RF.s.tr=Object.assign({pads:0,top:false,shards:0,sis:0,notes:[false,false,false],shakeSaid:false,eyeSaid:false},RF.s.tr||{});
 const RT=RF.s.tr;
 const rfTrial=()=>!RF.s.film||RF.s.friend?0:!RF.s.crys[0]?1:!RF.s.crys[1]?2:!RF.s.crys[2]?3:0;
 
@@ -561,3 +563,4 @@ RF.daily={n:'Ronflor',e:'😴',ball:0xc77dff,
  upd(dt,t,phase){const C=this.G;if(!C)return;C.setEyes(phase==='dizzy'?.35:1);C.anim(dt,t,{dizzy:phase==='dizzy',walk:phase==='spin'||phase==='flee'?1:0,hop:phase==='flee',yawn:phase==='dizzy'&&Math.sin(t*2)>0});
   if(phase==='spin')C.g.rotation.y+=dt*10;else C.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z);
   if(phase==='dizzy'&&Math.random()<dt*1){MSFX.snore();floatText('Z z z…',tm.p.clone().add(new THREE.Vector3(0,4.5,0)),'#c9b8ff')}}};
+jeuTest({RT,RFW,RFM,RFF,rfFz,get rfShard(){return rfShard},get rfTrial(){return rfTrial()},rfCatch,rfLaunchShard,rfSnore,rfPlant,rfOnTop});

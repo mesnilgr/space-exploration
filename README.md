@@ -12,15 +12,40 @@ Jeu d'aventure 3D pour enfants de 5 à 11 ans, qui tourne dans le navigateur (th
 
 En ligne : https://mesnilgr.github.io/space-exploration/ (avec GitHub Pages activé sur la branche `main`, dossier racine).
 
-En local : ouvrir `index.html` dans un navigateur récent. Le fichier est autonome : three.js et les polices viennent d'un CDN.
+En local : le jeu charge le code de chaque monde depuis un fichier à part, ce qu'un navigateur refuse pour une page ouverte comme simple fichier. Il faut donc un petit serveur :
+
+```sh
+python3 -m http.server 8000   # puis ouvrir http://localhost:8000
+```
+
+Three.js et les polices viennent d'un CDN.
 
 ## Construire
 
-Le jeu est écrit en plusieurs fichiers dans `src/`, assemblés en un seul `index.html` à la racine (servi tel quel par GitHub Pages) :
+Le jeu est écrit en plusieurs fichiers dans `src/`. La construction en fait deux sortes de fichiers, servis tels quels par GitHub Pages :
+
+- `index.html` : la page et le **noyau**, tout ce qui sert sur tous les mondes ;
+- `lieux/<lieu>.<empreinte>.js` : le **paquet** d'un lieu (`mars`, `lune`, `saturne`), chargé seulement quand le chevalier y est.
 
 ```sh
 ./build.sh
 ```
+
+Avant ce découpage, tout le jeu tenait dans `index.html` (1,6 Mo au jour 19, et environ 60 Ko de plus par monstre). Maintenant la première page pèse environ 650 Ko et chaque monde ajoute son paquet (un peu plus de 300 Ko chacun aujourd'hui).
+
+**La règle à connaître.** Dans un fichier source, la ligne `//==== LIEU saturne ====` sépare deux parties. Au-dessus : le noyau. En dessous : le paquet du lieu nommé. Un fichier sans cette ligne va tout entier au noyau. Pour un monstre, on garde au-dessus ce qui sert partout : ses bruitages, sa fiche (`addMonster`), son cadeau s'il marche sur toutes les planètes (déguisement, coup, compagnon) et son annonce sur les autres mondes (`always`). Tout le reste (modèles, épreuves, film, combat, décor) va en dessous.
+
+Les fichiers restent écrits comme s'ils partageaient une seule portée : `outils/construire.mjs` s'occupe du reste. Le noyau prête aux paquets un objet `NOYAU` ; une variable `let` du noyau est lue et écrite à travers lui, si bien qu'un paquet voit toujours la valeur du moment. Le paquet du monde en cours s'exécute à l'endroit du dernier fichier qui contient une ligne `LIEU` (aujourd'hui : juste avant `g2t_terre.js`). `src/g2l_lieux.js` fait le chargement (`chargerLieu`), et affiche un bouton « Réessayer » si le paquet n'arrive pas.
+
+La construction s'arrête avec un message clair si le noyau utilise un nom qui n'existe que dans un lieu, si un lieu utilise un nom d'un autre lieu, si un nom n'existe nulle part (faute de frappe) ou si deux morceaux déclarent le même nom. Un objet du navigateur encore inconnu s'ajoute à `GLOBAUX`, dans `outils/construire.mjs`.
+
+Le dossier `lieux/` est construit : on ne le modifie pas à la main, mais on le publie avec `index.html` (le nom d'un paquet change dès que son contenu change, l'ancien fichier est supprimé). Les crochets pour les essais automatiques (`window.__game`) se déclarent dans chaque fichier avec `jeuTest({…})`.
+
+| Outil | Rôle |
+| --- | --- |
+| `outils/construire.mjs` | La construction : découpe, vérifie les noms, écrit `index.html` et `lieux/` |
+| `outils/portee.mjs` | L'analyse de portée (qui déclare quoi, qui utilise quoi) |
+| `outils/acorn.mjs` | L'analyseur JavaScript Acorn 8.19.2 (licence MIT, voir `outils/acorn.LICENSE`), copié ici pour construire sans réseau |
 
 | Fichier | Contenu |
 | --- | --- |
@@ -38,6 +63,7 @@ Le jeu est écrit en plusieurs fichiers dans `src/`, assemblés en un seul `inde
 | `src/g3_ui.js` | Sons, voix, épreuves, menus, espace parents |
 | `src/g2q_quetes.js` | Carnet de mission, questions éclair, Pip, coffres, déguisements, tremplins, Lumis |
 | `src/g2d_jour.js` | Mission du jour : cristaux du jour et boss du jour (Professeur Tourbillon, puis les monstres amis à tour de rôle) |
+| `src/g2l_lieux.js` | Les lieux : charge le paquet du monde en cours (`chargerLieu`), bouton « Réessayer » s'il n'arrive pas |
 | `src/m00_monstres.js` | Monstres du jour : système commun (film d’annonce, sessions, repaire, combat en 3 phases, Bestiaire, teaser) |
 | `src/m02_glouglou.js` | Jour 2 : Glouglou, la limace mange-glace |
 | `src/m03_bourrasque.js` | Jour 3 : Bourrasque, le dragon de poussière (tempête, boussole, messages radio, coup Tornade) |
@@ -171,7 +197,7 @@ Troisième monde, ouvert dès que Mars est libérée (galaxie depuis le vaisseau
 - Monde : prairie, forêt, plage et mer à l'est, phare, ciel bleu et nuages ; gravité plus forte (on saute moins haut que sur Mars).
 - Mission principale : camp des Ronchonbots dans la forêt (cadenas), plage à nettoyer (9 déchets à trier : poubelle jaune = emballages et papiers, verte = verre, marron = compost), jardin des abeilles (5 fleurs à planter, chacune avec une question), puis le Capitaine Grisaille en vacances (chapeau de paille, bouée canard).
 - Missions bonus : 4 bébés tortues à guider jusqu'à la mer (récompense : masque et tuba), 4 arbres à planter sur la colline, 8 balises de faits sur la Terre, mission du jour avec le Professeur Tourbillon.
-- Dans le code : `IS_MARS`, `IS_MOON`, `IS_EARTH` et `WV(mars, lune, terre)` ; les fonctions propres à Mars (base de survie, Pip, coffres, Lumis, monstres) testent `IS_MARS`.
+- Dans le code : `IS_MARS`, `IS_MOON`, `IS_EARTH` (et `IS_SAT` depuis Saturne) et `WV(mars, lune, terre, saturne)` ; les fonctions propres à Mars (base de survie, Pip, coffres, Lumis, monstres) testent `IS_MARS`. La Terre n'a pas encore de monstre du jour, donc pas de paquet dans `lieux/` : son code est dans le noyau.
 
 ## Vie privée : la règle
 
@@ -183,7 +209,7 @@ Le dépôt est public. **Aucun commit ne contient d'information personnelle ni d
 
 ## Tests
 
-`./build.sh` lance aussi des tests légers sans navigateur (`node --test`, environ une seconde, dossier `tests/`) et échoue si l'un d'eux échoue. Ils vérifient que chaque mot du jeu se tape avec le clavier du jeu, que la « première lettre » attendue n'a pas d'accent (île → i), que chaque calcul se tape sur le pavé et que chaque fiche de science est complète ; `tests/mots.test.mjs` vérifie la banque (32 sons, chaque mot une seule fois, phrase et son à colorier, mots simples d'abord, tous les mots des évaluations nationales et de la liste d'Éduscol) ; `tests/sons.test.mjs` fait jouer un enfant simulé pendant quatre semaines (on explore, jamais au-dessus du niveau, un son par semaine, révisions, anciennes parties gardées, Spelling Empire) ; `tests/anneaurex.test.mjs` vérifie le monstre du jour 15, `tests/pixelor.test.mjs` celui du jour 16 (questions de formes tapables au pavé à tous les niveaux, « Bloup-bloup » en vrai bruit), `tests/brumax.test.mjs` celui du jour 17 et `tests/tambourix.test.mjs` celui du jour 18 (les coups à compter correspondent à ce qui est joué et se tapent au pavé, motifs de deux couleurs pour les petits, « Boum, boum, tac » en vrais bruits), `tests/geysor.test.mjs` celui du jour 19 (chaque énigme de miroirs a une solution, calculs justes, rien d’important dans une fissure, Titan et Encelade bien séparés) ; `tests/voix.test.mjs` fait parler le jeu sur une tablette simulée (voix muette tant qu'aucune phrase n'est lancée pendant un appui, musique baissée sous la voix, phrases qui ne se coupent pas). Ajouter un test ici à chaque bug corrigé.
+`./build.sh` lance aussi des tests légers sans navigateur (`node --test`, environ une seconde, dossier `tests/`) et échoue si l'un d'eux échoue. Ils vérifient que chaque mot du jeu se tape avec le clavier du jeu, que la « première lettre » attendue n'a pas d'accent (île → i), que chaque calcul se tape sur le pavé et que chaque fiche de science est complète ; `tests/mots.test.mjs` vérifie la banque (32 sons, chaque mot une seule fois, phrase et son à colorier, mots simples d'abord, tous les mots des évaluations nationales et de la liste d'Éduscol) ; `tests/sons.test.mjs` fait jouer un enfant simulé pendant quatre semaines (on explore, jamais au-dessus du niveau, un son par semaine, révisions, anciennes parties gardées, Spelling Empire) ; `tests/anneaurex.test.mjs` vérifie le monstre du jour 15, `tests/pixelor.test.mjs` celui du jour 16 (questions de formes tapables au pavé à tous les niveaux, « Bloup-bloup » en vrai bruit), `tests/brumax.test.mjs` celui du jour 17 et `tests/tambourix.test.mjs` celui du jour 18 (les coups à compter correspondent à ce qui est joué et se tapent au pavé, motifs de deux couleurs pour les petits, « Boum, boum, tac » en vrais bruits), `tests/geysor.test.mjs` celui du jour 19 (chaque énigme de miroirs a une solution, calculs justes, rien d’important dans une fissure, Titan et Encelade bien séparés) ; `tests/voix.test.mjs` fait parler le jeu sur une tablette simulée (voix muette tant qu'aucune phrase n'est lancée pendant un appui, musique baissée sous la voix, phrases qui ne se coupent pas) ; `tests/construction.test.mjs` vérifie le découpage par lieu (un petit jeu inventé est construit puis vraiment exécuté monde par monde ; les messages d'erreur ; dans le vrai jeu : une seule ligne `LIEU` par monstre et sur la bonne planète, rien d'un lieu dans le noyau, les cadeaux qui marchent partout restés dans `index.html`, le nom de chaque paquet égal à l'empreinte de son contenu, et des plafonds de taille : `index.html` sous 800 Ko, un paquet sous 1 200 Ko) ; `tests/films.test.mjs` vérifie qu'un film passé d'un appui ne laisse pas un minuteur toucher un objet déjà retiré. Ajouter un test ici à chaque bug corrigé.
 
 ## Espace parents : copie de secours
 

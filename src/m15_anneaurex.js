@@ -31,6 +31,30 @@ Object.assign(MSFX,{
 
 /* ---------- Les modèles : Anneaurex et ses bébés (un serpent fait de boules, qui peut suivre un chemin ou prendre une forme) ---------- */
 const axV=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+/* ---------- Le monstre ---------- */
+const AX=addMonster({id:'anneaurex',day:15,planet:'saturne',n:'Anneaurex',e:'🐍',where:'Saturne · le ciel des anneaux',crysC:0xd9b8ff,crysE:'🚪',
+ why:'Il n’était pas méchant : Anneaurex adore passer dans les portes… alors il les avalait pour les garder ! Et le turbo de la Comète brillait comme un gros bonbon orange.',
+ fact:'Saturne est si légère pour sa taille qu’elle flotterait dans une baignoire géante remplie d’eau : elle est moins dense que l’eau !',
+ factMore:'Saturne est faite surtout d’hydrogène et d’hélium, des gaz très légers. Elle est 95 fois plus lourde que la Terre, mais si grosse que plus de 700 Terres tiendraient dedans.',
+ reward:'le turbo de la Comète 🔥 (vole partout autour des anneaux et appuie sur Turbo pour foncer)',
+ story:'Anneaurex, le serpent des anneaux, a avalé les portes d’entraînement de Bip… et le turbo de la Comète ! Pilote la Comète dans le ciel des anneaux : réussis les trois épreuves pour trouver les trois cristaux qui ouvrent sa grotte.',
+ fightT:'Le combat en vol : 3 phases (passer dans son anneau, dans son anneau qui bouge, dans son ressort), puis toucher le bout de sa queue qui brille',
+ wakeT:'Oh ! Anneaurex s’est dénoué tout seul. Passe encore dans son anneau !',
+ nextT:['Bravo ! Anneaurex se dénoue : « Pop ! » Attention, il change de truc !','Super ! Phase suivante !'],
+ againT:['Ton épée est rechargée ! Passe encore dans son anneau !','Super ! Il se dénoue… recommence !'],
+ next:{id:'pixelor',e:'👾',where:'Saturne · les satellites',txt:'Une petite ombre toute carrée saute de satellite en satellite… et quand elle a peur, elle se transforme en pixels ! C’est Pixelor, le lutin des satellites !'}});
+AX.s.tr=Object.assign({g:0,lp:0,hd:[false,false,false],kid:[false,false,false]},AX.s.tr||{});
+const AXS={asking:false,saidT:0,radarT:0,heat:'',told:false,toldT:0,find:-1,bump:0};
+const AXV={on:false,p:axV(0,0,0),yaw:0,vy:0,spd:0,turbo:0,turboCd:0,bank:0,warnT:0,free:false};
+// ailleurs que sur Saturne : Bip prévient (une fois par partie) qu’Anneaurex attend sur les anneaux
+AX.always=(dt,t)=>{
+ if(IS_SAT||AXS.told||state!=='play'||cut||AX.s.friend||AX.s.film||!monAfter(GS)||monCur()||tour.on||boss.on)return;
+ AXS.toldT+=dt;if(AXS.toldT>10&&$('modal').classList.contains('hide')){AXS.told=true;MSFX.hiss();
+  say('Bip bip ! Un message radio de Saturne : « Sssss… GLOUP ! » Une longue ombre ondule entre les anneaux… Monte dans la Comète et touche Saturne !')}
+};
+jeuTest({AX,AXS,AXV});
+//==== LIEU saturne ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
 const axG=(x,z,h=0)=>axV(x,H(x,z)+h,z);
 const axSide=n=>axV(n.z,0,-n.x).normalize();
 function axHoop(N,C,n,r){const s=axSide(n),o=[];for(let i=0;i<N;i++){const a=Math.PI/2+i/(N-1)*Math.PI*2*.92;o.push(C.clone().addScaledVector(s,Math.cos(a)*r).add(axV(0,Math.sin(a)*r,0)))}return o}
@@ -90,20 +114,6 @@ function makeSnake(o={}){
  };
  E.anim(0,0);return E;
 }
-
-/* ---------- Le monstre ---------- */
-const AX=addMonster({id:'anneaurex',day:15,planet:'saturne',n:'Anneaurex',e:'🐍',where:'Saturne · le ciel des anneaux',crysC:0xd9b8ff,crysE:'🚪',
- why:'Il n’était pas méchant : Anneaurex adore passer dans les portes… alors il les avalait pour les garder ! Et le turbo de la Comète brillait comme un gros bonbon orange.',
- fact:'Saturne est si légère pour sa taille qu’elle flotterait dans une baignoire géante remplie d’eau : elle est moins dense que l’eau !',
- factMore:'Saturne est faite surtout d’hydrogène et d’hélium, des gaz très légers. Elle est 95 fois plus lourde que la Terre, mais si grosse que plus de 700 Terres tiendraient dedans.',
- reward:'le turbo de la Comète 🔥 (vole partout autour des anneaux et appuie sur Turbo pour foncer)',
- story:'Anneaurex, le serpent des anneaux, a avalé les portes d’entraînement de Bip… et le turbo de la Comète ! Pilote la Comète dans le ciel des anneaux : réussis les trois épreuves pour trouver les trois cristaux qui ouvrent sa grotte.',
- fightT:'Le combat en vol : 3 phases (passer dans son anneau, dans son anneau qui bouge, dans son ressort), puis toucher le bout de sa queue qui brille',
- wakeT:'Oh ! Anneaurex s’est dénoué tout seul. Passe encore dans son anneau !',
- nextT:['Bravo ! Anneaurex se dénoue : « Pop ! » Attention, il change de truc !','Super ! Phase suivante !'],
- againT:['Ton épée est rechargée ! Passe encore dans son anneau !','Super ! Il se dénoue… recommence !'],
- next:{id:'pixelor',e:'👾',where:'Saturne · les satellites',txt:'Une petite ombre toute carrée saute de satellite en satellite… et quand elle a peur, elle se transforme en pixels ! C’est Pixelor, le lutin des satellites !'}});
-AX.s.tr=Object.assign({g:0,lp:0,hd:[false,false,false],kid:[false,false,false]},AX.s.tr||{});
 const AXT=AX.s.tr;
 const axTrial=()=>!AX.s.film||AX.s.friend?0:!AX.s.crys[0]?1:!AX.s.crys[1]?2:!AX.s.crys[2]?3:0;
 // Anneaurex vient le lendemain de Glissouille (ou aussitôt après lui en mode « Rejouer la mission »)
@@ -114,8 +124,6 @@ function axAsk(o,done){askQ(Object.assign({easy:false},o,{done:first=>{SAVE.star
 const AXW={PAD:[-14,12],LR:[-118,70],AC:[-92,70],CC:[20,-48],BIG:[70,25],ZONE:[-60,-15],
  HIDE:[[-38,-2,17],[-52,12,22],[-76,-8,19],[-45,-30,24],[-70,-36,18],[-90,-18,23],[-60,-56,20],[-30,-44,18]],PIECE:[1,4,6],
  KIDS:[[-50,58,20],[-78,24,24],[-74,98,19]],gates:[],hide:[],kids:[],big:null,lgate:null,crys:null};
-const AXS={asking:false,saidT:0,radarT:0,heat:'',told:false,toldT:0,find:-1,bump:0};
-const AXV={on:false,p:axV(0,0,0),yaw:0,vy:0,spd:0,turbo:0,turboCd:0,bank:0,warnT:0,free:false};
 const AXF={st:'swim',t:0,C:axV(0,0,0),n:axV(0,0,1),r:6,psd:null,base:axV(0,0,0),sp:axV(0,0,0)};
 let AXM=null,AXFL=null,AXFLAME=null,AXTURBO=null,AXFG=null;// le serpent, la Comète qui vole, sa flamme, le turbo du film, la porte du film
 const axPad=()=>axG(AXW.PAD[0],AXW.PAD[1]);
@@ -497,12 +505,6 @@ AX.upd=(dt,t)=>{
  // session 2 : une fois les Anneautins réveillés, le combat commence quand la Comète arrive devant sa grotte
  if(AX.s.film&&!AX.s.friend&&AXV.on&&state==='play'&&!cut&&se===2&&AXT.kid.every(Boolean)&&AXV.p.distanceTo(axAC())<42)fightStart(AX);
 };
-// ailleurs que sur Saturne : Bip prévient (une fois par partie) qu’Anneaurex attend sur les anneaux
-AX.always=(dt,t)=>{
- if(IS_SAT||AXS.told||state!=='play'||cut||AX.s.friend||AX.s.film||!monAfter(GS)||monCur()||tour.on||boss.on)return;
- AXS.toldT+=dt;if(AXS.toldT>10&&$('modal').classList.contains('hide')){AXS.told=true;MSFX.hiss();
-  say('Bip bip ! Un message radio de Saturne : « Sssss… GLOUP ! » Une longue ombre ondule entre les anneaux… Monte dans la Comète et touche Saturne !')}
-};
 
 /* ---------- Boss du jour : Anneaurex rejoint les boss de Saturne (à tour de rôle) ---------- */
 AX.daily={n:'Anneaurex',e:'🐍',ball:0xd9b8ff,
@@ -514,3 +516,4 @@ AX.daily={n:'Anneaurex',e:'🐍',ball:0xd9b8ff,
   const want=phase==='dizzy'?axKnot(E.N,axV(0,2.6,0),axV(0,0,1),.8):axCoil(E.N,axV(0,0,0),.7);if(E.ph!==phase){E.ph=phase;E.shape(want,4)}E.tgt=want;E.step(dt);
   E.anim(dt,t,{dizzy:phase==='dizzy',talk:phase!=='dizzy'&&Math.sin(t*2)>.5});
   if(phase==='spin')E.g.rotation.y+=dt*7;else E.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
+jeuTest({AXT,AXW,AXF,get AXM(){return AXM},get axTrial(){return axTrial()},axTakeoff,axLand,axLandNow,axGatePass,axLoop,axFound,axKidPass,axAim,axHeat,axAC,axPad});

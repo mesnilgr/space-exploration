@@ -69,6 +69,6 @@ test('les bruits de Brumax et des Givrons sont de vrais bruits', () => {
 });
 
 test('tout ce que l’outil d’essai expose existe vraiment (une faute de nom cassait la fin du démarrage)', () => {
-  const noms = boucle.match(/window\.__game=\{([^\n]*)/)[1].match(/\bbm[A-Z]\w+/g);
+  const noms = src.match(/^jeuTest\(\{[^\n]*/gm).join(' ').match(/\bbm[A-Z]\w+/g);
   for (const n of new Set(noms)) assert.ok(new RegExp(`(function ${n}\\(|const ${n}=)`).test(src), `${n} n’existe pas`);
 });

@@ -25,6 +25,35 @@ Object.assign(MSFX,{
  crackle:()=>{for(let i=0;i<6;i++)noise(.05,.1,3000+Math.random()*2000,i*.07);tone(660,.2,'sine',.05,1.2,.45)},
  popbig:()=>{tone(700,.12,'sine',.3,2.6);noise(.15,.3,5000);[880,1175,1568].forEach((f,i)=>tone(f,.15,'triangle',.08,1,.1+i*.06))}
 });
+
+/* ---------- Le monstre ---------- */
+const CU=addMonster({id:'chut',day:8,planet:'lune',n:'Chut',e:'🤫',where:'La Lune · le cratère silencieux, au nord',crysC:0xc9b8ff,crysE:'🫧',
+ why:'Il n’était pas méchant : dehors, sur la Lune, Chut n’entend jamais rien. Il voulait juste écouter des sons… alors il les gardait dans son bocal plein d’air !',
+ fact:'Le son a besoin d’air pour voyager. Sur la Lune, il n’y a presque pas d’air : dehors, c’est le silence total, même si une fusée décolle juste à côté !',
+ factMore:'Les astronautes se parlaient avec des radios : les ondes radio, elles, traversent le vide. Dans leur casque et dans leur vaisseau, il y a de l’air : là, on peut entendre.',
+ reward:'le casque radio de Chut 🎧 (avec, Bip a une voix rigolote !)',
+ story:'Chut, le voleur de sons, a aspiré le rire de Bip ! Rattrape les bulles de sons, rejoue les sons dans le dôme à air, réveille les antennes radio, puis trouve Chut dans son cratère… même s’il est invisible !',
+ fightT:'Trouve Chut dans son cratère : 3 phases (ses empreintes, la poussière, les sons renvoyés)',
+ wakeT:'Pfiou… Chut est redevenu invisible ! Recommence le même truc.',
+ nextT:['Bravo ! Chut éternue encore… mais il redevient invisible !','Super ! Ses oreilles tremblent : encore un effort !'],
+ next:{id:'cratator',e:'🦀',where:'La Lune · la course des cratères',txt:'Dans un grand cratère, deux grosses pinces claquent… clac clac ! Quelqu’un se pince son propre derrière… Aïe ! C’est Cratator…'}});
+CU.s.tr=Object.assign({bub:[false,false,false],drum:false,round:0,relay:[false,false,false],sil:[false,false,false]},CU.s.tr||{});
+
+/* ---------- Les messages radio : petits problèmes lunaires (au niveau de l’enfant) ---------- */
+function cuLv(){const c=M_CONCEPTS[mIdx()];return c?c.lv:0}
+
+/* ---------- Le casque radio de Chut (déguisement) : avec, Bip a une voix rigolote ---------- */
+COSTUMES.push({id:'casqueradio',slot:'hat',n:'Casque radio de Chut (voix rigolote de Bip)',e:'🎧'});
+{const g=new THREE.Group();const band=mesh(new THREE.TorusGeometry(.33,.045,6,20,Math.PI),lam(0x8f86b3),0,.05,0,g);band.rotation.z=0;
+ for(const s of[-1,1]){const cup=mesh(new THREE.CylinderGeometry(.15,.15,.12,14),lam(0xc9b8ff),.33*s,.02,0,g);cup.rotation.z=Math.PI/2;mesh(new THREE.CylinderGeometry(.1,.1,.13,12),lam(0x26214d),.34*s,.02,0,g).rotation.z=Math.PI/2}
+ const ant=mesh(new THREE.CylinderGeometry(.015,.015,.4),lam(0x3b2f7a),.34,.25,0,g);mesh(new THREE.SphereGeometry(.05,8,6),glowM(0xff6fb3),.34,.46,0,g);
+ const mic=mesh(new THREE.CylinderGeometry(.015,.015,.32),lam(0x3b2f7a),-.3,-.12,.14,g);mic.rotation.x=1.2;mesh(new THREE.SphereGeometry(.045,8,6),lam(0x26214d),-.22,-.15,.29,g);
+ hero.head.add(g);cosParts.casqueradio=g;g.visible=Q.cos.hat==='casqueradio'}
+const cuFunnyVoice=()=>Q.cos&&Q.cos.hat==='casqueradio';
+// déc. 2026 : le casque avait été mis d'office et rendait toute la voix aiguë ; on l'enlève une fois (il reste dans la garde-robe)
+if(!Q.voiceFix){if(Q.cos.hat==='casqueradio'){Q.cos.hat=null;save()}Q.voiceFix=true}
+jeuTest({CU});
+//==== LIEU lune ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
 // les trois sons volés : 0 le « ding » de la Comète, 1 le « bip » de la radio, 2 le « boing » des Rebondobots
 const CU_SND=[()=>MSFX.ding(),()=>MSFX.bipr(),()=>MSFX.boingc()];
 const CU_COL=[0xffc23d,0x38d9f5,0xff6fb3];
@@ -103,24 +132,8 @@ function cuBubble(col,r,txt){const g=new THREE.Group();
  const h=new THREE.Mesh(new THREE.SphereGeometry(r*.18,8,6),glowM(0xffffff,.8));h.position.set(-r*.4,r*.45,r*.55);g.add(h);
  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:cuNoteTex(txt||'♪','#'+col.toString(16).padStart(6,'0')),transparent:true,depthWrite:false}));sp.scale.setScalar(r*1.3);g.add(sp);
  return{g,s,sp}}
-
-/* ---------- Le monstre ---------- */
-const CU=addMonster({id:'chut',day:8,planet:'lune',n:'Chut',e:'🤫',where:'La Lune · le cratère silencieux, au nord',crysC:0xc9b8ff,crysE:'🫧',
- why:'Il n’était pas méchant : dehors, sur la Lune, Chut n’entend jamais rien. Il voulait juste écouter des sons… alors il les gardait dans son bocal plein d’air !',
- fact:'Le son a besoin d’air pour voyager. Sur la Lune, il n’y a presque pas d’air : dehors, c’est le silence total, même si une fusée décolle juste à côté !',
- factMore:'Les astronautes se parlaient avec des radios : les ondes radio, elles, traversent le vide. Dans leur casque et dans leur vaisseau, il y a de l’air : là, on peut entendre.',
- reward:'le casque radio de Chut 🎧 (avec, Bip a une voix rigolote !)',
- story:'Chut, le voleur de sons, a aspiré le rire de Bip ! Rattrape les bulles de sons, rejoue les sons dans le dôme à air, réveille les antennes radio, puis trouve Chut dans son cratère… même s’il est invisible !',
- fightT:'Trouve Chut dans son cratère : 3 phases (ses empreintes, la poussière, les sons renvoyés)',
- wakeT:'Pfiou… Chut est redevenu invisible ! Recommence le même truc.',
- nextT:['Bravo ! Chut éternue encore… mais il redevient invisible !','Super ! Ses oreilles tremblent : encore un effort !'],
- next:{id:'cratator',e:'🦀',where:'La Lune · la course des cratères',txt:'Dans un grand cratère, deux grosses pinces claquent… clac clac ! Quelqu’un se pince son propre derrière… Aïe ! C’est Cratator…'}});
-CU.s.tr=Object.assign({bub:[false,false,false],drum:false,round:0,relay:[false,false,false],sil:[false,false,false]},CU.s.tr||{});
 const CUT=CU.s.tr;
 const cuTrial=()=>!CU.s.film||CU.s.friend?0:!CU.s.crys[0]?1:!CU.s.crys[1]?2:!CU.s.crys[2]?3:0;
-
-/* ---------- Les messages radio : petits problèmes lunaires (au niveau de l’enfant) ---------- */
-function cuLv(){const c=M_CONCEPTS[mIdx()];return c?c.lv:0}
 function cuRadioQ(i){
  const lv=cuLv();const Q=(txt,say,ans,full,x)=>Object.assign({txt,say,ans,full,cid:'ext'},x||{});
  if(lv===0){if(i===1){const n=rint(2,7);return Q(`${n} + 1`,`Message radio : Bip a vu ${n} cratères. Puis encore 1. Combien de cratères ?`,n+1,`${n} plus 1, ça fait ${n+1} cratères !`,{dots:[n,1]})}
@@ -298,7 +311,7 @@ function chutIntro(){
     say('Chhhhhut ! Une petite boule de poils avec des oreilles géantes… C’est Chut, le voleur de sons !')},
    upd(k,dt){const t=performance.now()/1000;hopTo(CP,dt,k<.35?0:4.5);C.anim(dt,t,{hop:k>.35?5:0,hopH:1.1,listen:1});bip.position.copy(bp());bip.rotation.z=0},
    cam:k=>[CP.clone().addScaledVector(fw,-6).addScaledVector(sd,-5).add(v(0,3,0)),C.g.position.clone().add(v(0,1.6,0))],snap:true},
-  {d:5.4,on(){say('Il ouvre son bocal… SLURP ! Il aspire le rire de Bip !');setTimeout(()=>{MSFX.suck();sucked=true;cuLaughB.visible=true;cuLaughB.position.copy(bp())},900);
+  {d:5.4,on(){say('Il ouvre son bocal… SLURP ! Il aspire le rire de Bip !');setTimeout(()=>{if(!cuLaughB)return;/* film passé entre-temps */MSFX.suck();sucked=true;cuLaughB.visible=true;cuLaughB.position.copy(bp())},900);
     setTimeout(()=>{say('Bip : « Hi hi… » … Oh non ! Je ris… et rien ne sort ! Je ris en silence !');floatText('🤭 … … …',bp().add(v(0,.8,0)),'#fff27a');MSFX.chut()},3000)},
    upd(k,dt){const t=performance.now()/1000;C.anim(dt,t,{listen:1,shh:false});const jp=C.jar.getWorldPosition(v(0,0,0));
     if(sucked&&cuLaughB.visible){cuLaughB.position.lerp(jp,Math.min(1,dt*3));if(cuLaughB.position.distanceTo(jp)<.4){cuLaughB.visible=false;C.laugh.visible=true;burst(jp,0xfff27a,20,3)}}
@@ -505,17 +518,6 @@ CU.fight={
 // la question de la phase (au niveau normal de l’enfant) : épeler, calculer, épeler
 CU.fightAsk=onOk=>cuAsk({kind:['sp','m','sp'][fight.ph]||'m',title:'⚡ Recharge ton épée : réponds juste !'},onOk);
 
-/* ---------- Le casque radio de Chut (déguisement) : avec, Bip a une voix rigolote ---------- */
-COSTUMES.push({id:'casqueradio',slot:'hat',n:'Casque radio de Chut (voix rigolote de Bip)',e:'🎧'});
-{const g=new THREE.Group();const band=mesh(new THREE.TorusGeometry(.33,.045,6,20,Math.PI),lam(0x8f86b3),0,.05,0,g);band.rotation.z=0;
- for(const s of[-1,1]){const cup=mesh(new THREE.CylinderGeometry(.15,.15,.12,14),lam(0xc9b8ff),.33*s,.02,0,g);cup.rotation.z=Math.PI/2;mesh(new THREE.CylinderGeometry(.1,.1,.13,12),lam(0x26214d),.34*s,.02,0,g).rotation.z=Math.PI/2}
- const ant=mesh(new THREE.CylinderGeometry(.015,.015,.4),lam(0x3b2f7a),.34,.25,0,g);mesh(new THREE.SphereGeometry(.05,8,6),glowM(0xff6fb3),.34,.46,0,g);
- const mic=mesh(new THREE.CylinderGeometry(.015,.015,.32),lam(0x3b2f7a),-.3,-.12,.14,g);mic.rotation.x=1.2;mesh(new THREE.SphereGeometry(.045,8,6),lam(0x26214d),-.22,-.15,.29,g);
- hero.head.add(g);cosParts.casqueradio=g;g.visible=Q.cos.hat==='casqueradio'}
-const cuFunnyVoice=()=>Q.cos&&Q.cos.hat==='casqueradio';
-// déc. 2026 : le casque avait été mis d'office et rendait toute la voix aiguë ; on l'enlève une fois (il reste dans la garde-robe)
-if(!Q.voiceFix){if(Q.cos.hat==='casqueradio'){Q.cos.hat=null;save()}Q.voiceFix=true}
-
 /* ---------- La récompense : le rire de Bip revient, le casque radio ---------- */
 function cuRewardFilm(done){
  const v=(x,y,z)=>new THREE.Vector3(x,y,z);const C=CUM;const A=cuA();
@@ -570,3 +572,4 @@ CU.daily={n:'Chut',e:'🤫',ball:0xc9b8ff,
  upd(dt,t,phase){const C=this.G;if(!C)return;C.anim(dt,t,{dizzy:phase==='dizzy',hop:phase==='spin'||phase==='flee'?5:0,hopH:.9,happy:phase==='dizzy',listen:phase==='spin'});
   if(phase==='spin')C.g.rotation.y+=dt*9;else C.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z);
   if(phase==='dizzy'&&Math.random()<dt*.8){MSFX.hihi();floatText('Hi hi !',tm.p.clone().add(new THREE.Vector3(0,4,0)),'#c9b8ff')}}};
+jeuTest({CUT,CUW,CUM,CUF,DM,cuCatchBubble,cuDrumOut,cuPadHit,cuRelayWake,cuSilPop,cuPoke,cuFound,cuRadioQ,get cuTrial(){return cuTrial()}});

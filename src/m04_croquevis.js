@@ -22,6 +22,21 @@ Object.assign(MSFX,{
  tick:()=>tone(880,.09,'square',.08)
 });
 
+/* ---------- Le monstre ---------- */
+const CR=addMonster({id:'croquevis',day:4,planet:'mars',n:'Croquevis',e:'🔩',where:'Mars · la casse aux boulons',crysC:0xffd27a,crysE:'🔩',
+ why:'Il n’était pas méchant : il avait tout le temps faim de métal, et quand il a le ventre vide, il devient grognon !',
+ fact:'Mars est rouge à cause de la rouille : sa poussière contient beaucoup de fer rouillé.',
+ factMore:'Les rovers roulent très lentement pour ne pas se coincer dans le sable : le rover Curiosity avance au plus à environ 4 centimètres par seconde.',
+ reward:'le radar à glace de Pip, et Pip qui danse et klaxonne',
+ story:'Croquevis, le mangeur de boulons, a croqué le radar de Pip et recraché les pièces partout ! Trouve la pièce cachée dans la ferraille, ouvre sa cage avec le droïde, fais la course avec Pip, puis va le voir dans sa casse.',
+ fightT:'Combats Croquevis devant sa casse : 3 phases (les aimants, la charge collante, la toupie)',
+ wakeT:'Trop tard, il s’est réveillé ! Recommence le même truc.',
+ nextT:['Bravo ! Attention, il change de truc !','Super ! Phase suivante !'],
+ next:{id:'magmatou',e:'🐈',where:'Mars · le tunnel de lave',txt:'Une ombre de chat se faufile dans un tunnel tout chaud… Miaou ! Et des pelotes de laine qui fument ! C’est Magmatou, le chat de lave…'}});
+CR.s.tr=Object.assign({pile:[0,0,0],pileQ:[false,false,false],found:0,cage:0,race:0,towers:[false,false,false]},CR.s.tr||{});
+jeuTest({CR});
+//==== LIEU mars ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
+
 /* ---------- Le modèle : une boule de métal rouillée avec un gros aimant sur la tête ---------- */
 const CR_SIL=new THREE.MeshBasicMaterial({color:0x14121c});
 function makeHorse(s,par){// un aimant en fer à cheval (rouge, bouts argentés)
@@ -74,19 +89,6 @@ function makeCroq(){
  return C;
 }
 const CRM=makeCroq();scene.add(CRM.g);CRM.g.visible=false;
-
-/* ---------- Le monstre ---------- */
-const CR=addMonster({id:'croquevis',day:4,planet:'mars',n:'Croquevis',e:'🔩',where:'Mars · la casse aux boulons',crysC:0xffd27a,crysE:'🔩',
- why:'Il n’était pas méchant : il avait tout le temps faim de métal, et quand il a le ventre vide, il devient grognon !',
- fact:'Mars est rouge à cause de la rouille : sa poussière contient beaucoup de fer rouillé.',
- factMore:'Les rovers roulent très lentement pour ne pas se coincer dans le sable : le rover Curiosity avance au plus à environ 4 centimètres par seconde.',
- reward:'le radar à glace de Pip, et Pip qui danse et klaxonne',
- story:'Croquevis, le mangeur de boulons, a croqué le radar de Pip et recraché les pièces partout ! Trouve la pièce cachée dans la ferraille, ouvre sa cage avec le droïde, fais la course avec Pip, puis va le voir dans sa casse.',
- fightT:'Combats Croquevis devant sa casse : 3 phases (les aimants, la charge collante, la toupie)',
- wakeT:'Trop tard, il s’est réveillé ! Recommence le même truc.',
- nextT:['Bravo ! Attention, il change de truc !','Super ! Phase suivante !'],
- next:{id:'magmatou',e:'🐈',where:'Mars · le tunnel de lave',txt:'Une ombre de chat se faufile dans un tunnel tout chaud… Miaou ! Et des pelotes de laine qui fument ! C’est Magmatou, le chat de lave…'}});
-CR.s.tr=Object.assign({pile:[0,0,0],pileQ:[false,false,false],found:0,cage:0,race:0,towers:[false,false,false]},CR.s.tr||{});
 const CT=CR.s.tr;
 const crTrial=()=>!CR.s.film||CR.s.friend?0:!CR.s.crys[0]?1:!CR.s.crys[1]?2:!CR.s.crys[2]?3:0;
 
@@ -525,3 +527,4 @@ CR.daily={n:'Croquevis',e:'🔩',ball:0xb7bfcc,
   if(phase==='spin')C.g.rotation.y+=dt*10;else C.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z);
   if(phase==='dizzy'&&Math.random()<dt*1){MSFX.clonk();floatText('Clang !',tm.p.clone().add(new THREE.Vector3(0,4.5,0)),'#ffd27a')}}};
 pipRadarLook();
+jeuTest({CT,CRW,CRM,CF,crRace,crPiece,get crTrial(){return crTrial()},get crHoldPip(){return crHoldPip},pipRadar,crRaceStart,openCage2});

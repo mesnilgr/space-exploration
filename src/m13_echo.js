@@ -31,6 +31,53 @@ Object.assign(MSFX,{
  prrt:()=>{sweep('square',[300,720,250],[.1,.26],.08,[900,1700,700]);noise(.2,.1,1800)}
 });
 
+/* ---------- Le monstre ---------- */
+const EC=addMonster({id:'echo',day:13,planet:'lune',n:'Écho',e:'🦜',where:'La Lune · la base de Grisaille, à l’ouest',crysC:0x2fc6b8,crysE:'🦜',
+ why:'Il n’était pas méchant : Écho voulait juste qu’on lui parle ! Tout seul près de la base de Grisaille, il répétait tout ce qu’il entendait… même les bêtises.',
+ fact:'Les perroquets savent imiter les sons et les voix. Mais sur la Lune, il n’y a pas d’air : le son ne voyage pas, et il n’y a jamais d’écho dehors !',
+ factMore:'Sur la Terre, un écho, c’est un son qui rebondit sur une paroi (une montagne, un mur) et qui revient jusqu’à toi. Les astronautes sur la Lune se parlaient par radio, à l’intérieur de leur casque.',
+ reward:'le sticker doré 🏅, le rang de Chevalier de la Lune 🌙 et l’album de stickers de la Lune',
+ story:'Écho, le perroquet qui répète tout, a volé l’album de stickers de Bip ! Pour le récupérer, réussis le grand quiz de la Lune : Écho reprend les mots et les calculs que tu avais ratés. Cette fois, tu vas les avoir !',
+ fightT:'Le duel des cloches : 3 phases (la même suite, à l’envers, puis le tromper)',
+ wakeT:'Oh ! Écho a fini d’avoir le tournis. Écoute sa nouvelle suite !',
+ nextT:['Bravo ! Écho s’ébouriffe… et il change de jeu !','Super ! Écho dit : « Super ! Super ! » Phase suivante !'],
+ againT:['Ton épée est rechargée ! Écoute la nouvelle suite !','Super ! Écho rejoue : écoute bien !'],
+ next:{id:'glissouille',e:'🦭',where:'Saturne · les anneaux',txt:'Une ombre toute ronde qui glisse sur le ventre… elle rate tous ses virages ! C’est Glissouille, le phoque des anneaux de Saturne. Cap sur Saturne !'}});
+EC.s.tr=Object.assign({f:0,fq:0,hid:[false,false,false],droid:false,qzQ:0,qzP:0,gate:[false,false,false],rev:0,gold:false},EC.s.tr||{});
+const ECT=EC.s.tr;
+if(SAVE.rangLune==null)SAVE.rangLune=false;
+
+/* ---------- Récompenses : le sticker doré, le rang de Chevalier de la Lune et l’album ---------- */
+const ecGoldTex=(()=>{let cv=null;return()=>{if(cv)return cv;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
+ const gr=x.createRadialGradient(110,100,20,128,128,128);gr.addColorStop(0,'#fff3b0');gr.addColorStop(.6,'#ffd23d');gr.addColorStop(1,'#c98a12');
+ x.fillStyle=gr;x.beginPath();for(let i=0;i<32;i++){const a=i/32*Math.PI*2,r=i%2?116:128;x.lineTo(128+Math.cos(a)*r,128+Math.sin(a)*r)}x.closePath();x.fill();
+ x.fillStyle='#1d2350';x.beginPath();x.arc(128,128,92,0,Math.PI*2);x.fill();
+ x.fillStyle='#ffe58a';x.beginPath();x.arc(118,118,46,0,Math.PI*2);x.fill();x.fillStyle='#1d2350';x.beginPath();x.arc(140,104,42,0,Math.PI*2);x.fill();// un croissant de lune
+ const star=(cx,cy,r)=>{x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath();x.fill()};
+ x.fillStyle='#ffd23d';star(168,96,16);star(150,150,9);star(98,82,7);
+ x.fillStyle='#ffd23d';x.font='700 22px Fredoka,sans-serif';x.textAlign='center';x.fillText('CHEVALIER',128,190);x.font='700 18px Fredoka,sans-serif';x.fillText('DE LA LUNE',128,212);
+ cv=c;return c}})();
+// L’album de stickers de la Lune : un sticker par monstre ami de la Lune, le premier pas et le sticker doré
+function ecStickers(){
+ const L=MONS.filter(m=>m.planet==='lune');const st=L.filter(m=>m.id!=='echo').map(m=>({e:m.e,n:m.n,got:m.s.friend,how:`Deviens l’ami de ${m.n}`}));
+ const po=MONS.find(m=>m.id==='poussieron');
+ st.push({e:'👣',n:'Le premier pas (1969)',got:!!(po&&po.s.friend),how:'Retrouve les objets du premier pas'});
+ st.push({e:'🏆',n:'Grisaille battu',got:!!(SAVE.lune&&SAVE.lune.boss),how:'Éteins le bouclier de la base de Grisaille'});
+ st.push({e:'🏅',n:'Sticker doré · Chevalier de la Lune',got:!!(EC.s.friend||ECT.gold||SAVE.rangLune),how:'Gagne le duel des cloches d’Écho',gold:true});
+ return st;
+}
+function ecShowAlbum(back){
+ const st=ecStickers();const n=st.filter(s=>s.got).length;
+ const cards=st.map(s=>s.got?`<div class="bcard"${s.gold?' style="background:linear-gradient(#fff6c8,#ffd23d);border-color:#c98a12"':''}>${s.gold?`<img src="${ecGoldTex().toDataURL()}" alt="" style="width:74px;height:74px;display:block;margin:0 auto">`:`<em>${s.e}</em>`}<b>${s.n}</b></div>`
+  :`<div class="bcard lock"><em class="shadowE">${s.e}</em><b>???</b><p>${s.how}</p></div>`).join('');
+ const m=openModal(`<div class="card" style="width:min(880px,100%)"><div class="ctop"><span class="tag">🏷️ Album de stickers de la Lune · ${n}/${st.length}</span><div style="display:flex;gap:8px"><button class="say" id="sAS">🔊</button><button class="x" id="sAX">✕</button></div></div>
+  <h2>Mes stickers de la Lune</h2><p class="instr">${ECT.rev?`🦜 Avec Écho, tu as réussi ${ECT.rev} mot${ECT.rev>1?'s':''} ou calcul${ECT.rev>1?'s':''} que tu avais ratés avant. Bravo !`:'Chaque monstre ami de la Lune te donne son sticker.'}</p><div class="album best">${cards}</div></div>`,'stickers');
+ const txt=`Ton album de stickers de la Lune : ${n} sticker${n>1?'s':''} sur ${st.length}.`;speak(txt);m.querySelector('#sAS').onclick=()=>speak(txt);
+ m.querySelector('#sAX').onclick=()=>{SFX.tap();closeModal();if(back)back();else if(state==='menu')showMenu()};
+}
+jeuTest({EC,ECT,ecShowAlbum,ecStickers});
+//==== LIEU lune ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
+
 /* ---------- Les modèles : Écho, et ses bébés les Échotins ---------- */
 function makeEcho(o={}){
  const g=new THREE.Group();const B=new THREE.Group();B.position.y=1.05;g.add(B);
@@ -71,22 +118,6 @@ function makeEcho(o={}){
  };
  return E;
 }
-
-/* ---------- Le monstre ---------- */
-const EC=addMonster({id:'echo',day:13,planet:'lune',n:'Écho',e:'🦜',where:'La Lune · la base de Grisaille, à l’ouest',crysC:0x2fc6b8,crysE:'🦜',
- why:'Il n’était pas méchant : Écho voulait juste qu’on lui parle ! Tout seul près de la base de Grisaille, il répétait tout ce qu’il entendait… même les bêtises.',
- fact:'Les perroquets savent imiter les sons et les voix. Mais sur la Lune, il n’y a pas d’air : le son ne voyage pas, et il n’y a jamais d’écho dehors !',
- factMore:'Sur la Terre, un écho, c’est un son qui rebondit sur une paroi (une montagne, un mur) et qui revient jusqu’à toi. Les astronautes sur la Lune se parlaient par radio, à l’intérieur de leur casque.',
- reward:'le sticker doré 🏅, le rang de Chevalier de la Lune 🌙 et l’album de stickers de la Lune',
- story:'Écho, le perroquet qui répète tout, a volé l’album de stickers de Bip ! Pour le récupérer, réussis le grand quiz de la Lune : Écho reprend les mots et les calculs que tu avais ratés. Cette fois, tu vas les avoir !',
- fightT:'Le duel des cloches : 3 phases (la même suite, à l’envers, puis le tromper)',
- wakeT:'Oh ! Écho a fini d’avoir le tournis. Écoute sa nouvelle suite !',
- nextT:['Bravo ! Écho s’ébouriffe… et il change de jeu !','Super ! Écho dit : « Super ! Super ! » Phase suivante !'],
- againT:['Ton épée est rechargée ! Écoute la nouvelle suite !','Super ! Écho rejoue : écoute bien !'],
- next:{id:'glissouille',e:'🦭',where:'Saturne · les anneaux',txt:'Une ombre toute ronde qui glisse sur le ventre… elle rate tous ses virages ! C’est Glissouille, le phoque des anneaux de Saturne. Cap sur Saturne !'}});
-EC.s.tr=Object.assign({f:0,fq:0,hid:[false,false,false],droid:false,qzQ:0,qzP:0,gate:[false,false,false],rev:0,gold:false},EC.s.tr||{});
-const ECT=EC.s.tr;
-if(SAVE.rangLune==null)SAVE.rangLune=false;
 const ecTrial=()=>!EC.s.film||EC.s.friend?0:!EC.s.crys[0]?1:!EC.s.crys[1]?2:!EC.s.crys[2]?3:0;
 const ecV=(x,y,z)=>new THREE.Vector3(x,y,z);
 const ecG=(x,z)=>ecV(x,H(x,z),z);
@@ -501,17 +532,6 @@ function ecFightUpd(dt,t){
 }
 // la question de la phase (au niveau normal ; elle reprend un mot ou un calcul raté s’il y en a)
 EC.fightAsk=onOk=>ecAsk({kind:fight.ph===1?'sp':'m',title:'⚡ Recharge ton épée : réponds juste !'},onOk);
-
-/* ---------- Récompenses : le sticker doré, le rang de Chevalier de la Lune et l’album ---------- */
-const ecGoldTex=(()=>{let cv=null;return()=>{if(cv)return cv;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');
- const gr=x.createRadialGradient(110,100,20,128,128,128);gr.addColorStop(0,'#fff3b0');gr.addColorStop(.6,'#ffd23d');gr.addColorStop(1,'#c98a12');
- x.fillStyle=gr;x.beginPath();for(let i=0;i<32;i++){const a=i/32*Math.PI*2,r=i%2?116:128;x.lineTo(128+Math.cos(a)*r,128+Math.sin(a)*r)}x.closePath();x.fill();
- x.fillStyle='#1d2350';x.beginPath();x.arc(128,128,92,0,Math.PI*2);x.fill();
- x.fillStyle='#ffe58a';x.beginPath();x.arc(118,118,46,0,Math.PI*2);x.fill();x.fillStyle='#1d2350';x.beginPath();x.arc(140,104,42,0,Math.PI*2);x.fill();// un croissant de lune
- const star=(cx,cy,r)=>{x.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.closePath();x.fill()};
- x.fillStyle='#ffd23d';star(168,96,16);star(150,150,9);star(98,82,7);
- x.fillStyle='#ffd23d';x.font='700 22px Fredoka,sans-serif';x.textAlign='center';x.fillText('CHEVALIER',128,190);x.font='700 18px Fredoka,sans-serif';x.fillText('DE LA LUNE',128,212);
- cv=c;return c}})();
 function showGoldSticker(then){
  const md=openModal(`<div class="card fact friend"><div class="ctop"><span class="tag">🏅 Le sticker doré !</span><button class="say" id="gSay">🔊</button></div>
   <div class="fcard"><img src="${ecGoldTex().toDataURL()}" alt="Sticker doré : Chevalier de la Lune" style="width:200px;height:200px;display:block;margin:6px auto;filter:drop-shadow(0 6px 14px rgba(0,0,0,.35))">
@@ -521,24 +541,6 @@ function showGoldSticker(then){
  speak(txt);md.querySelector('#gSay').onclick=()=>speak(txt);
  md.querySelector('#gAlb').onclick=()=>{SFX.tap();ecShowAlbum(()=>showGoldSticker(then))};
  md.querySelector('#gOk').onclick=()=>{SFX.ok();closeModal();then&&then()};
-}
-// L’album de stickers de la Lune : un sticker par monstre ami de la Lune, le premier pas et le sticker doré
-function ecStickers(){
- const L=MONS.filter(m=>m.planet==='lune');const st=L.filter(m=>m.id!=='echo').map(m=>({e:m.e,n:m.n,got:m.s.friend,how:`Deviens l’ami de ${m.n}`}));
- const po=MONS.find(m=>m.id==='poussieron');
- st.push({e:'👣',n:'Le premier pas (1969)',got:!!(po&&po.s.friend),how:'Retrouve les objets du premier pas'});
- st.push({e:'🏆',n:'Grisaille battu',got:!!(SAVE.lune&&SAVE.lune.boss),how:'Éteins le bouclier de la base de Grisaille'});
- st.push({e:'🏅',n:'Sticker doré · Chevalier de la Lune',got:!!(EC.s.friend||ECT.gold||SAVE.rangLune),how:'Gagne le duel des cloches d’Écho',gold:true});
- return st;
-}
-function ecShowAlbum(back){
- const st=ecStickers();const n=st.filter(s=>s.got).length;
- const cards=st.map(s=>s.got?`<div class="bcard"${s.gold?' style="background:linear-gradient(#fff6c8,#ffd23d);border-color:#c98a12"':''}>${s.gold?`<img src="${ecGoldTex().toDataURL()}" alt="" style="width:74px;height:74px;display:block;margin:0 auto">`:`<em>${s.e}</em>`}<b>${s.n}</b></div>`
-  :`<div class="bcard lock"><em class="shadowE">${s.e}</em><b>???</b><p>${s.how}</p></div>`).join('');
- const m=openModal(`<div class="card" style="width:min(880px,100%)"><div class="ctop"><span class="tag">🏷️ Album de stickers de la Lune · ${n}/${st.length}</span><div style="display:flex;gap:8px"><button class="say" id="sAS">🔊</button><button class="x" id="sAX">✕</button></div></div>
-  <h2>Mes stickers de la Lune</h2><p class="instr">${ECT.rev?`🦜 Avec Écho, tu as réussi ${ECT.rev} mot${ECT.rev>1?'s':''} ou calcul${ECT.rev>1?'s':''} que tu avais ratés avant. Bravo !`:'Chaque monstre ami de la Lune te donne son sticker.'}</p><div class="album best">${cards}</div></div>`,'stickers');
- const txt=`Ton album de stickers de la Lune : ${n} sticker${n>1?'s':''} sur ${st.length}.`;speak(txt);m.querySelector('#sAS').onclick=()=>speak(txt);
- m.querySelector('#sAX').onclick=()=>{SFX.tap();closeModal();if(back)back();else if(state==='menu')showMenu()};
 }
 function ecRewardFilm(done){
  const v=ecV,E=ECM;const A=ecG(ECW.A[0],ECW.A[1]);const CP=A.clone().add(v(1,0,1));E.g.visible=true;E.g.position.copy(CP);E.g.scale.setScalar(1.5);E.g.rotation.y=Math.atan2(me.p.x-CP.x,me.p.z-CP.z);
@@ -585,3 +587,4 @@ EC.daily={n:'Écho',e:'🦜',ball:0x2fc6b8,
  G:null,make(){if(!this.G){const E=makeEcho();E.g.scale.setScalar(.9);this.G=E}return this.G},
  upd(dt,t,phase){const E=this.G;if(!E)return;E.anim(dt,t,{dizzy:phase==='dizzy',fly:phase==='spin'||phase==='flee',talk:phase!=='dizzy'&&Math.sin(t*2)>.5});
   if(phase==='spin')E.g.rotation.y+=dt*9;else E.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
+jeuTest({ECW,ECS,ECF,get ECM(){return ECM},get ecTrial(){return ecTrial()},ec1Catch,ec2Open,ec3Act,ec3Catch,ecGateHit,ecGateNext,ecPillarHit,ecExpect,ecReviewWord,ecReviewMath});

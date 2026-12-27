@@ -27,6 +27,42 @@ Object.assign(MSFX,{
  roll:()=>{noise(.6,.08,500);tone(90,.5,'sine',.08,.7)}
 });
 
+/* ---------- Le monstre ---------- */
+const PO=addMonster({id:'poussieron',day:11,planet:'lune',n:'Poussiéron',e:'🐑',where:'La Lune · le site du premier pas, au sud',crysC:0xe8e0d0,crysE:'👣',
+ why:'Il n’était pas méchant : Poussiéron voulait juste un câlin ! Mais il est fait de poussière de Lune, et cette poussière colle à tout… Alors tout ce qu’il touchait restait collé sur lui.',
+ fact:'Les premiers pas sur la Lune, c’était en juillet 1969. Les astronautes y ont laissé des miroirs : aujourd’hui encore, des savants les visent au laser depuis la Terre pour mesurer la distance Terre-Lune.',
+ factMore:'La lumière du laser part de la Terre, rebondit sur le miroir et revient en environ 2 secondes et demie : la Lune est à environ 384 000 km. Et c’est vrai, la poussière de Lune colle à tout : elle collait aux combinaisons des astronautes ! Sans vent, leurs empreintes sont toujours là.',
+ reward:'le sticker du premier pas (juillet 1969) 👣, un écusson à porter, et le coup Rebond',
+ story:'Poussiéron, le mouton de poussière, a roulé sur le site du premier pas : le miroir laser, la plaque et le sismomètre se sont collés sur sa laine… et même l’antenne de Bip ! Retrouve les trois objets, puis va le secouer dans son cratère !',
+ fightT:'Les trampolines du cratère : 3 phases (derrière un trampoline, le pousser dessus, le frapper en l’air)',
+ wakeT:'Oh ! Poussiéron a fini d’avoir le tournis. Recommence le même truc !',
+ nextT:['Bravo ! Poussiéron se secoue… et change de truc !','Super ! Il perd de la poussière… et il rigole un peu aussi !'],
+ againT:['Ton épée est rechargée ! Encore une fois !','Super ! Recommence le même truc !'],
+ next:{id:'meteorix',e:'☄️',where:'La Lune · les dômes',txt:'Une ombre qui tombe du ciel… plein de petits cailloux qui crient « Pardon ! Pardon ! » en tombant… C’est Météorix !'}});
+PO.s.tr=Object.assign({mir:0,mound:[false,false,false,false],cloud:[false,false,false],plaque:false,kid:0,pad:[false,false,false],sticker:false},PO.s.tr||{});
+const poV=(x,y,z)=>new THREE.Vector3(x,y,z);
+
+/* ---------- Récompenses : l’écusson du premier pas et le coup Rebond ---------- */
+COSTUMES.push({id:'ecusson1969',slot:'face',n:'Écusson du premier pas (juillet 1969)',e:'👣'});
+const poBadgeTex=(()=>{let tx=null;return()=>{if(tx)return tx;const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');
+ x.fillStyle='#ffd23d';x.beginPath();x.arc(128,128,124,0,Math.PI*2);x.fill();x.fillStyle='#1d2350';x.beginPath();x.arc(128,128,108,0,Math.PI*2);x.fill();
+ x.fillStyle='#b9bac0';x.beginPath();x.ellipse(128,250,170,90,0,0,Math.PI*2);x.fill();
+ x.fillStyle='#2f6fd6';x.beginPath();x.arc(178,70,24,0,Math.PI*2);x.fill();x.fillStyle='#4caa5a';x.beginPath();x.ellipse(172,64,10,8,.5,0,Math.PI*2);x.fill();
+ x.fillStyle='#fff';for(let i=0;i<14;i++){x.fillRect((i*53)%200+30,(i*37)%90+30,3,3)}
+ x.save();x.translate(110,150);x.rotate(-.25);x.fillStyle='#6b6c78';x.beginPath();x.ellipse(0,0,26,40,0,0,Math.PI*2);x.fill();x.fillStyle='#b9bac0';for(let k=0;k<7;k++)x.fillRect(-22,-34+k*10,44,4);x.restore();
+ x.fillStyle='#ffd23d';x.font='700 30px Fredoka,sans-serif';x.textAlign='center';x.fillText('1969',128,226);tx=new THREE.CanvasTexture(c);return tx}})();
+{const g=new THREE.Group();g.position.set(-.14,.52,.3);const d=new THREE.Mesh(new THREE.CircleGeometry(.11,20),new THREE.MeshBasicMaterial({map:poBadgeTex()}));g.add(d);
+ hero.torso.add(g);cosParts.ecusson1969=g;g.visible=Q.cos.face==='ecusson1969'}
+if(PO.s.friend&&!SAVE.moves.includes('rebond'))SAVE.moves.push('rebond');// le coup reste acquis, partout
+MOVES.push({id:'rebond',n:'Rebond',e:'🐑',how:'Deviens l’ami de Poussiéron',d:'Fais une Frappe-éclair (saute, puis Épée en l’air) : en touchant le sol, tu rebondis comme Poussiéron et tu fais une deuxième onde de choc !'});
+// le coup Rebond : après l’onde de choc de la Frappe-éclair, on rebondit et on retombe avec une deuxième onde
+const poSlam0=slam;let poReb=0;
+slam=function(){poSlam0();if(hasMove('rebond')&&!me.car&&!poReb){poReb=.01;me.v.y=WV(9,7.5,9.5);me.ground=false;me.p.y+=.15;MSFX.boingp();floatText('Rebond !',me.p.clone().add(poV(0,2.6,0)),'#d9d2c3')}};
+function poRebUpd(dt){if(!poReb)return;poReb+=dt;if(poReb>.25&&me.ground){poReb=0;SFX.slam();camShake=.3;wave(me.p,0xd9d2c3);burst(me.p.clone().add(poV(0,.4,0)),0xb9bac0,24,5);me.hitSet.clear();me.bossHit=false;me.monHit=false;strike(4.5,false)}else if(poReb>4)poReb=0}
+PO.always=(dt,t)=>{poRebUpd(dt);if(IS_MOON&&!film.on)bip.children[3].visible=!(PO.s.film&&(!PO.s.friend||fight.on&&fight.m===PO))};
+jeuTest({PO});
+//==== LIEU lune ==== tout ce qui suit n’est chargé que sur ce monde ; au-dessus : ce qui sert partout (fiche du Bestiaire, cadeau, annonces)
+
 /* ---------- Le modèle de Poussiéron (ou d’un petit Poussinet) ---------- */
 function makePoussieron(o={}){
  const g=new THREE.Group();const B=new THREE.Group();B.position.y=1.15;g.add(B);
@@ -72,20 +108,6 @@ function makePoussieron(o={}){
  };
  return P;
 }
-
-/* ---------- Le monstre ---------- */
-const PO=addMonster({id:'poussieron',day:11,planet:'lune',n:'Poussiéron',e:'🐑',where:'La Lune · le site du premier pas, au sud',crysC:0xe8e0d0,crysE:'👣',
- why:'Il n’était pas méchant : Poussiéron voulait juste un câlin ! Mais il est fait de poussière de Lune, et cette poussière colle à tout… Alors tout ce qu’il touchait restait collé sur lui.',
- fact:'Les premiers pas sur la Lune, c’était en juillet 1969. Les astronautes y ont laissé des miroirs : aujourd’hui encore, des savants les visent au laser depuis la Terre pour mesurer la distance Terre-Lune.',
- factMore:'La lumière du laser part de la Terre, rebondit sur le miroir et revient en environ 2 secondes et demie : la Lune est à environ 384 000 km. Et c’est vrai, la poussière de Lune colle à tout : elle collait aux combinaisons des astronautes ! Sans vent, leurs empreintes sont toujours là.',
- reward:'le sticker du premier pas (juillet 1969) 👣, un écusson à porter, et le coup Rebond',
- story:'Poussiéron, le mouton de poussière, a roulé sur le site du premier pas : le miroir laser, la plaque et le sismomètre se sont collés sur sa laine… et même l’antenne de Bip ! Retrouve les trois objets, puis va le secouer dans son cratère !',
- fightT:'Les trampolines du cratère : 3 phases (derrière un trampoline, le pousser dessus, le frapper en l’air)',
- wakeT:'Oh ! Poussiéron a fini d’avoir le tournis. Recommence le même truc !',
- nextT:['Bravo ! Poussiéron se secoue… et change de truc !','Super ! Il perd de la poussière… et il rigole un peu aussi !'],
- againT:['Ton épée est rechargée ! Encore une fois !','Super ! Recommence le même truc !'],
- next:{id:'meteorix',e:'☄️',where:'La Lune · les dômes',txt:'Une ombre qui tombe du ciel… plein de petits cailloux qui crient « Pardon ! Pardon ! » en tombant… C’est Météorix !'}});
-PO.s.tr=Object.assign({mir:0,mound:[false,false,false,false],cloud:[false,false,false],plaque:false,kid:0,pad:[false,false,false],sticker:false},PO.s.tr||{});
 const POT=PO.s.tr;
 const poTrial=()=>!PO.s.film||PO.s.friend?0:!PO.s.crys[0]?1:!PO.s.crys[1]?2:!PO.s.crys[2]?3:0;
 function poAsk(o,done){if(o.M&&!o.intro)o.intro=o.M.say;askQ(Object.assign({easy:false},o,{done:first=>{SAVE.stars+=first?3:1;updHUD();done&&done(first)}}))}
@@ -99,7 +121,6 @@ const POC={target:-1,msg:null,wrong:0,asking:false,laser:0};
 const POK={p:new THREE.Vector3(),v:new THREE.Vector3(),air:0,vy:0,t:0,asking:false,hitT:0,scale:1};
 const POF={p:new THREE.Vector3(),v:new THREE.Vector3(),st:'aim',t:0,air:0,dir:new THREE.Vector3(),miss:0,pad:-1,to:-1,grow:0,said:{},introT:0};
 let POM=null,POKM=null;
-const poV=(x,y,z)=>new THREE.Vector3(x,y,z);
 const poNear=(p,r)=>Math.hypot(me.p.x-p[0],me.p.z-p[1])<r;
 const poG=(x,z)=>poV(x,H(x,z),z);
 // les objets laissés par les astronautes (le miroir laser, la plaque, le sismomètre)
@@ -542,24 +563,6 @@ function poHopNext(){
 }
 // la question de la phase (au niveau normal de l’enfant)
 PO.fightAsk=onOk=>poAsk({kind:fight.ph===1?'sp':'m',title:'⚡ Recharge ton épée : réponds juste !'},onOk);
-
-/* ---------- Récompenses : l’écusson du premier pas et le coup Rebond ---------- */
-COSTUMES.push({id:'ecusson1969',slot:'face',n:'Écusson du premier pas (juillet 1969)',e:'👣'});
-const poBadgeTex=(()=>{let tx=null;return()=>{if(tx)return tx;const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');
- x.fillStyle='#ffd23d';x.beginPath();x.arc(128,128,124,0,Math.PI*2);x.fill();x.fillStyle='#1d2350';x.beginPath();x.arc(128,128,108,0,Math.PI*2);x.fill();
- x.fillStyle='#b9bac0';x.beginPath();x.ellipse(128,250,170,90,0,0,Math.PI*2);x.fill();
- x.fillStyle='#2f6fd6';x.beginPath();x.arc(178,70,24,0,Math.PI*2);x.fill();x.fillStyle='#4caa5a';x.beginPath();x.ellipse(172,64,10,8,.5,0,Math.PI*2);x.fill();
- x.fillStyle='#fff';for(let i=0;i<14;i++){x.fillRect((i*53)%200+30,(i*37)%90+30,3,3)}
- x.save();x.translate(110,150);x.rotate(-.25);x.fillStyle='#6b6c78';x.beginPath();x.ellipse(0,0,26,40,0,0,Math.PI*2);x.fill();x.fillStyle='#b9bac0';for(let k=0;k<7;k++)x.fillRect(-22,-34+k*10,44,4);x.restore();
- x.fillStyle='#ffd23d';x.font='700 30px Fredoka,sans-serif';x.textAlign='center';x.fillText('1969',128,226);tx=new THREE.CanvasTexture(c);return tx}})();
-{const g=new THREE.Group();g.position.set(-.14,.52,.3);const d=new THREE.Mesh(new THREE.CircleGeometry(.11,20),new THREE.MeshBasicMaterial({map:poBadgeTex()}));g.add(d);
- hero.torso.add(g);cosParts.ecusson1969=g;g.visible=Q.cos.face==='ecusson1969'}
-if(PO.s.friend&&!SAVE.moves.includes('rebond'))SAVE.moves.push('rebond');// le coup reste acquis, partout
-MOVES.push({id:'rebond',n:'Rebond',e:'🐑',how:'Deviens l’ami de Poussiéron',d:'Fais une Frappe-éclair (saute, puis Épée en l’air) : en touchant le sol, tu rebondis comme Poussiéron et tu fais une deuxième onde de choc !'});
-// le coup Rebond : après l’onde de choc de la Frappe-éclair, on rebondit et on retombe avec une deuxième onde
-const poSlam0=slam;let poReb=0;
-slam=function(){poSlam0();if(hasMove('rebond')&&!me.car&&!poReb){poReb=.01;me.v.y=WV(9,7.5,9.5);me.ground=false;me.p.y+=.15;MSFX.boingp();floatText('Rebond !',me.p.clone().add(poV(0,2.6,0)),'#d9d2c3')}};
-function poRebUpd(dt){if(!poReb)return;poReb+=dt;if(poReb>.25&&me.ground){poReb=0;SFX.slam();camShake=.3;wave(me.p,0xd9d2c3);burst(me.p.clone().add(poV(0,.4,0)),0xb9bac0,24,5);me.hitSet.clear();me.bossHit=false;me.monHit=false;strike(4.5,false)}else if(poReb>4)poReb=0}
 function showSticker(then){
  const c=document.createElement('canvas');c.width=c.height=256;const img=poBadgeTex().image;c.getContext('2d').drawImage(img,0,0);
  const md=openModal(`<div class="card fact friend"><div class="ctop"><span class="tag">👣 Nouveau sticker !</span><button class="say" id="sSay">🔊</button></div>
@@ -591,7 +594,6 @@ function poRewardFilm(done){
 
 /* ---------- Mise à jour ---------- */
 let poIdle=0,poSnoreT=0;
-PO.always=(dt,t)=>{poRebUpd(dt);if(IS_MOON&&!film.on)bip.children[3].visible=!(PO.s.film&&(!PO.s.friend||fight.on&&fight.m===PO))};
 PO.upd=(dt,t)=>{
  if(!IS_MOON)return;const C=POM;
  if(POC.laser>0){POC.laser-=dt;const L=POW.objs.laser;L.visible=POC.laser>0;const e=new THREE.Vector3(-420,230,-760).normalize();const len=500;L.lookAt(poSiteW(L).addScaledVector(e,10));POW.objs.lb.scale.y=len;POW.objs.lb.position.z=len/2;POW.objs.lb.material.opacity=.45+Math.sin(t*20)*.25}
@@ -619,3 +621,4 @@ PO.daily={n:'Poussiéron',e:'🐑',ball:0xd9d2c3,
  G:null,make(){if(!this.G){const C=makePoussieron();C.g.scale.setScalar(.9);this.G=C}return this.G},
  upd(dt,t,phase){const C=this.G;if(!C)return;C.anim(dt,t,{dizzy:phase==='dizzy',roll:phase==='spin'||phase==='flee'?8:0,happy:phase==='dizzy'});
   if(phase==='spin')C.g.rotation.y+=dt*9;else C.g.rotation.y=Math.atan2(me.p.x-tm.p.x,me.p.z-tm.p.z)}};
+jeuTest({POT,POW,POC,POK,POF,get POM(){return POM},get POKM(){return POKM},poMoundHit,poOpenMsg,poCloudHit,poPlaqueHit,poKidHit,poPadHit,poHopNext,get poTrial(){return poTrial()},get poStuckKid(){return poStuckKid}});
