@@ -5,10 +5,11 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const lis = f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 const API = ';({MOTS,spDefi,spInit,spCeil,dayIdx,mDefi,mRevNote,sablierQuestions,sablierS,archeAjoute,archeRentre,archeS,ARCHE,SABLIER_NOMS})';
-function monde({ age = 8, sp = { lv: 2, ok: {}, err: {} }, m = { ok: {}, err: {} }, jour = '2027-01-16', lvSp = 2 } = {}) {
+function monde({ age = 8, sp = { lv: 2, ok: {}, err: {} }, m = { ok: {}, err: {} }, jour = '2027-01-16', lvSp = 2, outils = [] } = {}) {
   const SAVE = { sp, m, stars: 0 }; let sauve = 0, facile = 0;
   const ctx = { SAVE, Math, Date, console, AGE: () => age, today: () => jour, otherGames: () => [], save: () => { sauve++; }, spLv: () => lvSp,
     mOptions: Q => [Q.ans, Q.ans + 1], mNext: () => ({ txt: `1 + ${++facile} = ?`, ans: 1 + facile, say: 'facile', cid: 'add10' }),
+    mesOuverts: () => outils, mesQ: () => ({ txt: '? cm', ans: 3, mes: outils[0] }),
     $: () => ({ addEventListener() { }, classList: { add() { } } }), jeuTest() { } };
   const E = vm.runInNewContext(lis('edu_mots.js') + lis('edu_sons.js') + lis('s1_sablier.js') + API, ctx);
   return { E, SAVE, sauves: () => sauve };
@@ -76,6 +77,9 @@ test('les calculs du défi : la moitié au plus sont des ratés de la semaine, e
   assert.deepEqual([...petit.E.mDefi(6)].filter(q => q.rev).map(q => q.txt), ['1 + 1 = ?', '2 + 1 = ?'], 'une ligne sans âge revient aussi');
   const th = [...E.sablierQuestions(2, { theme: i => ({ txt: 'thème ' + i, ans: i }) })]; assert.deepEqual(th.map(q => q.M.txt), ['thème 0', 'thème 1', 'thème 2', 'thème 3']);
   assert.deepEqual([...E.sablierQuestions(2)].map(q => q.kind), ['sp', 'm', 'sp', 'm']);
+  assert.ok([...E.sablierQuestions(2)].every(q => !q.M), 'sans instrument offert, la surprise ne sort pas la boîte à mesures');
+  const boite = [...monde({ outils: ['regle'] }).E.sablierQuestions(2)];
+  assert.deepEqual(boite.map(q => q.kind + (q.M ? ':' + q.M.mes : '')), ['sp', 'm:regle', 'sp', 'm:regle'], 'avec un instrument offert, les calculs de la surprise sont des mesures');
 });
 
 test('le défi du jour : trois manches, remises à zéro le lendemain', () => {

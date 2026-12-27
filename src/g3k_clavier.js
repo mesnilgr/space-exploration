@@ -36,13 +36,14 @@ function askFinish(m,o,first,Qd,kh){
 }
 /* ---------- Calcul : le pavé ---------- */
 function askMath(o){
- const M=o.M||mNext(o.easy!==false);const ans=M.ans;const dec=!Number.isInteger(ans);
+ const M=o.M||mesAuto()||mNext(o.easy!==false);const ans=M.ans;const dec=!Number.isInteger(ans);
  const txt=mathText(M);const dots=M.dots?`<div class="dots">${M.dots.map(n=>`<span>${'<i></i>'.repeat(n)}</span>`).join('<b>+</b>')}</div>`:'';
  const keys=['1','2','3','4','5','6','⌫','7','8','9','0',dec?',':'','✓'].filter(Boolean);
  const qhtml=esc(txt).replace(/\?(?![^?]*\?)/,'<span class="qr" id="qr">?</span>');
- const m=askShell(o,`<div class="qq${txt.length>12?' long':''}">${qhtml}</div>${dots}
+ // une question de mesure (M.svg) : le dessin de l'instrument, à gauche de la question sur un petit écran
+ const m=askShell(o,`${M.svg?`<div class="mesw${dec?' dec':''}"><div class="mes${M.svg.startsWith('<svg class="mesv large"')?' lg':''}" id="aMes">${M.svg}</div><div class="mesq">`:''}<div class="qq${M.svg||txt.length>12?' long':''}">${qhtml}</div>${dots}
   <div class="pad wait" id="aPad" style="grid-template-columns:repeat(${Math.ceil(keys.length/2)},minmax(0,1fr))">${keys.map(k=>`<button class="key${k==='✓'?' ok':k==='⌫'?' del':''}" data-k="${k}">${k}</button>`).join('')}</div>
-  <div class="aopts hide" id="aOpts"></div>`);
+  <div class="aopts hide" id="aOpts"></div>${M.svg?'</div></div>':''}`);
  const card=m.querySelector('.card.ask');const $a=s=>card.querySelector(s)||document.createElement('div');
  const S={stage:'pad',input:'',miss:0,shown:false,busy:false,done:false,taps:[],dizzy:0,used:new Set()};
  askCur={kind:'m',ans,M,get stage(){return S.stage},get shown(){return S.shown}};
@@ -61,7 +62,9 @@ function askMath(o){
   if(S.miss>=4){S.done=true;const q=$a('#qr');if(q){q.textContent=fr(ans);q.className='qr ok'}$a('#aPad').classList.add('hide');$a('#aOpts').classList.add('hide');
    $a('#aMsg').textContent=`La réponse est ${fr(ans)}. Tu la retrouveras bientôt !`;mResult(M,false);speak(eqSay(M)+' Tu la retrouveras bientôt !');o.wait=3600;askFinish(m,o,false,{k:'m',M},kh);return}
   if(S.miss<2){$a('#aPad').classList.add('no');const q=$a('#qr');if(q)q.classList.add('wrong');
-   $a('#aMsg').textContent='Pas tout à fait… Réessaie, tu peux y arriver !';speak('Pas tout à fait. Réessaie !');
+   // mesure : après la première erreur, le dessin montre une aide
+   const aide=M.aide&&$a('#aMes').isConnected;if(aide){$a('#aMes').innerHTML=M.aide;$a('#aMes').classList.add('aide')}
+   $a('#aMsg').textContent=aide?'Pas tout à fait… Regarde, je t’aide sur le dessin !':'Pas tout à fait… Réessaie, tu peux y arriver !';speak(aide?'Pas tout à fait. Regarde le dessin, je t’aide !':'Pas tout à fait. Réessaie !');
    setTimeout(()=>{if(!card.isConnected||S.done)return;S.input='';S.busy=false;$a('#aPad').classList.remove('no');setQr()},2200);return}
   // après 2 essais : des choix, de moins en moins nombreux
   const n=S.miss===2?3:2;$a('#aMsg').textContent=S.miss===2?'Presque ! Choisis la bonne réponse 👇':'Encore un essai : plus que deux choix !';speak(S.miss===2?'Choisis parmi ces réponses.':'Plus que deux choix !');
