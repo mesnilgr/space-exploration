@@ -140,6 +140,16 @@ function spNote(word,first,flash){
   if(lvl>(S.med[m.son]||0)){S.med[m.son]=lvl;ev.med=[m.son,lvl]}}
  const ks=Object.keys(S.act);if(ks.length>100)for(const k of ks)if(+k<t-90)delete S.act[k];
  return ev}
+// Le Défi du Sablier (révision de la semaine) : n mots vus ces 7 derniers jours. D'abord ceux dont la dernière réponse était fausse :
+// ils reviennent avec leur modèle (flash). Entre deux, et pour finir, un mot réussi cette semaine : on termine sur une réussite.
+// Rien n'est noté ici : chaque réponse passe par spNote, comme d'habitude. Rend moins de n mots si la semaine a été courte.
+function spDefi(n){const S=spInit(),t=dayIdx(),ceil=spCeil(),rates=[],bons=[];
+ for(const k in S.b){const s=S.b[k];if(!s[2]||t-s[3]>7||t<s[3])continue;const m=MOTS.get(k);if(!m||m.d>ceil)continue;(s[4]?rates:bons).push(m)}
+ const recent=(a,b)=>S.b[b.w][3]-S.b[a.w][3]||(a.w<b.w?-1:1);rates.sort(recent);bons.sort((a,b)=>S.b[a.w][0]-S.b[b.w][0]||recent(a,b));
+ const out=[],nr=Math.min(rates.length,Math.floor(n/2));
+ for(let i=0;out.length<n;i++){const r=i<nr?rates[i]:null,b=bons[i];if(!r&&!b)break;if(r)out.push({m:r,flash:true});if(b&&out.length<n)out.push({m:b,flash:false})}
+ if(out.length>1&&out[out.length-1].flash){const i=out.findIndex(x=>!x.flash);if(i>=0)out.push(out.splice(i,1)[0])}
+ return out}
 // « première lettre » et « syllabes » : on ne dit pas que le mot est su, on compte à part
 function spNoteJeune(mode,word,first){const S=spInit(),t=dayIdx(),k=mode==='first'?'pl':'sy';
  const s=S[k][word]||(S[k][word]=[0,0]);s[first?0:1]++;const a=S.act[t]||(S.act[t]=[0,0]);a[0]++;if(first)a[1]++;
