@@ -214,6 +214,29 @@ body.car #bSaber,body.car #bForce{display:none}
 .btn{min-height:58px;padding:12px 28px;border-radius:30px;font:700 23px Fredoka,sans-serif;background:#ece6ff;box-shadow:0 6px 0 #d2c6ee}
 .btn.main{background:var(--pink);color:#fff;box-shadow:0 6px 0 #c94a76}
 .btn:active{transform:translateY(5px);box-shadow:0 1px 0 #c94a76}
+.card.ciel{width:min(800px,100%)}
+.cielv{display:block;width:100%;height:auto;border-radius:16px}
+.card.ciel>.cielv{width:auto;max-width:100%;max-height:min(48vh,440px);margin:0 auto}
+.cielt{text-align:left;margin:8px 2px 0}
+.cielt p{font:600 clamp(15px,2.1vw,19px)/1.35 Andika,sans-serif;color:#4a416f;margin:5px 0}
+.cielv2{font:600 14px Andika,sans-serif;color:#7a6a9e;margin:8px 0 0}
+.lien{background:none;color:var(--indigo);text-decoration:underline;font:inherit;padding:4px}
+.cielvil{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-height:56vh;overflow:auto;padding:4px}
+.cielvil .seg{min-height:44px;font-size:17px;padding:6px 12px}
+.card.ciel>.ctrace{max-height:min(64vh,520px)}
+.ctrace{touch-action:none;cursor:pointer}
+.ctrace .cte.on{filter:drop-shadow(0 0 6px #fff)}
+#ctH{animation:cth 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes cth{50%{transform:scale(1.4);opacity:.45}}
+.ctl{animation:ctl .45s ease-out forwards}
+@keyframes ctl{to{stroke-dashoffset:0}}
+.ctrace.non{animation:ctnon .3s}
+@keyframes ctnon{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.ctrace.fini .ctl{stroke:#ffe27a;filter:drop-shadow(0 0 5px #ffe27a)}
+.cielcol{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px;max-height:60vh;overflow:auto;padding:4px}
+.cielf{background:#fff;border-radius:16px;padding:6px;box-shadow:0 3px 0 #e6dccb;font:600 14px/1.2 Andika,sans-serif;color:#4a416f}
+.cielf b{display:block;margin-top:4px}
+.cielf.lock{opacity:.55}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;text-align:left;max-height:56vh;overflow:auto;padding:4px}
 .album div{background:#fff;border-radius:18px;padding:10px;box-shadow:0 3px 0 #e6dccb;font:600 15px Andika,sans-serif}
 .album div b{display:block;font:700 17px Fredoka,sans-serif;color:var(--indigo)}
@@ -448,7 +471,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  <div id="who" class="hide"></div>
  <div class="mbtns">
   <button id="play">C'est parti !</button>
-  <div class="row"><button class="btn" id="mGal">🪐 Ma galaxie</button><button class="btn" id="mAlb">📖 Mon album</button><button class="btn" id="mMov">⚔️ Mes coups</button><button class="btn" id="mWar">👕 Garde-robe</button><button class="btn" id="mBes">🐾 Bestiaire</button><button class="btn" id="mSet">🧒 Mon chevalier</button></div>
+  <div class="row"><button class="btn" id="mGal">🪐 Ma galaxie</button><button class="btn" id="mAlb">📖 Mon album</button><button class="btn" id="mMov">⚔️ Mes coups</button><button class="btn" id="mWar">👕 Garde-robe</button><button class="btn" id="mBes">🐾 Bestiaire</button><button class="btn" id="mCiel">🌙 Ciel du soir</button><button class="btn" id="mSet">🧒 Mon chevalier</button></div>
  </div>
 </div>
 <button id="bParents" class="hide">Espace parents</button>
