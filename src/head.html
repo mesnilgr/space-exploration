@@ -237,6 +237,18 @@ body.car #bSaber,body.car #bForce{display:none}
 .cielf{background:#fff;border-radius:16px;padding:6px;box-shadow:0 3px 0 #e6dccb;font:600 14px/1.2 Andika,sans-serif;color:#4a416f}
 .cielf b{display:block;margin-top:4px}
 .cielf.lock{opacity:.55}
+.sabl{display:flex;justify-content:center;gap:10px;margin:8px 0;font-size:34px;min-height:44px}
+.sabl i{font-style:normal;opacity:.22;filter:grayscale(1)}
+.sabl i.on{opacity:1;filter:none;animation:pop .4s}
+.sabm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.sabm div{background:#fff;border-radius:18px;padding:10px 6px;box-shadow:0 3px 0 #e6dccb;font:600 16px/1.25 Andika,sans-serif;color:#4a416f}
+.sabm div.fait{background:#eaf7e6}
+.sabm b{display:block;font:700 19px Fredoka,sans-serif;color:var(--indigo)}
+.arche{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;max-height:56vh;overflow:auto;padding:4px}
+.arche div{background:#fff;border-radius:16px;padding:8px 6px;box-shadow:0 3px 0 #e6dccb;font:600 13px/1.25 Andika,sans-serif;color:#4a416f}
+.arche em{display:block;font-style:normal;font-size:40px;line-height:1.15}
+.arche .vide em{filter:brightness(0);opacity:.28}
+.arche .rentre{background:#eaf7e6}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;text-align:left;max-height:56vh;overflow:auto;padding:4px}
 .album div{background:#fff;border-radius:18px;padding:10px;box-shadow:0 3px 0 #e6dccb;font:600 15px Andika,sans-serif}
 .album div b{display:block;font:700 17px Fredoka,sans-serif;color:var(--indigo)}
@@ -437,6 +449,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  .dcard h2{display:none}.cell{width:clamp(30px,9.4vh,46px);height:clamp(30px,9.4vh,46px);font-size:clamp(18px,5.6vh,28px)}.grid{padding:6px;gap:4px}
  .cmd{height:46px;font-size:24px}.cmd small{font-size:11px}.strip{min-height:52px;padding:6px}.blk{min-width:38px;height:38px;font-size:19px}.go,.clr{height:50px}.go{font-size:21px}.dside{gap:6px}.dwrap{gap:12px}
  .fact .emo{font-size:56px}.fact p{font-size:17px}.btn{min-height:48px;padding:8px 20px;font-size:19px}
+ .card.pz .emo{display:none}.card.pz .btns{gap:8px;margin-top:8px}.card.pz .btn{min-height:42px;padding:6px 16px;font-size:17px}
  .title h1{font-size:clamp(34px,7vw,56px)}.title p{font-size:16px;margin-top:6px}#play{padding:10px 36px;font-size:26px}
  .ages .seg{min-width:64px;min-height:64px;font-size:24px}#nameIn{font-size:20px;padding:6px 12px}.sab{width:48px;height:48px}
 }
@@ -471,7 +484,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  <div id="who" class="hide"></div>
  <div class="mbtns">
   <button id="play">C'est parti !</button>
-  <div class="row"><button class="btn" id="mGal">🪐 Ma galaxie</button><button class="btn" id="mAlb">📖 Mon album</button><button class="btn" id="mMov">⚔️ Mes coups</button><button class="btn" id="mWar">👕 Garde-robe</button><button class="btn" id="mBes">🐾 Bestiaire</button><button class="btn" id="mCiel">🌙 Ciel du soir</button><button class="btn" id="mSet">🧒 Mon chevalier</button></div>
+  <div class="row"><button class="btn" id="mGal">🪐 Ma galaxie</button><button class="btn" id="mAlb">📖 Mon album</button><button class="btn" id="mMov">⚔️ Mes coups</button><button class="btn" id="mWar">👕 Garde-robe</button><button class="btn" id="mBes">🐾 Bestiaire</button><button class="btn" id="mCiel">🌙 Ciel du soir</button><button class="btn" id="mSab">⏳ Défi du Sablier</button><button class="btn" id="mSet">🧒 Mon chevalier</button></div>
  </div>
 </div>
 <button id="bParents" class="hide">Espace parents</button>

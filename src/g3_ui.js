@@ -229,6 +229,7 @@ function mNext(easy){
  mRecent.push(Q.txt);if(mRecent.length>6)mRecent.shift();Q.cid=c.id;Q.opts=mOptions(Q);return Q;
 }
 function mResult(Q,first){
+ mRevNote(Q,first); // pour le Défi du Sablier : un calcul raté est gardé avec sa date
  const key=Q.txt;if(first)SAVE.m.ok[key]=(SAVE.m.ok[key]||0)+1;else{SAVE.m.err[key]=(SAVE.m.err[key]||0)+1;if(Q.cid!=='ext')mRelearn.push(Q.cid)}
  SAVE.m.last=(SAVE.m.last||[]).concat(first?1:0).slice(-5);
  if(SAVE.m.last.filter(x=>!x).length>=3&&SAVE.m.idx>0){SAVE.m.idx--;SAVE.m.last=[];setTimeout(()=>toast('💡 On reprend des calculs un peu plus faciles : '+M_CONCEPTS[SAVE.m.idx].name),900)}
@@ -327,12 +328,12 @@ function showVictory(){
 }
 
 /* ---------- Pause ---------- */
-function pause(){if(state!=='play')return;const m=openModal(`<div class="card"><div class="emo">⏸</div><h2>Pause</h2>
+function pause(){if(state!=='play')return;const m=openModal(`<div class="card pz"><div class="emo">⏸</div><h2>Pause</h2>
  <div class="btns"><button class="btn main" id="pR">Reprendre</button><button class="btn" id="pS">🚀 Retour au vaisseau</button></div>
  ${Music.now()&&SAVE.music?`<p class="instr">🎵 En ce moment : ${Music.now().t}, ${/^[AEIOUÉ]/.test(Music.now().c)?'d’':'de '}${Music.now().c}${Music.now().w?` (${Music.now().w})`:''}</p>`:''}
  ${spLv()===2?`<p class="instr">🔤 Son de la semaine : <b>${esc(sonCur().t)}</b>, comme dans « ${esc(sonCur().ex)} » · ${sonStats(sonCur().id).acq} mots appris</p>`:''}
- <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pSons">🔤 Mes sons</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pB2">🐾 Bestiaire</button><button class="btn" id="pCiel">🌙 Ciel du soir</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
- m.querySelector('#pR').onclick=resume;m.querySelector('#pSons').onclick=()=>{closeModal();state='play';showSons()};m.querySelector('#pB2').onclick=()=>{closeModal();state='play';showBestiaire()};m.querySelector('#pCiel').onclick=()=>{closeModal();state='play';cielCarte()};m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};m.querySelector('#pJ').onclick=()=>{closeModal();state='play';showMission()};m.querySelector('#pW2').onclick=()=>{closeModal();state='play';showWardrobe()};
+ <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pSons">🔤 Mes sons</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pB2">🐾 Bestiaire</button><button class="btn" id="pCiel">🌙 Ciel du soir</button><button class="btn" id="pSab">⏳ Défi du Sablier</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
+ m.querySelector('#pR').onclick=resume;m.querySelector('#pSons').onclick=()=>{closeModal();state='play';showSons()};m.querySelector('#pB2').onclick=()=>{closeModal();state='play';showBestiaire()};m.querySelector('#pCiel').onclick=()=>{closeModal();state='play';cielCarte()};m.querySelector('#pSab').onclick=()=>{closeModal();state='play';sablierOuvre()};m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};m.querySelector('#pJ').onclick=()=>{closeModal();state='play';showMission()};m.querySelector('#pW2').onclick=()=>{closeModal();state='play';showWardrobe()};
  m.querySelector('#pS').onclick=()=>{resume();if(!boss.on)rescue()};
  m.querySelector('#pM').onclick=e=>{SAVE.music=!SAVE.music;save();e.target.textContent='🎵 Musique : '+(SAVE.music?'oui':'non')};
  m.querySelector('#pQ').onclick=()=>{closeModal();showMenu()}}
@@ -346,7 +347,7 @@ function showMenu(){
  $('play').textContent=WS.intro?'Continuer':'C’est parti !';
  document.querySelector('#menu .title p').textContent=WV('Mission Mars : libère la planète rouge !','Mission Lune : rattrape le Capitaine Grisaille !','Mission Terre : protège notre maison !','Mission Saturne : glisse sur les anneaux !');
  document.title='Chevaliers des Étoiles : '+WV('Mission Mars','Mission Lune','Mission Terre','Mission Saturne');
- cielBadge();
+ cielBadge();sablierBadge();
 }
 // « C'est parti » réagit dès que le doigt touche le bouton (même pendant qu'il « respire »)
 let playGo=0;const playStart=e=>{if(e&&e.preventDefault)e.preventDefault();const n=performance.now();if(n-playGo<800||state!=='menu'||!__boot.ready)return;playGo=n;audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()};

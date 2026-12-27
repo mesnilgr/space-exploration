@@ -237,6 +237,18 @@ body.car #bSaber,body.car #bForce{display:none}
 .cielf{background:#fff;border-radius:16px;padding:6px;box-shadow:0 3px 0 #e6dccb;font:600 14px/1.2 Andika,sans-serif;color:#4a416f}
 .cielf b{display:block;margin-top:4px}
 .cielf.lock{opacity:.55}
+.sabl{display:flex;justify-content:center;gap:10px;margin:8px 0;font-size:34px;min-height:44px}
+.sabl i{font-style:normal;opacity:.22;filter:grayscale(1)}
+.sabl i.on{opacity:1;filter:none;animation:pop .4s}
+.sabm{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.sabm div{background:#fff;border-radius:18px;padding:10px 6px;box-shadow:0 3px 0 #e6dccb;font:600 16px/1.25 Andika,sans-serif;color:#4a416f}
+.sabm div.fait{background:#eaf7e6}
+.sabm b{display:block;font:700 19px Fredoka,sans-serif;color:var(--indigo)}
+.arche{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;max-height:56vh;overflow:auto;padding:4px}
+.arche div{background:#fff;border-radius:16px;padding:8px 6px;box-shadow:0 3px 0 #e6dccb;font:600 13px/1.25 Andika,sans-serif;color:#4a416f}
+.arche em{display:block;font-style:normal;font-size:40px;line-height:1.15}
+.arche .vide em{filter:brightness(0);opacity:.28}
+.arche .rentre{background:#eaf7e6}
 .album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;text-align:left;max-height:56vh;overflow:auto;padding:4px}
 .album div{background:#fff;border-radius:18px;padding:10px;box-shadow:0 3px 0 #e6dccb;font:600 15px Andika,sans-serif}
 .album div b{display:block;font:700 17px Fredoka,sans-serif;color:var(--indigo)}
@@ -437,6 +449,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  .dcard h2{display:none}.cell{width:clamp(30px,9.4vh,46px);height:clamp(30px,9.4vh,46px);font-size:clamp(18px,5.6vh,28px)}.grid{padding:6px;gap:4px}
  .cmd{height:46px;font-size:24px}.cmd small{font-size:11px}.strip{min-height:52px;padding:6px}.blk{min-width:38px;height:38px;font-size:19px}.go,.clr{height:50px}.go{font-size:21px}.dside{gap:6px}.dwrap{gap:12px}
  .fact .emo{font-size:56px}.fact p{font-size:17px}.btn{min-height:48px;padding:8px 20px;font-size:19px}
+ .card.pz .emo{display:none}.card.pz .btns{gap:8px;margin-top:8px}.card.pz .btn{min-height:42px;padding:6px 16px;font-size:17px}
  .title h1{font-size:clamp(34px,7vw,56px)}.title p{font-size:16px;margin-top:6px}#play{padding:10px 36px;font-size:26px}
  .ages .seg{min-width:64px;min-height:64px;font-size:24px}#nameIn{font-size:20px;padding:6px 12px}.sab{width:48px;height:48px}
 }
@@ -471,7 +484,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  <div id="who" class="hide"></div>
  <div class="mbtns">
   <button id="play">C'est parti !</button>
-  <div class="row"><button class="btn" id="mGal">🪐 Ma galaxie</button><button class="btn" id="mAlb">📖 Mon album</button><button class="btn" id="mMov">⚔️ Mes coups</button><button class="btn" id="mWar">👕 Garde-robe</button><button class="btn" id="mBes">🐾 Bestiaire</button><button class="btn" id="mCiel">🌙 Ciel du soir</button><button class="btn" id="mSet">🧒 Mon chevalier</button></div>
+  <div class="row"><button class="btn" id="mGal">🪐 Ma galaxie</button><button class="btn" id="mAlb">📖 Mon album</button><button class="btn" id="mMov">⚔️ Mes coups</button><button class="btn" id="mWar">👕 Garde-robe</button><button class="btn" id="mBes">🐾 Bestiaire</button><button class="btn" id="mCiel">🌙 Ciel du soir</button><button class="btn" id="mSab">⏳ Défi du Sablier</button><button class="btn" id="mSet">🧒 Mon chevalier</button></div>
  </div>
 </div>
 <button id="bParents" class="hide">Espace parents</button>
@@ -3464,6 +3477,16 @@ function spNote(word,first,flash){
   if(lvl>(S.med[m.son]||0)){S.med[m.son]=lvl;ev.med=[m.son,lvl]}}
  const ks=Object.keys(S.act);if(ks.length>100)for(const k of ks)if(+k<t-90)delete S.act[k];
  return ev}
+// Le Défi du Sablier (révision de la semaine) : n mots vus ces 7 derniers jours. D'abord ceux dont la dernière réponse était fausse :
+// ils reviennent avec leur modèle (flash). Entre deux, et pour finir, un mot réussi cette semaine : on termine sur une réussite.
+// Rien n'est noté ici : chaque réponse passe par spNote, comme d'habitude. Rend moins de n mots si la semaine a été courte.
+function spDefi(n){const S=spInit(),t=dayIdx(),ceil=spCeil(),rates=[],bons=[];
+ for(const k in S.b){const s=S.b[k];if(!s[2]||t-s[3]>7||t<s[3])continue;const m=MOTS.get(k);if(!m||m.d>ceil)continue;(s[4]?rates:bons).push(m)}
+ const recent=(a,b)=>S.b[b.w][3]-S.b[a.w][3]||(a.w<b.w?-1:1);rates.sort(recent);bons.sort((a,b)=>S.b[a.w][0]-S.b[b.w][0]||recent(a,b));
+ const out=[],nr=Math.min(rates.length,Math.floor(n/2));
+ for(let i=0;out.length<n;i++){const r=i<nr?rates[i]:null,b=bons[i];if(!r&&!b)break;if(r)out.push({m:r,flash:true});if(b&&out.length<n)out.push({m:b,flash:false})}
+ if(out.length>1&&out[out.length-1].flash){const i=out.findIndex(x=>!x.flash);if(i>=0)out.push(out.splice(i,1)[0])}
+ return out}
 // « première lettre » et « syllabes » : on ne dit pas que le mot est su, on compte à part
 function spNoteJeune(mode,word,first){const S=spInit(),t=dayIdx(),k=mode==='first'?'pl':'sy';
  const s=S[k][word]||(S[k][word]=[0,0]);s[first?0:1]++;const a=S.act[t]||(S.act[t]=[0,0]);a[0]++;if(first)a[1]++;
@@ -7168,6 +7191,7 @@ function mNext(easy){
  mRecent.push(Q.txt);if(mRecent.length>6)mRecent.shift();Q.cid=c.id;Q.opts=mOptions(Q);return Q;
 }
 function mResult(Q,first){
+ mRevNote(Q,first); // pour le Défi du Sablier : un calcul raté est gardé avec sa date
  const key=Q.txt;if(first)SAVE.m.ok[key]=(SAVE.m.ok[key]||0)+1;else{SAVE.m.err[key]=(SAVE.m.err[key]||0)+1;if(Q.cid!=='ext')mRelearn.push(Q.cid)}
  SAVE.m.last=(SAVE.m.last||[]).concat(first?1:0).slice(-5);
  if(SAVE.m.last.filter(x=>!x).length>=3&&SAVE.m.idx>0){SAVE.m.idx--;SAVE.m.last=[];setTimeout(()=>toast('💡 On reprend des calculs un peu plus faciles : '+M_CONCEPTS[SAVE.m.idx].name),900)}
@@ -7266,12 +7290,12 @@ function showVictory(){
 }
 
 /* ---------- Pause ---------- */
-function pause(){if(state!=='play')return;const m=openModal(`<div class="card"><div class="emo">⏸</div><h2>Pause</h2>
+function pause(){if(state!=='play')return;const m=openModal(`<div class="card pz"><div class="emo">⏸</div><h2>Pause</h2>
  <div class="btns"><button class="btn main" id="pR">Reprendre</button><button class="btn" id="pS">🚀 Retour au vaisseau</button></div>
  ${Music.now()&&SAVE.music?`<p class="instr">🎵 En ce moment : ${Music.now().t}, ${/^[AEIOUÉ]/.test(Music.now().c)?'d’':'de '}${Music.now().c}${Music.now().w?` (${Music.now().w})`:''}</p>`:''}
  ${spLv()===2?`<p class="instr">🔤 Son de la semaine : <b>${esc(sonCur().t)}</b>, comme dans « ${esc(sonCur().ex)} » · ${sonStats(sonCur().id).acq} mots appris</p>`:''}
- <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pSons">🔤 Mes sons</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pB2">🐾 Bestiaire</button><button class="btn" id="pCiel">🌙 Ciel du soir</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
- m.querySelector('#pR').onclick=resume;m.querySelector('#pSons').onclick=()=>{closeModal();state='play';showSons()};m.querySelector('#pB2').onclick=()=>{closeModal();state='play';showBestiaire()};m.querySelector('#pCiel').onclick=()=>{closeModal();state='play';cielCarte()};m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};m.querySelector('#pJ').onclick=()=>{closeModal();state='play';showMission()};m.querySelector('#pW2').onclick=()=>{closeModal();state='play';showWardrobe()};
+ <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pSons">🔤 Mes sons</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pB2">🐾 Bestiaire</button><button class="btn" id="pCiel">🌙 Ciel du soir</button><button class="btn" id="pSab">⏳ Défi du Sablier</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
+ m.querySelector('#pR').onclick=resume;m.querySelector('#pSons').onclick=()=>{closeModal();state='play';showSons()};m.querySelector('#pB2').onclick=()=>{closeModal();state='play';showBestiaire()};m.querySelector('#pCiel').onclick=()=>{closeModal();state='play';cielCarte()};m.querySelector('#pSab').onclick=()=>{closeModal();state='play';sablierOuvre()};m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};m.querySelector('#pJ').onclick=()=>{closeModal();state='play';showMission()};m.querySelector('#pW2').onclick=()=>{closeModal();state='play';showWardrobe()};
  m.querySelector('#pS').onclick=()=>{resume();if(!boss.on)rescue()};
  m.querySelector('#pM').onclick=e=>{SAVE.music=!SAVE.music;save();e.target.textContent='🎵 Musique : '+(SAVE.music?'oui':'non')};
  m.querySelector('#pQ').onclick=()=>{closeModal();showMenu()}}
@@ -7285,7 +7309,7 @@ function showMenu(){
  $('play').textContent=WS.intro?'Continuer':'C’est parti !';
  document.querySelector('#menu .title p').textContent=WV('Mission Mars : libère la planète rouge !','Mission Lune : rattrape le Capitaine Grisaille !','Mission Terre : protège notre maison !','Mission Saturne : glisse sur les anneaux !');
  document.title='Chevaliers des Étoiles : '+WV('Mission Mars','Mission Lune','Mission Terre','Mission Saturne');
- cielBadge();
+ cielBadge();sablierBadge();
 }
 // « C'est parti » réagit dès que le doigt touche le bouton (même pendant qu'il « respire »)
 let playGo=0;const playStart=e=>{if(e&&e.preventDefault)e.preventDefault();const n=performance.now();if(n-playGo<800||state!=='menu'||!__boot.ready)return;playGo=n;audioInit();SFX.tap();if(!SAVE.age)setup(true);else startGame()};
@@ -8010,6 +8034,108 @@ function cielCollection(){const S=cielS(),jour=today(),ids=['triangle-hiver',...
 function cielBadge(){const r=cielRdv(today());$('mCiel').textContent='🌙 Ciel du soir'+(r&&r.dans<=1?' ✨':'')}
 $('mCiel').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');cielCarte()});
 jeuTest({cielCarte,cielTracer,cielCollection,cielCeSoir,cielPhrases,cielVille,cielS,cielBadge,CIEL_FIG,ETOILES,get cielTr(){return cielTr}});
+/* ================= LE DÉFI DU SABLIER ET L'ARCHE =================
+   Le Défi du Sablier : la révision de la semaine, en trois manches (les mots, les calculs, la surprise). Les mots et les calculs ratés
+   ces 7 derniers jours reviennent, mêlés à des réussites ; un mot raté revient avec son modèle. Jamais de chrono : le sablier gagne
+   un grain de temps par bonne réponse du premier coup. Chaque réponse est notée par les moteurs habituels (spNote, mResult).
+   L'Arche : les seize Égarés, tombés hors de leur époque, qu'on recueille le samedi puis qu'on ramène chez eux (à partir du 9 janvier 2027).
+   Pour un monstre du samedi : sablierManche(k,{fin:(grains,n)=>…,theme:i=>M}), archeAjoute(id), archeRentre(id). */
+
+/* ---------- Les calculs ratés gardent leur date ---------- */
+const mRevS=()=>SAVE.m.rev||(SAVE.m.rev=[]);
+// un calcul d'entraînement raté est gardé avec sa date et l'âge réglé ce jour-là (les 40 derniers) ; réussi du premier coup, il sort de la liste.
+// Les calculs propres à une épreuve (« Tu as attrapé 3 flocons… ») ne sont pas gardés : hors de leur histoire, ils ne veulent rien dire.
+function mRevNote(Q,first){if(!Q||!Q.cid||Q.cid==='ext'||!Q.txt||!Q.say)return;const R=mRevS(),i=R.findIndex(x=>x[0]===Q.txt);if(i>=0)R.splice(i,1);
+ if(!first){R.push([Q.txt,Q.ans,Q.say,dayIdx(),Q.cid,AGE()]);if(R.length>40)R.shift()}}
+// n calculs pour le défi : la moitié au plus sont des calculs ratés ces 7 derniers jours, les autres sont faciles, et on finit sur un facile.
+// Un calcul raté quand le jeu était réglé pour un plus grand ne revient pas chez un plus petit (tablette partagée).
+function mDefi(n){const t=dayIdx(),a=AGE(),R=mRevS().filter(x=>t-x[3]<=7&&t>=x[3]&&!(x[5]>a)).reverse().slice(0,Math.floor(n/2)),out=[];
+ for(let i=0;out.length<n;i++){if(R[i]){const Q={txt:R[i][0],ans:R[i][1],say:R[i][2],cid:R[i][4],rev:true};Q.opts=mOptions(Q);out.push(Q)}if(out.length<n)out.push(mNext(true))}
+ return out}
+
+/* ---------- Le Défi du Sablier ---------- */
+const SABLIER_NOMS=['Les mots de la semaine','Les calculs de la semaine','La manche surprise'];
+const sablierN=()=>AGE()<=6?3:4;
+const sablierS=()=>{const S=SAVE.sab&&typeof SAVE.sab==='object'?SAVE.sab:(SAVE.sab={});if(S.j!==today()){S.j=today();S.m=[null,null,null]}return S};
+// les questions d'une manche, prêtes pour askQ
+function sablierQuestions(k,o){const n=sablierN();
+ if(k===0){if(spLv()!==2)return Array.from({length:n},()=>({kind:'sp',easy:true}));
+  const D=spDefi(n).map(x=>{const w=[x.m.w,x.m.e||'',null];w.lv=2;w.m=x.m;w.flash=x.flash;w.why='rev';w.isNew=false;return{kind:'sp',w}});
+  while(D.length<n)D.push({kind:'sp',easy:true});return D}
+ if(k===1)return mDefi(n).map(M=>({kind:'m',M}));
+ return Array.from({length:n},(_,i)=>o&&o.theme?{kind:'m',M:o.theme(i)}:{kind:i%2?'m':'sp',easy:false})}
+const sablierGrains=(g,n)=>`<div class="sabl">${Array.from({length:n},(_,i)=>`<i class="${i<g?'on':''}">⏳</i>`).join('')}</div>`;
+let sablierCur=null;
+// une manche : une carte d'annonce, les questions l'une après l'autre, puis les grains gagnés. o.fin(grains,n) ; o.sansCartes pour un monstre qui raconte lui-même.
+function sablierManche(k,o){o=o||{};const Qs=sablierQuestions(k,o),n=Qs.length,T={k,n,i:0,grains:0,fini:false};sablierCur=T;
+ const fin=()=>{T.fini=true;sablierCur=null;const S=sablierS(),neuf=S.m[k]===null;if(neuf||T.grains>S.m[k]){if(neuf){SAVE.stars+=T.grains}S.m[k]=T.grains}save();
+  if(o.sansCartes)return o.fin&&o.fin(T.grains,n);
+  const txt=T.grains===n?'Pas une seule erreur !':T.grains?'Bien joué !':'Tu as tout retrouvé, avec un peu d’aide.';
+  const m=openModal(`<div class="card"><div class="emo">⏳</div><h2>${SABLIER_NOMS[k]} : terminé !</h2>${sablierGrains(T.grains,n)}
+   <p class="instr">${txt} ${T.grains?`Tu gagnes ${T.grains} grain${T.grains>1?'s':''} de temps${neuf?` et ${T.grains} ⭐`:''}.`:'Le sablier t’attend demain.'}</p>
+   <div class="btns"><button class="btn main" id="sbOk">Continuer</button></div></div>`,'sablier');
+  SFX.unlock();speak(`${SABLIER_NOMS[k]} : terminé ! ${txt}`);m.querySelector('#sbOk').onclick=()=>{SFX.tap();closeModal();o.fin&&o.fin(T.grains,n)}};
+ const suivant=()=>{if(T.i>=n)return fin();const q=Qs[T.i];askQ({...q,title:`⏳ ${SABLIER_NOMS[k]}`,prog:[T.i,n],done:first=>{if(first)T.grains++;T.i++;setTimeout(suivant,450)}})};
+ if(o.sansCartes)return suivant();
+ const m=openModal(`<div class="card"><div class="ctop"><span class="tag">⏳ Défi du Sablier · manche ${k+1} sur 3</span><button class="x" id="sbX">✕</button></div>
+  <div class="emo">${['✏️','🔢','🎁'][k]}</div><h2>${SABLIER_NOMS[k]}</h2>
+  <p class="instr">${[`${n} mots reviennent. Ceux que tu as ratés cette semaine sont d’abord montrés.`,`${n} calculs reviennent, avec ceux qui t’ont résisté cette semaine.`,`${n} questions surprises !`][k]} Pas de chrono : prends ton temps.</p>
+  <div class="btns"><button class="btn main" id="sbGo">C’est parti !</button></div></div>`,'sablier');
+ speak(`${SABLIER_NOMS[k]}. Pas de chrono : prends ton temps.`);
+ m.querySelector('#sbGo').onclick=()=>{SFX.tap();closeModal();suivant()};
+ m.querySelector('#sbX').onclick=()=>{SFX.tap();sablierCur=null;closeModal();(o.quitte||sablierOuvre)()};
+}
+// le défi du jour, depuis le menu : les trois manches, puis l'Arche quand elle existe
+const sablierFerme=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()};
+function sablierOuvre(){const S=sablierS(),n=sablierN(),k=S.m.findIndex(x=>x===null),tot=S.m.reduce((a,x)=>a+(x||0),0);$('bParents').classList.add('hide');
+ const m=openModal(`<div class="card"><div class="ctop"><span class="tag">⏳ Le Défi du Sablier</span><button class="x" id="soX">✕</button></div>
+  <h2>${k<0?'Le sablier est plein pour aujourd’hui !':'La révision de la semaine'}</h2>
+  <div class="sabm">${SABLIER_NOMS.map((t,i)=>`<div class="${S.m[i]!==null?'fait':''}"><b>${['✏️','🔢','🎁'][i]} Manche ${i+1}</b>${t}<br>${S.m[i]!==null?`${S.m[i]} grain${S.m[i]>1?'s':''} sur ${n} ✓`:'à jouer'}</div>`).join('')}</div>
+  <p class="instr">${k<0?`Tu as gagné ${tot} grain${tot>1?'s':''} de temps. Reviens demain !`:'Les mots et les calculs qui t’ont résisté reviennent. Chaque bonne réponse du premier coup donne un grain de temps.'}</p>
+  <div class="btns">${k<0?'<button class="btn" id="soRe">Rejouer une manche</button>':`<button class="btn main" id="soGo">${S.m.some(x=>x!==null)?'Manche suivante':'C’est parti !'}</button>`}${SAVE.arche?'<button class="btn" id="soAr">🚢 L’Arche</button>':''}</div></div>`,'sablier');
+ speak(k<0?'Le sablier est plein pour aujourd’hui ! Reviens demain.':'Le Défi du Sablier : la révision de la semaine. '+SABLIER_NOMS[k]+' !');
+ m.querySelector('#soX').onclick=sablierFerme;
+ const go=m.querySelector('#soGo'),re=m.querySelector('#soRe'),ar=m.querySelector('#soAr');
+ if(go)go.onclick=()=>{SFX.tap();sablierManche(k,{fin:sablierOuvre})};
+ if(re)re.onclick=()=>{SFX.tap();sablierManche(Math.floor(Math.random()*3),{fin:sablierOuvre})};
+ if(ar)ar.onclick=()=>{SFX.tap();archeMontre(sablierOuvre)};
+}
+// le samedi, le bouton du menu brille tant que le défi du jour n'est pas fini
+function sablierBadge(){const k=today().split('-'),sam=new Date(+k[0],k[1]-1,+k[2]).getDay()===6,S=SAVE.sab;$('mSab').textContent='⏳ Défi du Sablier'+(sam&&!(S&&S.j===today()&&S.m&&S.m.every(x=>x!==null))?' ✨':'')}
+$('mSab').addEventListener('click',()=>{audioInit();SFX.tap();$('menu').classList.add('hide');sablierOuvre()});
+
+/* ---------- L'Arche : les seize Égarés ---------- */
+// id, nom, image, d'où il vient, samedi où on le recueille, jour où il rentre chez lui
+const ARCHE=[
+ ['aube','Aube','🌅','le premier matin de l’univers','2027-01-09','2027-06-19'],
+ ['oeuf','l’Œuf','🥚','le temps des dinosaures','2027-01-16','2027-05-15'],
+ ['pterosaure','le bébé ptérosaure','🦅','le temps des dinosaures','2027-01-23','2027-05-08'],
+ ['goutte','la Goutte de la première pluie','💧','la jeune Terre','2027-01-30','2027-05-29'],
+ ['mammouth','le bébé mammouth','🦣','le temps des mammouths','2027-02-06','2027-05-01'],
+ ['chaton','le chaton à dents de sabre','🐯','le temps des mammouths','2027-02-13','2027-05-01'],
+ ['etincelle','Étincelle','🌟','le temps des premières étoiles','2027-02-20','2027-06-12'],
+ ['minus','Minus, le petit atome','⚛️','le temps des premiers atomes','2027-02-27','2027-06-19'],
+ ['triceratops','le bébé tricératops','🦖','le temps des dinosaures','2027-03-06','2027-05-08'],
+ ['tiktaalik','le petit Tiktaalik','🐟','avant les dinosaures','2027-03-13','2027-05-22'],
+ ['trilobite','le bébé trilobite','🐚','avant les dinosaures','2027-03-20','2027-05-22'],
+ ['caillou','le Caillou de Lune','🌑','la jeune Terre','2027-03-27','2027-05-29'],
+ ['bulle','la Bulle d’oxygène','🫧','la jeune Terre','2027-04-03','2027-05-29'],
+ ['libellule','la petite libellule géante','🦋','avant les dinosaures','2027-04-10','2027-05-22'],
+ ['rhinoceros','le petit rhinocéros laineux','🦏','le temps des mammouths','2027-04-17','2027-05-01'],
+ ['galaxie','le bébé galaxie','🌀','le temps des premières galaxies','2027-04-24','2027-06-05']];
+const archeS=()=>{const A=SAVE.arche&&typeof SAVE.arche==='object'?SAVE.arche:(SAVE.arche={});A.e=A.e||{};A.r=A.r||{};return A};
+const archeA=id=>ARCHE.find(x=>x[0]===id);
+// un Égaré monte dans l'Arche (true la première fois) ; il rentre chez lui (true la première fois, et seulement s'il était à bord)
+function archeAjoute(id){if(!archeA(id))return false;const A=archeS();if(A.e[id])return false;A.e[id]=today();save();return true}
+function archeRentre(id){if(!archeA(id))return false;const A=archeS();if(!A.e[id]||A.r[id])return false;A.r[id]=today();save();return true}
+function archeMontre(retour){const A=archeS(),n=ARCHE.filter(x=>A.e[x[0]]).length,r=ARCHE.filter(x=>A.r[x[0]]).length;retour=typeof retour==='function'?retour:()=>{if(state==='menu')showMenu()};$('bParents').classList.add('hide');
+ const m=openModal(`<div class="card"><div class="ctop"><span class="tag">🚢 L’Arche · ${n} sur ${ARCHE.length} à bord</span><button class="x" id="arX">✕</button></div>
+  <h2>${r?`${r} Égaré${r>1?'s':''} ${r>1?'sont rentrés':'est rentré'} chez ${r>1?'eux':'lui'}`:'Les Égarés'}</h2>
+  <div class="arche">${ARCHE.map(x=>A.e[x[0]]?`<div class="${A.r[x[0]]?'rentre':''}"><em>${x[2]}</em><b>${esc(x[1].charAt(0).toUpperCase()+x[1].slice(1))}</b><br>${A.r[x[0]]?(x[0]==='aube'?'a retrouvé son premier matin':'rentré chez lui ✓'):'vient de : '+esc(x[3])}</div>`:`<div class="vide"><em>${x[2]}</em>?</div>`).join('')}</div>
+  <p class="instr">Ils sont tombés hors de leur époque. On les recueille, puis on les ramène chez eux.</p></div>`,'arche');
+ m.querySelector('#arX').onclick=()=>{SFX.tap();closeModal();retour()};
+}
+jeuTest({sablierOuvre,sablierManche,sablierQuestions,sablierS,sablierBadge,mDefi,mRevNote,spDefi,archeAjoute,archeRentre,archeMontre,archeS,ARCHE,get sablierCur(){return sablierCur}});
 /* ================= CAMÉRA, CARTE, BOUCLE ================= */
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();
 function updCam(dt,snap){
