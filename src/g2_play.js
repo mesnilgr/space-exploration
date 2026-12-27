@@ -17,7 +17,8 @@ if(!SAVE.saturne||typeof SAVE.saturne!=='object')SAVE.saturne={};
 SAVE.saturne=Object.assign({crys:[true,true,true],camp:true,boss:false,facts:[],intro:false},SAVE.saturne);
 const WS=WV(SAVE,SAVE.lune,SAVE.terre,SAVE.saturne);
 const WFACTS=WV(FACTS,FACTS_LUNE,FACTS_TERRE,FACTS_SAT);
-function save(){store.set('save',SAVE);
+let SAVE_GEL=false;// pendant une restauration (g2e_fichier.js), le jeu n'écrit plus par-dessus
+function save(){if(SAVE_GEL)return;store.set('save',SAVE);
  // copie des statistiques, seulement si elle n'en perd aucune
  try{const bk=store.get('stats',null);if(!bk||statWeight(SAVE)>=statWeight(bk)){const o={t:Date.now()};for(const k of STAT_KEYS)o[k]=SAVE[k];store.set('stats',o)}}catch(e){}
  publishShared()}

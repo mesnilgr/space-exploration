@@ -34,6 +34,7 @@ Le jeu est écrit en plusieurs fichiers dans `src/`, assemblés en un seul `inde
 | `src/g2m_lune.js` | La Lune : antenne radio, rochers flottants, base de Grisaille, empreintes, voyages |
 | `src/g2s_survie.js` | Survie sur Mars : base, panneaux solaires, réserve d'oxygène, carnet de survie |
 | `src/g2c_shared.js` | Progrès partagés avec les autres jeux (`mesnil.progres`) |
+| `src/g2e_fichier.js` | Copie de secours : créer, lire, réunir et restaurer le fichier des progrès |
 | `src/g3_ui.js` | Sons, voix, épreuves, menus, espace parents |
 | `src/g2q_quetes.js` | Carnet de mission, questions éclair, Pip, coffres, déguisements, tremplins, Lumis |
 | `src/g2d_jour.js` | Mission du jour : cristaux du jour et boss du jour (Professeur Tourbillon, puis les monstres amis à tour de rôle) |
@@ -183,6 +184,10 @@ Le dépôt est public. **Aucun commit ne contient d'information personnelle ni d
 ## Tests
 
 `./build.sh` lance aussi des tests légers sans navigateur (`node --test`, environ une seconde, dossier `tests/`) et échoue si l'un d'eux échoue. Ils vérifient que chaque mot du jeu se tape avec le clavier du jeu, que la « première lettre » attendue n'a pas d'accent (île → i), que chaque calcul se tape sur le pavé et que chaque fiche de science est complète ; `tests/mots.test.mjs` vérifie la banque (32 sons, chaque mot une seule fois, phrase et son à colorier, mots simples d'abord, tous les mots des évaluations nationales et de la liste d'Éduscol) ; `tests/sons.test.mjs` fait jouer un enfant simulé pendant quatre semaines (on explore, jamais au-dessus du niveau, un son par semaine, révisions, anciennes parties gardées, Spelling Empire) ; `tests/anneaurex.test.mjs` vérifie le monstre du jour 15, `tests/pixelor.test.mjs` celui du jour 16 (questions de formes tapables au pavé à tous les niveaux, « Bloup-bloup » en vrai bruit), `tests/brumax.test.mjs` celui du jour 17 et `tests/tambourix.test.mjs` celui du jour 18 (les coups à compter correspondent à ce qui est joué et se tapent au pavé, motifs de deux couleurs pour les petits, « Boum, boum, tac » en vrais bruits), `tests/geysor.test.mjs` celui du jour 19 (chaque énigme de miroirs a une solution, calculs justes, rien d’important dans une fissure, Titan et Encelade bien séparés) ; `tests/voix.test.mjs` fait parler le jeu sur une tablette simulée (voix muette tant qu'aucune phrase n'est lancée pendant un appui, musique baissée sous la voix, phrases qui ne se coupent pas). Ajouter un test ici à chaque bug corrigé.
+
+## Espace parents : copie de secours
+
+« 💾 Copie de secours » crée un petit fichier avec tous les progrès, et sait le restaurer, même sur une autre tablette (`src/g2e_fichier.js`). Le fichier est créé par l'appareil et n'est envoyé nulle part ; il contient le prénom et les résultats de l'enfant, donc il ne va **jamais** dans ce dépôt. Restaurer ne perd aucune statistique : pour le même enfant, les mots et les calculs des deux côtés sont réunis ; l'état d'avant est gardé et un bouton permet d'y revenir. `tests/fichier.test.mjs` vérifie tout cela.
 
 ## Espace parents : tableau détaillé
 

@@ -387,7 +387,7 @@ function parents(){
  const age=SAVE.age||6;const sl=spLv(),mi=mIdx(),pl=pLv();
  const mWeak=Object.entries(SAVE.m.err).sort((a,b)=>b[1]-a[1]).map(([k])=>k).slice(0,12);
  const m=openModal(`<div class="pcard"><h2>Espace parents</h2>
-  <div class="btns" style="justify-content:flex-start;margin:4px 0 10px"><button class="btn main" id="pRep">📊 Tableau détaillé : sons, mots montrés, phrases, export</button></div>
+  <div class="btns" style="justify-content:flex-start;margin:4px 0 10px"><button class="btn main" id="pRep">📊 Tableau détaillé : sons, mots montrés, phrases, export</button><button class="btn" id="pSauv">💾 Copie de secours</button></div>
   <p>Le jeu ajuste tout seul la difficulté : l'âge fixe le point de départ, puis chaque matière monte d'un niveau quand l'étape en cours est maîtrisée. Les réponses ne sont jamais bloquantes : après deux erreurs, la bonne réponse brille.</p>
   <h3>Âge</h3><div class="row" id="pAge">${[5,6,7,8,9,10,11].map(a=>`<button class="seg${a===age?' sel':''}" data-a="${a}">${a===11?'11 ans et +':a+' ans'}</button>`).join('')}</div>
   <p style="font-size:14px;color:#7a6a9e">Changer l'âge remet le point de départ des trois matières au niveau correspondant (les mots et calculs réussis restent mémorisés).</p>
@@ -429,6 +429,7 @@ function parents(){
  m.querySelector('#pSv').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SV.on=b.dataset.s;save();parents()};
  m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
  m.querySelector('#pRep').onclick=()=>{SFX.tap();showReport()};// la fenêtre est remplacée, le menu reste caché
+ m.querySelector('#pSauv').onclick=()=>{SFX.tap();showSauvegarde()};
  m.querySelector('#pMis').onclick=()=>{if(IS_SAT)Object.assign(SAVE.saturne,{crys:[true,true,true],camp:true,boss:false});else if(IS_EARTH)Object.assign(SAVE.terre,{crys:[false,false,false],camp:false,beach:[],garden:[],boss:false,turtles:[],trees:[]});else if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});monResetPlanet(WORLD);save();location.reload()};
  m.querySelector('#pR').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;rLv();SAVE.r.lv=+b.dataset.l;save();parents()};
  m.querySelectorAll('.pW').forEach(b=>b.onclick=()=>{SAVE.world=b.dataset.w;save();location.reload()});
@@ -539,14 +540,47 @@ function showReport(tab,arg){
  const msg=t=>{m.querySelector('#rMsg').textContent=t};
  m.querySelector('#rCopy').onclick=async()=>{const t=reportText();try{await navigator.clipboard.writeText(t);msg('✅ Note copiée : colle-la dans Notes, un mail ou un message.')}catch(e){
   const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');msg('✅ Note copiée.')}catch(_){msg('Copie impossible ici : utilise « Télécharger ».')}ta.remove()}};
- m.querySelector('#rDl').onclick=async()=>{const t=reportText();const fn=`Bilan ${SAVE.name||'chevalier'} ${new Date().toISOString().slice(0,10)}.txt`;
-  // dans la page claude.ai, on passe par le service de téléchargement de la page ; ailleurs (GitHub Pages), un lien classique
-  try{const dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),1500))]):null;
-   if(dl){await dl.save({filename:fn,data:t});msg('✅ Note téléchargée.');return}}catch(e){msg('Téléchargement annulé.');return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));
-  a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);msg('✅ Note téléchargée.')};
+ m.querySelector('#rDl').onclick=async()=>{const ok=await telecharger(`Bilan ${SAVE.name||'chevalier'} ${new Date().toISOString().slice(0,10)}.txt`,reportText(),'text/plain;charset=utf-8');msg(ok?'✅ Note téléchargée.':'Téléchargement annulé.')};
  const sh=m.querySelector('#rShare');if(sh)sh.onclick=async()=>{try{await navigator.share({title:'Bilan Chevaliers des Étoiles',text:reportText()})}catch(e){}};
  m.querySelector('#rX').onclick=m.querySelector('#rBack').onclick=()=>{SFX.tap();parents()};
+}
+// dans la page claude.ai, on passe par le service de téléchargement de la page ; ailleurs (GitHub Pages), un lien classique
+async function telecharger(fn,t,type){
+ try{const dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),1500))]):null;
+  if(dl){await dl.save({filename:fn,data:t});return true}}catch(e){return false}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type}));
+ a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true;
+}
+/* ---------- Copie de secours (voir g2e_fichier.js) ---------- */
+function showSauvegarde(note){
+ const le=store.get('copie',0),av=store.get('avant',null),jr=le?Math.floor((Date.now()-le)/864e5):-1;
+ let peut=false;try{peut=!!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'x.json',{type:'application/json'})]}))}catch(e){}
+ const m=openModal(`<div class="card wide psauv"><div class="ctop"><span class="tag">💾 Copie de secours</span><button class="x" id="sX" aria-label="Fermer">✕</button></div>
+  <p>Les progrès sont enregistrés seulement dans ce navigateur. Garde une copie dans un fichier : si la tablette est perdue, changée ou nettoyée, tu pourras tout retrouver.</p>
+  <h3>Sauvegarder</h3><p>${le?`Dernière copie : ${jr===0?'aujourd’hui':jr===1?'hier':`il y a ${jr} jours`}.`:'Aucune copie pour l’instant.'} Une fois par semaine suffit.</p>
+  <div class="btns" style="justify-content:flex-start"><button class="btn main" id="sDl">⬇️ Créer le fichier</button>${peut?'<button class="btn" id="sSh">📤 L’envoyer ailleurs</button>':''}</div>
+  <h3>Restaurer</h3><p>Choisis une copie. Tu verras ce qu’elle contient avant de confirmer.</p>
+  <div class="btns" style="justify-content:flex-start"><button class="btn" id="sIn">📂 Choisir un fichier</button>${av&&av.save?`<button class="btn" id="sAv">↩️ Annuler la dernière restauration</button>`:''}</div><input type="file" id="sF" accept=".json,application/json,text/plain" style="display:none">
+  <div id="sPrev"></div><p class="phint" id="sMsg" role="status">${note||'Le fichier contient le prénom et les résultats de l’enfant. Il n’est envoyé nulle part : garde-le chez toi.'}</p></div>`,'report');
+ const $m=s=>m.querySelector(s),msg=t=>{$m('#sMsg').textContent=t};const fait=()=>{store.set('copie',Date.now())};
+ $m('#sX').onclick=()=>{SFX.tap();parents()};
+ $m('#sDl').onclick=async()=>{SFX.tap();if(await telecharger(fichierNom(),fichierTexte(),'application/json')){fait();msg('✅ Fichier créé. Tu le trouveras dans tes téléchargements.')}else msg('Téléchargement annulé.')};
+ if(peut)$m('#sSh').onclick=async()=>{SFX.tap();try{await navigator.share({files:[new File([fichierTexte()],fichierNom(),{type:'application/json'})]});fait();msg('✅ Copie envoyée.')}catch(e){msg('Envoi annulé.')}};
+ $m('#sIn').onclick=()=>{SFX.tap();$m('#sF').click()};
+ const confirme=(b,txt,f)=>{b.onclick=()=>{if(b.dataset.c){f()}else{b.dataset.c=1;b.textContent=txt}}};
+ if($m('#sAv'))confirme($m('#sAv'),'Touchez encore pour confirmer',()=>{if(fichierAnnuler())location.reload();else msg('Impossible de revenir en arrière.')});
+ $m('#sF').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;$m('#sPrev').innerHTML='';
+  if(f.size>FICHIER_MAX){msg('Ce fichier est trop gros pour être une copie de secours.');return}
+  let t='';try{t=await f.text()}catch(_){msg('Impossible de lire ce fichier.');return}
+  const R=fichierLire(t);if(R.err){msg(R.err);return}
+  const F=R.F,P=fichierPlan(F,SAVE,store.get('stats',null)),A=fichierResume(F.save),B=fichierResume(SAVE),meme=memeEnfant(F.save.name,SAVE.name),moins=A.amis<B.amis||A.amis===B.amis&&A.etoiles<B.etoiles;
+  const l=(t,r)=>`<tr><td><b>${t}</b></td><td>${esc(r.nom)||'—'}</td><td>${r.amis}</td><td>${r.etoiles}</td><td>${r.mots}</td></tr>`,d=new Date(F.le);
+  $m('#sPrev').innerHTML=`<table class="ptab"><thead><tr><th></th><th>Prénom</th><th>Monstres amis</th><th>Étoiles</th><th>Mots vus</th></tr></thead><tbody>${l('Copie'+(isNaN(d)?'':' du '+d.toLocaleDateString('fr-FR')),A)}${l('Cette tablette',B)}</tbody></table>
+   ${moins?'<p>⚠️ La copie est moins avancée que cette tablette : l’aventure reviendra en arrière.</p>':''}<p>${meme?'Aucun mot ni calcul appris ne sera perdu : ceux de la copie et ceux de la tablette sont réunis.':'⚠️ Ce n’est pas le même prénom : la partie de cette tablette sera remplacée.'} Tu pourras annuler.</p>
+   <div class="btns" style="justify-content:flex-start"><button class="btn main" id="sOk">Restaurer cette copie</button></div>`;
+  msg('');$m('#sOk').scrollIntoView&&$m('#sOk').scrollIntoView({block:'nearest'});
+  $m('#sOk').onclick=()=>{SFX.tap();if(fichierEcrire(P,F.partage))location.reload();else msg('Plus assez de place sur cette tablette : rien n’a été changé.')}};
 }
 /* ---------- « Mes sons » : la page de l'enfant ---------- */
 function showSons(){

@@ -280,6 +280,7 @@ body.boot #play{animation:none}
 .sonb{display:inline-block;vertical-align:middle;margin-left:10px;padding:2px 14px;border-radius:16px;background:#fff3c4;color:#b45f00;font:700 clamp(26px,4.5vw,40px) Andika,sans-serif;box-shadow:0 4px 0 #e8c64a}
 .abox.peek{border-style:solid;border-color:#cbbfe6}.abox.hl{background:#fff3c4;border-color:#f0a800;color:#b45f00}
 .acopy b{color:#b45f00;background:#fff3c4;border-radius:8px;padding:0 3px}.clue u{text-decoration:none;color:#b9aee0}
+.psauv p,.psauv h3{text-align:left}.psauv .btns{margin-bottom:14px}.psauv .ptab{margin:6px 0 10px}
 .acopy.timide{color:transparent!important;text-shadow:none;position:relative}.acopy.timide *{color:transparent!important;background:none!important}.acopy.timide::after{content:'🙈';color:#26214d;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:1em}
 /* tableau des parents : sons, états des mots, suivi */
 .pbar3{display:flex;height:12px;border-radius:8px;background:#f1ebff;min-width:120px;overflow:hidden}.pbar3 i{display:block;height:100%}.pbar3 .a{background:var(--green)}.pbar3 .c{background:#ffc23d}.pbar3 .r{background:#ff8aa5}
@@ -3853,7 +3854,8 @@ if(!SAVE.saturne||typeof SAVE.saturne!=='object')SAVE.saturne={};
 SAVE.saturne=Object.assign({crys:[true,true,true],camp:true,boss:false,facts:[],intro:false},SAVE.saturne);
 const WS=WV(SAVE,SAVE.lune,SAVE.terre,SAVE.saturne);
 const WFACTS=WV(FACTS,FACTS_LUNE,FACTS_TERRE,FACTS_SAT);
-function save(){store.set('save',SAVE);
+let SAVE_GEL=false;// pendant une restauration (g2e_fichier.js), le jeu n'écrit plus par-dessus
+function save(){if(SAVE_GEL)return;store.set('save',SAVE);
  // copie des statistiques, seulement si elle n'en perd aucune
  try{const bk=store.get('stats',null);if(!bk||statWeight(SAVE)>=statWeight(bk)){const o={t:Date.now()};for(const k of STAT_KEYS)o[k]=SAVE[k];store.set('stats',o)}}catch(e){}
  publishShared()}
@@ -4522,6 +4524,58 @@ function sharedParentsHTML(){
   ${ws.length?`<p>Mots à revoir venant des autres jeux :</p><div class="chips">${ws.slice(0,14).map(e=>`<b>${esc(e.w)}</b>`).join('')}</div>`:''}
   ${fs.length?`<p>Calculs à revoir venant des autres jeux :</p><div class="chips">${fs.slice(0,14).map(e=>`<b>${esc(e.txt.replace(/ = \?$/,''))}</b>`).join('')}</div>`:''}`;
 }
+/* ================= COPIE DE SECOURS PAR FICHIER (espace parents) =================
+   Un petit fichier contient tous les progrès de l'enfant : le parent le garde où il veut et peut le restaurer, même sur une
+   autre tablette. Il est créé par l'appareil et n'est envoyé nulle part.
+   { jeu, v, le, save, stats, partage } : save = 'etoiles.save', stats = 'etoiles.stats', partage = progrès des autres jeux.
+   Règle : restaurer ne fait jamais perdre une statistique. Pour le même enfant, les deux comptes sont réunis (le plus grand des
+   deux pour chaque mot et chaque calcul). Pour un autre prénom, on remplace, sans mélanger. Dans tous les cas, l'état d'avant est
+   gardé dans 'etoiles.avant' et un bouton permet d'y revenir. */
+const FICHIER_MAX=5e6;
+const copie=o=>o==null?o:JSON.parse(JSON.stringify(o));
+const estObj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
+function fichierTexte(){save();return JSON.stringify({jeu:SELF_ID,v:1,le:new Date().toISOString(),save:SAVE,stats:store.get('stats',null),partage:readShared()})}
+const fichierNom=()=>`Chevaliers ${String(SAVE.name||'').replace(/[^\p{L}\p{N} _-]/gu,'').trim()} ${today()}.json`.replace(/ +/g,' ');
+// lit un fichier choisi par le parent ; renvoie {ok, F} ou {err} en français
+function fichierLire(t){
+ if(typeof t!=='string'||t.length>FICHIER_MAX)return{err:'Ce fichier est trop gros pour être une copie de secours.'};
+ let F;try{F=JSON.parse(t)}catch(e){return{err:'Ce fichier n’est pas une copie de secours du jeu.'}}
+ if(!estObj(F)||F.jeu!==SELF_ID||!estObj(F.save))return{err:'Ce fichier n’est pas une copie de secours de Chevaliers des Étoiles.'};
+ if(!(F.v<=1))return{err:'Cette copie vient d’une version plus récente du jeu. Recharge la page, puis réessaie.'};
+ // rien qui ressemble à du code de page dans le fichier
+ if(/<[a-z!\/]|"__proto__"/i.test(t.replace(/\\u003c/gi,'<')))return{err:'Ce fichier a été modifié : il ne peut pas être restauré.'};
+ const s=F.save;for(const k of['sp','m'])if(s[k]!=null&&!estObj(s[k]))return{err:'Ce fichier est abîmé.'};
+ if(s.stars!=null&&typeof s.stars!=='number'||s.age!=null&&typeof s.age!=='number'||s.name!=null&&typeof s.name!=='string')return{err:'Ce fichier est abîmé.'};
+ return{ok:true,F};
+}
+// réunit deux jeux de statistiques sans rien perdre
+function fichierReunir(a,b){
+ const[g,p]=statWeight(a)>=statWeight(b)?[a,b]:[b,a],o={};for(const k of STAT_KEYS){const v=g&&g[k]!=null?g[k]:p&&p[k];if(v!=null)o[k]=copie(v)}
+ for(const k of['sp','m','r'])for(const f of['ok','err']){const q=p&&p[k]&&p[k][f];if(!q)continue;o[k]=o[k]||{};const d=o[k][f]=o[k][f]||{};for(const[w,n]of Object.entries(q))d[w]=Math.max(+d[w]||0,+n||0)}
+ // les boîtes de révision : pour chaque mot, on garde celle qui l'a montré le plus souvent
+ const q=p&&p.sp&&p.sp.b;if(q){const d=o.sp.b=o.sp.b||{};for(const[w,s]of Object.entries(q))if(Array.isArray(s)&&(!Array.isArray(d[w])||(+s[2]||0)>(+d[w][2]||0)))d[w]=copie(s)}
+ return o;
+}
+const memeEnfant=(a,b)=>{const n=x=>String(x||'').trim().toLowerCase();return!n(a)||!n(b)||n(a)===n(b)};
+// ce qui sera écrit : la progression du fichier, et les statistiques des deux côtés
+function fichierPlan(F,ici,iciStats){
+ const lourd=(s,k)=>k&&statWeight(k)>statWeight(s)?k:s,F1=lourd(F.save,F.stats),S=copie(F.save);
+ const st=memeEnfant(F.save.name,ici.name)?fichierReunir(F1,lourd(ici,iciStats)):fichierReunir(F1,{});
+ for(const k of STAT_KEYS)if(st[k]!=null)S[k]=st[k];
+ return{save:S,stats:Object.assign({t:Date.now()},copie(st))};
+}
+function fichierResume(s){const nb=Object.keys(Object.assign({},s.sp&&s.sp.ok,s.sp&&s.sp.err)).length,am=Object.values(s.mon||{}).filter(m=>m&&m.friend).length;
+ return{nom:s.name||'',etoiles:s.stars||0,amis:am,mots:nb}}
+function fichierEcrire(P,partage){
+ SAVE_GEL=true;store.set('avant',{le:Date.now(),save:SAVE,stats:store.get('stats',null)});store.set('stats',P.stats);store.set('save',P.save);
+ if(JSON.stringify(store.get('save',null))!==JSON.stringify(P.save)){// plus de place : on remet tout comme avant
+  const a=store.get('avant',null);if(a){store.set('save',a.save);store.set('stats',a.stats)}SAVE_GEL=false;return false}
+ // les autres jeux : on ajoute seulement ceux que cette tablette ne connaît pas
+ try{const all=readShared();all.jeux=all.jeux||{};let n=0;for(const[id,g]of Object.entries((partage&&partage.jeux)||{}))if(id!==SELF_ID&&estObj(g)&&!all.jeux[id]){all.jeux[id]=g;n++}if(n){all.v=1;localStorage.setItem(SHARED_KEY,JSON.stringify(all))}}catch(e){}
+ return true;
+}
+// revenir à l'état d'avant la restauration (et pouvoir encore changer d'avis)
+function fichierAnnuler(){const a=store.get('avant',null);if(!a||!a.save)return false;save();return fichierEcrire({save:a.save,stats:a.stats||{t:Date.now()}},null)}
 /* ================= LA LUNE : ANTENNE RADIO, ROCHERS FLOTTANTS, BASE DE GRISAILLE =================
    Sur Mars, ce fichier ne construit aucun décor : il fournit le sol (groundAt) et les cinématiques de voyage. */
 const PLATS=[];// rochers flottants : {x,z,r,top}
@@ -16254,7 +16308,7 @@ function parents(){
  const age=SAVE.age||6;const sl=spLv(),mi=mIdx(),pl=pLv();
  const mWeak=Object.entries(SAVE.m.err).sort((a,b)=>b[1]-a[1]).map(([k])=>k).slice(0,12);
  const m=openModal(`<div class="pcard"><h2>Espace parents</h2>
-  <div class="btns" style="justify-content:flex-start;margin:4px 0 10px"><button class="btn main" id="pRep">📊 Tableau détaillé : sons, mots montrés, phrases, export</button></div>
+  <div class="btns" style="justify-content:flex-start;margin:4px 0 10px"><button class="btn main" id="pRep">📊 Tableau détaillé : sons, mots montrés, phrases, export</button><button class="btn" id="pSauv">💾 Copie de secours</button></div>
   <p>Le jeu ajuste tout seul la difficulté : l'âge fixe le point de départ, puis chaque matière monte d'un niveau quand l'étape en cours est maîtrisée. Les réponses ne sont jamais bloquantes : après deux erreurs, la bonne réponse brille.</p>
   <h3>Âge</h3><div class="row" id="pAge">${[5,6,7,8,9,10,11].map(a=>`<button class="seg${a===age?' sel':''}" data-a="${a}">${a===11?'11 ans et +':a+' ans'}</button>`).join('')}</div>
   <p style="font-size:14px;color:#7a6a9e">Changer l'âge remet le point de départ des trois matières au niveau correspondant (les mots et calculs réussis restent mémorisés).</p>
@@ -16296,6 +16350,7 @@ function parents(){
  m.querySelector('#pSv').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SV.on=b.dataset.s;save();parents()};
  m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
  m.querySelector('#pRep').onclick=()=>{SFX.tap();showReport()};// la fenêtre est remplacée, le menu reste caché
+ m.querySelector('#pSauv').onclick=()=>{SFX.tap();showSauvegarde()};
  m.querySelector('#pMis').onclick=()=>{if(IS_SAT)Object.assign(SAVE.saturne,{crys:[true,true,true],camp:true,boss:false});else if(IS_EARTH)Object.assign(SAVE.terre,{crys:[false,false,false],camp:false,beach:[],garden:[],boss:false,turtles:[],trees:[]});else if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});monResetPlanet(WORLD);save();location.reload()};
  m.querySelector('#pR').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;rLv();SAVE.r.lv=+b.dataset.l;save();parents()};
  m.querySelectorAll('.pW').forEach(b=>b.onclick=()=>{SAVE.world=b.dataset.w;save();location.reload()});
@@ -16406,14 +16461,47 @@ function showReport(tab,arg){
  const msg=t=>{m.querySelector('#rMsg').textContent=t};
  m.querySelector('#rCopy').onclick=async()=>{const t=reportText();try{await navigator.clipboard.writeText(t);msg('✅ Note copiée : colle-la dans Notes, un mail ou un message.')}catch(e){
   const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');msg('✅ Note copiée.')}catch(_){msg('Copie impossible ici : utilise « Télécharger ».')}ta.remove()}};
- m.querySelector('#rDl').onclick=async()=>{const t=reportText();const fn=`Bilan ${SAVE.name||'chevalier'} ${new Date().toISOString().slice(0,10)}.txt`;
-  // dans la page claude.ai, on passe par le service de téléchargement de la page ; ailleurs (GitHub Pages), un lien classique
-  try{const dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),1500))]):null;
-   if(dl){await dl.save({filename:fn,data:t});msg('✅ Note téléchargée.');return}}catch(e){msg('Téléchargement annulé.');return}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/plain;charset=utf-8'}));
-  a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);msg('✅ Note téléchargée.')};
+ m.querySelector('#rDl').onclick=async()=>{const ok=await telecharger(`Bilan ${SAVE.name||'chevalier'} ${new Date().toISOString().slice(0,10)}.txt`,reportText(),'text/plain;charset=utf-8');msg(ok?'✅ Note téléchargée.':'Téléchargement annulé.')};
  const sh=m.querySelector('#rShare');if(sh)sh.onclick=async()=>{try{await navigator.share({title:'Bilan Chevaliers des Étoiles',text:reportText()})}catch(e){}};
  m.querySelector('#rX').onclick=m.querySelector('#rBack').onclick=()=>{SFX.tap();parents()};
+}
+// dans la page claude.ai, on passe par le service de téléchargement de la page ; ailleurs (GitHub Pages), un lien classique
+async function telecharger(fn,t,type){
+ try{const dl=window.claude&&window.claude.use?await Promise.race([window.claude.use('downloads'),new Promise(r=>setTimeout(()=>r(null),1500))]):null;
+  if(dl){await dl.save({filename:fn,data:t});return true}}catch(e){return false}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type}));
+ a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);return true;
+}
+/* ---------- Copie de secours (voir g2e_fichier.js) ---------- */
+function showSauvegarde(note){
+ const le=store.get('copie',0),av=store.get('avant',null),jr=le?Math.floor((Date.now()-le)/864e5):-1;
+ let peut=false;try{peut=!!(navigator.canShare&&navigator.canShare({files:[new File(['{}'],'x.json',{type:'application/json'})]}))}catch(e){}
+ const m=openModal(`<div class="card wide psauv"><div class="ctop"><span class="tag">💾 Copie de secours</span><button class="x" id="sX" aria-label="Fermer">✕</button></div>
+  <p>Les progrès sont enregistrés seulement dans ce navigateur. Garde une copie dans un fichier : si la tablette est perdue, changée ou nettoyée, tu pourras tout retrouver.</p>
+  <h3>Sauvegarder</h3><p>${le?`Dernière copie : ${jr===0?'aujourd’hui':jr===1?'hier':`il y a ${jr} jours`}.`:'Aucune copie pour l’instant.'} Une fois par semaine suffit.</p>
+  <div class="btns" style="justify-content:flex-start"><button class="btn main" id="sDl">⬇️ Créer le fichier</button>${peut?'<button class="btn" id="sSh">📤 L’envoyer ailleurs</button>':''}</div>
+  <h3>Restaurer</h3><p>Choisis une copie. Tu verras ce qu’elle contient avant de confirmer.</p>
+  <div class="btns" style="justify-content:flex-start"><button class="btn" id="sIn">📂 Choisir un fichier</button>${av&&av.save?`<button class="btn" id="sAv">↩️ Annuler la dernière restauration</button>`:''}</div><input type="file" id="sF" accept=".json,application/json,text/plain" style="display:none">
+  <div id="sPrev"></div><p class="phint" id="sMsg" role="status">${note||'Le fichier contient le prénom et les résultats de l’enfant. Il n’est envoyé nulle part : garde-le chez toi.'}</p></div>`,'report');
+ const $m=s=>m.querySelector(s),msg=t=>{$m('#sMsg').textContent=t};const fait=()=>{store.set('copie',Date.now())};
+ $m('#sX').onclick=()=>{SFX.tap();parents()};
+ $m('#sDl').onclick=async()=>{SFX.tap();if(await telecharger(fichierNom(),fichierTexte(),'application/json')){fait();msg('✅ Fichier créé. Tu le trouveras dans tes téléchargements.')}else msg('Téléchargement annulé.')};
+ if(peut)$m('#sSh').onclick=async()=>{SFX.tap();try{await navigator.share({files:[new File([fichierTexte()],fichierNom(),{type:'application/json'})]});fait();msg('✅ Copie envoyée.')}catch(e){msg('Envoi annulé.')}};
+ $m('#sIn').onclick=()=>{SFX.tap();$m('#sF').click()};
+ const confirme=(b,txt,f)=>{b.onclick=()=>{if(b.dataset.c){f()}else{b.dataset.c=1;b.textContent=txt}}};
+ if($m('#sAv'))confirme($m('#sAv'),'Touchez encore pour confirmer',()=>{if(fichierAnnuler())location.reload();else msg('Impossible de revenir en arrière.')});
+ $m('#sF').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;$m('#sPrev').innerHTML='';
+  if(f.size>FICHIER_MAX){msg('Ce fichier est trop gros pour être une copie de secours.');return}
+  let t='';try{t=await f.text()}catch(_){msg('Impossible de lire ce fichier.');return}
+  const R=fichierLire(t);if(R.err){msg(R.err);return}
+  const F=R.F,P=fichierPlan(F,SAVE,store.get('stats',null)),A=fichierResume(F.save),B=fichierResume(SAVE),meme=memeEnfant(F.save.name,SAVE.name),moins=A.amis<B.amis||A.amis===B.amis&&A.etoiles<B.etoiles;
+  const l=(t,r)=>`<tr><td><b>${t}</b></td><td>${esc(r.nom)||'—'}</td><td>${r.amis}</td><td>${r.etoiles}</td><td>${r.mots}</td></tr>`,d=new Date(F.le);
+  $m('#sPrev').innerHTML=`<table class="ptab"><thead><tr><th></th><th>Prénom</th><th>Monstres amis</th><th>Étoiles</th><th>Mots vus</th></tr></thead><tbody>${l('Copie'+(isNaN(d)?'':' du '+d.toLocaleDateString('fr-FR')),A)}${l('Cette tablette',B)}</tbody></table>
+   ${moins?'<p>⚠️ La copie est moins avancée que cette tablette : l’aventure reviendra en arrière.</p>':''}<p>${meme?'Aucun mot ni calcul appris ne sera perdu : ceux de la copie et ceux de la tablette sont réunis.':'⚠️ Ce n’est pas le même prénom : la partie de cette tablette sera remplacée.'} Tu pourras annuler.</p>
+   <div class="btns" style="justify-content:flex-start"><button class="btn main" id="sOk">Restaurer cette copie</button></div>`;
+  msg('');$m('#sOk').scrollIntoView&&$m('#sOk').scrollIntoView({block:'nearest'});
+  $m('#sOk').onclick=()=>{SFX.tap();if(fichierEcrire(P,F.partage))location.reload();else msg('Plus assez de place sur cette tablette : rien n’a été changé.')}};
 }
 /* ---------- « Mes sons » : la page de l'enfant ---------- */
 function showSons(){
