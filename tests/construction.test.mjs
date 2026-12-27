@@ -171,6 +171,28 @@ test('le code d’un monde n’est que dans son paquet', () => {
   assert.ok((html.match(/addMonster\(\{id:/g) || []).length >= 18);
 });
 
+// Sur un lieu sur gabarit, c'est « apres » qui dit au noyau qui attend où : une faute de frappe et le monstre n'arriverait jamais, sans aucun message.
+function chaineDesMonstres(cartes, lieux) { // cartes : [{f, id, planete, apres}] dans l'ordre de build.sh ; apres : undefined (pas dit), null (le premier) ou un identifiant
+  const dits = [], vus = new Set();
+  for (const c of cartes) {
+    if (vus.has(c.id)) dits.push(`${c.f} : l’identifiant « ${c.id} » est déjà pris`);
+    if (lieux.includes(c.planete) && c.apres === undefined) dits.push(`${c.f} : un monstre d’un lieu sur gabarit dit « apres » (null pour le tout premier), sinon la galaxie et Bip ne savent pas qu’il attend`);
+    if (typeof c.apres === 'string' && !vus.has(c.apres)) dits.push(`${c.f} : apres:'${c.apres}' ne nomme aucun monstre placé avant lui dans build.sh : il n’arriverait jamais`);
+    vus.add(c.id);
+  }
+  return dits;
+}
+test('les monstres se suivent : chaque « apres » nomme un monstre qui existe, placé avant', () => {
+  const C = (f, id, planete, apres) => ({ f, id, planete, apres });
+  assert.deepEqual(chaineDesMonstres([C('a', 'glouglou', 'mars'), C('b', 'tachou', 'soleil', null), C('c', 'coronette', 'soleil', 'tachou'), C('d', 'chaudfroid', 'mercure', 'coronette')], ['soleil', 'mercure']), []);
+  assert.match(chaineDesMonstres([C('b', 'tachou', 'soleil', null), C('c', 'coronette', 'soleil', 'tachu')], ['soleil'])[0], /^c : apres:'tachu' ne nomme aucun monstre/);
+  assert.match(chaineDesMonstres([C('c', 'coronette', 'soleil', 'tachou'), C('b', 'tachou', 'soleil', null)], ['soleil'])[0], /placé avant lui/, 'l’ordre de build.sh est l’ordre des jours');
+  assert.match(chaineDesMonstres([C('b', 'tachou', 'soleil')], ['soleil'])[0], /dit « apres »/); assert.match(chaineDesMonstres([C('a', 'x', 'mars'), C('b', 'x', 'lune')], [])[0], /déjà pris/);
+  const cartes = monstres.map(f => { const haut = lis(f).split(/^\/\/==== LIEU /m)[0], carte = haut.slice(haut.indexOf('addMonster({')), ap = /[{,]apres:(null|'([a-z0-9]+)')/.exec(carte);
+    return C(f, /[{,]id:'([a-z0-9]+)'/.exec(carte)[1], /planet:'([a-z0-9]+)'/.exec(carte)[1], ap ? (ap[2] || null) : undefined); });
+  assert.deepEqual(chaineDesMonstres(cartes, idsLieux), []);
+});
+
 test('le chargement du lieu se fait une seule fois, après les fiches et avant la suite du noyau', () => {
   assert.equal(html.split('await chargerLieu(NOYAU);').length, 2);
   const i = html.indexOf('await chargerLieu(NOYAU);');

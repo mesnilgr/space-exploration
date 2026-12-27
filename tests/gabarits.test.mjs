@@ -89,7 +89,7 @@ test('reprise au milieu, coup d’épée et marche : on reprend à la bonne manc
   S.ouvre(); s.passe(); S.upd(.05, 1); S.upd(.05, 1.05); assert.equal(S.R.erreurs, 0, 'pas de punition à l’apparition'); s.me.p.set(10, 0, 10); S.upd(.05, 1.1); s.me.p.set(3, 0, 4); S.upd(.05, 1.15); assert.equal(S.R.erreurs, 1);
   // une borne collée à la caméra s'efface : son étiquette ne cache jamais le jeu
   assert.equal(M.B[0].lab.material.opacity, 1); m.camera.position.set(M.B[0].x + 1, 5, M.B[0].z); M.upd(.05, 1.07); assert.equal(M.B[0].lab.material.opacity, 0); assert.equal(M.B[0].halo.material.opacity, 0);
-  m.camera.position.set(M.B[0].x + 6, 5, M.B[0].z); M.upd(.05, 1.08); assert.equal(M.B[0].lab.material.opacity, .5);
+  m.camera.position.set(M.B[0].x + 6, 5, M.B[0].z); M.upd(.05, 1.08); assert.ok(Math.abs(M.B[0].lab.material.opacity - .5) < 1e-6, 'à mi-distance, à moitié effacée');// (les bornes sont posées au hasard : jamais d’égalité exacte sur un calcul)
   m.me.p.set(M.B[0].x, 0, M.B[0].z); M.upd(.05, 1.1); assert.equal(M.occupe(), true); m.passe(); assert.equal(m.posees.length, 1);
 });
 
