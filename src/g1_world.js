@@ -135,7 +135,7 @@ for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
 /* ---------- Titan (jour 17) : un lieu à part, très loin du terrain des anneaux (x > 600). On y va avec la Comète. ----------
    Coordonnées locales (u, v) autour de TITAN. Des dunes douces, deux lacs de méthane, un bord qui monte et se perd dans la brume. */
 const TITAN=[1000,1000],TI_R=62,TI_LAKES=[[30,6,17],[-44,28,10]],TI_FLAT=[[0,-42,13],[0,-16,13],[-34,-14,17],[-24,16,13],[2,34,15],[0,52,10]];
-const onTitan=()=>IS_SAT&&me.p.x>600;
+const onTitan=()=>IS_SAT&&me.p.x>600&&me.p.z>0;
 function titanH(u,v){
  let k=1;for(const[a,b,r]of TI_FLAT){const d=Math.hypot(u-a,v-b);k=Math.min(k,smoothE(clamp((d-r*.75)/(r*.5),0,1)))}
  let h=(.7*Math.sin(u*.13+v*.03)+.45*Math.sin(u*.21+v*.17)+.35)*k;
@@ -143,8 +143,20 @@ function titanH(u,v){
  const R=Math.hypot(u,v);if(R>TI_R-4)h+=Math.min(9,Math.pow((R-TI_R+4)/14,2)*4);
  return h;
 }
+/* ---------- Encelade (jour 19) : un autre lieu à part (x > 600, z négatif). Une plaine de glace blanche coupée par trois grandes
+   fissures, les « rayures de tigre », d'où sortent les geysers. Coordonnées locales (u, v) autour de ENCE. ---------- */
+const ENCE=[1000,-1000],EN_R=62,EN_CR=[-31,-13,5],EN_CW=4.2,EN_G=.7,EN_FLAT=[[0,-48,13],[-28,26,20],[30,26,14],[0,34,15],[0,54,10]];// EN_G : on saute encore plus haut que sur les anneaux
+const onEnc=()=>IS_SAT&&me.p.x>600&&me.p.z<0;
+const enC=(i,u)=>EN_CR[i]+1.5*Math.sin(u*.07+i*2);// le milieu de la fissure i
+function encH(u,v){
+ let k=1;for(const[a,b,r]of EN_FLAT){const d=Math.hypot(u-a,v-b);k=Math.min(k,smoothE(clamp((d-r*.75)/(r*.5),0,1)))}
+ let h=(.45*Math.sin(u*.12+v*.05)+.3*Math.sin(u*.2-v*.16)+.3)*k;
+ for(let i=0;i<3;i++){const d=Math.abs(v-enC(i,u));if(d<EN_CW+2)h*=smoothE(clamp((d-EN_CW)/2,0,1));if(d<EN_CW)h=-2.6*smoothE(1-d/EN_CW)}
+ const R=Math.hypot(u,v);if(R>EN_R-4)h+=Math.min(9,Math.pow((R-EN_R+4)/14,2)*4);
+ return h;
+}
 function H(x,z){
- if(x>600)return titanH(x-TITAN[0],z-TITAN[1]);
+ if(x>600)return z>0?titanH(x-TITAN[0],z-TITAN[1]):encH(x-ENCE[0],z-ENCE[1]);
  const fx=clamp((x+S/2)/CELL,0,N-.001),fz=clamp((z+S/2)/CELL,0,N-.001);const i=Math.floor(fx),j=Math.floor(fz),u=fx-i,v=fz-j;
  const a=HG[j*(N+1)+i],b=HG[j*(N+1)+i+1],c=HG[(j+1)*(N+1)+i],d=HG[(j+1)*(N+1)+i+1];
  return u+v<1?a+(b-a)*u+(c-a)*v:d+(c-d)*(1-u)+(b-d)*(1-v);
@@ -180,7 +192,7 @@ const COL=[];// {x,z,r,id}
 function addCol(x,z,r,id){const c={x,z,r,id};COL.push(c);return c}
 function pushOut(p,rad){
  for(const c of COL){if(c.off||(c.top!=null&&p.y!=null&&p.y>c.top-.3))continue;const dx=p.x-c.x,dz=p.z-c.z,d=Math.hypot(dx,dz),m=c.r+rad;if(d<m&&d>1e-4){p.x=c.x+dx/d*m;p.z=c.z+dz/d*m;p.hit=true}}
- if(p.x>600){const u=p.x-TITAN[0],v=p.z-TITAN[1],q=Math.hypot(u,v);if(q>TI_R){p.x=TITAN[0]+u/q*TI_R;p.z=TITAN[1]+v/q*TI_R}return}
+ if(p.x>600){const C=p.z>0?TITAN:ENCE,R=p.z>0?TI_R:EN_R,u=p.x-C[0],v=p.z-C[1],q=Math.hypot(u,v);if(q>R){p.x=C[0]+u/q*R;p.z=C[1]+v/q*R}return}
  const R=Math.hypot(p.x,p.z);if(R>258){p.x*=258/R;p.z*=258/R}// assez large pour toute la piste du canyon (jusqu’à 250 m)
 }
 
