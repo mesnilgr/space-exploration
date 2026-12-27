@@ -100,7 +100,7 @@ const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,m
  function switchTo(id){if(recSrc){const s=recSrc;recSrc=null;try{s.stop(AC.currentTime+.9)}catch(e){}}if(pass){const old=pass;old.gain.setTargetAtTime(0,AC.currentTime,.12);setTimeout(()=>{try{old.disconnect()}catch(e){}},900);pass=null}
   cur=id;plays=0;speed=1;passEnd=AC.currentTime+.25;if(!playRec(id))schedulePass()}
  // Pendant que la voix parle, la musique se fait toute petite (un vrai orchestre couvrirait les explications de Bip).
- function niveau(){if(!AC||!bus)return;const parle=voixParle();bus.gain.setTargetAtTime((SAVE.music?(state==='menu'?.32:.5):0)*(parle?MUS_SOUS_VOIX:1),AC.currentTime,parle?.06:.3)}
+ function niveau(){if(!AC||!bus)return;const parle=voixParle();bus.gain.setTargetAtTime((SAVE.music?(state==='menu'?.32:.5):0)*(parle?MUS_SOUS_VOIX:1)*(typeof tbHush==='function'&&tbHush()?.2:1),AC.currentTime,parle?.06:.3)}// (et pendant les jeux de rythme de Tambourix, pour bien entendre les tambours)
  function tick(){if(!AC||!bus)return;niveau();if(voixDem&&!voixDem.vu&&window.speechSynthesis&&speechSynthesis.speaking)voixDem.vu=true;
   if(!SAVE.music&&!cur)return;// musique coupée : on ne télécharge rien
   const list=playlist();if(!list.includes(cur)){switchTo(list[Math.floor(Math.random()*list.length)]);return}
