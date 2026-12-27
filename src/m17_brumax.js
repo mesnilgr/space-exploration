@@ -54,7 +54,7 @@ BMS.saidT0=0;
 // sur toutes les planètes : les flocons, et Bip prévient (une fois) que Titan appelle
 BM.always=(dt,t)=>{
  bmFlakesUpd(dt);
- if(IS_SAT||BMS.told||state!=='play'||cut||BM.s.friend||BM.s.film||!monAfter(PX)||monCur()||tour.on||boss.on)return;
+ if(SAT||BMS.told||state!=='play'||cut||BM.s.friend||BM.s.film||!monAfter(PX)||monCur()||tour.on||boss.on)return;
  BMS.toldT+=dt;if(BMS.toldT>10&&$('modal').classList.contains('hide')){BMS.told=true;MSFX.tchoum();say('Bip bip ! Un message radio de Titan, la grande lune de Saturne : « Atchoum ! À l’aide, il y a trop de brouillard ! » Monte dans la Comète et touche Saturne !')}
 };
 jeuTest({BM,BMS,BMB});

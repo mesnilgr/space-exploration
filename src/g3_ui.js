@@ -76,7 +76,7 @@ for(const tr of Object.values(TRACKS)){
 }
 const MUS_SOUS_VOIX=.2;// part de la musique gardée sous la voix
 const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,mode='explore',speed=1,lastAnn='';
- const playlist=()=>mode==='boss'?['baba','orage','hiver']:state==='menu'?['printemps']:IS_SAT?['kiev','largo','aria']:IS_MOON?['aria','largo','nuit']:IS_EARTH?['printemps','printemps3','automne','poussins']:['nuit','printemps','brandebourg','automne','poussins'];
+ const playlist=()=>mode==='boss'?['baba','orage','hiver']:state==='menu'?['printemps']:IS_SAT?(ICI&&ICI.musique||['kiev','largo','aria']):IS_MOON?['aria','largo','nuit']:IS_EARTH?['printemps','printemps3','automne','poussins']:['nuit','printemps','brandebourg','automne','poussins'];
  const joue=id=>TRACKS[id].melP&&!TRACKS[id].rec||!ko[id]||!TRACKS[id].sub?TRACKS[id]:TRACKS[TRACKS[id].sub];// ce qu'on entend vraiment
  function voice(dest,f,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.015);g.gain.exponentialRampToValueAtTime(v*.55,t+Math.min(.2,d*.5));g.gain.exponentialRampToValueAtTime(.0001,t+d+.05);
@@ -303,19 +303,30 @@ function openFact(i){
   <div class="btns"><button class="btn main" id="fOk">${isNew?'Super ! +3 ⭐':'OK'}</button></div></div>`,'fact');
  speak(txt);m.querySelector('#fSay').onclick=()=>speak(txt);m.querySelector('#fOk').onclick=()=>{SFX.tap();closeModal();setObjective()};
 }
-function albumHTML(){return`<div class="album">${WFACTS.map((F,i)=>WS.facts.includes(i)?`<div><em>${F.e}</em><b>${F.t}</b>${F.s}</div>`:`<div class="lock"><em>❔</em><b>Balise cachée</b>Trouve-la ${WV('sur Mars','sur la Lune','sur la Terre','sur les anneaux')} !</div>`).join('')}</div>`}
-function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album ${WV('de Mars','de la Lune','de la Terre','de Saturne')} · ${WS.facts.length}/${WFACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}${techAlbumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
+function albumHTML(){return`<div class="album">${WFACTS.map((F,i)=>WS.facts.includes(i)?`<div><em>${F.e}</em><b>${F.t}</b>${F.s}</div>`:`<div class="lock"><em>❔</em><b>Balise cachée</b>Trouve-la ${ICI?ICI.sur:WV('sur Mars','sur la Lune','sur la Terre','sur les anneaux')} !</div>`).join('')}</div>`}
+function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album ${ICI?ICI.de:WV('de Mars','de la Lune','de la Terre','de Saturne')} · ${WS.facts.length}/${WFACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}${techAlbumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
 
 /* ---------- Galaxie ---------- */
+// les billes de « Ma galaxie » : les planètes d'origine, et une bille par lieu sur gabarit une fois sa date venue (sa fiche dit laquelle : gal)
+function galaxieBilles(){
+ const B=PLANETS.map(p=>({...p,go:{Mars:'mars',Lune:'lune',Terre:'terre',Saturne:'saturne'}[p.n]||null}));
+ for(const L of lieuxListe()){if(today()<L.ouvre)continue;let b=B.find(x=>x.n===L.gal.n);
+  if(!b){b={n:L.gal.n,c:L.gal.c||'#cfd3dc',s:L.gal.s||40,ring:L.gal.ring};const i=B.findIndex(x=>x.n===L.gal.avant);i<0?B.push(b):B.splice(i,0,b)}
+  if(!b.go){b.go=L.id;b.lieu=L}}
+ return B;
+}
 function showGalaxy(fromShip){
- const here=WV('Mars','Lune','Terre','Saturne');
+ const here=ICI?ICI.gal.n:WV('Mars','Lune','Terre','Saturne');
  const st={Mars:{open:true,done:!!SAVE.boss},Lune:{open:!!SAVE.boss,done:!!SAVE.lune.boss},Terre:{open:!!SAVE.boss,done:!!SAVE.terre.boss},Saturne:{open:satOpen(),done:false}};
- const lab=p=>{const w=st[p.n];if(!w)return'Bientôt';if(p.n===here)return'Tu es ici';if(!w.open)return p.n==='Saturne'?'🔒 Après Écho, sur la Lune':'🔒 Libère Mars';return w.done?'Libérée ✓':p.n==='Saturne'&&satCall()?'🦭 Glissouille t’attend !':'À explorer'};
+ const BILLES=galaxieBilles();
+ // un lieu sur gabarit : ouvert à sa date une fois Mars libérée ; « fini » quand tous ses monstres sont amis
+ for(const b of BILLES)if(b.lieu){const M=MONS.filter(m=>m.planet===b.go);st[b.n]={open:lieuOuvert(b.go),done:M.length>0&&M.every(m=>m.s.friend),att:monAttend(b.go)}}
+ const lab=p=>{const w=st[p.n];if(!w)return'Bientôt';if(p.n===here)return'Tu es ici';if(!w.open)return p.n==='Saturne'?'🔒 Après Écho, sur la Lune':'🔒 Libère Mars';if(p.lieu)return w.att?`${w.att.e} ${w.att.n} t’attend !`:w.done?'Amis ✓':'À explorer';return w.done?'Libérée ✓':p.n==='Saturne'&&satCall()?'🦭 Glissouille t’attend !':'À explorer'};
  const can=p=>fromShip&&st[p.n]&&st[p.n].open&&p.n!==here;
  const m=openModal(`<div class="card" style="width:min(980px,100%)"><div class="ctop"><span class="tag">Ma galaxie</span><button class="x" id="gX">✕</button></div>
   <h2>Le système solaire</h2><p class="instr">${satCall()&&!IS_SAT?'🦭 Une ombre glisse sur les anneaux de Saturne ! Touche Saturne pour y aller avec la Comète.':fromShip&&SAVE.boss?'Touche une planète pour y voyager avec la Comète.':SAVE.lune.boss?'Mars et la Lune sont libérées ! Va aussi sur la Terre : plein de missions t’y attendent.':SAVE.boss?'Mars est libérée ! Monte dans la Comète pour aller sur la Lune ou rentrer sur la Terre.':'Libère Mars pour commencer ton voyage !'}</p>
-  <div class="gal">${PLANETS.map(p=>{const w=st[p.n];return`<${can(p)?'button':'div'} class="pl${w?(w.done?' done':' play'):''}${p.ring?' ring':''}${can(p)?' go':''}"${can(p)?` data-go="${p.n==='Lune'?'lune':p.n==='Terre'?'terre':p.n==='Saturne'?'saturne':'mars'}"`:''}><i style="width:${p.s*1.3}px;height:${p.s*1.3}px;background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${lab(p)}</small></${can(p)?'button':'div'}>`}).join('')}</div>
-  <div class="btns"><button class="btn main" id="gOk">${fromShip?WV('Rester sur Mars','Rester sur la Lune','Rester sur la Terre','Rester sur Saturne'):'OK'}</button></div></div>`,'gal');
+  <div class="gal">${BILLES.map(p=>{const w=st[p.n];return`<${can(p)?'button':'div'} class="pl${w?(w.done?' done':' play'):''}${p.ring?' ring':''}${can(p)?' go':''}"${can(p)?` data-go="${p.go}"`:''}><i style="width:${p.s*1.3}px;height:${p.s*1.3}px;background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${lab(p)}</small></${can(p)?'button':'div'}>`}).join('')}</div>
+  <div class="btns"><button class="btn main" id="gOk">${fromShip?'Rester '+(ICI?ICI.sur:WV('sur Mars','sur la Lune','sur la Terre','sur Saturne')):'OK'}</button></div></div>`,'gal');
  const c=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()};m.querySelector('#gX').onclick=c;m.querySelector('#gOk').onclick=c;
  m.querySelector('.gal').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.ok();travel(b.dataset.go)};
 }
@@ -346,8 +357,8 @@ function showMenu(){
  state='menu';menuStill=3;$('menu').classList.remove('hide');$('bParents').classList.remove('hide');$('hud').classList.add('hide');$('acts').classList.add('hide');$('stickHint').classList.add('hide');$('bubble').classList.add('hide');$('quiz').classList.add('hide');
  const w=$('who');if(SAVE.age){w.classList.remove('hide');w.textContent=`${SAVE.name||'Chevalier'}${SAVE.rang==='chevalier'?' · 🎖️ Chevalier des Étoiles':''}${SAVE.rangLune?' · 🌙 Chevalier de la Lune':''} · ${SAVE.age} ans · ⭐ ${SAVE.stars}`}else w.classList.add('hide');
  $('play').textContent=WS.intro?'Continuer':'C’est parti !';
- document.querySelector('#menu .title p').textContent=WV('Mission Mars : libère la planète rouge !','Mission Lune : rattrape le Capitaine Grisaille !','Mission Terre : protège notre maison !','Mission Saturne : glisse sur les anneaux !');
- document.title='Chevaliers des Étoiles : '+WV('Mission Mars','Mission Lune','Mission Terre','Mission Saturne');
+ document.querySelector('#menu .title p').textContent=ICI?ICI.mission:WV('Mission Mars : libère la planète rouge !','Mission Lune : rattrape le Capitaine Grisaille !','Mission Terre : protège notre maison !','Mission Saturne : glisse sur les anneaux !');
+ document.title='Chevaliers des Étoiles : '+(ICI?'Mission '+ICI.titre:WV('Mission Mars','Mission Lune','Mission Terre','Mission Saturne'));
  cielBadge();sablierBadge();
 }
 // « C'est parti » réagit dès que le doigt touche le bouton (même pendant qu'il « respire »)
@@ -421,8 +432,9 @@ function parents(){
   <p>Monstres devenus amis (Bestiaire) : ${monFriends().map(m=>m.e+' '+m.n).join(', ')||'aucun pour l’instant'}${monCur()&&monCur().s.film?` · en cours : ${monCur().n} (cristaux ${monCrys(monCur())}/3, session ${monSession(monCur())>=2?'2':'1'})`:''}</p>
   <p>Terre : ${SAVE.boss?`cristaux ${SAVE.terre.crys.filter(Boolean).length}/3 · boss ${SAVE.terre.boss?'vaincu':'pas encore'} · plage ${SAVE.terre.beach.length}/9 · fleurs ${SAVE.terre.garden.length}/5 · tortues ${SAVE.terre.turtles.filter(v=>v===2).length}/4 · arbres ${SAVE.terre.trees.length}/4 · balises ${SAVE.terre.facts.length}/${FACTS_TERRE.length}`:'s’ouvre quand Mars est libérée'}</p>
   <p>Saturne : ${satOpen()?`monstres amis ${monFriends('saturne').length} · balises ${SAVE.saturne.facts.length}/${FACTS_SAT.length}`:'s’ouvre quand Écho, le dernier monstre de la Lune, est devenu ami'}</p>
-  <p>Monde actuel : <b>${WV('Mars','la Lune','la Terre','les anneaux de Saturne')}</b>.${SAVE.boss?' '+[['mars','sur Mars'],['lune','sur la Lune'],['terre','sur la Terre'],...(satOpen()?[['saturne','sur Saturne']]:[])].filter(w=>w[0]!==WORLD).map(w=>`<button class="seg pW" data-w="${w[0]}">Aller ${w[1]}</button>`).join(' '):''}</p>
-  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${WV('de Mars','de la Lune','de la Terre','de Saturne')}</button><span class="phint">La mission et ses monstres recommencent, les uns à la suite des autres. Les étoiles, coups et déguisements gagnés sont gardés.</span><button class="btn" id="pRes">Recommencer tout le jeu</button><span class="phint">Les statistiques de mots et de calculs ne sont jamais effacées.</span><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
+  ${lieuxListe().filter(L=>lieuOuvert(L.id)).map(L=>`<p>${L.titre} : monstres amis ${monFriends(L.id).length}/${MONS.filter(m=>m.planet===L.id).length} · balises ${((SAVE.lieux[L.id]||{}).facts||[]).length}/${L.nf}</p>`).join('')}
+  <p>Monde actuel : <b>${ICI?ICI.nom:WV('Mars','la Lune','la Terre','les anneaux de Saturne')}</b>.${SAVE.boss?' '+[['mars','sur Mars'],['lune','sur la Lune'],['terre','sur la Terre'],...(satOpen()?[['saturne','sur Saturne']]:[]),...lieuxListe().filter(L=>lieuOuvert(L.id)).map(L=>[L.id,L.sur])].filter(w=>w[0]!==WORLD).map(w=>`<button class="seg pW" data-w="${w[0]}">Aller ${w[1]}</button>`).join(' '):''}</p>
+  <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${ICI?ICI.de:WV('de Mars','de la Lune','de la Terre','de Saturne')}</button><span class="phint">La mission et ses monstres recommencent, les uns à la suite des autres. Les étoiles, coups et déguisements gagnés sont gardés.</span><button class="btn" id="pRes">Recommencer tout le jeu</button><span class="phint">Les statistiques de mots et de calculs ne sont jamais effacées.</span><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
  m.querySelector('#pCielV').onclick=()=>cielChoixVille(parents);
  m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.m.idx=-1;SAVE.p.lv=-1;mesAge();save();parents()};
  m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit(),av=S.lv;S.lv=+b.dataset.l;S.last=[];if(S.lv===2&&av!==2)sonSet(S.w.i);save();parents()};// (la semaine du son commence quand on passe aux mots entiers)
@@ -437,11 +449,11 @@ function parents(){
  m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
  m.querySelector('#pRep').onclick=()=>{SFX.tap();showReport()};// la fenêtre est remplacée, le menu reste caché
  m.querySelector('#pSauv').onclick=()=>{SFX.tap();showSauvegarde()};
- m.querySelector('#pMis').onclick=()=>{if(IS_SAT)Object.assign(SAVE.saturne,{crys:[true,true,true],camp:true,boss:false});else if(IS_EARTH)Object.assign(SAVE.terre,{crys:[false,false,false],camp:false,beach:[],garden:[],boss:false,turtles:[],trees:[]});else if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});monResetPlanet(WORLD);save();location.reload()};
+ m.querySelector('#pMis').onclick=()=>{if(ICI)Object.assign(SAVE.lieux[WORLD],{crys:[true,true,true],camp:true,boss:false});else if(IS_SAT)Object.assign(SAVE.saturne,{crys:[true,true,true],camp:true,boss:false});else if(IS_EARTH)Object.assign(SAVE.terre,{crys:[false,false,false],camp:false,beach:[],garden:[],boss:false,turtles:[],trees:[]});else if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});monResetPlanet(WORLD);save();location.reload()};
  m.querySelector('#pR').onclick=e=>{const b=e.target.closest('.lvl');if(!b)return;rLv();SAVE.r.lv=+b.dataset.l;save();parents()};
  m.querySelectorAll('.pW').forEach(b=>b.onclick=()=>{SAVE.world=b.dataset.w;save();location.reload()});
  m.querySelector('#pRes').onclick=e=>{if(e.target.dataset.c){// on recommence le jeu, mais on garde l'enfant et ses statistiques
-  const keep={name:SAVE.name,age:SAVE.age,color:SAVE.color};for(const k of STAT_KEYS)keep[k]=SAVE[k];store.set('save',keep);location.reload()}else{e.target.dataset.c=1;e.target.textContent='Touchez encore pour confirmer'}};
+  const keep={name:SAVE.name,age:SAVE.age,color:SAVE.color};for(const k of STAT_KEYS)keep[k]=SAVE[k];if(SAVE.ciel&&SAVE.ciel.v)keep.ciel={v:SAVE.ciel.v,f:{}};/* la ville choisie par les parents reste */store.set('save',keep);location.reload()}else{e.target.dataset.c=1;e.target.textContent='Touchez encore pour confirmer'}};
  m.querySelector('#pB').onclick=()=>{closeModal();showMenu()};
 }
 /* ================= ESPACE PARENTS : SONS, MOTS MONTRÉS, SUIVI, PHRASES ET EXPORT =================

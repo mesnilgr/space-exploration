@@ -7,15 +7,20 @@ let seed=11;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^s
 const store={get(k,d){try{const v=localStorage.getItem('etoiles.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('etoiles.'+k,JSON.stringify(v))}catch(e){}}};
 // crochets pour les essais automatiques : chaque fichier y ajoute ses objets (jeuTest), l'ensemble devient window.__game une fois le jeu prêt
 const JEU_TEST={};const jeuTest=o=>{Object.defineProperties(JEU_TEST,Object.getOwnPropertyDescriptors(o))};
-// Le monde à construire (Mars, la Lune, la Terre ou les anneaux de Saturne) est choisi au chargement d'après la sauvegarde : un seul monde en mémoire à la fois.
-const WORLD=(w=>w==='lune'||w==='terre'||w==='saturne'?w:'mars')((store.get('save',{})||{}).world);
-const IS_MOON=WORLD==='lune',IS_EARTH=WORLD==='terre',IS_MARS=WORLD==='mars',IS_SAT=WORLD==='saturne';
+// Le monde à construire (Mars, la Lune, la Terre, les anneaux de Saturne ou un lieu sur gabarit) est choisi au chargement d'après la sauvegarde : un seul monde en mémoire à la fois.
+const LIEU_ID=(store.get('save',{})||{}).world;
+const ICI=typeof LIEU_ID==='string'&&LIEUX_DEF[LIEU_ID]||null;// la fiche du lieu sur gabarit où l'on est (src/l00_lieux.js), ou null sur les quatre mondes d'origine
+const WORLD=ICI?LIEU_ID:(w=>w==='lune'||w==='terre'||w==='saturne'?w:'mars')(LIEU_ID);
+// SAT : les vrais anneaux de Saturne. IS_SAT : un monde de l'espace sans camp ni cristaux de mission, Saturne ou un lieu sur gabarit.
+const SAT=WORLD==='saturne';
+const IS_MOON=WORLD==='lune',IS_EARTH=WORLD==='terre',IS_MARS=WORLD==='mars',IS_SAT=SAT||!!ICI;
 // une valeur par monde ; sans 4e valeur, les anneaux de Saturne (monde de l’espace, sans air) reprennent celle de la Lune
 const WV=(mars,lune,terre,sat)=>IS_SAT?(sat===undefined?lune:sat):IS_MOON?lune:IS_EARTH?terre:mars;
 const WATER=-1.2;// niveau de la mer sur la Terre
 {const l=document.getElementById('loading');if(l&&IS_MOON){l.textContent='Atterrissage sur la Lune…';l.style.background='linear-gradient(#0d0e1c,#4a4b58)'}
  if(l&&IS_EARTH){l.textContent='Retour sur la Terre…';l.style.background='linear-gradient(#3d8fe0,#bfe6ff)'}
- if(l&&IS_SAT){l.textContent='Arrivée sur les anneaux de Saturne…';l.style.background='linear-gradient(#02030a,#2a3560)'}}
+ if(l&&SAT){l.textContent='Arrivée sur les anneaux de Saturne…';l.style.background='linear-gradient(#02030a,#2a3560)'}
+ if(l&&ICI){l.textContent=ICI.charge[0];l.style.background=ICI.charge[1]}}
 
 /* ---------- Rendu ---------- */
 const canvas=$('c');
@@ -24,14 +29,14 @@ const isTouch=matchMedia('(pointer:coarse)').matches;
 renderer.setPixelRatio(Math.min(devicePixelRatio,isTouch?1.5:2));
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();
-const SKY_H=new THREE.Color(WV('#f2c9a0','#0d0e1c','#cdeeff','#18203f')),SKY_T=new THREE.Color(WV('#c98a5a','#000004','#3d8fe0','#02030a'));
-scene.fog=IS_SAT?new THREE.Fog(0x0b1022,280,1300):IS_MOON?new THREE.Fog(0x07070f,260,1300):new THREE.Fog(SKY_H,IS_EARTH?170:140,IS_EARTH?760:620);
+const SKY_H=new THREE.Color(ICI?ICI.ciel[0]:WV('#f2c9a0','#0d0e1c','#cdeeff','#18203f')),SKY_T=new THREE.Color(ICI?ICI.ciel[1]:WV('#c98a5a','#000004','#3d8fe0','#02030a'));
+scene.fog=ICI?new THREE.Fog(ICI.brume[0],ICI.brume[1],ICI.brume[2]):IS_SAT?new THREE.Fog(0x0b1022,280,1300):IS_MOON?new THREE.Fog(0x07070f,260,1300):new THREE.Fog(SKY_H,IS_EARTH?170:140,IS_EARTH?760:620);
 const camera=new THREE.PerspectiveCamera(60,1,.1,2000);
 function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w/h<1.3?70:60;camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
 
-const hemi=IS_SAT?new THREE.HemisphereLight(0xd6ecff,0x52648c,.85):IS_MOON?new THREE.HemisphereLight(0xa8b2c8,0x2c2c30,.55):IS_EARTH?new THREE.HemisphereLight(0xe4f4ff,0x4f7a36,1.6):new THREE.HemisphereLight(0xffe6c8,0x8a3b1e,1.7);scene.add(hemi);
-const sun=new THREE.DirectionalLight(IS_MOON||IS_SAT?0xffffff:0xfff0dc,IS_MOON?2.7:IS_SAT?2.3:2.4);sun.position.set(60,90,40);sun.castShadow=true;
+const hemi=ICI?new THREE.HemisphereLight(ICI.hemi[0],ICI.hemi[1],ICI.hemi[2]):IS_SAT?new THREE.HemisphereLight(0xd6ecff,0x52648c,.85):IS_MOON?new THREE.HemisphereLight(0xa8b2c8,0x2c2c30,.55):IS_EARTH?new THREE.HemisphereLight(0xe4f4ff,0x4f7a36,1.6):new THREE.HemisphereLight(0xffe6c8,0x8a3b1e,1.7);scene.add(hemi);
+const sun=new THREE.DirectionalLight(ICI?ICI.soleil[0]:IS_MOON||IS_SAT?0xffffff:0xfff0dc,ICI?ICI.soleil[1]:IS_MOON?2.7:IS_SAT?2.3:2.4);sun.position.set(60,90,40);sun.castShadow=true;
 sun.shadow.mapSize.set(isTouch?1024:2048,isTouch?1024:2048);
 Object.assign(sun.shadow.camera,{left:-40,right:40,top:40,bottom:-40,near:1,far:260});sun.shadow.bias=-.0006;
 scene.add(sun);scene.add(sun.target);
@@ -41,9 +46,33 @@ scene.add(sun);scene.add(sun.target);
  vertexShader:'varying vec3 vp;void main(){vp=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'uniform vec3 t;uniform vec3 h;varying vec3 vp;void main(){float k=smoothstep(-.05,.55,vp.y);gl_FragColor=vec4(mix(h,t,k),1.);}'});
  const sky=new THREE.Mesh(g,m);sky.renderOrder=-1;scene.add(sky);window.__sky=sky;}
+/* Le ciel d'un lieu sur gabarit : des étoiles (sauf sous une atmosphère épaisse) et ses astres. Un astre de la fiche :
+   {r, pos:[x,y,z], c}                    une boule unie (c : une couleur) ou à bandes (c : une liste de couleurs, du haut vers le bas)
+   {plat:true, r, pos, c, halo:couleur}   un disque lumineux tourné vers nous (le Soleil vu de près), avec sa lueur
+   {..., anneau:[r1,r2,couleur]}          un anneau autour de la boule ; penche : son inclinaison (0.3 si rien n'est dit)
+   Les positions se comptent depuis le chevalier : y vers le haut, à 700-1000 de distance pour rester devant le fond du ciel. */
+function lieuCiel(G,L){
+ if(L.etoiles){const n=1600,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const u=Math.random()*2-1,a=Math.random()*Math.PI*2,y=Math.abs(u)*.98+.02,q=Math.sqrt(1-y*y);pos.set([Math.cos(a)*q*1100,y*1100-60,Math.sin(a)*q*1100],i*3)}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  G.add(new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:2.2,sizeAttenuation:false,fog:false})))}
+ for(const a of L.astres){
+  if(a.plat){const d=new THREE.Mesh(new THREE.CircleGeometry(a.r,64),new THREE.MeshBasicMaterial({color:a.c,fog:false}));d.position.set(...a.pos);d.lookAt(0,0,0);G.add(d);
+   if(a.halo)for(const[k,o]of[[1.18,.42],[1.5,.2],[2,.1]]){const h=new THREE.Mesh(new THREE.CircleGeometry(a.r*k,64),new THREE.MeshBasicMaterial({color:a.halo,transparent:true,opacity:o,fog:false,depthWrite:false,blending:THREE.AdditiveBlending}));
+    h.position.set(...a.pos).multiplyScalar(1.01);h.lookAt(0,0,0);G.add(h)}
+   continue}
+  let mat;
+  if(Array.isArray(a.c)){const cv=document.createElement('canvas');cv.width=8;cv.height=256;const x=cv.getContext('2d');const pas=256/(a.c.length*4);for(let i=0;i<a.c.length*4;i++){x.fillStyle=a.c[(i*7)%a.c.length];x.fillRect(0,i*pas,8,pas+1)}
+   mat=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cv),fog:false})}
+  else mat=new THREE.MeshLambertMaterial({color:a.c,fog:false});
+  const b=new THREE.Mesh(new THREE.SphereGeometry(a.r,40,24),mat);b.position.set(...a.pos);b.rotation.z=a.penche==null?.3:a.penche;G.add(b);
+  if(a.halo){const h=new THREE.Mesh(new THREE.SphereGeometry(a.r*1.07,32,20),new THREE.MeshBasicMaterial({color:a.halo,transparent:true,opacity:.18,fog:false,blending:THREE.AdditiveBlending,depthWrite:false}));h.position.copy(b.position);G.add(h)}
+  if(a.anneau){const[r1,r2,col]=a.anneau,rg=new THREE.RingGeometry(r1,r2,96,1);const ring=new THREE.Mesh(rg,new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.7,side:THREE.DoubleSide,fog:false,depthWrite:false}));
+   ring.position.copy(b.position);ring.rotation.set(-Math.PI/2+.95,0,b.rotation.z);G.add(ring)}
+ }
+}
 // Soleil (petit, pâle), Phobos et Deimos
 const skyGroup=new THREE.Group();scene.add(skyGroup);
-{const s=new THREE.Mesh(new THREE.CircleGeometry(WV(18,22,26,8),32),new THREE.MeshBasicMaterial({color:WV(0xfff8ea,0xffffff,0xfff3b0),fog:false}));s.position.set(480,700,320);s.lookAt(0,0,0);skyGroup.add(s);
+{const s=new THREE.Mesh(new THREE.CircleGeometry(ICI?ICI.disque[0]||1:WV(18,22,26,8),32),new THREE.MeshBasicMaterial({color:ICI?ICI.disque[1]:WV(0xfff8ea,0xffffff,0xfff3b0),fog:false}));s.position.set(480,700,320);s.lookAt(0,0,0);s.visible=!ICI||ICI.disque[0]>0;skyGroup.add(s);
  if(IS_EARTH){// nuages blancs et la Lune pâle, de jour
   const cm=new THREE.MeshLambertMaterial({color:0xffffff,fog:false,flatShading:true});
   for(let i=0;i<14;i++){const a=i/14*Math.PI*2+rnd()*.3,R=650+rnd()*250;const cl=new THREE.Group();cl.position.set(Math.cos(a)*R,260+rnd()*180,Math.sin(a)*R);
@@ -51,7 +80,8 @@ const skyGroup=new THREE.Group();scene.add(skyGroup);
   const mo=new THREE.Mesh(new THREE.CircleGeometry(16,32),new THREE.MeshBasicMaterial({color:0xf2f6ff,transparent:true,opacity:.75,fog:false}));mo.position.set(-420,520,-640);mo.lookAt(0,0,0);skyGroup.add(mo)}
  else if(IS_MARS){const mk=(r,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.DodecahedronGeometry(r,1),new THREE.MeshLambertMaterial({color:c,fog:false,flatShading:true}));m.scale.set(1.3,.9,1);m.position.set(x,y,z);skyGroup.add(m);return m};
   mk(26,-380,420,-600,0x9c8b7e);mk(13,250,520,-700,0xb3a598);}
- else if(IS_SAT){
+ else if(ICI)lieuCiel(skyGroup,ICI);
+ else if(SAT){
   // Saturne, immense dans le ciel noir, avec ses anneaux ; autour de nous, le reste des anneaux : des milliards de morceaux de glace
   const c=document.createElement('canvas');c.width=256;c.height=256;const x=c.getContext('2d');
   const bands=['#e9d6a6','#d9bf86','#efdfb6','#cfb07a','#e4cc96','#f1e3bf','#d6b984','#e8d2a0','#c9a873','#eedcb0'];
@@ -89,26 +119,29 @@ const skyGroup=new THREE.Group();scene.add(skyGroup);
 /* ---------- Terrain ---------- */
 const S=560,N=210,CELL=S/N;
 const HG=new Float32Array((N+1)*(N+1));
-const CRATERS=IS_EARTH||IS_SAT?[]:IS_MOON?[[62,-74,26],[-130,-20,30],[130,20,26],[-20,140,22],[20,-150,18],[-150,120,16],[150,-120,20],[100,140,14],[-100,-140,18],[0,90,9],[-40,-110,10],[95,-5,8],[-30,40,7],[40,30,6],[-70,95,8]]
+const CRATERS=ICI?ICI.crateres:IS_EARTH||IS_SAT?[]:IS_MOON?[[62,-74,26],[-130,-20,30],[130,20,26],[-20,140,22],[20,-150,18],[-150,120,16],[150,-120,20],[100,140,14],[-100,-140,18],[0,90,9],[-40,-110,10],[95,-5,8],[-30,40,7],[40,30,6],[-70,95,8]]
  :[[120,40,22],[-60,110,16],[-140,-120,28],[150,-150,18],[40,-140,14],[-170,60,20],[90,170,15]];
 // Points importants (sur la Lune : radio = antenne des messages, plat = cratère aux rochers flottants, boss = base du Capitaine Grisaille)
 // Terre : prairie du vaisseau, forêt du camp, plage et mer à l’est (x positif), jardin des abeilles, nid des tortues
 // Saturne : un énorme bloc de glace des anneaux ; la luge géante descend la colline de glace, au nord-est
 const SAT_SLIDE=[[72,-118],[86,-96],[80,-70],[98,-48],[96,-22],[116,0],[118,24]];
 const SAT_HILL=[72,-118,30];
-const P=IS_SAT?{ship:[0,0],speeder:[14,-12],camp:[300,-300],door:[-300,-300],start:[300,300],boss:[36,40]}
+// (lieu sur gabarit : le vaisseau au milieu, ni luge ni camp ; le Capitaine Grisaille, s'il passe, se pose près du vaisseau)
+const P=ICI?{ship:[0,0],speeder:[300,300],camp:[300,-300],door:[-300,-300],start:[300,300],boss:[36,40]}
+ :IS_SAT?{ship:[0,0],speeder:[14,-12],camp:[300,-300],door:[-300,-300],start:[300,300],boss:[36,40]}
  :IS_EARTH?{ship:[0,0],speeder:[300,300],camp:[-82,-64],door:[-300,-300],start:[300,300],boss:[-18,24],beach:[128,6],garden:[-58,74],nest:[132,-52],hill:[40,110]}
  :IS_MOON?{ship:[0,0],speeder:[300,300],camp:[74,58],door:[-300,-300],start:[300,300],boss:[-62,-56],radio:[-78,30],plat:[62,-74]}
  :{ship:[0,0],speeder:[11,14],camp:[78,-62],door:[-92,-38],start:[22,38],boss:[-18,22],base:[-36,-8]};
 const HAS_RACE=IS_MARS;
 const RACE_PTS=HAS_RACE?[[22,44],[26,80],[46,112],[78,130],[104,158],[100,196],[70,218],[38,232],[10,250]]:[[300,300],[310,310]];
-const FLAT=IS_SAT?[[0,0,24],[36,40,14],[-30,120,14],[40,90,34],[0,-88,18],[-40,-50,10],[-118,70,14],[-84,-34,9],[-112,-36,10],[-104,2,12],[-127,2,8],[-62,108,10],[-100,104,9],[-80,141,10],[-101,124,13],[-124,124,9],[-56,100,5]]:IS_EARTH?[[0,0,24],[-82,-64,24],[-58,74,18],[-18,24,14],[40,110,12]]:IS_MOON?[[0,0,24],[74,58,26],[-78,30,14],[-62,-56,22]]:[[0,0,24],[78,-62,26],[-92,-38,20],[22,38,10],[11,14,6],[10,250,10],[-42,-8,20],[-17,-140,19]];// la dernière : l’arène de Bourrasque
-const NO_ROCKS=IS_MOON?[[62,-74,30]]:IS_SAT?[[-60,-72,26],[-24,90,20],[0,-88,20],[24,64,16],[72,-118,12],...SAT_SLIDE.map(([x,z])=>[x,z,12]),[84,-80,12],[106,-10,12],[-118,70,18],[-14,12,6]]:[];
+const FLAT=ICI?[[0,0,24],[36,40,14],...ICI.plats]:IS_SAT?[[0,0,24],[36,40,14],[-30,120,14],[40,90,34],[0,-88,18],[-40,-50,10],[-118,70,14],[-84,-34,9],[-112,-36,10],[-104,2,12],[-127,2,8],[-62,108,10],[-100,104,9],[-80,141,10],[-101,124,13],[-124,124,9],[-56,100,5]]:IS_EARTH?[[0,0,24],[-82,-64,24],[-58,74,18],[-18,24,14],[40,110,12]]:IS_MOON?[[0,0,24],[74,58,26],[-78,30,14],[-62,-56,22]]:[[0,0,24],[78,-62,26],[-92,-38,20],[22,38,10],[11,14,6],[10,250,10],[-42,-8,20],[-17,-140,19]];// la dernière : l’arène de Bourrasque
+const NO_ROCKS=ICI?ICI.sansRoche:IS_MOON?[[62,-74,30]]:IS_SAT?[[-60,-72,26],[-24,90,20],[0,-88,20],[24,64,16],[72,-118,12],...SAT_SLIDE.map(([x,z])=>[x,z,12]),[84,-80,12],[106,-10,12],[-118,70,18],[-14,12,6]]:[];
 function smoothE(t){return t*t*(3-2*t)}
 function baseH(x,z){
  let h=WV(1,.55,.6)*(3.2*Math.sin(x*.021)*Math.cos(z*.017)+1.8*Math.sin(x*.052+1.3)*Math.sin(z*.046+.7))+.7*Math.sin(x*.13+z*.11)+.35*Math.sin(x*.31-z*.27);
  for(const[cx,cz,r]of CRATERS){const d=Math.hypot(x-cx,z-cz)/r;if(d<1.6){h+=d<1?-(1-d*d)*r*(IS_MOON?.24:.28):0;h+=Math.exp(-((d-1)*(d-1))/(IS_MOON?.025:.04))*r*(IS_MOON?.16:.12)}}
  const R=Math.hypot(x,z);
+ if(ICI){h=h*.75*ICI.relief+Math.pow(clamp((R-170)/90,0,1),1.6)*ICI.bord;return h}// un lieu sur gabarit : des bosses douces et un rebord
  if(IS_SAT){// la colline de glace de la luge géante, et une rigole tout le long de la piste
   h=h*.75+SAT_HILL[2]*Math.exp(-((x-SAT_HILL[0])**2+(z-SAT_HILL[1])**2)/(58*58));
   let dm=1e9;for(let k=0;k<SAT_SLIDE.length-1;k++){const[ax,az]=SAT_SLIDE[k],[bx,bz]=SAT_SLIDE[k+1];const vx=bx-ax,vz=bz-az,L2=vx*vx+vz*vz;const t=clamp(((x-ax)*vx+(z-az)*vz)/L2,0,1);dm=Math.min(dm,Math.hypot(x-ax-vx*t,z-az-vz*t))}
@@ -137,7 +170,7 @@ for(let j=0;j<=N;j++)for(let i=0;i<=N;i++){
 /* ---------- Titan (jour 17) : un lieu à part, très loin du terrain des anneaux (x > 600). On y va avec la Comète. ----------
    Coordonnées locales (u, v) autour de TITAN. Des dunes douces, deux lacs de méthane, un bord qui monte et se perd dans la brume. */
 const TITAN=[1000,1000],TI_R=62,TI_LAKES=[[30,6,17],[-44,28,10]],TI_FLAT=[[0,-42,13],[0,-16,13],[-34,-14,17],[-24,16,13],[2,34,15],[0,52,10]];
-const onTitan=()=>IS_SAT&&me.p.x>600&&me.p.z>0;
+const onTitan=()=>SAT&&me.p.x>600&&me.p.z>0;
 function titanH(u,v){
  let k=1;for(const[a,b,r]of TI_FLAT){const d=Math.hypot(u-a,v-b);k=Math.min(k,smoothE(clamp((d-r*.75)/(r*.5),0,1)))}
  let h=(.7*Math.sin(u*.13+v*.03)+.45*Math.sin(u*.21+v*.17)+.35)*k;
@@ -148,7 +181,7 @@ function titanH(u,v){
 /* ---------- Encelade (jour 19) : un autre lieu à part (x > 600, z négatif). Une plaine de glace blanche coupée par trois grandes
    fissures, les « rayures de tigre », d'où sortent les geysers. Coordonnées locales (u, v) autour de ENCE. ---------- */
 const ENCE=[1000,-1000],EN_R=62,EN_CR=[-31,-13,5],EN_CW=4.2,EN_G=.7,EN_FLAT=[[0,-48,13],[-28,26,20],[30,26,14],[0,34,15],[0,54,10]];// EN_G : on saute encore plus haut que sur les anneaux
-const onEnc=()=>IS_SAT&&me.p.x>600&&me.p.z<0;
+const onEnc=()=>SAT&&me.p.x>600&&me.p.z<0;
 const enC=(i,u)=>EN_CR[i]+1.5*Math.sin(u*.07+i*2);// le milieu de la fissure i
 function encH(u,v){
  let k=1;for(const[a,b,r]of EN_FLAT){const d=Math.hypot(u-a,v-b);k=Math.min(k,smoothE(clamp((d-r*.75)/(r*.5),0,1)))}
@@ -167,7 +200,8 @@ for(const p of RACE_SAMPLES)p.y=H(p.x,p.z);
 {
  const g=new THREE.PlaneGeometry(S,S,N,N);g.rotateX(-Math.PI/2);
  const pos=g.attributes.position;const col=new Float32Array(pos.count*3);const c=new THREE.Color();
- const c1=new THREE.Color(WV('#c8552b','#8e8f96','#5ea845','#d3e4f4')),c2=new THREE.Color(WV('#e08a57','#b9bac0','#8cc85a','#f5faff')),c3=new THREE.Color(WV('#9a3d1e','#5c5e68','#3f7f38','#8ea4c0')),c4=new THREE.Color(WV('#f0b07c','#c9cad0','#9b9b90','#a9dcff'));
+ const sol=ICI?ICI.sol:[WV('#c8552b','#8e8f96','#5ea845','#d3e4f4'),WV('#e08a57','#b9bac0','#8cc85a','#f5faff'),WV('#9a3d1e','#5c5e68','#3f7f38','#8ea4c0'),WV('#f0b07c','#c9cad0','#9b9b90','#a9dcff')];
+ const c1=new THREE.Color(sol[0]),c2=new THREE.Color(sol[1]),c3=new THREE.Color(sol[2]),c4=new THREE.Color(sol[3]);
  const sand=new THREE.Color('#ecdca6'),wet=new THREE.Color('#c9b27a');
  for(let k=0;k<pos.count;k++){
   const x=pos.getX(k),z=pos.getZ(k);const i=Math.round((x+S/2)/CELL),j=Math.round((z+S/2)/CELL);const h=HG[j*(N+1)+i];pos.setY(k,h);
@@ -206,7 +240,7 @@ function mesh(g,m,x=0,y=0,z=0,par){const o=new THREE.Mesh(g,m);o.position.set(x,
 
 /* ---------- Rochers ---------- */
 {
- const g=new THREE.DodecahedronGeometry(1,0);const ROCK_N=IS_EARTH?110:IS_SAT?260:340;const im=new THREE.InstancedMesh(g,lam(WV(0x8e3a1c,0x75767e,0x8f8f86,0xd8eeff),{flatShading:true}),ROCK_N);im.castShadow=true;im.receiveShadow=true;
+ const g=new THREE.DodecahedronGeometry(1,0);const ROCK_N=ICI?ICI.roches[0]:IS_EARTH?110:IS_SAT?260:340;const im=new THREE.InstancedMesh(g,lam(ICI?ICI.roches[1]:WV(0x8e3a1c,0x75767e,0x8f8f86,0xd8eeff),{flatShading:true}),ROCK_N);im.castShadow=true;im.receiveShadow=true;
  const m=new THREE.Matrix4(),q=new THREE.Quaternion(),e=new THREE.Euler(),s=new THREE.Vector3(),v=new THREE.Vector3();let n=0;
  const avoid=(x,z)=>{for(const[fx,fz,r]of FLAT.concat(NO_ROCKS))if(Math.hypot(x-fx,z-fz)<r+4)return true;for(let k=0;k<RACE_SAMPLES.length;k+=3){const p=RACE_SAMPLES[k];if(Math.hypot(x-p.x,z-p.z)<11)return true}return false};
  while(n<ROCK_N){const x=(rnd()-.5)*400,z=(rnd()-.5)*400;if(Math.hypot(x,z)>200||avoid(x,z)||IS_EARTH&&H(x,z)<WATER+2.6)continue;
@@ -214,10 +248,11 @@ function mesh(g,m,x=0,y=0,z=0,par){const o=new THREE.Mesh(g,m);o.position.set(x,
   m.compose(v,q,s);im.setMatrixAt(n++,m);if(sc>1.6)addCol(x,z,sc*1.05)}
  scene.add(im);
 }
-// Saturne : des blocs de glace qui flottent lentement au-dessus des anneaux (simple décor)
+// Saturne : des blocs de glace qui flottent lentement au-dessus des anneaux (simple décor) ; un lieu sur gabarit peut avoir les siens (fiche : blocs)
 const SAT_CHUNKS=new THREE.Group();
-if(IS_SAT){scene.add(SAT_CHUNKS);const m=lam(0xe3f3ff,{flatShading:true});
- for(let i=0;i<46;i++){const a=rnd()*Math.PI*2,R=60+rnd()*200,s=.6+rnd()*(rnd()<.2?6:2.4);const c=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),m);c.position.set(Math.cos(a)*R,26+rnd()*70,Math.sin(a)*R);c.rotation.set(rnd()*3,rnd()*3,rnd()*3);SAT_CHUNKS.add(c)}}
+{const blocs=ICI?ICI.blocs:SAT?[46,0xe3f3ff]:null;
+if(blocs){scene.add(SAT_CHUNKS);const m=lam(blocs[1],{flatShading:true});
+ for(let i=0;i<blocs[0];i++){const a=rnd()*Math.PI*2,R=60+rnd()*200,s=.6+rnd()*(rnd()<.2?6:2.4);const c=new THREE.Mesh(new THREE.DodecahedronGeometry(s,0),m);c.position.set(Math.cos(a)*R,26+rnd()*70,Math.sin(a)*R);c.rotation.set(rnd()*3,rnd()*3,rnd()*3);SAT_CHUNKS.add(c)}}}
 // Mesas le long du canyon (on peut se tenir dessus : MESAS sert de plateformes)
 const MESAS=[];
 if(HAS_RACE)for(let k=6;k<RACE_SAMPLES.length-4;k+=7){const p=RACE_SAMPLES[k],q2=RACE_SAMPLES[k+2];const dx=q2.x-p.x,dz=q2.z-p.z,L=Math.hypot(dx,dz)||1;

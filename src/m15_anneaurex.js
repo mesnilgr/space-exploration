@@ -49,7 +49,7 @@ const AXS={asking:false,saidT:0,radarT:0,heat:'',told:false,toldT:0,find:-1,bump
 const AXV={on:false,p:axV(0,0,0),yaw:0,vy:0,spd:0,turbo:0,turboCd:0,bank:0,warnT:0,free:false};
 // ailleurs que sur Saturne : Bip prévient (une fois par partie) qu’Anneaurex attend sur les anneaux
 AX.always=(dt,t)=>{
- if(IS_SAT||AXS.told||state!=='play'||cut||AX.s.friend||AX.s.film||!monAfter(GS)||monCur()||tour.on||boss.on)return;
+ if(SAT||AXS.told||state!=='play'||cut||AX.s.friend||AX.s.film||!monAfter(GS)||monCur()||tour.on||boss.on)return;
  AXS.toldT+=dt;if(AXS.toldT>10&&$('modal').classList.contains('hide')){AXS.told=true;MSFX.hiss();
   say('Bip bip ! Un message radio de Saturne : « Sssss… GLOUP ! » Une longue ombre ondule entre les anneaux… Monte dans la Comète et touche Saturne !')}
 };

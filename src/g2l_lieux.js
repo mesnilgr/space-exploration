@@ -24,4 +24,22 @@ async function chargerLieu(noyau){
  if(!paquet){lieuPanne();await new Promise(()=>{})}// le jeu ne démarre pas sans son monde
  await paquet.default(noyau);LIEU.charge=true;
 }
-jeuTest({LIEU,LIEUX_PAQUETS});
+/* ---------- Les lieux sur gabarit : où aller, et qui appelle ---------- */
+// sur un lieu sur gabarit, hors monstre : les balises bleues, puis la Comète
+function lieuTarget(){
+ if(boss.on)return[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille'];
+ for(const b of beacons)if(!WS.facts.includes(b.i))return[b.g.position.x,b.g.position.z,`${ICI.titre} : trouve les balises bleues (${WS.facts.length}/${WFACTS.length})`];
+ return[P.ship[0],P.ship[1],'Monte dans la Comète pour voir ta galaxie'];
+}
+// un monstre attend sur un autre lieu, ouvert : {L, m}, sinon null
+function lieuAppel(){for(const L of lieuxListe()){if(L.id===WORLD||!lieuOuvert(L.id))continue;const m=monAttend(L.id);if(m)return{L,m}}return null}
+// le rayon ramène à la Comète, seulement quand rien ne presse ici (planète libérée ou monde de l'espace, aucun monstre en cours sur place)
+function lieuShipHint(){if(!(IS_SAT||WS.boss)||monCur()||tour.on||fight.on)return null;const a=lieuAppel();return a?[P.ship[0],P.ship[1],`${a.m.e} ${a.m.n} t’attend ${a.L.sur} : monte dans la Comète !`]:null}
+// Bip le dit une fois par partie, après dix secondes de calme
+const LIEU_ANN={dit:false,t:0};
+function lieuAnnonce(dt){
+ if(LIEU_ANN.dit||state!=='play'||cut||tour.on||boss.on||fight.on||race.on||monCur()||!(IS_SAT||WS.boss))return;
+ const a=lieuAppel();if(!a){LIEU_ANN.t=0;return}
+ LIEU_ANN.t+=dt;if(LIEU_ANN.t>10&&$('modal').classList.contains('hide')&&!voixParle()){LIEU_ANN.dit=true;say(`Bip bip ! Un message ${a.L.de} : ${a.m.appel||a.m.n+' t’attend !'} Monte dans la Comète et touche ${a.L.gal.le||a.L.gal.n} dans ta galaxie.`);setObjective()}
+}
+jeuTest({LIEU,LIEUX_PAQUETS,LIEUX_DEF,get ICI(){return ICI},lieuOuvert,lieuAppel,lieuShipHint,lieuTarget,lieuAnnonce,LIEU_ANN,lieuRaconte,SAT});

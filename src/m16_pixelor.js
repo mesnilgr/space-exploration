@@ -75,7 +75,7 @@ PXSAT=makeSat(.22);scene.add(PXSAT.g);PXSAT.g.visible=false;PXSAT.light(1);
 PX.always=(dt,t)=>{
  pxFxUpd(dt);
  if(PX.s.friend&&!film.on){PXSAT.g.visible=hero.g.visible;const to=hero.g.position.clone().add(pxV(Math.cos(t*1.6)*1.3,2.5+Math.sin(t*3)*.15,Math.sin(t*1.6)*1.3));PXSAT.g.position.lerp(to,Math.min(1,dt*5));PXSAT.g.rotation.y+=dt*1.5}
- if(IS_SAT||PXS.told||state!=='play'||cut||PX.s.friend||PX.s.film||!monAfter(AX)||monCur()||tour.on||boss.on)return;
+ if(SAT||PXS.told||state!=='play'||cut||PX.s.friend||PX.s.film||!monAfter(AX)||monCur()||tour.on||boss.on)return;
  PXS.toldT+=dt;if(PXS.toldT>10&&$('modal').classList.contains('hide')){PXS.told=true;MSFX.bloup();
   say('Bip bip ! Un message radio de Saturne : « Bloup-bloup ! » Une petite ombre toute carrée saute sur mes satellites… Monte dans la Comète et touche Saturne !')}
 };

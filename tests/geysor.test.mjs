@@ -64,7 +64,7 @@ test('Encelade : le sol existe partout, les fissures sont creuses, rien d’impo
 });
 
 test('Titan et Encelade ne se mélangent pas', () => {
-  assert.match(monde, /onTitan=\(\)=>IS_SAT&&me\.p\.x>600&&me\.p\.z>0;/); assert.match(monde, /onEnc=\(\)=>IS_SAT&&me\.p\.x>600&&me\.p\.z<0;/);
+  assert.match(monde, /onTitan=\(\)=>SAT&&me\.p\.x>600&&me\.p\.z>0;/); assert.match(monde, /onEnc=\(\)=>SAT&&me\.p\.x>600&&me\.p\.z<0;/);
   assert.match(monde, /if\(x>600\)return z>0\?titanH\(.*:encH\(/);
   assert.match(fn(heros, 'objTarget'), /onEnc\(\)&&!\(o\[0\]>600&&o\[1\]<0\)/);
   assert.match(src, /GY\.start=\(\)=>\{\n if\(!IS_SAT\)return;/); assert.match(src, /GY\.upd=\(dt,t\)=>\{\n if\(!IS_SAT\)return;/);

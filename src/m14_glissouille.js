@@ -52,10 +52,10 @@ const glChain=()=>EC.s.friend;
 if(EC.s.friend&&SAVE.mon.replay&&SAVE.mon.replay.lune&&!GS.s.friend)SAVE.mon.replay=Object.assign({},SAVE.mon.replay,{saturne:true});
 function satOpen(){return EC.s.friend||!!SAVE.saturne.intro||monFriends('saturne').length>0}
 function satCall(){return glChain()&&!GS.s.friend}
-function gsLockCar(){return IS_SAT&&fight.on&&fight.m===GS}
+function gsLockCar(){return SAT&&fight.on&&fight.m===GS}
 const GSS={asking:false,saidT:0,slide:null,splT:0,emptyT:0,robo:null,hintT:0,told:false,toldT:0};
 // ailleurs que sur Saturne : Bip montre la Comète quand Glissouille attend
-function satShipHint(){if(IS_SAT||!WS.boss||!satCall()||monCur()||tour.on||fight.on)return null;/* seulement sur une planète déjà libérée : sinon sa mission garde le rayon */return[P.ship[0],P.ship[1],'Une ombre glisse sur Saturne ! Monte dans la Comète : cap sur Saturne']}
+function satShipHint(){if(SAT||!WS.boss||!satCall()||monCur()||tour.on||fight.on)return null;/* seulement sur une planète déjà libérée : sinon sa mission garde le rayon */return[P.ship[0],P.ship[1],'Une ombre glisse sur Saturne ! Monte dans la Comète : cap sur Saturne']}
 function satTarget(){
  if(boss.on)return[boss.p.x,boss.p.z,'Casse le bouclier du Capitaine Grisaille'];
  for(const b of beacons)if(!WS.facts.includes(b.i))return[b.g.position.x,b.g.position.z,`Les anneaux de Saturne : trouve les balises bleues (${WS.facts.length}/${WFACTS.length})`];
@@ -76,7 +76,7 @@ COSTUMES.push({id:'scintillante',slot:'suit',n:'Combinaison scintillante de Glis
  Object.defineProperty(g,'visible',{get(){return this._v},set(v){this._v=v;for(const p of parts)p.visible=v;shell.visible=v}});g.visible=false;}
 // ailleurs que sur Saturne : Bip prévient (une fois par partie) que Glissouille attend sur les anneaux
 GS.always=(dt,t)=>{
- if(IS_SAT||GSS.told||state!=='play'||cut||!satCall()||monCur()||tour.on||boss.on)return;
+ if(SAT||GSS.told||state!=='play'||cut||!satCall()||monCur()||tour.on||boss.on)return;
  GSS.toldT+=dt;if(GSS.toldT>10&&$('modal').classList.contains('hide')){GSS.told=true;MSFX.arf();setObjective();
   say('Bip bip ! Un message radio de Saturne : « Wiiiiz… BONG ! » Une ombre glisse sur les anneaux… Monte dans la Comète et touche Saturne !')}
 };

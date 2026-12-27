@@ -19,7 +19,7 @@ function updCam(dt,snap){
 const mapC=$('map').getContext('2d');
 function drawMap(){
  const c=mapC,W=264,R=W/2,sc=R/110;const o=me.car?car.p:me.p;
- c.clearRect(0,0,W,W);c.save();c.beginPath();c.arc(R,R,R,0,Math.PI*2);c.clip();c.fillStyle=onTitan()?'#dca25e':onEnc()?'#eef7ff':WV('#e9a777','#a9aab2','#8cc85a','#d6e8f7');c.fillRect(0,0,W,W);
+ c.clearRect(0,0,W,W);c.save();c.beginPath();c.arc(R,R,R,0,Math.PI*2);c.clip();c.fillStyle=ICI?ICI.carte:onTitan()?'#dca25e':onEnc()?'#eef7ff':WV('#e9a777','#a9aab2','#8cc85a','#d6e8f7');c.fillRect(0,0,W,W);
  const tx=x=>R+(x-o.x)*sc,tz=z=>R+(z-o.z)*sc;
  if(IS_EARTH){c.fillStyle='#ecdca6';c.fillRect(tx(104),0,W,W);c.fillStyle='#3f9fe6';c.fillRect(tx(140),0,W,W)}
  if(HAS_RACE){c.strokeStyle='rgba(255,236,200,.9)';c.lineWidth=10;c.beginPath();RACE_SAMPLES.forEach((p,i)=>i?c.lineTo(tx(p.x),tz(p.z)):c.moveTo(tx(p.x),tz(p.z)));c.stroke()}
@@ -83,7 +83,7 @@ function startGame(){
  $('menu').classList.add('hide');$('bParents').classList.add('hide');
  fadeTo(()=>{
   state='play';$('hud').classList.remove('hide');$('acts').classList.remove('hide');if(isTouch)$('stickHint').classList.remove('hide');
-  me.hearts=maxHearts();setSaberColor(SAVE.color||0);if(IS_MARS)svPanelsDisplay();applyCostumes();pipShow();chestShow();lumiShow();earthShow();monStart();if(dailyStart())setTimeout(()=>{const m=monCur();if(state==='film'||m&&!m.s.film&&m.ready())return;/* le film du monstre du jour passe d'abord : pas d'annonce ce jour-là, comme avant */quandCalme(()=>say(`Nouveau jour sur ${WV('Mars','la Lune','la Terre','Saturne')} ! Trois cristaux du jour sont apparus, et ${pickDailySkin()?pickDailySkin().daily.n+' veut jouer au boss du jour':'le Professeur Tourbillon prépare un mauvais coup'}. Suis le rayon vert !`),60000)/* (quand Bip a fini de parler) */},IS_MOON?8500:7000);checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
+  me.hearts=maxHearts();setSaberColor(SAVE.color||0);if(IS_MARS)svPanelsDisplay();applyCostumes();pipShow();chestShow();lumiShow();earthShow();monStart();if(dailyStart())setTimeout(()=>{const m=monCur();if(state==='film'||m&&!m.s.film&&m.ready())return;/* le film du monstre du jour passe d'abord : pas d'annonce ce jour-là, comme avant */quandCalme(()=>say(`Nouveau jour ${ICI?ICI.sur:'sur '+WV('Mars','la Lune','la Terre','Saturne')} ! Trois cristaux du jour sont apparus, et ${pickDailySkin()?pickDailySkin().daily.n+' veut jouer au boss du jour':'le Professeur Tourbillon prépare un mauvais coup'}. Suis le rayon vert !`),60000)/* (quand Bip a fini de parler) */},IS_MOON?8500:7000);checkUnlocks(true);applyPowers();resetRobots();placeCrystals();
   if(IS_MARS&&SAVE.door){door.g.position.y=-5.4;door.col.off=true;door.scr.material.color.setHex(0x52f06b)}
   if(WS.crys[0]){cage.open=true;cage.bars.position.y=4.2;cage.col.off=true}
   me.p.copy(H0);me.p.y=H(me.p.x,me.p.z);me.yaw=YAW0;camYaw=YAW0+Math.PI;camPitch=.32;me.car=false;car.col.off=!IS_MARS;car.col.x=car.p.x;car.col.z=car.p.z;document.body.classList.remove('car');updCam(0,true);updHUD();setObjective();
@@ -97,6 +97,13 @@ function startGame(){
      apresVoix(()=>{say('Oh non ! Les Ronchonbots ont suivi la Comète jusqu’ici. Ils ont caché trois cristaux, sali la plage et fait fuir les abeilles. Suis le rayon de lumière !');quandCalme(()=>showMission(),120000)},5000,14000);
     }else say(WS.boss?'La Terre est libre ! Les bébés tortues et les arbres de la colline t’attendent.':'On continue sur la Terre ! Suis le rayon de lumière.')};
    const landQ=()=>askQ({title:'🛬 Atterrissage réussi ! Question du contrôle au sol',done:first=>{SAVE.stars+=first?3:1;save();updHUD();talk()}});
+   if(arrived||!WS.intro)startCine('land',landQ);else talk();
+   return;
+  }
+  if(ICI){// un lieu sur gabarit : ses deux phrases de bienvenue viennent de son paquet (lieuRaconte)
+   const talk=()=>{if(!WS.intro){WS.intro=true;save();cut=true;say(ICI.bienvenue[0]);setTimeout(()=>{cut=false},6500);apresVoix(()=>{say(ICI.bienvenue[1]);quandCalme(()=>showMission(),120000)},5500,18000)}
+    else say(`On continue ${ICI.sur} ! Suis le rayon de lumière.`)};
+   const landQ=()=>askQ({title:`🛬 Atterrissage ${ICI.sur} ! Question du contrôle au sol`,done:first=>{SAVE.stars+=first?3:1;save();updHUD();talk()}});
    if(arrived||!WS.intro)startCine('land',landQ);else talk();
    return;
   }

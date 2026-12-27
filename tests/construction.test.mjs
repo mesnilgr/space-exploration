@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createHash } from 'node:crypto';
-import { parse, analyse } from '../outils/portee.mjs';
+import { parse, analyse, sansCommentaires, memeArbre } from '../outils/portee.mjs';
 import { construire } from '../outils/construire.mjs';
 
 const lis = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
@@ -123,7 +123,10 @@ test('construction : les erreurs sont refusées avec un message clair', () => {
 /* ---------- Le vrai jeu, tel qu'il vient d'être construit ---------- */
 const html = lis('index.html'), build = lis('build.sh');
 const liste = build.match(/src\/[a-z0-9_]+\.js/g);
-const monstres = liste.filter(f => /\/m(0[2-9]|[1-9]\d)_/.test(f));
+const monstres = liste.filter(f => /\/m(0[2-9]|[1-9]\d{1,2})_/.test(f));
+// les lieux sur gabarit : un fichier src/lNN_<nom>.js par lieu, avec sa fiche lieuDef('<id>',…)
+const fiches = liste.filter(f => /\/l(0[1-9]|[1-9]\d)_/.test(f));
+const idsLieux = fiches.map(f => /^lieuDef\('([a-z0-9]+)',/m.exec(lis(f))[1]);
 const paquets = JSON.parse(html.match(/const LIEUX_PAQUETS=(\{[^;]*\});/)[1]);
 
 test('chaque monstre : la fiche et le cadeau en haut (noyau), tout le reste sous la ligne LIEU de son monde', () => {
@@ -131,24 +134,25 @@ test('chaque monstre : la fiche et le cadeau en haut (noyau), tout le reste sous
   for (const f of monstres) {
     const s = lis(f), m = [...s.matchAll(/^\/\/==== LIEU ([a-z0-9]+) ====.*$/gm)];
     assert.equal(m.length, 1, f + ' : une seule ligne LIEU');
-    const haut = s.slice(0, m[0].index), planete = /planet:'([a-z]+)'/.exec(s)[1];
+    const haut = s.slice(0, m[0].index), planete = /planet:'([a-z0-9]+)'/.exec(s)[1];
     assert.equal(m[0][1], planete, f + ' : le lieu est le monde du monstre');
     assert.match(haut, /addMonster\(\{/, f + ' : la fiche est dans le noyau');
     assert.ok(!/\.(upd|fight|intro|start|daily)=/.test(haut), f + ' : pas d’épreuve ni de combat dans le noyau');
-    // le haut sert sur tous les mondes : il doit rester petit (fiche, bruitages, cadeau, annonce)
-    const code = haut.replace(/^\s*\/\*[\s\S]*?\*\//, '');
-    assert.ok(Buffer.byteLength(code) < 9000, `${f} : la partie chargée partout pèse ${Buffer.byteLength(code)} octets (9 000 au plus)`);
+    assert.ok(['mars', 'lune', 'saturne', ...idsLieux].includes(planete), f + ' : monde ou lieu inconnu : ' + planete);
+    // le haut sert sur tous les mondes : il doit rester petit (fiche, bruitages, cadeau, annonce). On pèse ce qui est livré : sans les commentaires.
+    const code = sansCommentaires(haut);
+    assert.ok(Buffer.byteLength(code) < 6000, `${f} : la partie chargée partout pèse ${Buffer.byteLength(code)} octets sans ses commentaires (6 000 au plus ; vise 4 000 : les textes qui ne servent que sur le monde du monstre vont sous la ligne LIEU)`);
   }
 });
 
 test('les paquets construits : un fichier par lieu, au bon nom, et rien d’autre', () => {
-  assert.deepEqual(Object.keys(paquets).sort(), ['lune', 'mars', 'saturne']);
+  assert.deepEqual(Object.keys(paquets).sort(), ['lune', 'mars', 'saturne', ...idsLieux].sort(), 'un paquet par monde d’origine (sauf la Terre) et par lieu sur gabarit, rien d’autre');
   const presents = readdirSync(new URL('../lieux/', import.meta.url)).filter(f => f.endsWith('.js')).map(f => 'lieux/' + f).sort();
   assert.deepEqual(presents, Object.values(paquets).sort(), 'un vieux paquet traîne dans lieux/ (relance ./build.sh)');
   for (const [lieu, nom] of Object.entries(paquets)) {
     const t = lis(nom);
     assert.equal(nom, `lieux/${lieu}.${createHash('sha256').update(t).digest('hex').slice(0, 8)}.js`, 'le nom suit le contenu');
-    assert.match(t, /^\/\/ Fichier construit[^\n]*\n[^\n]*\nexport default async function\(NOYAU\)\{\nconst \{/);
+    assert.match(t, /^\/\/ Construit par outils\/construire\.mjs[^\n]*\nexport default async function\(NOYAU\)\{\nconst \{/);
     assert.doesNotThrow(() => parse(t));
   }
   assert.ok(html.includes(`modulepreload`) && html.includes(JSON.stringify(paquets)));
@@ -167,17 +171,100 @@ test('le code d’un monde n’est que dans son paquet', () => {
   assert.ok((html.match(/addMonster\(\{id:/g) || []).length >= 18);
 });
 
+// Sur un lieu sur gabarit, c'est « apres » qui dit au noyau qui attend où : une faute de frappe et le monstre n'arriverait jamais, sans aucun message.
+function chaineDesMonstres(cartes, lieux) { // cartes : [{f, id, planete, apres}] dans l'ordre de build.sh ; apres : undefined (pas dit), null (le premier) ou un identifiant
+  const dits = [], vus = new Set();
+  for (const c of cartes) {
+    if (vus.has(c.id)) dits.push(`${c.f} : l’identifiant « ${c.id} » est déjà pris`);
+    if (lieux.includes(c.planete) && c.apres === undefined) dits.push(`${c.f} : un monstre d’un lieu sur gabarit dit « apres » (null pour le tout premier), sinon la galaxie et Bip ne savent pas qu’il attend`);
+    if (typeof c.apres === 'string' && !vus.has(c.apres)) dits.push(`${c.f} : apres:'${c.apres}' ne nomme aucun monstre placé avant lui dans build.sh : il n’arriverait jamais`);
+    vus.add(c.id);
+  }
+  return dits;
+}
+test('les monstres se suivent : chaque « apres » nomme un monstre qui existe, placé avant', () => {
+  const C = (f, id, planete, apres) => ({ f, id, planete, apres });
+  assert.deepEqual(chaineDesMonstres([C('a', 'glouglou', 'mars'), C('b', 'tachou', 'soleil', null), C('c', 'coronette', 'soleil', 'tachou'), C('d', 'chaudfroid', 'mercure', 'coronette')], ['soleil', 'mercure']), []);
+  assert.match(chaineDesMonstres([C('b', 'tachou', 'soleil', null), C('c', 'coronette', 'soleil', 'tachu')], ['soleil'])[0], /^c : apres:'tachu' ne nomme aucun monstre/);
+  assert.match(chaineDesMonstres([C('c', 'coronette', 'soleil', 'tachou'), C('b', 'tachou', 'soleil', null)], ['soleil'])[0], /placé avant lui/, 'l’ordre de build.sh est l’ordre des jours');
+  assert.match(chaineDesMonstres([C('b', 'tachou', 'soleil')], ['soleil'])[0], /dit « apres »/); assert.match(chaineDesMonstres([C('a', 'x', 'mars'), C('b', 'x', 'lune')], [])[0], /déjà pris/);
+  const cartes = monstres.map(f => { const haut = lis(f).split(/^\/\/==== LIEU /m)[0], carte = haut.slice(haut.indexOf('addMonster({')), ap = /[{,]apres:(null|'([a-z0-9]+)')/.exec(carte);
+    return C(f, /[{,]id:'([a-z0-9]+)'/.exec(carte)[1], /planet:'([a-z0-9]+)'/.exec(carte)[1], ap ? (ap[2] || null) : undefined); });
+  assert.deepEqual(chaineDesMonstres(cartes, idsLieux), []);
+});
+
 test('le chargement du lieu se fait une seule fois, après les fiches et avant la suite du noyau', () => {
   assert.equal(html.split('await chargerLieu(NOYAU);').length, 2);
   const i = html.indexOf('await chargerLieu(NOYAU);');
   assert.ok(i > html.lastIndexOf('addMonster({id:'), 'après la dernière fiche');
-  assert.ok(i < html.indexOf(lis('src/g2t_terre.js').slice(0, 60)), 'avant la Terre');
+  const terre = html.indexOf(sansCommentaires(lis('src/g2t_terre.js')).trim().slice(0, 60));
+  assert.ok(terre > 0 && i < terre, 'avant la Terre');
   assert.ok(liste.indexOf('src/g2l_lieux.js') < liste.indexOf('src/m00_monstres.js'));
   assert.match(lis('src/g2l_lieux.js'), /async function chargerLieu\(noyau\)\{[\s\S]*import\('\.\/'\+f\)[\s\S]*lieuPanne\(\)/);
 });
 
 test('budget de poids : la première page et chaque lieu restent légers', () => {
   const ko = t => Buffer.byteLength(t) / 1024;
-  assert.ok(ko(html) < 800, `index.html pèse ${Math.round(ko(html))} Ko (800 au plus : sinon, descends du code sous une ligne LIEU)`);
+  // 1 500 Ko : la promesse du plan sur 6 mois. Chaque monstre ajoute environ 4 Ko à la première page (sa fiche et son cadeau).
+  assert.ok(ko(html) < 1500, `index.html pèse ${Math.round(ko(html))} Ko (1 500 au plus : sinon, descends du code sous une ligne LIEU)`);
   for (const [lieu, nom] of Object.entries(paquets)) assert.ok(ko(lis(nom)) < 1200, `le lieu ${lieu} pèse ${Math.round(ko(lis(nom)))} Ko (1 200 au plus : sinon, ouvre un nouveau lieu)`);
+});
+
+test('les commentaires ne sont pas livrés, et le programme reste exactement le même', () => {
+  const cas = [
+    ['a=1;// fin\nb=2;', 'a=1;\nb=2;'], ['// seul\na=1;', 'a=1;'], ['  /* bloc */  \na=1;', 'a=1;'], ['a=1/* x */+2;', 'a=1 +2;'],
+    ['function f(){return/*x*/1}', 'function f(){return 1}'], ['const s="// pas un commentaire";/* si */', 'const s="// pas un commentaire";'],
+    ['const t=`ligne\n\n// dedans ${a/*c*/+1}\nfin`;', 'const t=`ligne\n\n// dedans ${a +1}\nfin`;'], ['const r=/\\/\\/x/g;// y', 'const r=/\\/\\/x/g;'],
+    ['a=1;/* sur\ndeux lignes */b=2;', 'a=1;\nb=2;'], ['x=a\n/* c */\n++b', 'x=a\n++b'], ["const u='http://x.y/z';//fin", "const u='http://x.y/z';"]];
+  for (const [src, net] of cas) { assert.equal(sansCommentaires(src), net, src); assert.ok(memeArbre(parse(src), parse(net)), src); }
+  // memeArbre voit la moindre différence de programme, et ne s'arrête pas aux positions
+  assert.ok(memeArbre(parse('a = 1 ;'), parse('a=1;'))); assert.ok(!memeArbre(parse('a=1;'), parse('a=2;'))); assert.ok(!memeArbre(parse('x=a\n++b'), parse('x=a++\nb')));
+  assert.ok(!memeArbre(parse('f(/a/g)'), parse('f(/a/i)'))); assert.ok(!memeArbre(parse('a;b'), parse('a')));
+  // chaque fichier du jeu : même programme avec et sans commentaires (les deux moitiés d'un fichier coupé par une ligne LIEU, séparément)
+  for (const f of liste) for (const part of lis(f).split(/^\/\/==== LIEU [a-z0-9]+ ====.*$/m)) { if (!part.trim()) continue; assert.ok(memeArbre(parse(part), parse(sansCommentaires(part))), f); }
+  // dans ce qui est livré : aucun commentaire dans le module du jeu, une seule ligne d'en-tête dans un paquet
+  const module = html.slice(html.indexOf('<script type="module">') + 22, html.lastIndexOf('</script>'));
+  assert.equal(sansCommentaires(module), module, 'il reste des commentaires dans le module de index.html');
+  for (const nom of Object.values(paquets)) { const t = lis(nom); assert.equal(sansCommentaires(t), t.slice(t.indexOf('\n') + 1), nom + ' : il reste des commentaires'); }
+  assert.ok(Buffer.byteLength(module) < Buffer.byteLength(liste.map(lis).join('')) * .6, 'le module livré est bien plus léger que les sources');
+});
+
+// Un nom déclaré par const, let ou class n'existe pas avant sa ligne : s'en servir plus haut arrête le jeu au chargement, sur tous les mondes.
+// On relit donc le module construit, instruction après instruction, sans entrer dans les fonctions (leur code tourne plus tard).
+function nomsTropTot(code) {
+  const prog = parse(code), bloc = prog.body.find(n => n.type === 'BlockStatement') || prog, corps = bloc.body, rang = new Map();
+  const motif = (p, f) => { if (!p) return; if (p.type === 'Identifier') f(p.name); else if (p.type === 'ObjectPattern') p.properties.forEach(q => motif(q.value || q.argument, f)); else if (p.type === 'ArrayPattern') p.elements.forEach(q => motif(q, f)); else if (p.type === 'AssignmentPattern') motif(p.left, f); else if (p.type === 'RestElement') motif(p.argument, f); };
+  corps.forEach((s, i) => { if (s.type === 'VariableDeclaration' && s.kind !== 'var') s.declarations.forEach(d => motif(d.id, n => rang.set(n, i))); if (s.type === 'ClassDeclaration') rang.set(s.id.name, i); });
+  const fautes = [];
+  const locaux = n => { const L = new Set(); const liste = n.type === 'BlockStatement' ? n.body : n.type === 'ForStatement' ? [n.init] : n.type === 'ForOfStatement' || n.type === 'ForInStatement' ? [n.left] : n.type === 'CatchClause' ? [] : [];
+    for (const s of liste) { if (!s) continue; if (s.type === 'VariableDeclaration') s.declarations.forEach(d => motif(d.id, x => L.add(x))); if (s.type === 'FunctionDeclaration' || s.type === 'ClassDeclaration') L.add(s.id.name); }
+    if (n.type === 'CatchClause') motif(n.param, x => L.add(x)); return L; };
+  const marche = (n, i, caches, parent, cle) => {
+    if (!n || typeof n.type !== 'string') return;
+    if (n.type === 'FunctionDeclaration' || n.type === 'FunctionExpression' || n.type === 'ArrowFunctionExpression') {
+      if (!(parent && parent.type === 'CallExpression' && cle === 'callee')) return;                    // seule une fonction appelée sur place tourne tout de suite
+      const L = new Set(caches); n.params.forEach(p => motif(p, x => L.add(x))); if (n.body.type === 'BlockStatement') for (const x of locaux(n.body)) L.add(x); return marche(n.body, i, L, n, 'body'); }
+    if (n.type === 'MethodDefinition' || n.type === 'Property' && (n.kind === 'get' || n.kind === 'set' || n.method)) return n.computed ? marche(n.key, i, caches, n, 'key') : undefined;
+    if (n.type === 'Identifier') {
+      const pasUnNom = parent && (parent.type === 'MemberExpression' && cle === 'property' && !parent.computed || parent.type === 'Property' && cle === 'key' && !parent.computed || parent.type === 'LabeledStatement' || parent.type === 'BreakStatement' || parent.type === 'ContinueStatement' || parent.type === 'VariableDeclarator' && cle === 'id' || parent.type === 'PropertyDefinition' && cle === 'key');
+      if (!pasUnNom && !caches.has(n.name) && rang.has(n.name) && rang.get(n.name) > i) fautes.push(`${n.name} (ligne ${code.slice(0, n.start).split('\n').length} du module) est utilisé avant sa déclaration`);
+      return; }
+    let c2 = caches; const L = locaux(n); if (L.size) { c2 = new Set(caches); for (const x of L) c2.add(x); }
+    if (n.type === 'VariableDeclarator') { marche(n.init, i, c2, n, 'init'); return; }
+    for (const k in n) { if (k === 'type' || k === 'start' || k === 'end') continue; const v = n[k]; if (Array.isArray(v)) v.forEach(x => x && typeof x.type === 'string' && marche(x, i, c2, n, k)); else if (v && typeof v.type === 'string') marche(v, i, c2, n, k); }
+  };
+  corps.forEach((s, i) => marche(s, i, new Set(), null, null));
+  return fautes;
+}
+test('le jeu démarre : aucune ligne du noyau ne se sert d’un nom avant sa déclaration', () => {
+  // le détecteur voit bien la faute… et ne crie pas pour rien
+  assert.deepEqual(nomsTropTot('{f({a});const a=1;}'), ['a (ligne 1 du module) est utilisé avant sa déclaration']);
+  assert.equal(nomsTropTot('{const g=()=>a;const o={get a(){return a},m(){return a}};function h(){return a}\nconst a=1;g();}').length, 0, 'dans une fonction, c’est plus tard : pas de faute');
+  assert.equal(nomsTropTot('{(()=>{b()})();const b=()=>1;}').length, 1, 'une fonction appelée sur place tourne tout de suite');
+  assert.equal(nomsTropTot('{{const a=2;f(a)}const a=1;}').length, 0, 'un nom local du même nom ne compte pas');
+  assert.equal(nomsTropTot('{o.a=1;x={a:1};const a=1;}').length, 0, 'une propriété n’est pas un nom');
+  const module = html.slice(html.indexOf('<script type="module">') + 22, html.lastIndexOf('</script>'));
+  assert.deepEqual(nomsTropTot(module), []);
+  // et chaque paquet, pour ses propres noms
+  for (const nom of Object.values(paquets)) { const t = lis(nom), d = t.indexOf('{', t.indexOf('export default async function')), corps = t.slice(d, t.lastIndexOf('}') + 1); assert.deepEqual(nomsTropTot(corps), [], nom); }
 });

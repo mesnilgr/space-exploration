@@ -4,7 +4,7 @@ const SAVE_DEF={name:'',age:0,color:0,stars:0,crys:[false,false,false],camp:fals
 let SAVE=Object.assign(JSON.parse(JSON.stringify(SAVE_DEF)),store.get('save',{}));
 /* Les statistiques de mots et de calculs sont précieuses : elles ont leur propre copie ('etoiles.stats'),
    jamais effacée par le jeu. Si la sauvegarde en a moins que la copie, on reprend la copie. */
-const STAT_KEYS=['sp','m','r','p'];
+const STAT_KEYS=['sp','m','r','p','mes'];// mots, calculs, lecture, programmation, mesures : jamais effacés
 const statWeight=o=>{let n=0;for(const k of['sp','m','r'])for(const f of['ok','err'])for(const v of Object.values((o&&o[k]&&o[k][f])||{}))n+=+v||0;return n};
 {const bk=store.get('stats',null);if(bk&&statWeight(bk)>statWeight(SAVE))for(const k of STAT_KEYS)if(bk[k])SAVE[k]=bk[k]}
 // Progression propre à chaque monde : Mars garde ses champs à la racine (sauvegardes existantes), la Lune a les siens.
@@ -15,8 +15,15 @@ SAVE.terre=Object.assign({crys:[false,false,false],camp:false,beach:[],garden:[]
 // Les anneaux de Saturne (jour 14) : pas de camp ni de cristaux de mission, ce sont les monstres des anneaux qui font l’aventure.
 if(!SAVE.saturne||typeof SAVE.saturne!=='object')SAVE.saturne={};
 SAVE.saturne=Object.assign({crys:[true,true,true],camp:true,boss:false,facts:[],intro:false},SAVE.saturne);
-const WS=WV(SAVE,SAVE.lune,SAVE.terre,SAVE.saturne);
-const WFACTS=WV(FACTS,FACTS_LUNE,FACTS_TERRE,FACTS_SAT);
+// Les lieux sur gabarit (src/l00_lieux.js) : comme Saturne, ni camp ni cristaux de mission. Chaque lieu visité garde sa fiche dans SAVE.lieux.
+if(!SAVE.lieux||typeof SAVE.lieux!=='object'||Array.isArray(SAVE.lieux))SAVE.lieux={};
+if(ICI)SAVE.lieux[WORLD]=Object.assign({crys:[true,true,true],camp:true,boss:false,facts:[],intro:false},SAVE.lieux[WORLD]&&typeof SAVE.lieux[WORLD]==='object'?SAVE.lieux[WORLD]:{});
+const WS=ICI?SAVE.lieux[WORLD]:WV(SAVE,SAVE.lune,SAVE.terre,SAVE.saturne);
+const WFACTS=ICI?ICI.faits:WV(FACTS,FACTS_LUNE,FACTS_TERRE,FACTS_SAT);// (lieu sur gabarit : la liste se remplit à l'arrivée du paquet)
+// un lieu sur gabarit s'ouvre à sa date, une fois Mars libérée : la Comète peut alors voyager
+const lieuOuvert=id=>!!LIEUX_DEF[id]&&!!SAVE.boss&&today()>=LIEUX_DEF[id].ouvre;
+// le paquet d'un lieu apporte ses textes : lieuRaconte({faits:[{t,e,s,m}…], histoire:'…', bienvenue:['…','…']})
+function lieuRaconte(o){if(!ICI)return;ICI.faits.length=0;ICI.faits.push(...(o.faits||[]).slice(0,ICI.nf));ICI.histoire=o.histoire||'';ICI.bienvenue=o.bienvenue||['','']}
 let SAVE_GEL=false;// pendant une restauration (g2e_fichier.js), le jeu n'écrit plus par-dessus
 function save(){if(SAVE_GEL)return;store.set('save',SAVE);
  // copie des statistiques, seulement si elle n'en perd aucune
@@ -96,7 +103,7 @@ const rings=[];const RING_N=11;
  const lab2=lab.clone();lab2.rotation.y=Math.PI;lab2.position.z=-.32;a.add(lab2);
 }
 /* ---------- Balises (faits sur Mars) ---------- */
-const BEACON_POS=IS_SAT?[[-22,-24],[30,-26],[-50,30],[70,40],[-120,-60],[140,-60],[10,140],[-150,70]]:IS_EARTH?[[-22,-26],[34,-14],[-40,40],[70,58],[-110,-20],[96,-90],[10,128],[-120,96]]:IS_MOON?[[-26,-22],[30,-30],[-40,70],[110,70],[-120,-80],[120,-120],[10,135],[-140,40]]:[[-24,-30],[40,-22],[-60,40],[60,60],[-120,-90],[130,-90],[-30,130],[118,215]];
+const BEACON_POS=ICI?(ICI.balises||[[-22,-24],[30,-26],[-50,30],[70,40],[-120,-60],[140,-60],[10,140],[-150,70]]).slice(0,ICI.nf):IS_SAT?[[-22,-24],[30,-26],[-50,30],[70,40],[-120,-60],[140,-60],[10,140],[-150,70]]:IS_EARTH?[[-22,-26],[34,-14],[-40,40],[70,58],[-110,-20],[96,-90],[10,128],[-120,96]]:IS_MOON?[[-26,-22],[30,-30],[-40,70],[110,70],[-120,-80],[120,-120],[10,135],[-140,40]]:[[-24,-30],[40,-22],[-60,40],[60,60],[-120,-90],[130,-90],[-30,130],[118,215]];
 const beacons=BEACON_POS.map(([x,z],i)=>{const g=new THREE.Group();g.position.set(x,H(x,z),z);scene.add(g);
  mesh(new THREE.CylinderGeometry(.18,.25,2.6),lam(0x3b2f7a),0,1.3,0,g);const top=new THREE.Mesh(new THREE.SphereGeometry(.45,14,10),glowM(0x38d9f5));top.position.y=2.9;g.add(top);
  const h=new THREE.Mesh(new THREE.SphereGeometry(.85,14,10),glowM(0x38d9f5,.25));h.position.y=2.9;g.add(h);addCol(x,z,.5);return{g,top,h,i}});
@@ -129,7 +136,7 @@ function spawnRobot(x,z,home,camp){
  const r=makeRobot();scene.add(r.g);const o={...r,p:new THREE.Vector3(x,H(x,z),z),yaw:rnd()*6,state:'patrol',home:home||[x,z],camp,t:rnd()*5,wp:null,cd:0,hop:0,alive:true,dieT:0,spot:0};
  o.g.position.copy(o.p);robots.push(o);return o;
 }
-const ROBO_SPOTS=IS_SAT?[[60,-10],[-60,10],[-90,60],[-130,-100],[20,150]]:IS_EARTH?[[20,-50],[-30,40],[60,40],[-60,10],[30,80]]:IS_MOON?[[20,-60],[-30,90],[110,10],[-110,-10],[30,110]]:[[-40,-70],[50,30],[-80,60],[110,-20],[-20,80]];
+const ROBO_SPOTS=ICI&&ICI.robots?ICI.robots:IS_SAT?[[60,-10],[-60,10],[-90,60],[-130,-100],[20,150]]:IS_EARTH?[[20,-50],[-30,40],[60,40],[-60,10],[30,80]]:IS_MOON?[[20,-60],[-30,90],[110,10],[-110,-10],[30,110]]:[[-40,-70],[50,30],[-80,60],[110,-20],[-20,80]];
 function resetRobots(){
  for(const r of robots)scene.remove(r.g);robots.length=0;
  if(!WS.camp){const n=[3,3,4,5,5,5,5][clamp(AGE()-5,0,6)];for(let i=0;i<n;i++){const a=i/n*Math.PI*2;spawnRobot(P.camp[0]+Math.sin(a)*9,P.camp[1]+Math.cos(a)*9,P.camp,true)}}
@@ -288,7 +295,7 @@ function mount(on){
  car.col.off=on;
  if(on){me.car=true;document.body.classList.add('car');car.spd=0;car.yaw=Math.atan2(Math.sin(me.yaw),Math.cos(me.yaw));SFX.mount();
   if(IS_MARS&&!SAVE.race&&!race.on)say('Vroum ! Pousse vers où tu veux aller, lâche pour t’arrêter. Va jusqu’à l’arche orange pour la course !');
-  else if(IS_SAT)say('Wiii ! La luge glisse sur la glace. Pousse vers où tu veux aller, le bouton Turbo fait foncer !');
+  else if(SAT)say('Wiii ! La luge glisse sur la glace. Pousse vers où tu veux aller, le bouton Turbo fait foncer !');
   else if(IS_MOON)say('Vroum ! Le buggy lunaire démarre. Pousse vers où tu veux aller, lâche pour t’arrêter. Le bouton Turbo fait foncer !');}
  else{me.car=false;document.body.classList.remove('car');me.p.set(car.p.x+Math.cos(car.yaw)*2.6,0,car.p.z-Math.sin(car.yaw)*2.6);me.p.y=H(me.p.x,me.p.z);me.v.set(0,0,0);SFX.mount()}
  $('jumpI').textContent=on?'🔥':'⤒';$('jumpL').textContent=on?'Turbo':'Sauter';
@@ -313,7 +320,7 @@ function updRace(dt){
 }
 
 /* ---------- Mise à jour du héros ---------- */
-const GRAV=WV(15,6.5,22);// Terre : la gravité la plus forte des trois, on saute moins haut// gravité lunaire bien plus faible : on saute beaucoup plus haut
+const GRAV=ICI?ICI.grav:WV(15,6.5,22);// Terre : la gravité la plus forte des trois, on saute moins haut// gravité lunaire bien plus faible : on saute beaucoup plus haut
 function updHero(dt){
  const iv=inputVec();me.inv-=dt;me.force=Math.max(0,me.force-dt);
  $('forceCd').style.transform=`scaleY(${Math.min(1,me.force/forceCd())})`;
@@ -326,7 +333,7 @@ function updHero(dt){
  if(ml>.05){mx/=ml;mz/=ml;me.yaw+=angDiff(me.yaw,Math.atan2(mx,mz))*Math.min(1,dt*12)}
  const ctl=me.ground?1:(IS_MOON||IS_SAT?.75:.35);// sur la Lune, on se dirige mieux en l'air pour viser les rochers flottants
  if(!(me.padFly>0)){// pendant un saut de tremplin, la trajectoire reste balistique pour atterrir pile au sommet
- const grip=me.ground?(IS_SAT&&me.p.y<H(me.p.x,me.p.z)+.4?4.2:10):3;// sur la glace des anneaux, ça glisse un peu
+ const grip=me.ground?((ICI?ICI.glisse:IS_SAT)&&me.p.y<H(me.p.x,me.p.z)+.4?4.2:10):3;// sur la glace des anneaux, ça glisse un peu
  me.v.x=lerp(me.v.x,mx*spd,Math.min(1,dt*grip*ctl));me.v.z=lerp(me.v.z,mz*spd,Math.min(1,dt*grip*ctl));}
  me.v.y-=GRAV*(onEnc()?EN_G:1)*dt;me.p.addScaledVector(me.v,dt);
  if(!(me.padFly>0))pushOut(me.p,.45);// le vol du tremplin passe au-dessus des rochers
@@ -426,8 +433,11 @@ function shortcutHome(tries=0){
 function objTarget(){const o=objTarget0();if(onEnc()&&!(o[0]>600&&o[1]<0))return[ENCE[0],ENCE[1]-50,'Balade-toi sur Encelade, ou remonte dans la Comète pour retourner sur les anneaux'];return onTitan()&&!(o[0]>600&&o[1]>0)?[TITAN[0],TITAN[1]-46,'Balade-toi sur Titan, ou remonte dans la Comète pour retourner sur les anneaux']:o}
 function objTarget0(){
  {const mt=monTarget();if(mt&&!race.on&&!boss.on&&(!tour.on||fight.on))return mt}
+ // un nouveau monstre attend sur un lieu sur gabarit : c'est l'aventure du jour, elle passe avant les cristaux verts
+ {const lh=lieuShipHint();if(lh&&!race.on&&!boss.on)return lh}
  {const dt=dailyTarget();if(dt&&!race.on&&!boss.on)return dt}
  {const sh=satShipHint();if(sh&&!race.on&&!boss.on)return sh}
+ if(ICI)return lieuTarget();
  if(IS_SAT)return satTarget();
  if(IS_MOON)return moonTarget();
  if(IS_EARTH)return earthTarget();
