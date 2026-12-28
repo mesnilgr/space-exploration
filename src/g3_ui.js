@@ -190,22 +190,16 @@ function openModal(html,k){const m=$('modal');m.innerHTML=html;m.dataset.k=k||''
 function closeModal(){$('modal').classList.add('hide');$('modal').innerHTML='';$('modal').dataset.k='';if(state==='modal')state='play';speak('')}
 
 /* ---------- Progression : orthographe (le choix des mots est dans edu_sons.js) ---------- */
-// 0 : première lettre · 1 : syllabes · 2 : le mot entier, un son par semaine
-function spLv(){const S=spInit();if(S.lv==null||S.lv<0)S.lv=SPELL_START[AGE()]??2;if(S.lv>2)S.lv=2;return S.lv}
+// 0 : les lettres · 1 : les syllabes (ces deux étapes sont l'école des lettres, src/f0_lettres.js) · 2 : le mot entier, un son par semaine. spLv() est dans edu_sons.js.
 function spNext(easy){
- const lv=spLv(),L=SPELL_LV[lv];
- if(L.mode!=='letters'){const m=spPickJeune(L.mode);const r=[m.w,m.e||'📝',L.mode==='syl'?m.syl.replace(/\./g,'|'):null];r.lv=lv;r.m=m;return r}
+ if(ecoleOn())return null;// lettres et syllabes : l'école des lettres choisit elle-même sa question
  // Un mot raté dans un autre jeu de la famille revient de temps en temps, s'il est dans la banque et pas trop dur.
  if(!easy&&Math.random()<.12){const ceil=spCeil(),ex=extWords().filter(e=>{const m=MOTS.get(e.w);return m&&m.d<=ceil&&!spAttend(e.w)&&!spRecent.includes(e.w)&&wEtat(e.w)!=='acquis'});
   if(ex.length){const e=pick(ex.slice(0,8)),m=MOTS.get(e.w);spRecent.push(e.w);if(spRecent.length>6)spRecent.shift();
    const r=[m.w,m.e||'',null];r.lv=2;r.m=m;r.why='ext';r.from=e.from;r.flash=false;r.isNew=wEtat(m.w)==='nouveau';return r}}
  const p=spPick(easy),m=p.m;const r=[m.w,m.e||'',null];r.lv=2;r.m=m;r.flash=p.flash;r.why=p.why;r.isNew=p.isNew;r.known=p.known;return r}
 function spResult(w,first,info){
- const k=w[0],lv=w.lv??spLv(),mode=SPELL_LV[lv].mode;
- if(mode!=='letters'){// les plus jeunes : on compte à part, et on passe à l'étape suivante quand c'est solide
-  spNoteJeune(mode,k,first);const S=SAVE.sp,bons=Object.values(mode==='first'?S.pl:S.sy).filter(x=>x[0]>0).length;
-  if(lv===spLv()&&lv<2&&bons>=14&&S.last.length>=10&&S.last.filter(Boolean).length>=8){S.lv=lv+1;S.last=[];if(S.lv===2)sonSet(S.w.i);setTimeout(()=>toast('🎉 Bravo ! '+(S.lv===1?'On passe aux syllabes.':'On passe aux mots entiers.')),900)}
-  save();return}
+ const k=w[0];if((w.lv??spLv())<2)return;// (les lettres et les syllabes se notent dans l'école des lettres : ecoleNote)
  const ev=spNote(k,first,!!(info&&info.flash));
  if(ev.med){const s=SON_BY[ev.med[0]],n=ev.med[1];SAVE.stars+=[0,5,10,20][n];setTimeout(()=>{toast(`${['','🥉','🥈','🥇'][n]} Médaille du son « ${s.t} » !`);SFX.win();updHUD()},1300)}
  else if(ev.plus)setTimeout(()=>toast('🎉 Tu écris de mieux en mieux : des mots un peu plus longs arrivent !'),900);
@@ -383,8 +377,8 @@ function showVictory(){
 function pause(){if(state!=='play')return;const m=openModal(`<div class="card pz"><div class="emo">⏸</div><h2>Pause</h2>
  <div class="btns"><button class="btn main" id="pR">Reprendre</button><button class="btn" id="pS">🚀 Retour au vaisseau</button></div>
  ${Music.now()&&SAVE.music?`<p class="instr">🎵 En ce moment : ${Music.now().t}, ${/^[AEIOUÉ]/.test(Music.now().c)?'d’':'de '}${Music.now().c}${Music.now().w?` (${Music.now().w})`:''}</p>`:''}
- ${spLv()===2?`<p class="instr">🔤 Son de la semaine : <b>${esc(sonCur().t)}</b>, comme dans « ${esc(sonCur().ex)} » · ${sonStats(sonCur().id).acq} mots appris</p>`:''}
- <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pSons">🔤 Mes sons</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pB2">🐾 Bestiaire</button><button class="btn" id="pCiel">🌙 Ciel du soir</button><button class="btn" id="pSab">⏳ Défi du Sablier</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
+ ${spLv()===2?`<p class="instr">🔤 Son de la semaine : <b>${esc(sonCur().t)}</b>, comme dans « ${esc(sonCur().ex)} » · ${sonStats(sonCur().id).acq} mots appris</p>`:`<p class="instr">🔤 École des lettres : <b>${ecoSues().length}</b> lettre${ecoSues().length>1?'s':''} sur 26</p>`}
+ <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pSons">${ecoleOn()?'🔤 Mes lettres':'🔤 Mes sons'}</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pB2">🐾 Bestiaire</button><button class="btn" id="pCiel">🌙 Ciel du soir</button><button class="btn" id="pSab">⏳ Défi du Sablier</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
  m.querySelector('#pR').onclick=resume;m.querySelector('#pSons').onclick=()=>{closeModal();state='play';showSons()};m.querySelector('#pB2').onclick=()=>{closeModal();state='play';showBestiaire()};m.querySelector('#pCiel').onclick=()=>{closeModal();state='play';cielCarte()};m.querySelector('#pSab').onclick=()=>{closeModal();state='play';sablierOuvre()};m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};m.querySelector('#pJ').onclick=()=>{closeModal();state='play';showMission()};m.querySelector('#pW2').onclick=()=>{closeModal();state='play';showWardrobe()};
  m.querySelector('#pS').onclick=()=>{resume();if(!boss.on)rescue()};
  m.querySelector('#pM').onclick=e=>{SAVE.music=!SAVE.music;save();e.target.textContent='🎵 Musique : '+(SAVE.music?'oui':'non')};
@@ -439,7 +433,7 @@ function openGate(){
  m.querySelector('#gB').onclick=()=>{closeModal();showMenu()};
 }
 function parents(){
- const age=SAVE.age||6;const sl=spLv(),mi=mIdx(),pl=pLv();
+ const age=SAVE.age||6;const sl=(ecoleOn(),spLv()),mi=mIdx(),pl=pLv();
  const mWeak=Object.entries(SAVE.m.err).sort((a,b)=>b[1]-a[1]).map(([k])=>k).slice(0,12);
  const m=openModal(`<div class="pcard"><h2>Espace parents</h2>
   <div class="btns" style="justify-content:flex-start;margin:4px 0 10px"><button class="btn main" id="pRep">📊 Tableau détaillé : sons, mots montrés, phrases, export</button><button class="btn" id="pSauv">💾 Copie de secours</button></div>
@@ -447,11 +441,12 @@ function parents(){
   <h3>Âge</h3><div class="row" id="pAge">${[5,6,7,8,9,10,11].map(a=>`<button class="seg${a===age?' sel':''}" data-a="${a}">${a===11?'11 ans et +':a+' ans'}</button>`).join('')}</div>
   <p style="font-size:14px;color:#7a6a9e">Changer l'âge remet le point de départ des trois matières au niveau correspondant (les mots et calculs réussis restent mémorisés).</p>
   <h3>✏️ Orthographe : un son par semaine</h3><div class="row" id="pSp">${SPELL_LV.map((L,i)=>`<button class="seg${i===sl?' sel':''}" data-l="${i}">${L.name}<small> · ${L.lv}</small></button>`).join('')}</div>
+  ${sl<2?ecoParents():''}
   ${sl===2?(()=>{const S=spInit(),c=sonCur(),st=sonStats(c.id),cap=spCap();return`<p>Son de la semaine : <b>${esc(c.t)}</b> (${esc(c.n)}), ${S.w.i+1}<sup>${S.w.i?'e':'er'}</sup> son sur ${SONS.length}, jour ${sonJour()} sur 7. Ses mots : <b>${st.acq}</b> acquis · ${st.cours} en cours · ${st.rev} à revoir · ${st.neufs} pas encore vus.</p>
   <div class="row" id="pSon"><button class="seg" data-d="-1">◀ Son précédent</button><button class="seg" data-d="1">Son suivant ▶</button><button class="seg${S.w.auto!==false?' sel':''}" data-a="1">${S.w.auto!==false?'✓ ':''}Change tout seul chaque semaine</button></div>
   <p>Mots nouveaux par jour :</p><div class="row" id="pCap">${[6,8,12,16,20].map(n=>`<button class="seg${n===cap?' sel':''}" data-c="${n}">${n}</button>`).join('')}</div>
   <p>Mots les plus difficiles montrés :</p><div class="row" id="pNiv">${[1,2,3,4,5].map(n=>`<button class="seg${n===spCeil()?' sel':''}" data-n="${n}">${D_NIV[n]}</button>`).join('')}</div>
-  <p style="font-size:14px;color:#7a6a9e">Le son change après 7 jours si l'enfant a vu au moins 12 de ses mots, sinon après 14 jours. Les mots nouveaux sont ceux du son de la semaine, les plus simples d'abord. Un mot qui a une difficulté est d'abord montré, son colorié, puis caché : l'enfant l'écrit de mémoire (copie flash). Il revient ensuite sans modèle le jour même, le lendemain, puis 3, 7, 21 et 60 jours après. La difficulté part de l'âge et suit l'enfant : elle monte quand il réussit 85 % des mots les plus difficiles, redescend s'il en rate deux sur trois. La banque compte ${MOTS.size} mots, dont tous ceux des évaluations nationales de CP, CE1 et début de CE2.</p>`})():`<p style="font-size:14px;color:#7a6a9e">${sl===0?'L’enfant trouve la première lettre d’un mot simple.':'L’enfant écrit un mot simple, syllabe par syllabe.'} Le jeu passe à l’étape suivante quand c’est solide.</p>`}
+  <p style="font-size:14px;color:#7a6a9e">Le son change après 7 jours si l'enfant a vu au moins 12 de ses mots, sinon après 14 jours. Les mots nouveaux sont ceux du son de la semaine, les plus simples d'abord. Un mot qui a une difficulté est d'abord montré, son colorié, puis caché : l'enfant l'écrit de mémoire (copie flash). Il revient ensuite sans modèle le jour même, le lendemain, puis 3, 7, 21 et 60 jours après. La difficulté part de l'âge et suit l'enfant : elle monte quand il réussit 85 % des mots les plus difficiles, redescend s'il en rate deux sur trois. La banque compte ${MOTS.size} mots, dont tous ceux des évaluations nationales de CP, CE1 et début de CE2.</p>`})():`<p style="font-size:14px;color:#7a6a9e">${sl===0?'Étape des lettres : une lettre à la fois, d’abord montrée, puis retrouvée par son son. Jamais plus de trois lettres nouvelles par jour à 5 ans. Les syllabes arrivent quand six lettres sont sues.':'Étape des syllabes : deux lettres connues qui chantent ensemble (sa, ti, mo), puis de petits mots (moto, lama). Les lettres continuent d’arriver. Les mots entiers viennent quand les 26 lettres sont passées et que les petits mots sont solides.'} Après une erreur, la bonne touche clignote : l’enfant réussit toujours.</p>`}
   <h3>🔢 Calcul : course du canyon et boss</h3><p>Étape en cours : <b>${M_CONCEPTS[mi].name}</b> (${M_LV[M_CONCEPTS[mi].lv]}). Plafond pour ${age} ans : ${M_LV[Math.min(5,M_CEIL[age]+1)]}.</p>
   <div class="row" id="pM">${M_LV.map((l,i)=>`<button class="seg${M_CONCEPTS[mi].lv===i?' sel':''}" data-m="${i}">${l}</button>`).join('')}</div>
   ${mWeak.length?`<p>Calculs ratés au premier essai :</p><div class="chips">${mWeak.map(w=>`<b>${w}</b>`).join('')}</div>`:''}
@@ -482,6 +477,7 @@ function parents(){
   <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${ICI?ICI.de:WV('de Mars','de la Lune','de la Terre','de Saturne')}</button><span class="phint">La mission et ses monstres recommencent, les uns à la suite des autres. Les étoiles, coups et déguisements gagnés sont gardés.</span><button class="btn" id="pRes">Recommencer tout le jeu</button><span class="phint">Les statistiques de mots et de calculs ne sont jamais effacées.</span><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
  m.querySelector('#pCielV').onclick=()=>cielChoixVille(parents);
  m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.m.idx=-1;SAVE.p.lv=-1;mesAge();fraAge();save();parents()};
+ {const pe=m.querySelector('#pEco');if(pe)pe.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SFX.tap();ecoMarque(b.dataset.e,ecoBoite(b.dataset.e)<2);save();parents()}}// une lettre déjà connue (ou à réapprendre)
  m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit(),av=S.lv;S.lv=+b.dataset.l;S.last=[];if(S.lv===2&&av!==2)sonSet(S.w.i);save();parents()};// (la semaine du son commence quand on passe aux mots entiers)
  const pSon=m.querySelector('#pSon');if(pSon)pSon.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit();if(b.dataset.d)sonSet(S.w.i+ +b.dataset.d);else S.w.auto=S.w.auto===false;save();parents()};
  const pCap=m.querySelector('#pCap');if(pCap)pCap.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;spInit().cap=+b.dataset.c;save();parents()};
@@ -540,6 +536,7 @@ function reportText(){
  const S=spInit(),W=wordStats(),C=calcStats(),d=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
  const by=(L,e)=>L.filter(x=>x.etat===e);
  const lines=[`Chevaliers des Étoiles : bilan de ${SAVE.name||'mon enfant'}${SAVE.age?` (${SAVE.age} ans)`:''}`,`Le ${d}`,''];
+ if(spLv()<2)lines.push(...ecoRapport());
  if(spLv()===2){const c=sonCur(),st=sonStats(c.id);
   lines.push(`SON DE LA SEMAINE : ${c.t} (${c.n}), ${S.w.i+1}${S.w.i?'e':'er'} son sur ${SONS.length}, jour ${sonJour()} sur 7`,`Ses mots : ${st.acq} acquis, ${st.cours} en cours, ${st.rev} à revoir, ${st.neufs} pas encore vus (sur ${st.tot}).`,'')}
  lines.push(`MOTS ACQUIS (${by(W,'acquis').length})`,by(W,'acquis').map(x=>x.w).join(', ')||'(pas encore)','');
@@ -593,7 +590,7 @@ function showReport(tab,arg){
   const ph=W.filter(x=>x.etat==='acquis'&&MOTS.get(x.w));
   body=`<p class="phint">Une phrase simple pour chaque mot acquis, à lire ensemble ou à dicter.</p><ul class="phr">${ph.map(x=>{const p=MOTS.get(x.w).ph;return`<li><button class="say pSayP" data-p="${esc(p)}">🔊</button> ${esc(p).replace(new RegExp('('+reEsc(esc(x.w))+')','i'),'<b>$1</b>')}</li>`}).join('')||'<li>Quand un mot sera acquis, sa phrase apparaîtra ici.</li>'}</ul>`}
  const m=openModal(`<div class="card wide preport"><div class="ctop"><span class="tag">Tableau détaillé · ${esc(SAVE.name||'')}</span><button class="x" id="rX">✕</button></div>
-  <div class="psum"><div><b>${n(W,'acquis')}</b>mots acquis</div><div><b>${n(W,'cours')}</b>en cours</div><div><b>${n(W,'revoir')}</b>à revoir</div><div><b>${spLv()===2?esc(sonCur().t):n(C,'acquis')}</b>${spLv()===2?'son de la semaine':'calculs acquis'}</div></div>
+  <div class="psum">${spLv()<2?ecoTuiles():`<div><b>${n(W,'acquis')}</b>mots acquis</div><div><b>${n(W,'cours')}</b>en cours</div><div><b>${n(W,'revoir')}</b>à revoir</div><div><b>${esc(sonCur().t)}</b>son de la semaine</div>`}</div>
   <div class="ptabs">${[['sons','🔤 Sons'],['mots','📝 Mots'],['suivi','📊 Suivi'],['phrases','💬 Phrases'],['calculs','➗ Calculs']].map(([k,l])=>`<button class="seg${k===tab?' sel':''}" data-t="${k}">${l}</button>`).join('')}</div>
   <div class="pbody">${body}</div>
   <div class="btns"><button class="btn" id="rCopy">📋 Copier la note</button><button class="btn" id="rDl">⬇️ Télécharger</button>${navigator.share?'<button class="btn" id="rShare">📤 Partager</button>':''}<button class="btn main" id="rBack">Retour</button></div>
@@ -649,6 +646,7 @@ function showSauvegarde(note){
 }
 /* ---------- « Mes sons » : la page de l'enfant ---------- */
 function showSons(){
+ if(ecoleOn())return showLettres();// les plus jeunes : leur alphabet (src/f0_lettres.js)
  const S=spInit(),cur=sonCur();
  const m=openModal(`<div class="card wide"><div class="ctop"><span class="tag">🔤 Mes sons</span><button class="x" id="sX">✕</button></div>
   <h2>Cette semaine : « ${esc(cur.t)} », comme dans « ${esc(cur.ex)} »</h2>

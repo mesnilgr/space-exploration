@@ -23,7 +23,7 @@
      act[jour] = [mots montrés, réussis du premier coup]   (le suivi des 90 derniers jours)
      dc = niveau gagné ou perdu par rapport à l'âge (-2 à +2) ; top = [réussis, montrés] pour les mots du niveau ;
      bas = jour de la dernière descente ; last = dernières réponses ; nd = [jour, mots nouveaux ce jour-là]
-     pl[mot], sy[mot] = [réussites, erreurs] pour « première lettre » et « syllabes » (les plus jeunes)
+     pl[mot] = [réussites, erreurs] : les « premières lettres » d'avant l'école des lettres (gardées) ; lt, sl, sy, ec : l'école des lettres (src/f0_lettres.js)
    « Acquis » = boîte 3 ou plus : écrit de mémoire, sans modèle, deux jours différents (ou réussi d'emblée). */
 const SP_INT=[0,0,1,3,7,21,60];                    // jours avant la prochaine révision, selon la boîte
 const SP_BASE={5:1,6:1,7:2,8:3,9:4,10:5,11:5};     // difficulté maximale de départ, selon l'âge
@@ -46,7 +46,7 @@ function spInit(){
  S.last=[];S.v=3;return S}
 // Le son de la semaine. Il avance tout seul 7 jours après avoir commencé, jamais de deux sons d'un coup,
 // et seulement si l'enfant a vu au moins 12 mots du son (ou tous) : sinon il reste une semaine de plus, pas davantage.
-// Tant que l'enfant en est à « première lettre » ou « syllabes », la première semaine n'a pas commencé.
+// Tant que l'enfant est à l'école des lettres (étapes « Lettres » et « Syllabes »), la première semaine n'a pas commencé.
 function sonTick(){const S=spInit(),t=dayIdx();
  if(S.w.i>=SONS.length)S.w.i=SONS.length-1;if(S.w.i<0)S.w.i=0;
  if(S.lv===0||S.lv===1){S.w.d0=t;return false}
@@ -57,6 +57,9 @@ function sonTick(){const S=spInit(),t=dayIdx();
 function sonCur(){sonTick();return SONS[SAVE.sp.w.i]}
 function sonSet(i){const S=spInit();S.w.i=Math.max(0,Math.min(SONS.length-1,i));S.w.d0=dayIdx();S.w.ann=0}
 const sonJour=()=>Math.min(7,dayIdx()-spInit().w.d0+1); // 1er, 2e… jour de la semaine en cours
+// L'étape de l'enfant : 0 les lettres, 1 les syllabes, 2 le mot entier (un son par semaine). L'âge donne le départ (SPELL_START, edu.js) ;
+// l'école des lettres (src/f0_lettres.js) fait passer de 0 à 1 puis à 2, et les parents peuvent choisir l'étape.
+function spLv(){const S=spInit();if(S.lv==null||S.lv<0)S.lv=SPELL_START[AGE()]??2;if(S.lv>2)S.lv=2;return S.lv}
 function spCeil(){const S=spInit();return Math.max(1,Math.min(5,(SP_BASE[AGE()]||3)+(S.dc||0)))}
 const spCap=()=>spInit().cap||SP_NEW[AGE()]||12;
 const wSt=w=>spInit().b[w]||null;
@@ -150,16 +153,6 @@ function spDefi(n){const S=spInit(),t=dayIdx(),ceil=spCeil(),rates=[],bons=[];
  for(let i=0;out.length<n;i++){const r=i<nr?rates[i]:null,b=bons[i];if(!r&&!b)break;if(r)out.push({m:r,flash:true});if(b&&out.length<n)out.push({m:b,flash:false})}
  if(out.length>1&&out[out.length-1].flash){const i=out.findIndex(x=>!x.flash);if(i>=0)out.push(out.splice(i,1)[0])}
  return out}
-// « première lettre » et « syllabes » : on ne dit pas que le mot est su, on compte à part
-function spNoteJeune(mode,word,first){const S=spInit(),t=dayIdx(),k=mode==='first'?'pl':'sy';
- const s=S[k][word]||(S[k][word]=[0,0]);s[first?0:1]++;const a=S.act[t]||(S.act[t]=[0,0]);a[0]++;if(first)a[1]++;
- S.last=(S.last||[]).concat(first?1:0).slice(-10)}
-// Mots pour les plus jeunes : mots simples avec une image. mode 'first' : première lettre ; 'syl' : syllabes.
-function spPickJeune(mode){const S=spInit(),k=mode==='first'?'pl':'sy';
- const pool=SON_MOTS.base.filter(m=>m.d===1&&m.e&&m.w.length>=2&&m.w.length<=8&&/^[a-zéèêàâîôûç]+$/.test(m.w)&&(mode==='first'||m.syl)&&!spRecent.includes(m.w));
- const neufs=pool.filter(m=>!S[k][m.w]),rates=pool.filter(m=>S[k][m.w]&&S[k][m.w][1]>S[k][m.w][0]);
- const m=rates.length&&Math.random()<.3?pickTop(rates,5):neufs.length?pickTop(neufs,6):pickTop(pool,pool.length);
- spRecent.push(m.w);if(spRecent.length>6)spRecent.shift();return m}
 /** Où en est un son : { tot, vus, acq, cours, rev, neufs } (tous les mots du son, toutes difficultés). */
 function sonStats(id){const o={tot:0,vus:0,acq:0,cours:0,rev:0,neufs:0};
  for(const m of SON_MOTS[id]||[]){o.tot++;const e=wEtat(m.w);if(e==='nouveau')o.neufs++;else{o.vus++;if(e==='acquis')o.acq++;else if(e==='revoir')o.rev++;else o.cours++}}

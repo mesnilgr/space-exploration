@@ -24,20 +24,7 @@ test('le clavier a bien les lettres de base et la rangée des accents', () => {
   for (const c of 'abcdefghijklmnopqrstuvwxyz') assert.ok(BASE.has(c), `lettre ${c} absente`);
 });
 
-test('chaque mot des niveaux d’orthographe se tape avec le clavier', () => {
-  for (const L of edu.SPELL_LV) for (const w of L.words) {
-    assert.deepEqual(untypable(w[0], ALL), [], `« ${w[0]} » (niveau ${L.name}) contient une lettre absente du clavier`);
-  }
-});
-
-test('« première lettre » : la lettre attendue est sur le clavier sans accents (île → i)', () => {
-  for (const L of edu.SPELL_LV) if (L.mode === 'first') for (const w of L.words) {
-    const first = noAcc(w[0].toLowerCase()[0]);
-    assert.ok(BASE.has(first), `première lettre de « ${w[0]} » : « ${first} » absente des rangées sans accents`);
-  }
-  // et le code des questions attend bien la lettre sans accent
-  assert.match(kbSrc, /const target=first\?noAcc\(word\[0\]\):word;/);
-});
+// (Les lettres, les syllabes et les petits mots des plus jeunes : voir tests/lettres.test.mjs.)
 
 test('les mots propres aux monstres et aux mondes (ex. légumes de Glouglou) se tapent aussi', () => {
   const re = /\['([a-zàâäéèêëîïôöùûüçœæ' -]{2,})','[^a-zA-Z]/g;
@@ -69,7 +56,7 @@ test('chaque fiche de science a un titre et une phrase', () => {
 });
 
 test('jamais plus de 70 s de jeu sans question : à pied, sur un véhicule et en vol sur Saturne', () => {
-  const q = read('g2q_quetes.js'), bloc = q.slice(q.indexOf('const FLASH_EVERY='), q.indexOf('function misspell')) + q.slice(q.indexOf('function updFlash'), q.indexOf('/* ================= NOUVELLE QUÊTE'));
+  const q = read('g2q_quetes.js'), bloc = q.slice(q.indexOf('const FLASH_EVERY='), q.indexOf('function flashQuestion')) + q.slice(q.indexOf('function updFlash'), q.indexOf('/* ================= NOUVELLE QUÊTE'));
   const busy = read('m15_anneaurex.js').match(/^AX\.busy=.*$/m)[0];
   const joue = (sit = {}) => {
     const c = { state: 'play', cut: false, race: { on: false }, boss: { on: false }, cine: { on: false }, me: { car: false }, car: { air: false }, AXV: { on: false, turbo: 0 }, AXS: { asking: false }, AX: {}, BMB: { on: false },

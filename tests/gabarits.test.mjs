@@ -102,7 +102,7 @@ test('le pupitre : n questions à un endroit, occupé pendant la question, ferm�
 });
 
 test('jamais plus de 70 s sans question pendant une épreuve sur gabarit : Bip garde sa question éclair tant que l’enfant cherche', () => {
-  const q = readFileSync(new URL('../src/g2q_quetes.js', import.meta.url), 'utf8'), bloc = q.slice(q.indexOf('const FLASH_EVERY='), q.indexOf('function misspell')) + q.slice(q.indexOf('function updFlash'), q.indexOf('/* ================= NOUVELLE QUÊTE'));
+  const q = readFileSync(new URL('../src/g2q_quetes.js', import.meta.url), 'utf8'), bloc = q.slice(q.indexOf('const FLASH_EVERY='), q.indexOf('function flashQuestion')) + q.slice(q.indexOf('function updFlash'), q.indexOf('/* ================= NOUVELLE QUÊTE'));
   const c = monde(); Object.assign(c, { state: 'play', cut: false, race: { on: false }, boss: { on: false }, cine: { on: false }, car: { air: false }, AXV: { on: false, turbo: 0 }, BMB: { on: false }, voixParle: () => false, pick: a => a[0], eclairs: [] });
   const E = c.gabEpreuve({ mode: 'ordre', centre: [0, 0], n: 1, manche: () => ({ bornes: [{ lab: '1', v: 1 }, { lab: '2', v: 2 }] }) });
   const P = c.gabPupitre({ pos: [9, 9], n: 1, question: () => ({ kind: 'm', M: { txt: '?', ans: 1 } }) });

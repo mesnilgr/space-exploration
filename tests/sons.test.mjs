@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const read = f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
-const API = ';({SONS,MOTS,SON_MOTS,SON_BY,spInit,sonTick,sonCur,sonSet,spCeil,spCap,spPick,spNote,spPickJeune,spNoteJeune,sonStats,spAVenir,spActivite,spAttend,wEtat,wSt,dayIdx,spRecent})';
+const API = ';({SONS,MOTS,SON_MOTS,SON_BY,spInit,sonTick,sonCur,sonSet,spCeil,spCap,spPick,spNote,sonStats,spAVenir,spActivite,spAttend,wEtat,wSt,dayIdx,spRecent})';
 // un monde de test : une sauvegarde, un âge, une date qu'on fait avancer, d'autres jeux éventuels
 function monde({ age = 8, sp = { lv: -1, ok: {}, err: {} }, autres = [], seed = 1 } = {}) {
   let jour = Date.UTC(2026, 11, 25) / 864e5, x = seed;
@@ -136,8 +136,8 @@ test('le son attend l’enfant : peu joué → une semaine de plus, pas davantag
   for (let d = 0; d < 30; d++) w.demain();
   assert.equal(w.E.sonCur().id, 'on', 'après une longue pause : un seul son de plus');
   const j = monde({ age: 5, sp: { lv: 0, ok: {}, err: {} } }); j.E.spInit();
-  for (let d = 0; d < 40; d++) { j.E.spNoteJeune('first', j.E.spPickJeune('first').w, true); j.demain(); }
-  assert.equal(j.E.sonCur().id, 'ou', 'à « première lettre », la première semaine n’a pas commencé');
+  for (let d = 0; d < 40; d++) { j.E.sonTick(); j.demain(); }
+  assert.equal(j.E.sonCur().id, 'ou', 'à l’école des lettres, la première semaine n’a pas commencé');
 });
 
 test('médailles du son, « à venir » et réglage par les parents', () => {
@@ -148,10 +148,4 @@ test('médailles du son, « à venir » et réglage par les parents', () => {
   E.sonSet(5); assert.equal(E.sonCur().id, E.SONS[5].id); E.sonSet(-3); assert.equal(S.w.i, 0); E.sonSet(99); assert.equal(S.w.i, E.SONS.length - 1);
 });
 
-test('les plus jeunes : première lettre et syllabes sur des mots simples avec image, comptés à part', () => {
-  const { E } = monde({ age: 5 }); const S = E.spInit(), vus = new Set();
-  for (let k = 0; k < 60; k++) { const m = E.spPickJeune('first'); assert.ok(m.e && m.d === 1 && m.son === 'base'); vus.add(m.w); E.spNoteJeune('first', m.w, true); }
-  assert.ok(vus.size >= 40, 'on explore aussi chez les petits');
-  const m = E.spPickJeune('syl'); assert.ok(m.syl);
-  assert.deepEqual(S.ok, {}); assert.ok(Object.keys(S.pl).length >= 40);
-});
+// (Les plus jeunes : lettres, syllabes et petits mots sont dans tests/lettres.test.mjs.)
