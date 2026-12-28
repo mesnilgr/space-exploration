@@ -6591,13 +6591,14 @@ const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,m
   if(tr.bassP){let tb=t0;while(tb<t-.01)for(const[f,d]of tr.bassP){if(tb>=t-.01)break;if(f)voice(g,f,tb,d*u*.9,'sine',.09);tb+=d*u}}
   if(pass){const old=pass;setTimeout(()=>{try{old.disconnect()}catch(e){}},Math.max(0,(t0-AC.currentTime)*1000+400))}
   pass=g;passEnd=t;plays++}
- const ko={};let essai=0;
- function playRec(id){const tr=TRACKS[id],no=++essai;if(!tr.rec||ko[id])return false;passEnd=Infinity;
-  const rate=()=>{if(no!==essai)return;essai++;ko[id]=1;passEnd=AC.currentTime+.1;schedulePass()};
-  const lent=setTimeout(rate,15000);
-  fetch('musique/'+tr.rec+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no2)=>AC.decodeAudioData(b,ok,no2))).then(buf=>{clearTimeout(lent);if(no!==essai)return;
+ const ko={};let essai=0,recOk=0,recKo=0;
+ function playRec(id){const tr=TRACKS[id],no=++essai;if(!tr.rec||ko[id])return false;passEnd=Infinity;let tard=false;
+  const secours=()=>{ko[id]=1;passEnd=AC.currentTime+.1;schedulePass()};
+  const lent=setTimeout(()=>{if(no!==essai)return;tard=true;secours()},15000);
+  fetch('musique/'+tr.rec+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no2)=>AC.decodeAudioData(b,ok,no2))).then(buf=>{clearTimeout(lent);recOk++;if(tard)delete ko[id];if(no!==essai)return;
+   if(tard&&pass){const old=pass;old.gain.setTargetAtTime(0,AC.currentTime,.12);setTimeout(()=>{try{old.disconnect()}catch(e){}},900);pass=null}
    const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;s.loop=!!tr.boss;g.gain.value=tr.recV||1.7;s.connect(g);g.connect(bus);
-   const t0=AC.currentTime+.05;s.start(t0);pass=g;recSrc=s;passEnd=tr.boss?Infinity:t0+buf.duration+1;plays=9}).catch(()=>{clearTimeout(lent);rate()});
+   const t0=AC.currentTime+(tard?.4:.05);s.start(t0);pass=g;recSrc=s;passEnd=tr.boss?Infinity:t0+buf.duration+1;plays=9}).catch(()=>{clearTimeout(lent);recKo++;const dejaSecours=tard&&ko[id];ko[id]=1;if(no===essai&&!dejaSecours)secours()});
   return true}
  let recSrc=null;
  function switchTo(id){if(recSrc){const s=recSrc;recSrc=null;try{s.stop(AC.currentTime+.9)}catch(e){}}if(pass){const old=pass;old.gain.setTargetAtTime(0,AC.currentTime,.12);setTimeout(()=>{try{old.disconnect()}catch(e){}},900);pass=null}
@@ -6610,7 +6611,7 @@ const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,m
   if(AC.currentTime>passEnd-.5){if(TRACKS[cur].boss)speed=Math.min(1.6,speed*1.1);
    if(plays>=2&&list.length>1)switchTo(list[(list.indexOf(cur)+1)%list.length]);else schedulePass()}}
  return{start(){if(timer||!AC)return;bus=AC.createGain();bus.gain.value=0;bus.connect(master);timer=setInterval(tick,200)},
-  boss(b){mode=b?'boss':'explore'},now(){return cur?joue(cur):null},niveau}})();
+  boss(b){mode=b?'boss':'explore'},now(){return cur?joue(cur):null},niveau,etat(){return{ok:recOk,ko:recKo}}}})();
 
 let frVoice=null;
 function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices();frVoice=vs.find(v=>/fr[-_]FR/i.test(v.lang)&&/Amélie|Audrey|Thomas|Marie|Google/i.test(v.name))||vs.find(v=>/fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}
@@ -6636,9 +6637,12 @@ function dire(t,funny,fini){if(!window.speechSynthesis)return false;try{const u=
  voixU.push(u);if(voixU.length>6)voixU.shift();
  const dur=400+t.length*80;voixFin=Math.max(voixFin,n+dur);voixPlus=Math.min(4000,dur*.35);speechSynthesis.speak(u);Music.niveau();return true}catch(e){return false}}
 
-const NOM_LETTRE={b:'bé',c:'cé',d:'dé',e:'euh',f:'effe',g:'gé',h:'hache',j:'ji',k:'ka',l:'elle',m:'emme',n:'enne',p:'pé',q:'ku',r:'erre',s:'esse',t:'té',v:'vé',w:'double vé',x:'ixe',y:'i grec',z:'zède',
- 'à':'a, accent grave','â':'a, accent circonflexe','é':'é, accent aigu','è':'è, accent grave','ê':'ê, accent circonflexe','ë':'e tréma','î':'i, accent circonflexe','ï':'i tréma','ô':'o, accent circonflexe','ù':'u, accent grave','û':'u, accent circonflexe','ç':'cé cédille','œ':'e, dans l’o'};
-function direLettre(c){speak('');dire(NOM_LETTRE[c]||c)}
+const SON_LETTRE={a:'a',b:'beu',c:'queue',d:'deux',e:'euh',f:'feu',g:'gueux',h:'hache',i:'i',j:'jeu',k:'queue',l:'leu',m:'meuh',n:'nœud',o:'o',p:'peu',q:'queue',r:'reu',s:'ceux',t:'teu',u:'u',v:'veux',w:'double vé',x:'ixe',y:'i grec',z:'zeu'};
+const NOM_LETTRE={a:'a',b:'bé',c:'cé',d:'dé',e:'euh',f:'èf',g:'gé',h:'hache',i:'i',j:'ji',k:'ka',l:'elle',m:'aime',n:'aine',o:'o',p:'pé',q:'cu',r:'air',s:'esse',t:'té',u:'u',v:'vé',w:'double vé',x:'ixe',y:'i grec',z:'zède'};
+const ACCENT_LETTRE={'à':'a, accent grave','â':'a, accent circonflexe','é':'et, accent aigu','è':'haie, accent grave','ê':'haie, accent circonflexe','ë':'e tréma','î':'i, accent circonflexe','ï':'i tréma','ô':'o, accent circonflexe','ù':'u, accent grave','û':'u, accent circonflexe','ç':'cé cédille','œ':'e, dans l’o'};
+const clavierVoix=()=>SAVE.clavier==='nom'||SAVE.clavier==='non'?SAVE.clavier:'son';
+const motLettre=(c,v)=>ACCENT_LETTRE[c]||(v==='nom'?NOM_LETTRE:SON_LETTRE)[c]||c;
+function direLettre(c){const v=clavierVoix();if(v==='non')return;speak('');dire(motLettre(c,v))}
 
 let bubT=null;
 function say(t,boss){const b=$('bubble');$('bubT').textContent=t;b.classList.remove('hide');b.querySelector('.bip').style.borderColor=boss?'#7b4bb3':'#38d9f5';b.style.animation='none';b.offsetWidth;b.style.animation='';parler(t,!boss&&typeof cuFunnyVoice==='function'&&cuFunnyVoice(),()=>!b.classList.contains('hide'));clearTimeout(bubT);bubT=setTimeout(()=>b.classList.add('hide'),Math.max(3800,t.length*75))}
@@ -6903,6 +6907,8 @@ function parents(){
   <p style="font-size:14px;color:#7a6a9e">Par défaut : douce jusqu'à 6 ans, normale ensuite. La réserve se remplit dans le dôme de la base ou près du vaisseau.</p>
   <label class="tog"><input type="checkbox" id="pHurt" ${hurtOn()?'checked':''}> Les robots font perdre des cœurs (sinon ils ne font que repousser). Par défaut : à partir de 7 ans.</label>
   <label class="tog"><input type="checkbox" id="pMus" ${SAVE.music?'checked':''}> Musique</label>
+  ${Music.etat().ko&&!Music.etat().ok?'<p style="font-size:14px;color:#7a6a9e">🎵 Les enregistrements d’orchestre ne se chargent pas ici (pas de réseau, ou fichiers absents de ce site) : le jeu joue les airs lui-même, note par note.</p>':''}
+  <p>Quand on touche une lettre du clavier, la voix dit :</p><div class="row" id="pKb">${[['son','le son de la lettre : « n » fait « neu »'],['nom','le nom de la lettre : « ène »'],['non','rien']].map(([k,l])=>`<button class="seg${clavierVoix()===k?' sel':''}" data-k="${k}">${l}</button>`).join('')}</div>
   <p>🌙 Ciel du soir : calculé pour <b>${esc(cielVille()[1])}</b>${cielS().v?'':' (ville devinée d’après l’heure de la tablette)'}. <button class="seg" id="pCielV">Changer de ville</button></p>
   <p style="font-size:14px;color:#7a6a9e">Le jeu n’utilise jamais la position de la tablette : on choisit seulement une grande ville dans une liste, et ce choix reste sur la tablette.</p>
   <details style="font-size:14px;color:#7a6a9e;margin:4px 0 8px"><summary>🎼 Crédits de la musique</summary>${Object.values(TRACKS).filter(x=>x.rec).map(x=>`<div>${x.c}, « ${x.t} »${x.w?' ('+x.w+')':''} · ${x.p} · ${x.li}</div>`).join('')}<div>Extraits raccourcis, via Free Music Archive. Les extraits CC BY-SA restent sous cette licence.</div></details>
@@ -6926,6 +6932,7 @@ function parents(){
  m.querySelector('#pHurt').onchange=e=>{SAVE.hurt=e.target.checked;save()};
  m.querySelector('#pSv').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SV.on=b.dataset.s;save();parents()};
  m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
+ m.querySelector('#pKb').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.clavier=b.dataset.k;save();parents();direLettre('n')};
  m.querySelector('#pRep').onclick=()=>{SFX.tap();showReport()};
  m.querySelector('#pSauv').onclick=()=>{SFX.tap();showSauvegarde()};
  m.querySelector('#pMis').onclick=()=>{if(ICI)Object.assign(SAVE.lieux[WORLD],{crys:[true,true,true],camp:true,boss:false});else if(IS_SAT)Object.assign(SAVE.saturne,{crys:[true,true,true],camp:true,boss:false});else if(IS_EARTH)Object.assign(SAVE.terre,{crys:[false,false,false],camp:false,beach:[],garden:[],boss:false,turtles:[],trees:[]});else if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});monResetPlanet(WORLD);save();location.reload()};

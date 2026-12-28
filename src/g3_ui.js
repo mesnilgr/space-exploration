@@ -87,14 +87,17 @@ const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,m
   if(pass){const old=pass;setTimeout(()=>{try{old.disconnect()}catch(e){}},Math.max(0,(t0-AC.currentTime)*1000+400))}
   pass=g;passEnd=t;plays++}
  // Vrai enregistrement d'orchestre (dossier musique/) : chargé seulement quand il va jouer.
- // S'il ne se charge pas (hors ligne…), le jeu joue lui-même le morceau, comme avant.
- const ko={};let essai=0;
- function playRec(id){const tr=TRACKS[id],no=++essai;if(!tr.rec||ko[id])return false;passEnd=Infinity;
-  const rate=()=>{if(no!==essai)return;essai++;ko[id]=1;passEnd=AC.currentTime+.1;schedulePass()};
-  const lent=setTimeout(rate,15000);
-  fetch('musique/'+tr.rec+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no2)=>AC.decodeAudioData(b,ok,no2))).then(buf=>{clearTimeout(lent);if(no!==essai)return;
+ // S'il ne se charge pas (hors ligne, dossier musique/ absent du site…), le jeu joue lui-même le morceau, comme avant.
+ // S'il tarde plus de 15 s (réseau lent), le jeu commence à jouer lui-même, et l'orchestre prend la suite dès qu'il arrive :
+ // un fichier lent n'est donc plus perdu pour toute la partie. recOk, recKo : combien d'enregistrements sont arrivés ou ont manqué.
+ const ko={};let essai=0,recOk=0,recKo=0;
+ function playRec(id){const tr=TRACKS[id],no=++essai;if(!tr.rec||ko[id])return false;passEnd=Infinity;let tard=false;
+  const secours=()=>{ko[id]=1;passEnd=AC.currentTime+.1;schedulePass()};
+  const lent=setTimeout(()=>{if(no!==essai)return;tard=true;secours()},15000);
+  fetch('musique/'+tr.rec+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no2)=>AC.decodeAudioData(b,ok,no2))).then(buf=>{clearTimeout(lent);recOk++;if(tard)delete ko[id];if(no!==essai)return;
+   if(tard&&pass){const old=pass;old.gain.setTargetAtTime(0,AC.currentTime,.12);setTimeout(()=>{try{old.disconnect()}catch(e){}},900);pass=null}// l'orchestre arrive : les notes du jeu se taisent
    const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;s.loop=!!tr.boss;g.gain.value=tr.recV||1.7;s.connect(g);g.connect(bus);
-   const t0=AC.currentTime+.05;s.start(t0);pass=g;recSrc=s;passEnd=tr.boss?Infinity:t0+buf.duration+1;plays=9}).catch(()=>{clearTimeout(lent);rate()});
+   const t0=AC.currentTime+(tard?.4:.05);s.start(t0);pass=g;recSrc=s;passEnd=tr.boss?Infinity:t0+buf.duration+1;plays=9}).catch(()=>{clearTimeout(lent);recKo++;const dejaSecours=tard&&ko[id];ko[id]=1;if(no===essai&&!dejaSecours)secours()});
   return true}
  let recSrc=null;
  function switchTo(id){if(recSrc){const s=recSrc;recSrc=null;try{s.stop(AC.currentTime+.9)}catch(e){}}if(pass){const old=pass;old.gain.setTargetAtTime(0,AC.currentTime,.12);setTimeout(()=>{try{old.disconnect()}catch(e){}},900);pass=null}
@@ -109,7 +112,7 @@ const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,m
   if(AC.currentTime>passEnd-.5){if(TRACKS[cur].boss)speed=Math.min(1.6,speed*1.1);
    if(plays>=2&&list.length>1)switchTo(list[(list.indexOf(cur)+1)%list.length]);else schedulePass()}}
  return{start(){if(timer||!AC)return;bus=AC.createGain();bus.gain.value=0;bus.connect(master);timer=setInterval(tick,200)},
-  boss(b){mode=b?'boss':'explore'},now(){return cur?joue(cur):null},niveau}})();
+  boss(b){mode=b?'boss':'explore'},now(){return cur?joue(cur):null},niveau,etat(){return{ok:recOk,ko:recKo}}}})();
 
 // Voix
 let frVoice=null;
@@ -155,10 +158,20 @@ function dire(t,funny,fini){if(!window.speechSynthesis)return false;try{const u=
  voixU.push(u);if(voixU.length>6)voixU.shift();// (on garde les dernières phrases en main : sinon certaines tablettes oublient de prévenir quand elles sont finies)
  const dur=400+t.length*80;voixFin=Math.max(voixFin,n+dur);voixPlus=Math.min(4000,dur*.35);speechSynthesis.speak(u);Music.niveau();return true}catch(e){return false}}
 
-// Le nom d'une lettre, dit quand on touche sa touche. Une nouvelle touche coupe la précédente ; ce n'est pas une « phrase » (jamais redite).
-const NOM_LETTRE={b:'bé',c:'cé',d:'dé',e:'euh',f:'effe',g:'gé',h:'hache',j:'ji',k:'ka',l:'elle',m:'emme',n:'enne',p:'pé',q:'ku',r:'erre',s:'esse',t:'té',v:'vé',w:'double vé',x:'ixe',y:'i grec',z:'zède',
- 'à':'a, accent grave','â':'a, accent circonflexe','é':'é, accent aigu','è':'è, accent grave','ê':'ê, accent circonflexe','ë':'e tréma','î':'i, accent circonflexe','ï':'i tréma','ô':'o, accent circonflexe','ù':'u, accent grave','û':'u, accent circonflexe','ç':'cé cédille','œ':'e, dans l’o'};
-function direLettre(c){speak('');dire(NOM_LETTRE[c]||c)}
+// Ce que dit une touche du clavier (une nouvelle touche coupe la précédente ; ce n'est pas une « phrase », jamais redite).
+// Par défaut, le SON de la lettre : « n » fait « neu », comme on l'apprend pour lire et pour écrire. L'espace parents peut
+// choisir son NOM (« ène »), ou le silence (SAVE.clavier : 'nom', 'non' ; rien = le son).
+// La voix de la tablette lit des mots, pas des sons : chaque son est donc écrit comme un vrai mot qui se dit pareil
+// (« nœud » se dit « neu », « ceux » se dit « seu », « queue » se dit « keu »…), ou comme un mot très simple (« beu », « reu »).
+// Quatre lettres gardent leur nom, faute d'un son à elles : h (muette), w, x et y.
+const SON_LETTRE={a:'a',b:'beu',c:'queue',d:'deux',e:'euh',f:'feu',g:'gueux',h:'hache',i:'i',j:'jeu',k:'queue',l:'leu',m:'meuh',n:'nœud',o:'o',p:'peu',q:'queue',r:'reu',s:'ceux',t:'teu',u:'u',v:'veux',w:'double vé',x:'ixe',y:'i grec',z:'zeu'};
+// Les noms, écrits eux aussi comme des mots que la voix dit bien : « aime » pour m (« emme » se lisait « amme »), « aine » pour n, « air » pour r.
+const NOM_LETTRE={a:'a',b:'bé',c:'cé',d:'dé',e:'euh',f:'èf',g:'gé',h:'hache',i:'i',j:'ji',k:'ka',l:'elle',m:'aime',n:'aine',o:'o',p:'pé',q:'cu',r:'air',s:'esse',t:'té',u:'u',v:'vé',w:'double vé',x:'ixe',y:'i grec',z:'zède'};
+// Les lettres à accent disent leur son, puis leur accent : c'est lui qu'il faut choisir (« et » se dit « é », « haie » se dit « è »).
+const ACCENT_LETTRE={'à':'a, accent grave','â':'a, accent circonflexe','é':'et, accent aigu','è':'haie, accent grave','ê':'haie, accent circonflexe','ë':'e tréma','î':'i, accent circonflexe','ï':'i tréma','ô':'o, accent circonflexe','ù':'u, accent grave','û':'u, accent circonflexe','ç':'cé cédille','œ':'e, dans l’o'};
+const clavierVoix=()=>SAVE.clavier==='nom'||SAVE.clavier==='non'?SAVE.clavier:'son';
+const motLettre=(c,v)=>ACCENT_LETTRE[c]||(v==='nom'?NOM_LETTRE:SON_LETTRE)[c]||c;
+function direLettre(c){const v=clavierVoix();if(v==='non')return;speak('');dire(motLettre(c,v))}
 
 /* ---------- Bulle, toast, gros texte ---------- */
 let bubT=null;
@@ -450,6 +463,8 @@ function parents(){
   <p style="font-size:14px;color:#7a6a9e">Par défaut : douce jusqu'à 6 ans, normale ensuite. La réserve se remplit dans le dôme de la base ou près du vaisseau.</p>
   <label class="tog"><input type="checkbox" id="pHurt" ${hurtOn()?'checked':''}> Les robots font perdre des cœurs (sinon ils ne font que repousser). Par défaut : à partir de 7 ans.</label>
   <label class="tog"><input type="checkbox" id="pMus" ${SAVE.music?'checked':''}> Musique</label>
+  ${Music.etat().ko&&!Music.etat().ok?'<p style="font-size:14px;color:#7a6a9e">🎵 Les enregistrements d’orchestre ne se chargent pas ici (pas de réseau, ou fichiers absents de ce site) : le jeu joue les airs lui-même, note par note.</p>':''}
+  <p>Quand on touche une lettre du clavier, la voix dit :</p><div class="row" id="pKb">${[['son','le son de la lettre : « n » fait « neu »'],['nom','le nom de la lettre : « ène »'],['non','rien']].map(([k,l])=>`<button class="seg${clavierVoix()===k?' sel':''}" data-k="${k}">${l}</button>`).join('')}</div>
   <p>🌙 Ciel du soir : calculé pour <b>${esc(cielVille()[1])}</b>${cielS().v?'':' (ville devinée d’après l’heure de la tablette)'}. <button class="seg" id="pCielV">Changer de ville</button></p>
   <p style="font-size:14px;color:#7a6a9e">Le jeu n’utilise jamais la position de la tablette : on choisit seulement une grande ville dans une liste, et ce choix reste sur la tablette.</p>
   <details style="font-size:14px;color:#7a6a9e;margin:4px 0 8px"><summary>🎼 Crédits de la musique</summary>${Object.values(TRACKS).filter(x=>x.rec).map(x=>`<div>${x.c}, « ${x.t} »${x.w?' ('+x.w+')':''} · ${x.p} · ${x.li}</div>`).join('')}<div>Extraits raccourcis, via Free Music Archive. Les extraits CC BY-SA restent sous cette licence.</div></details>
@@ -474,6 +489,7 @@ function parents(){
  m.querySelector('#pHurt').onchange=e=>{SAVE.hurt=e.target.checked;save()};
  m.querySelector('#pSv').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SV.on=b.dataset.s;save();parents()};
  m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
+ m.querySelector('#pKb').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.clavier=b.dataset.k;save();parents();direLettre('n')};// (on entend tout de suite ce que ça donne)
  m.querySelector('#pRep').onclick=()=>{SFX.tap();showReport()};// la fenêtre est remplacée, le menu reste caché
  m.querySelector('#pSauv').onclick=()=>{SFX.tap();showSauvegarde()};
  m.querySelector('#pMis').onclick=()=>{if(ICI)Object.assign(SAVE.lieux[WORLD],{crys:[true,true,true],camp:true,boss:false});else if(IS_SAT)Object.assign(SAVE.saturne,{crys:[true,true,true],camp:true,boss:false});else if(IS_EARTH)Object.assign(SAVE.terre,{crys:[false,false,false],camp:false,beach:[],garden:[],boss:false,turtles:[],trees:[]});else if(IS_MOON)Object.assign(SAVE.lune,{crys:[false,false,false],camp:false,radio:0,plat:false,boss:false});else Object.assign(SAVE,{crys:[false,false,false],camp:false,door:false,race:false,boss:false,starsTaken:[]});monResetPlanet(WORLD);save();location.reload()};
