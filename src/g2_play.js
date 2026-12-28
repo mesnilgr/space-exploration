@@ -4,7 +4,7 @@ const SAVE_DEF={name:'',age:0,color:0,stars:0,crys:[false,false,false],camp:fals
 let SAVE=Object.assign(JSON.parse(JSON.stringify(SAVE_DEF)),store.get('save',{}));
 /* Les statistiques de mots et de calculs sont précieuses : elles ont leur propre copie ('etoiles.stats'),
    jamais effacée par le jeu. Si la sauvegarde en a moins que la copie, on reprend la copie. */
-const STAT_KEYS=['sp','m','r','p','mes'];// mots, calculs, lecture, programmation, mesures : jamais effacés
+const STAT_KEYS=['sp','m','r','p','mes','fra'];// mots, calculs, lecture, programmation, mesures, français : jamais effacés
 const statWeight=o=>{let n=0;for(const k of['sp','m','r'])for(const f of['ok','err'])for(const v of Object.values((o&&o[k]&&o[k][f])||{}))n+=+v||0;return n};
 {const bk=store.get('stats',null);if(bk&&statWeight(bk)>statWeight(SAVE))for(const k of STAT_KEYS)if(bk[k])SAVE[k]=bk[k]}
 // Progression propre à chaque monde : Mars garde ses champs à la racine (sauvegardes existantes), la Lune a les siens.
