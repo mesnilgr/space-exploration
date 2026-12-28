@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const lis = f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 const edu = lis('edu.js'), clavier = lis('g3k_clavier.js');
 const KB = new Set(clavier.match(/const KB_ROWS=\[([^\]]+)\]/)[1].replace(/[',]/g, ''));
-const API = ';({FRA,FRA_GEN,FRA_NOM,FRA_NIV,FRA_ENVERS,FRA_TROUS,FRA_DICTEES,FRA_NOMS,FRA_PLURIELS,FRA_REGLES,FRA_CACHES,FRA_FAMILLES,FRA_NOMBRES,FRA_RACINES,FRA_OUTILS,FRA_JUMEAUX,FRA_HIER,FRA_VERBES,FRA_FUTURS,FRA_CONTRAIRES,FRA_OPPOSES,FRA_PREFIXES,fraCache,fraCases,fraBut,fraQ,fraOuvre,fraOuverts,fraAuto,fraResult,fraI,fraS,fraAge})';
+const API = ';({FRA,FRA_GEN,FRA_NOM,FRA_NIV,FRA_ENVERS,FRA_TROUS,FRA_DICTEES,FRA_NOMS,FRA_PLURIELS,FRA_REGLES,FRA_CACHES,FRA_FAMILLES,FRA_NOMBRES,FRA_RACINES,FRA_OUTILS,FRA_JUMEAUX,FRA_HIER,FRA_VERBES,FRA_FUTURS,FRA_CONTRAIRES,FRA_OPPOSES,FRA_PREFIXES,fraCache,fraCases,fraBut,fraQ,fraDictee,fraOuvre,fraOuverts,fraAuto,fraResult,fraI,fraS,fraAge})';
 function monde({ age = 8, graine = 1, jour = '2027-01-21' } = {}) {
   let x = graine; const R = Object.create(Math); R.random = () => { x = (x * 1664525 + 1013904223) % 4294967296; return x / 4294967296; };
   const SAVE = {}, toasts = []; let sauve = 0;
@@ -79,6 +79,31 @@ test('la dictée : le mot caché est bien un mot entier de la phrase, les phrase
     for (const ph of L) { assert.match(ph, /^[A-ZÀÉÔ].*[.!?]$/, ph); assert.ok(ph.length <= 28, `${ph} : ${ph.length} caractères`); const mots = ph.replace(/[.!?]/g, '').trim().split(' ').length; assert.ok(mots >= 3 && mots <= (i ? 6 : 4), `${ph} : ${mots} mots à la marche ${i + 2}`); tapable(ph, ph); } });
   for (let lv = 2; lv < 6; lv++) { const F = E.FRA_GEN.phrase(lv); assert.equal(F.long, true); assert.equal(F.rep, F.full); assert.ok(F.say.endsWith(F.rep)); assert.match(F.aide, /mot par mot : [^.]+, [^.]+\./); }
   for (let lv = 0; lv < 2; lv++) for (let k = 0; k < 40; k++) { const F = E.FRA_GEN.phrase(lv); assert.ok(F.txt.includes('＿') && !F.long); assert.equal(F.txt.replace('＿', F.rep), F.full); }
+});
+
+test('la phrase du jour (fraDictee) : un mot aux deux premières marches, la phrase ensuite, et jamais une carte impossible', () => {
+  const dictees = E => new Set([...E.FRA_TROUS.flat().map(x => x[0]), ...E.FRA_DICTEES.flat()]);
+  for (const [ph, mot, court, dernier] of [['J’ai trouvé une planète.', 'planète', 'une', 'planète'], ['Mars est rouge.', 'Mars', 'est', 'Mars'], ["Bip a vu l'aurore.", undefined, 'a', 'vu'], ['Où est la comète ?', 'comète', 'où', 'comète']]) {
+    const propre = ph.replace(/'/g, '’');
+    for (let n = 0; n < 6; n++) {
+      const { E } = monde({ age: 11 }); E.fraI('phrase').n = n; const F = E.fraDictee(ph, mot), ou = `« ${ph} » marche ${n}`;
+      assert.equal(F.fra, 'phrase', ou); assert.equal(F.lv, n, ou); assert.equal(F.full, propre, ou); tapable(F.rep, ou);
+      assert.ok(!/＿/.test(F.say + F.full + F.aide + F.rep), ou); assert.ok(!/undefined|null/.test(JSON.stringify(F)), ou + ' : ' + JSON.stringify(F));
+      assert.match(F.say, /[.!?]$/, ou); assert.match(F.aide, /[.!?]$/, ou); assert.ok(!/ {2}|\.\.| ,|,,| \./.test(F.say + ' ' + F.aide), `${ou} : ponctuation (${F.say} | ${F.aide})`);
+      if (n <= 1) { const m = n === 0 ? court : dernier;
+        assert.equal(F.rep.toLowerCase(), m.toLowerCase(), `${ou} : le mot à écrire`); assert.equal((F.txt.match(/＿/g) || []).length, 1, ou + ' : ' + F.txt);
+        assert.equal(F.txt.replace('＿', F.rep), propre, ou + ' : le trou remis donne la phrase'); assert.ok(!F.long, ou);
+      } else { assert.equal(F.rep, propre, ou); assert.equal(F.long, true, ou); assert.equal(E.fraBut(F), propre.toLowerCase(), ou);
+        const C = E.fraCases(F); assert.equal(C.length, propre.length, ou); assert.ok(C.every(c => c.fixed ? ' ’-.!?,'.includes(c.ch) : KB.has(c.ch)), ou + ' : une case qui ne se tape pas'); }
+      // la progression est celle de la dictée de Bip : trois réussites de suite font monter d’une marche
+      if (n < 5) { for (let k = 0; k < 3; k++) E.fraResult(E.fraDictee(ph, mot), true); assert.equal(E.fraI('phrase').n, n + 1, ou + ' : trois réussites'); }
+    }
+  }
+  // ce qui ne peut pas se taper ou ne tient pas sur la carte rend une dictée des listes
+  for (const mauvaise of ['', 'Bip', 'Une phrase beaucoup trop longue pour tenir sur la carte.', 'Le Größe est là.', 'Sans point final', 'Bip a 3 amis.', null, undefined]) {
+    for (const n of [0, 2, 4]) { const { E } = monde({ age: 11 }); E.fraI('phrase').n = n; const F = E.fraDictee(mauvaise, 'amis');
+      assert.equal(F.fra, 'phrase'); assert.ok(dictees(E).has(F.full), `« ${mauvaise} » marche ${n} : ${F.full} ne vient pas des listes`); }
+  }
 });
 
 test('le pluriel : chaque mot suit la règle qu’on lui donne en aide', () => {

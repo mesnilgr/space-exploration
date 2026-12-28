@@ -204,6 +204,19 @@ const fraRecent=[];
 function fraQ(id,lv){if(!FRA.includes(id)){const o=fraOuverts();id=pick(o.length?o:FRA)}const n=Number.isInteger(lv)?Math.max(0,Math.min(5,lv)):fraI(id).n;let F;
  for(let k=0;k<8;k++){F=FRA_GEN[id](n);if(!fraRecent.includes(id+F.txt+F.rep))break}
  fraRecent.push(id+F.txt+F.rep);if(fraRecent.length>8)fraRecent.shift();F.fra=id;F.lv=n;return F}
+// la phrase du jour, quand le plan l'écrit entre guillemets : askQ({kind:'fr',F:fraDictee('J’ai trouvé une planète.','planète')}).
+// Aux deux premières marches, l'enfant n'écrit qu'un mot (le plus court, puis « mot » ou le dernier) ; ensuite, la phrase entière.
+// Une phrase de plus de 28 signes, ou qui ne se tape pas au clavier du jeu, rend une dictée ordinaire : jamais de carte impossible.
+function fraDictee(ph,mot){
+ ph=String(ph||'').replace(/'/g,'’').replace(/\s+/g,' ').trim();
+ const tape=c=>'abcdefghijklmnopqrstuvwxyzéèêëàâîïôùûçœ'.includes(c),n=fraI('phrase').n,
+  mots=ph.replace(/[.!?,]/g,' ').split(' ').filter(m=>m&&[...m.toLowerCase()].every(tape));
+ if(ph.length<4||ph.length>28||!mots.length||!/[.!?]$/.test(ph)||![...ph.toLowerCase()].every(c=>tape(c)||' ’-.!?,'.includes(c)))return fraQ('phrase');
+ let F;
+ if(n<=1){const m=n<=0?mots.slice().sort((a,b)=>a.length-b.length)[0]:mots.includes(mot)?mot:mots[mots.length-1],t=fraCache(ph,m);
+  F={txt:t,say:`Écoute la phrase : ${ph} Écris le mot qui manque : ${m}.`,rep:/^＿/.test(t)?fraMaj(m):m,full:ph,aide:`Écoute encore : ${ph} Le mot qui manque est ${m}.`}}
+ else F={txt:'Écris la phrase que dit Bip.',say:`Écris la phrase : ${ph}`,rep:ph,full:ph,long:true,aide:`Écoute encore, mot par mot : ${ph.replace(/[.!?,]/g,'').trim().split(' ').join(', ')}.${n>=3?' Pense aux lettres muettes à la fin des mots.':''}`};
+ F.fra='phrase';F.lv=n;return F}
 // de temps en temps, à la place d'un mot, Bip ressort une notion déjà offerte, la moins vue d'abord ; court : jamais de phrase entière à la volée
 function fraAuto(court){let o=fraOuverts();if(court)o=o.filter(id=>id!=='phrase'||fraI(id).n<2);if(!o.length||Math.random()>=.15)return null;const S=fraS(),vus=id=>S.i[id].ok+S.i[id].err,id=Math.random()<.6?o.slice().sort((a,b)=>vus(a)-vus(b))[0]:pick(o);
  for(let k=0;k<6;k++){const F=fraQ(id);if(!court||!F.long)return F}return null}
@@ -295,4 +308,4 @@ function fraCarnet(retour){const o=fraOuverts();retour=typeof retour==='function
  m.querySelectorAll('.mesi').forEach(b=>b.onclick=()=>{SFX.tap();const id=b.dataset.i;let i=0;
   const suite=()=>{if(i>=3)return fraCarnet(retour);askQ({kind:'fr',F:fraQ(id),title:`${FRA_NOM[id][0]} ${FRA_NOM[id][1]}`,prog:[i,3],done:()=>{i++;setTimeout(suite,450)}})};closeModal();suite()});
 }
-jeuTest({FRA,FRA_GEN,FRA_NOM,FRA_NIV,fraQ,fraOuvre,fraOuverts,fraAuto,fraResult,fraI,fraS,fraAge,fraLibre,fraCarnet,askFra});
+jeuTest({FRA,FRA_GEN,FRA_NOM,FRA_NIV,fraQ,fraDictee,fraOuvre,fraOuverts,fraAuto,fraResult,fraI,fraS,fraAge,fraLibre,fraCarnet,askFra});

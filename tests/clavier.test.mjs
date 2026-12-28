@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
 const lis = f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 const kb = lis('g3k_clavier.js'), ui = lis('g3_ui.js');
 const bloc = kb.slice(kb.indexOf('const sansAcc='), kb.indexOf('/* ---------- Orthographe : les cases et le clavier'));
@@ -62,3 +63,16 @@ test('le mot timide ne concerne que les 7 ans et plus, et se revoit en le toucha
   assert.match(kb, /if\(on&&\(first\|\|AGE\(\)<=6\)\)return/);
   assert.match(kb, /\$a\('#aCopy'\)\.addEventListener\('pointerdown'/);
 });
+
+test('« C’est parti » : un appui dans la première seconde de la page compte, et le « click » qui suit le doigt ne relance pas la partie', () => {
+  const ligne = ui.match(/let playGo=.*\n/)[0];
+  let t = 300, parties = 0, reglages = 0; const S = { age: 8 };
+  const E = vm.runInNewContext(ligne + ';({playStart,etat:s=>{state=s},pret:b=>{__boot.ready=b}})', { performance: { now: () => t }, state: 'menu', __boot: { ready: true }, SAVE: S, audioInit() { }, SFX: { tap() { } }, setup: () => { reglages++; }, startGame: () => { parties++; } });
+  E.playStart({ preventDefault() { } }); assert.equal(parties, 1, 'un appui 300 ms après l’ouverture de la page doit lancer la partie');
+  t = 350; E.playStart(); assert.equal(parties, 1, 'le « click » qui suit le doigt ne compte pas une deuxième fois');
+  t = 2000; E.playStart(); assert.equal(parties, 2);
+  t = 4000; E.etat('play'); E.playStart(); assert.equal(parties, 2, 'hors du menu, le bouton ne fait rien');
+  t = 6000; E.etat('menu'); E.pret(false); E.playStart(); assert.equal(parties, 2, 'pendant le chargement non plus');
+  t = 8000; E.pret(true); delete S.age; E.playStart(); assert.equal(parties, 2); assert.equal(reglages, 1, 'sans âge réglé : les réglages d’abord');
+});
+
