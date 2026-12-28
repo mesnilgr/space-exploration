@@ -5,11 +5,11 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 const lis = f => readFileSync(new URL('../src/' + f, import.meta.url), 'utf8');
 const API = ';({MOTS,spDefi,spInit,spCeil,dayIdx,mDefi,mRevNote,sablierQuestions,sablierS,archeAjoute,archeRentre,archeS,ARCHE,SABLIER_NOMS})';
-function monde({ age = 8, sp = { lv: 2, ok: {}, err: {} }, m = { ok: {}, err: {} }, jour = '2027-01-16', lvSp = 2, outils = [] } = {}) {
+function monde({ age = 8, sp = { lv: 2, ok: {}, err: {} }, m = { ok: {}, err: {} }, jour = '2027-01-16', lvSp = 2, outils = [], carnet = [] } = {}) {
   const SAVE = { sp, m, stars: 0 }; let sauve = 0, facile = 0;
   const ctx = { SAVE, Math, Date, console, AGE: () => age, today: () => jour, otherGames: () => [], save: () => { sauve++; }, spLv: () => lvSp,
     mOptions: Q => [Q.ans, Q.ans + 1], mNext: () => ({ txt: `1 + ${++facile} = ?`, ans: 1 + facile, say: 'facile', cid: 'add10' }),
-    mesOuverts: () => outils, mesQ: () => ({ txt: '? cm', ans: 3, mes: outils[0] }),
+    mesOuverts: () => outils, mesQ: () => ({ txt: '? cm', ans: 3, mes: outils[0] }), fraOuverts: () => carnet, fraQ: id => ({ txt: 'un chat → des ＿', rep: 'chats', fra: id || carnet[0] }),
     $: () => ({ addEventListener() { }, classList: { add() { } } }), jeuTest() { } };
   const E = vm.runInNewContext(lis('edu_mots.js') + lis('edu_sons.js') + lis('s1_sablier.js') + API, ctx);
   return { E, SAVE, sauves: () => sauve };
@@ -80,6 +80,11 @@ test('les calculs du défi : la moitié au plus sont des ratés de la semaine, e
   assert.ok([...E.sablierQuestions(2)].every(q => !q.M), 'sans instrument offert, la surprise ne sort pas la boîte à mesures');
   const boite = [...monde({ outils: ['regle'] }).E.sablierQuestions(2)];
   assert.deepEqual(boite.map(q => q.kind + (q.M ? ':' + q.M.mes : '')), ['sp', 'm:regle', 'sp', 'm:regle'], 'avec un instrument offert, les calculs de la surprise sont des mesures');
+  // le carnet de français : une notion offerte prend la place des mots de la surprise ; un thème peut rendre une question de français
+  const carnet = [...monde({ outils: ['regle'], carnet: ['pluriel'] }).E.sablierQuestions(2)];
+  assert.deepEqual(carnet.map(q => q.kind + (q.M ? ':' + q.M.mes : q.F ? ':' + q.F.fra : '')), ['fr:pluriel', 'm:regle', 'fr:pluriel', 'm:regle']);
+  const mixte = [...E.sablierQuestions(2, { theme: i => i % 2 ? { txt: 'un nez → des ＿', rep: 'nez', fra: 'pluriel' } : { txt: '2 + 2', ans: 4 } })];
+  assert.deepEqual(mixte.map(q => q.kind), ['m', 'fr', 'm', 'fr']); assert.equal(mixte[1].F.rep, 'nez'); assert.equal(mixte[0].M.ans, 4);
 });
 
 test('le défi du jour : trois manches, remises à zéro le lendemain', () => {

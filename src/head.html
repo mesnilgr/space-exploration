@@ -409,6 +409,15 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 .sylsep{width:14px}.arest{font:700 clamp(30px,4.6vw,42px) Andika,sans-serif;color:#9a8fbf;margin-left:2px}
 .acopy{font:700 clamp(30px,5vw,46px) Andika,sans-serif;color:#1d7a3b;background:#eaffef;border-radius:16px;padding:2px 18px;display:inline-block;margin:2px 0 4px}.acopy.hide{display:none}
 .kb{display:flex;flex-direction:column;gap:7px;padding:8px;border-radius:18px;background:#f1ebff;max-width:720px;margin:0 auto;transition:opacity .3s}
+/* le carnet de français (src/f1_francais.js) : la phrase à trou, les lettres du modèle, les étiquettes, les cases groupées par mot */
+.amot{display:flex;gap:6px}.aesp{width:12px;height:8px}.abox.maj{text-transform:uppercase}
+.aboxes.serre{gap:5px}.aboxes.serre .amot{gap:4px}.aboxes.serre .abox{width:clamp(28px,4vw,38px);height:clamp(38px,5.4vw,50px);font-size:clamp(22px,3.2vw,30px);border-width:3px;border-radius:10px}
+.fraq{font:600 clamp(19px,3vw,27px)/1.3 Andika,sans-serif;color:var(--indigo);margin:4px 0 8px}.fraq u{text-decoration:none;color:var(--pink);letter-spacing:-2px}.fraq small{font-size:.62em;color:#7a6a9e;white-space:nowrap}
+.fram{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:4px 0 6px}.fram b{min-width:clamp(30px,4.6vw,44px);padding:4px 3px;border-radius:10px;background:var(--indigo);color:#fff;font:700 clamp(24px,3.8vw,36px)/1.1 Andika,sans-serif;box-shadow:0 4px 0 #26214d}
+.frac{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:2px 0 8px}.frac span{padding:3px 16px;border-radius:14px;background:#fff3c4;color:#b45f00;font:700 clamp(20px,3.2vw,30px) Andika,sans-serif;box-shadow:0 4px 0 #e8c64a}
+.frac.leg span{background:#e9e2ff;color:var(--indigo);box-shadow:0 3px 0 #b9a7e6;font-size:clamp(15px,2.2vw,20px);padding:3px 12px}
+.fral{min-height:1.5em;margin:6px auto 10px;padding:6px 14px;max-width:680px;border-radius:14px;border:3px dashed #cbbfe6;background:#fff;font:700 clamp(22px,3.4vw,32px)/1.25 Andika,sans-serif;color:var(--indigo);text-align:left;word-break:break-word}
+.fral::after{content:'';display:inline-block;width:3px;height:1em;margin-left:3px;background:var(--pink);vertical-align:-.12em;animation:fracur 1s steps(2) infinite}@keyframes fracur{50%{opacity:0}}
 .krow{display:flex;justify-content:center;gap:6px}.kb .key{flex:1 1 0;max-width:62px;height:clamp(46px,7vh,58px);font-size:clamp(20px,3vw,28px);border-radius:12px;padding:0}
 .kb .key.del{max-width:80px}.kb .key.wide{max-width:260px;flex:3 1 0;font-size:clamp(18px,2.6vw,24px)}
 @media (max-height:520px){.pad .key{height:46px;font-size:26px}.kb .key{height:38px;font-size:19px}.abox{height:44px;width:36px;font-size:26px}.ask .emo{font-size:40px}.ask .qq{font-size:34px}}
@@ -421,6 +430,10 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  .ask .acopy{font-size:24px;margin:0 0 2px;padding:0 14px;border-radius:12px}.ask.copy .emo{display:none}
  .ask .kb{gap:5px;padding:6px}.ask .kb .key{height:35px}.ask .krow.okrow{display:none}.ask .kb .key.ok.inl{display:block;max-width:120px;flex:1.8 1 0;font-size:22px}
  .ask .amsg{margin:3px 0 0;font-size:14px;min-height:1.2em}
+ .ask .fraq{font-size:16px;margin:0 0 2px}.ask .fram{margin:0 0 2px;gap:4px}.ask .fram b{font-size:19px;min-width:25px;padding:2px;box-shadow:0 2px 0 #26214d;border-radius:8px}.ask .frac{margin:0 0 3px;gap:7px}.ask .frac span{font-size:17px;padding:0 10px;box-shadow:0 2px 0 #e8c64a;border-radius:10px}.ask .frac.leg span{font-size:13px;box-shadow:0 2px 0 #b9a7e6}
+ .ask .aboxes.serre .abox{width:25px;height:32px;font-size:19px;border-width:2px;border-radius:8px}.ask .aboxes.serre{gap:4px}.ask .aboxes.serre .amot{gap:3px}.ask .fral{font-size:18px;margin:2px auto 4px;padding:2px 10px}.ask .amot{gap:5px}
+ /* quand le modèle à recopier est montré, les étiquettes et les lettres du mot à l'envers laissent leur place */
+ .ask.fra.copy .frac,.ask.fra.copy .fram{display:none}
 }
 .ropts.txt .ropt{min-height:72px;font:700 clamp(17px,2.3vw,21px)/1.25 Andika,sans-serif;color:#0b4f66}
 .ropt:active{transform:translateY(5px);box-shadow:0 2px 0 #9fd9ea}

@@ -209,6 +209,6 @@ test('les quatre mondes d’origine ne changent pas : ICI vaut null, et les cont
   // la sauvegarde d'un lieu, et les statistiques de mesures jamais effacées
   const g2 = lis('src/g2_play.js');
   assert.match(g2, /const WS=ICI\?SAVE\.lieux\[WORLD\]:WV\(SAVE,SAVE\.lune,SAVE\.terre,SAVE\.saturne\);/);
-  assert.match(g2, /const STAT_KEYS=\['sp','m','r','p','mes'\];/);
+  assert.match(g2, /const STAT_KEYS=\['sp','m','r','p','mes','fra'\];/);
   assert.match(lis('outils/construire.mjs'), /hasOwnProperty\.call\(N,w\)\?N\[w\]:w==='terre'\?null:N\.mars/, 'le paquet préchargé est celui du monde sauvegardé');
 });

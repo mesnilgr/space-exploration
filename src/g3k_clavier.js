@@ -1,6 +1,7 @@
 /* ================= RÉPONDRE AU CLAVIER (plus de réponses à choisir) =================
    Calcul : pavé numérique comme dans la Course des Dragons. On écrit la réponse ;
      après 3 essais ratés seulement, 4 choix ; puis 2 choix ; au 5e raté, la réponse est montrée et expliquée.
+   Français (kind 'fr') : la même carte de lettres, pour les notions du carnet (src/f1_francais.js).
    Orthographe : une case par lettre et un clavier AZERTY comme dans Spelling Empire.
      2 essais (les bonnes lettres restent en vert), puis le mot est montré et il faut le recopier.
      Copie flash : un mot nouveau qui a un son difficile est d'abord montré (son colorié), puis caché ;
@@ -22,7 +23,11 @@ function eqSay(M){// phrase complète lue après la réponse : « 7 fois 8, ça 
 function askQ(o){
  o=o||{};flashT=0;boomTick();
  const kind=o.kind||(Math.random()<.5?'sp':'m');
- if(kind==='m')askMath(o);else askSpell(o);
+ if(kind==='m')return askMath(o);
+ // une notion de français (src/f1_francais.js) : demandée par un monstre, ou ressortie par Bip à la place d'un mot — jamais quand le mot est imposé
+ if(kind==='fr')return askFra(o);
+ const F=!o.w&&fraAuto(o.easy!==false);if(F)return askFra({...o,F});
+ askSpell(o);
 }
 function askShell(o,inner,k){
  const prog=o.prog?`<div class="prog">${Array.from({length:o.prog[1]},(_,i)=>`<i class="${i<o.prog[0]?'on':''}"></i>`).join('')}</div>`:'';

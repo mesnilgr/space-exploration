@@ -409,6 +409,15 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 .sylsep{width:14px}.arest{font:700 clamp(30px,4.6vw,42px) Andika,sans-serif;color:#9a8fbf;margin-left:2px}
 .acopy{font:700 clamp(30px,5vw,46px) Andika,sans-serif;color:#1d7a3b;background:#eaffef;border-radius:16px;padding:2px 18px;display:inline-block;margin:2px 0 4px}.acopy.hide{display:none}
 .kb{display:flex;flex-direction:column;gap:7px;padding:8px;border-radius:18px;background:#f1ebff;max-width:720px;margin:0 auto;transition:opacity .3s}
+/* le carnet de français (src/f1_francais.js) : la phrase à trou, les lettres du modèle, les étiquettes, les cases groupées par mot */
+.amot{display:flex;gap:6px}.aesp{width:12px;height:8px}.abox.maj{text-transform:uppercase}
+.aboxes.serre{gap:5px}.aboxes.serre .amot{gap:4px}.aboxes.serre .abox{width:clamp(28px,4vw,38px);height:clamp(38px,5.4vw,50px);font-size:clamp(22px,3.2vw,30px);border-width:3px;border-radius:10px}
+.fraq{font:600 clamp(19px,3vw,27px)/1.3 Andika,sans-serif;color:var(--indigo);margin:4px 0 8px}.fraq u{text-decoration:none;color:var(--pink);letter-spacing:-2px}.fraq small{font-size:.62em;color:#7a6a9e;white-space:nowrap}
+.fram{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin:4px 0 6px}.fram b{min-width:clamp(30px,4.6vw,44px);padding:4px 3px;border-radius:10px;background:var(--indigo);color:#fff;font:700 clamp(24px,3.8vw,36px)/1.1 Andika,sans-serif;box-shadow:0 4px 0 #26214d}
+.frac{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:2px 0 8px}.frac span{padding:3px 16px;border-radius:14px;background:#fff3c4;color:#b45f00;font:700 clamp(20px,3.2vw,30px) Andika,sans-serif;box-shadow:0 4px 0 #e8c64a}
+.frac.leg span{background:#e9e2ff;color:var(--indigo);box-shadow:0 3px 0 #b9a7e6;font-size:clamp(15px,2.2vw,20px);padding:3px 12px}
+.fral{min-height:1.5em;margin:6px auto 10px;padding:6px 14px;max-width:680px;border-radius:14px;border:3px dashed #cbbfe6;background:#fff;font:700 clamp(22px,3.4vw,32px)/1.25 Andika,sans-serif;color:var(--indigo);text-align:left;word-break:break-word}
+.fral::after{content:'';display:inline-block;width:3px;height:1em;margin-left:3px;background:var(--pink);vertical-align:-.12em;animation:fracur 1s steps(2) infinite}@keyframes fracur{50%{opacity:0}}
 .krow{display:flex;justify-content:center;gap:6px}.kb .key{flex:1 1 0;max-width:62px;height:clamp(46px,7vh,58px);font-size:clamp(20px,3vw,28px);border-radius:12px;padding:0}
 .kb .key.del{max-width:80px}.kb .key.wide{max-width:260px;flex:3 1 0;font-size:clamp(18px,2.6vw,24px)}
 @media (max-height:520px){.pad .key{height:46px;font-size:26px}.kb .key{height:38px;font-size:19px}.abox{height:44px;width:36px;font-size:26px}.ask .emo{font-size:40px}.ask .qq{font-size:34px}}
@@ -421,6 +430,10 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  .ask .acopy{font-size:24px;margin:0 0 2px;padding:0 14px;border-radius:12px}.ask.copy .emo{display:none}
  .ask .kb{gap:5px;padding:6px}.ask .kb .key{height:35px}.ask .krow.okrow{display:none}.ask .kb .key.ok.inl{display:block;max-width:120px;flex:1.8 1 0;font-size:22px}
  .ask .amsg{margin:3px 0 0;font-size:14px;min-height:1.2em}
+ .ask .fraq{font-size:16px;margin:0 0 2px}.ask .fram{margin:0 0 2px;gap:4px}.ask .fram b{font-size:19px;min-width:25px;padding:2px;box-shadow:0 2px 0 #26214d;border-radius:8px}.ask .frac{margin:0 0 3px;gap:7px}.ask .frac span{font-size:17px;padding:0 10px;box-shadow:0 2px 0 #e8c64a;border-radius:10px}.ask .frac.leg span{font-size:13px;box-shadow:0 2px 0 #b9a7e6}
+ .ask .aboxes.serre .abox{width:25px;height:32px;font-size:19px;border-width:2px;border-radius:8px}.ask .aboxes.serre{gap:4px}.ask .aboxes.serre .amot{gap:3px}.ask .fral{font-size:18px;margin:2px auto 4px;padding:2px 10px}.ask .amot{gap:5px}
+ /* quand le modèle à recopier est montré, les étiquettes et les lettres du mot à l'envers laissent leur place */
+ .ask.fra.copy .frac,.ask.fra.copy .fram{display:none}
 }
 .ropts.txt .ropt{min-height:72px;font:700 clamp(17px,2.3vw,21px)/1.25 Andika,sans-serif;color:#0b4f66}
 .ropt:active{transform:translateY(5px);box-shadow:0 2px 0 #9fd9ea}
@@ -3864,7 +3877,7 @@ await rest();
 const SAVE_DEF={name:'',age:0,color:0,stars:0,crys:[false,false,false],camp:false,door:false,race:false,boss:false,facts:[],starsTaken:[],
  sp:{lv:-1,ok:{},err:{}},m:{idx:-1,streak:{},ok:{},err:{}},p:{lv:-1,wins:0},music:true,hurt:null,intro:false};
 let SAVE=Object.assign(JSON.parse(JSON.stringify(SAVE_DEF)),store.get('save',{}));
-const STAT_KEYS=['sp','m','r','p','mes'];
+const STAT_KEYS=['sp','m','r','p','mes','fra'];
 const statWeight=o=>{let n=0;for(const k of['sp','m','r'])for(const f of['ok','err'])for(const v of Object.values((o&&o[k]&&o[k][f])||{}))n+=+v||0;return n};
 {const bk=store.get('stats',null);if(bk&&statWeight(bk)>statWeight(SAVE))for(const k of STAT_KEYS)if(bk[k])SAVE[k]=bk[k]}
 if(!SAVE.lune||typeof SAVE.lune!=='object')SAVE.lune={};
@@ -6868,7 +6881,7 @@ function setup(thenPlay){
  m.querySelector('.sabers').onclick=e=>{const b=e.target.closest('.sab');if(!b)return;SFX.tap();col=+b.dataset.c;m.querySelectorAll('.sab').forEach(x=>x.classList.toggle('sel',x===b));setSaberColor(col)};
  m.querySelector('#sX').onclick=()=>{closeModal();showMenu()};
  m.querySelector('#sOk').onclick=()=>{if(!age){m.querySelector('.ages').animate([{transform:'translateX(-10px)'},{transform:'translateX(10px)'},{transform:'none'}],{duration:300});speak('Touche ton âge !');return}
-  SFX.ok();const changed=age!==SAVE.age;SAVE.age=age;if(changed){SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.sp.top=[0,0];SAVE.m.idx=-1;SAVE.p.lv=-1;mesAge()}SAVE.name=m.querySelector('#nameIn').value.trim().slice(0,14);SAVE.color=col;setSaberColor(col);save();closeModal();
+  SFX.ok();const changed=age!==SAVE.age;SAVE.age=age;if(changed){SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.sp.top=[0,0];SAVE.m.idx=-1;SAVE.p.lv=-1;mesAge();fraAge()}SAVE.name=m.querySelector('#nameIn').value.trim().slice(0,14);SAVE.color=col;setSaberColor(col);save();closeModal();
   if(thenPlay)startGame();else showMenu()};
 }
 
@@ -6899,6 +6912,8 @@ function parents(){
   <div class="row" id="pM">${M_LV.map((l,i)=>`<button class="seg${M_CONCEPTS[mi].lv===i?' sel':''}" data-m="${i}">${l}</button>`).join('')}</div>
   ${mWeak.length?`<p>Calculs ratés au premier essai :</p><div class="chips">${mWeak.map(w=>`<b>${w}</b>`).join('')}</div>`:''}
   ${mesOuverts().length?`<h3>📏 Mesures : la boîte de Bip</h3><p>${mesOuverts().map(id=>{const I=mesI(id);return`${MES_NOM[id][0]} ${MES_NOM[id][1]} : <b>${MES_NIV[id][I.n]}</b> (${M_LV[I.n]}) · ${I.ok} réussie${I.ok>1?'s':''} du premier coup sur ${I.ok+I.err}`}).join('<br>')}</p><p style="font-size:14px;color:#7a6a9e">Chaque instrument a son échelle, de la grande section au CM2, à part du calcul. Trois réussites de suite : la marche suivante. Deux erreurs de suite : la marche d'avant. Après une erreur, le dessin montre une aide.</p>`:''}
+  ${fraOuverts().length?`<h3>📒 Français : le carnet de Bip</h3><p>${fraOuverts().map(id=>{const I=fraI(id);return`${FRA_NOM[id][0]} ${FRA_NOM[id][1]} : <b>${FRA_NIV[id][I.n]}</b> (${M_LV[I.n]}) · ${I.ok} réussie${I.ok>1?'s':''} du premier coup sur ${I.ok+I.err}`}).join('<br>')}</p><p style="font-size:14px;color:#7a6a9e">Chaque notion a son échelle, de la grande section au CM2, à part des mots de la semaine. Après une première erreur, Bip donne la règle ou l'astuce ; après la deuxième, le modèle à recopier.</p>`:''}
+  ${fraS().ecrits.length?`<h3>✍️ Ce que ${esc(SAVE.name||'votre enfant')} a écrit</h3><p>${fraS().ecrits.slice(-8).reverse().map(e=>`${esc(String(e.j))} · ${e.q?esc(String(e.q))+' : ':''}<b>${esc(String(e.t))}</b>`).join('<br>')}</p><p style="font-size:14px;color:#7a6a9e">Des phrases écrites librement (un mot gentil, une question…) : elles restent sur cet appareil.</p>`:''}
   <h3>📻 Lecture : messages radio (sur la Lune)</h3><div class="lvls" id="pR">${RADIO_LV.map((L,i)=>{const got=L.items.filter(x=>SAVE.r&&SAVE.r.ok[x.txt]).length;return`<button class="lvl${i===rLv()?' cur':''}${i<rLv()?' done':''}" data-l="${i}"><span><b>${L.name}</b> · ${L.lv}</span><em>${got}/${L.items.length} messages réussis</em></button>`}).join('')}</div>
   <h3>🤖 Programmation : porte du droïde</h3><div class="row" id="pP">${P_LV.map((L,i)=>`<button class="seg${i===pl?' sel':''}" data-p="${i}" title="${L.desc}">${L.name}</button>`).join('')}</div><p style="font-size:14px;color:#7a6a9e">${P_LV[pl].desc}.</p>
   ${sharedParentsHTML()}
@@ -6922,7 +6937,7 @@ function parents(){
   <p>Monde actuel : <b>${ICI?ICI.nom:WV('Mars','la Lune','la Terre','les anneaux de Saturne')}</b>.${SAVE.boss?' '+[['mars','sur Mars'],['lune','sur la Lune'],['terre','sur la Terre'],...(satOpen()?[['saturne','sur Saturne']]:[]),...lieuxListe().filter(L=>lieuOuvert(L.id)).map(L=>[L.id,L.sur])].filter(w=>w[0]!==WORLD).map(w=>`<button class="seg pW" data-w="${w[0]}">Aller ${w[1]}</button>`).join(' '):''}</p>
   <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${ICI?ICI.de:WV('de Mars','de la Lune','de la Terre','de Saturne')}</button><span class="phint">La mission et ses monstres recommencent, les uns à la suite des autres. Les étoiles, coups et déguisements gagnés sont gardés.</span><button class="btn" id="pRes">Recommencer tout le jeu</button><span class="phint">Les statistiques de mots et de calculs ne sont jamais effacées.</span><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
  m.querySelector('#pCielV').onclick=()=>cielChoixVille(parents);
- m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.m.idx=-1;SAVE.p.lv=-1;mesAge();save();parents()};
+ m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.m.idx=-1;SAVE.p.lv=-1;mesAge();fraAge();save();parents()};
  m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit(),av=S.lv;S.lv=+b.dataset.l;S.last=[];if(S.lv===2&&av!==2)sonSet(S.w.i);save();parents()};
  const pSon=m.querySelector('#pSon');if(pSon)pSon.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit();if(b.dataset.d)sonSet(S.w.i+ +b.dataset.d);else S.w.auto=S.w.auto===false;save();parents()};
  const pCap=m.querySelector('#pCap');if(pCap)pCap.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;spInit().cap=+b.dataset.c;save();parents()};
@@ -7104,7 +7119,10 @@ function eqSay(M){
 function askQ(o){
  o=o||{};flashT=0;boomTick();
  const kind=o.kind||(Math.random()<.5?'sp':'m');
- if(kind==='m')askMath(o);else askSpell(o);
+ if(kind==='m')return askMath(o);
+ if(kind==='fr')return askFra(o);
+ const F=!o.w&&fraAuto(o.easy!==false);if(F)return askFra({...o,F});
+ askSpell(o);
 }
 function askShell(o,inner,k){
  const prog=o.prog?`<div class="prog">${Array.from({length:o.prog[1]},(_,i)=>`<i class="${i<o.prog[0]?'on':''}"></i>`).join('')}</div>`:'';
@@ -7264,6 +7282,250 @@ function mountAsk(){if(!momentOk()){mount(true);return}askQ({title:'🛵 Mets le
 function dismountAsk(){mount(false)}
 let poofN=0;
 function robotPoofAsk(){poofN++;if(poofN%5||cut||race.on||!momentOk())return;setTimeout(()=>{if(state==='play'&&!boss.on)askQ({title:'⭐ Robot renvoyé dans les étoiles : une question !',done:first=>{SAVE.stars+=first?2:1;updHUD();if(first)grantPower(8)}})},700)}
+const FRA=['envers','phrase','pluriel','savant','jumeaux','temps','contraire'];
+const FRA_NOM={envers:['🔁','Les mots à l’endroit'],phrase:['✏️','La dictée de Bip'],pluriel:['🍒','Un, des : le pluriel'],savant:['🧩','Les mots savants'],jumeaux:['👂','Les mots jumeaux'],temps:['🕰️','Hier, aujourd’hui, demain'],contraire:['↔️','Les contraires']};
+const FRA_NIV={
+ envers:['Deux lettres','Trois lettres','Quatre lettres','Cinq lettres','Six ou sept lettres','Les mots longs'],
+ phrase:['Le tout petit mot qui manque','Le mot qui manque','Une phrase de trois mots','Les accords','Des phrases plus longues','Les pièges'],
+ pluriel:['Un ou des','On ajoute un s','Les mots en eau, et ceux qui ne changent pas','Les mots en al, en eu, en ou','Les exceptions','Le nom et l’adjectif'],
+ savant:['Le petit mot caché','Le mot caché à la fin','Les mots de la même famille','Bi, tri, quadri : les nombres cachés','Coller deux morceaux','Le sens des morceaux'],
+ jumeaux:['Les tout petits mots','Les petits mots','a ou à, et ou est','on ou ont, son ou sont','ou ou où, ce ou se, la ou là','c’est ou s’est, peu ou peut, ça ou sa'],
+ temps:['Hier ou demain','Passé, présent, futur','Le présent','Le futur et l’imparfait','Le passé composé et les futurs spéciaux','Le passé simple et les accords'],
+ contraire:['Choisir le contraire','Écrire le contraire','Des contraires plus durs','Avec in, im, mal, dé','Avec il, ir, dés','Les contraires savants']};
+const fraMaj=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const fraCache=(ph,mot)=>ph.replace(new RegExp('(^|[^a-zàâäçéèêëîïôöùûüœ])('+mot+')(?![a-zàâäçéèêëîïôöùûüœ])','i'),'$1＿');
+
+const FRA_ENVERS=[
+ ['la','le','un','tu','il','on','et','ou','du','au','ma','ta','sa','si'],
+ ['ami','bol','sac','lac','mur','rue','nez','feu','jeu','lit','riz','dos','bus','fil','roi','vol'],
+ ['lune','mars','ciel','chat','lion','vélo','moto','nuit','jour','bleu','vert','rose','noir','tour','loup','bras'],
+ ['robot','fusée','terre','astre','glace','neige','pluie','nuage','sabre','pomme','lapin','avion','livre','tigre','sable','monde'],
+ ['soleil','étoile','comète','planète','galaxie','cratère','cristal','orbite','anneau','lumière','volcan','espace','tempête','silence','voyage','mission'],
+ ['télescope','astéroïde','satellite','dinosaure','astronaute','chevalier','poussière','atmosphère','aventure','montagne','mammouth','papillon','éléphant','triangle','chocolat','équipage']];
+
+const FRA_TROUS=[
+ [['La lune brille.','la'],['Le robot dort.','le'],['Bip a un ami.','un'],['Tu as un vélo.','tu'],['Il est petit.','il'],['Papa et maman.','et'],['Je bois du lait.','du'],['Tu vas au lit.','au'],['On joue avec Bip.','on'],['Je vois la lune.','je']],
+ [['Le chat dort.','chat'],['La lune brille.','lune'],['Bip a un vélo.','vélo'],['Le sac est rouge.','sac'],['Le robot rit.','rit'],['Mon ami joue.','joue'],['Il a un ami.','ami'],['Une robe rose.','robe'],['Le roi est là.','roi'],['Le mur est haut.','mur'],['La moto roule.','moto'],['Papa lit.','papa']]];
+const FRA_DICTEES=[
+ ['Le chat dort.','La lune brille.','Bip a un ami.','Le robot rit.','Je vois Mars.','Il fait nuit.','Tu as un vélo.','La fusée vole.','Mon ami joue.','Le ciel est bleu.','Je suis un robot.','Papa lit un livre.'],
+ ['Les étoiles brillent.','Les robots dorment.','Mes amis jouent.','Les chats sont petits.','Tu regardes la Lune.','Nous voyons une comète.','Les fusées volent vite.','Il y a des cratères.','Elles sont dans le ciel.','Le Soleil est une étoile.','Vous avez un sabre.','Les nuits sont froides.'],
+ ['Les planètes tournent.','Nous avons vu Saturne.','La comète a une queue.','Les astronautes flottent.','Mars est une planète rouge.','Ils ont marché sur la Lune.','Les anneaux sont en glace.','Vous regardez les étoiles.','Les sondes vont très loin.','Jupiter a beaucoup de lunes.','Le robot roule sur Mars.','Nous sommes des chevaliers.'],
+ ['Ils ont vu la comète.','Elle a mangé à midi.','Les étoiles sont nées.','Nous sommes arrivés.','Elles sont parties.','Les sondes sont arrivées.','Il a plu toute la nuit.','Bip et moi avons gagné.','C’est à toi de jouer.','On a vu des cratères.','Où est passée la Lune ?','Ces cristaux sont à nous.']];
+
+const FRA_NOMS=[['chat','🐱','m'],['chien','🐶','m'],['lapin','🐰','m'],['robot','🤖','m'],['vélo','🚲','m'],['livre','📖','m'],['lune','🌙','f'],['fusée','🚀','f'],['étoile','⭐','f'],['pomme','🍎','f'],['moto','🏍️','f'],['fleur','🌸','f']];
+const FRA_PLURIELS=[null,null,
+ [['un bateau','bateaux','eau'],['un gâteau','gâteaux','eau'],['un chapeau','chapeaux','eau'],['un oiseau','oiseaux','eau'],['un anneau','anneaux','eau'],['un vaisseau','vaisseaux','eau'],['un cadeau','cadeaux','eau'],['un château','châteaux','eau'],['une souris','souris','inv'],['un nez','nez','inv'],['un bras','bras','inv'],['une noix','noix','inv'],['un tapis','tapis','inv'],['un bus','bus','inv'],['une planète','planètes','s'],['un cratère','cratères','s'],['une comète','comètes','s'],['un nuage','nuages','s']],
+ [['un cheval','chevaux','al'],['un journal','journaux','al'],['un animal','animaux','al'],['un signal','signaux','al'],['un cristal','cristaux','al'],['un bocal','bocaux','al'],['un métal','métaux','al'],['un feu','feux','eu'],['un jeu','jeux','eu'],['un cheveu','cheveux','eu'],['un trou','trous','ou'],['un clou','clous','ou'],['un bisou','bisous','ou'],['un kangourou','kangourous','ou'],['un bijou','bijoux','oux'],['un caillou','cailloux','oux'],['un chou','choux','oux'],['un genou','genoux','oux'],['un hibou','hiboux','oux'],['un pou','poux','oux']],
+ [['un bal','bals','als'],['un carnaval','carnavals','als'],['un festival','festivals','als'],['un chacal','chacals','als'],['un détail','détails','ail'],['un rail','rails','ail'],['un portail','portails','ail'],['un éventail','éventails','ail'],['un épouvantail','épouvantails','ail'],['un travail','travaux','aux'],['un vitrail','vitraux','aux'],['un corail','coraux','aux'],['un pneu','pneus','eus'],['un bleu','bleus','eus'],['un landau','landaus','aus'],['un joujou','joujoux','oux'],['un total','totaux','al'],['un hôpital','hôpitaux','al']],
+ [['un œil','yeux','irr'],['un ciel','cieux','irr'],['un monsieur','messieurs','irr'],['madame','mesdames','irr'],['un trou noir','trous noirs','grp'],['une étoile filante','étoiles filantes','grp'],['une planète géante','planètes géantes','grp'],['un animal marin','animaux marins','grp'],['un caillou lunaire','cailloux lunaires','grp'],['un anneau brillant','anneaux brillants','grp'],['un journal local','journaux locaux','grp'],['un feu bleu','feux bleus','grp'],['un cheval blanc','chevaux blancs','grp'],['un cristal vert','cristaux verts','grp'],['un vaisseau spatial','vaisseaux spatiaux','grp'],['un bijou doré','bijoux dorés','grp']]];
+const FRA_REGLES={s:'Au pluriel, on ajoute un s à la fin du mot.',inv:'Ce mot finit déjà par s, x ou z : il ne change pas au pluriel.',eau:'Les mots en eau prennent un x au pluriel.',al:'Les mots en al font aux au pluriel.',eu:'Les mots en eu prennent un x au pluriel.',ou:'Les mots en ou prennent un s au pluriel.',
+ oux:'Bijou, caillou, chou, genou, hibou, joujou, pou : ces sept mots prennent un x.',als:'C’est une exception : bal, carnaval, festival et chacal prennent un s.',ail:'Les mots en ail prennent un s au pluriel.',aux:'C’est une exception : travail, vitrail et corail font aux au pluriel.',
+ eus:'C’est une exception : pneu et bleu prennent un s.',aus:'C’est une exception : landau prend un s.',irr:'Ce pluriel est spécial : il faut le connaître par cœur.',grp:'Le nom et l’adjectif se mettent tous les deux au pluriel.'};
+
+const FRA_CACHES=[
+ [['chaton','chat','c’est un animal qui miaule'],['ourson','ours','c’est un gros animal poilu'],['lionceau','lion','c’est le roi des animaux'],['lunette','lune','elle brille la nuit'],['dentiste','dent','elle est dans ta bouche'],['laitier','lait','il est blanc et on le boit'],['fleuriste','fleur','elle sent bon'],['nuageux','nuage','il flotte dans le ciel'],
+  ['montagne','mont','c’est une petite montagne'],['tablette','table','on mange dessus'],['poulette','poule','elle pond des œufs'],['vachette','vache','elle donne du lait'],['sacoche','sac','on met ses affaires dedans'],['chevalier','cheval','on monte dessus au galop'],['robotique','robot','c’est une machine, comme Bip']],
+ [['bonjour','jour'],['bonsoir','soir'],['minuit','nuit'],['parapluie','pluie'],['autobus','bus'],['bonhomme','homme'],['soucoupe','coupe'],['arc-en-ciel','ciel'],['chauve-souris','souris'],['passeport','port'],['grand-père','père'],['portefeuille','feuille']]];
+const FRA_FAMILLES=[['Lundi est le jour de la ＿.','Lune'],['Mardi est le jour de la planète ＿.','Mars'],['Mercredi est le jour de la planète ＿.','Mercure'],['Jeudi est le jour de la planète ＿.','Jupiter'],['Vendredi est le jour de la planète ＿.','Vénus'],
+ ['Atterrir, c’est se poser sur la ＿.','terre'],['Alunir, c’est se poser sur la ＿.','Lune'],['Amerrir, c’est se poser sur la ＿.','mer'],['Solaire vient du mot ＿.','soleil'],['Étoilé vient du mot ＿.','étoile'],['Nuageux vient du mot ＿.','nuage'],['Neigeux vient du mot ＿.','neige'],['Venteux vient du mot ＿.','vent'],['Volcanique vient du mot ＿.','volcan'],['Terrestre vient du mot ＿.','terre'],['Marin vient du mot ＿.','mer']];
+const FRA_NOMBRES=[['Un tricycle a ＿ roues.','trois','tri veut dire trois'],['Une bicyclette a ＿ roues.','deux','bi veut dire deux'],['Un triangle a ＿ côtés.','trois','tri veut dire trois'],['Un quadrilatère a ＿ côtés.','quatre','quadri veut dire quatre'],['Un pentagone a ＿ côtés.','cinq','penta veut dire cinq'],['Un hexagone a ＿ côtés.','six','hexa veut dire six'],['Un octogone a ＿ côtés.','huit','octo veut dire huit'],['Un décagone a ＿ côtés.','dix','déca veut dire dix'],
+ ['Un tricératops a ＿ cornes.','trois','tri veut dire trois'],['Un bipède marche sur ＿ pieds.','deux','bi veut dire deux'],['Un quadrupède marche sur ＿ pattes.','quatre','quadru veut dire quatre'],['Dans un kilomètre, il y a ＿ mètres.','mille','kilo veut dire mille'],['Un trio, c’est ＿ musiciens.','trois','tri veut dire trois'],['Un duo, c’est ＿ musiciens.','deux','duo veut dire deux'],['Un octopode, comme la pieuvre, a ＿ bras.','huit','octo veut dire huit'],['Un hexapode, comme la fourmi, a ＿ pattes.','six','hexa veut dire six']];
+const FRA_RACINES=[
+ ['télescope',['télé','loin'],['scope','regarder'],'L’instrument pour regarder loin'],['microscope',['micro','petit'],['scope','regarder'],'L’instrument pour regarder ce qui est tout petit'],
+ ['thermomètre',['thermo','chaleur'],['mètre','mesure'],'L’instrument qui mesure la chaleur'],['chronomètre',['chrono','temps'],['mètre','mesure'],'L’instrument qui mesure le temps'],
+ ['astronaute',['astro','étoile'],['naute','marin'],'Le marin des étoiles'],['cosmonaute',['cosmo','univers'],['naute','marin'],'Le marin de l’univers'],
+ ['téléphone',['télé','loin'],['phone','voix'],'L’appareil qui porte la voix au loin'],['microphone',['micro','petit'],['phone','voix'],'L’appareil qui grossit les petites voix'],
+ ['photographie',['photo','lumière'],['graphie','écrire'],'L’art d’écrire avec la lumière'],['géographie',['géo','Terre'],['graphie','écrire'],'La science qui décrit la Terre'],
+ ['dinosaure',['dino','terrible'],['saure','lézard'],'Le terrible lézard'],['hélicoptère',['hélico','spirale'],['ptère','aile'],'L’aile en spirale'],
+ ['hippopotame',['hippo','cheval'],['potame','fleuve'],'Le cheval du fleuve'],['rhinocéros',['rhino','nez'],['céros','corne'],'La corne sur le nez'],
+ ['kilomètre',['kilo','mille'],['mètre','mesure'],'Mille mètres'],['polygone',['poly','plusieurs'],['gone','angle'],'La figure à plusieurs angles'],
+ ['hexagone',['hexa','six'],['gone','angle'],'La figure à six angles'],['hémisphère',['hémi','moitié'],['sphère','boule'],'La moitié d’une boule']];
+
+const FRA_OUTILS=[
+ [['Bip a un sabre.','a'],['Papa et maman.','et'],['On joue dehors.','on'],['Un chat ou un chien ?','ou'],['Il se cache.','se'],['Ce robot est drôle.','ce'],['Bip range sa lampe.','sa'],['La Lune brille.','la'],['Aube a faim.','a'],['Le jour et la nuit.','et']],
+ [['Le chat est gris.','est'],['Ils ont faim.','ont'],['Bip range son sabre.','son'],['Les étoiles sont loin.','sont'],['Regarde ces étoiles !','ces'],['Bip aime ses amis.','ses'],['Mes amis arrivent.','mes'],['Il est petit, mais fort.','mais'],['La Lune est ronde.','est'],['Les robots ont gagné.','ont'],['Pip cherche son ami.','son'],['Ils sont contents.','sont']]];
+const FRA_JUMEAUX=[null,null,
+ [{c:['a','à'],aide:'Essaie de dire « avait » à la place. Si la phrase reste juste, c’est a, sans accent.',p:[['Bip ＿ un sabre.','a'],['Il va ＿ la base.','à'],['Elle ＿ faim.','a'],['Je pense ＿ toi.','à'],['Le robot ＿ froid.','a'],['On joue ＿ cache-cache.','à'],['Aube ＿ trois amis.','a'],['Bip parle ＿ Pip.','à'],['Il ＿ un vélo rouge.','a'],['Je vais ＿ l’école.','à']]},
+  {c:['et','est'],aide:'Essaie de dire « était » à la place. Si la phrase reste juste, c’est est.',p:[['Bip ＿ un robot.','est'],['Bip ＿ Pip jouent.','et'],['La Lune ＿ ronde.','est'],['Le jour ＿ la nuit se suivent.','et'],['Mars ＿ rouge.','est'],['Un chat ＿ un chien jouent.','et'],['Il ＿ tard.','est'],['Papa ＿ maman arrivent.','et'],['Le ciel ＿ bleu.','est'],['Le Soleil ＿ une étoile.','est']]}],
+ [{c:['on','ont'],aide:'Essaie de dire « il » à la place : si la phrase reste juste, c’est on. Avec « avaient », c’est ont.',p:[['＿ joue dehors.','on'],['Ils ＿ faim.','ont'],['Les robots ＿ gagné.','ont'],['＿ a vu une comète.','on'],['Elles ＿ trois cristaux.','ont'],['Ce soir, ＿ regarde la Lune.','on'],['Mes amis ＿ un vaisseau.','ont'],['Demain, ＿ ira sur Mars.','on']]},
+  {c:['son','sont'],aide:'Essaie de dire « étaient » à la place. Si la phrase reste juste, c’est sont.',p:[['Bip range ＿ sabre.','son'],['Les étoiles ＿ loin.','sont'],['Ils ＿ contents.','sont'],['Pip cherche ＿ ami.','son'],['Les planètes ＿ rondes.','sont'],['Elle met ＿ casque.','son'],['Où ＿ mes cristaux ?','sont'],['Le robot perd ＿ boulon.','son']]}],
+ [{c:['ou','où'],aide:'Essaie de dire « ou bien » à la place. Si la phrase reste juste, c’est ou, sans accent.',p:[['Tu veux une pomme ＿ une poire ?','ou'],['＿ est Bip ?','où'],['Je ne sais pas ＿ il va.','où'],['On va sur Mars ＿ sur la Lune ?','ou'],['＿ vas-tu ?','où'],['Fromage ＿ dessert ?','ou'],['Voici la base ＿ je dors.','où'],['Rouge ＿ bleu ?','ou']]},
+  {c:['ce','se'],aide:'Devant un nom, c’est ce. Devant un verbe, c’est se.',p:[['＿ robot est drôle.','ce'],['Il ＿ cache.','se'],['Elle ＿ lève tôt.','se'],['＿ soir, on sort.','ce'],['Bip ＿ promène.','se'],['Regarde ＿ cratère !','ce'],['Le chat ＿ lave.','se'],['＿ cristal brille.','ce']]},
+  {c:['la','là'],aide:'Là, avec un accent, montre un endroit : essaie de dire « ici » à la place.',p:[['Bip est ＿.','là'],['＿ Lune brille.','la'],['Pose le cristal ＿.','là'],['＿ fusée décolle.','la'],['Viens par ＿ !','là'],['Regarde ＿ comète !','la'],['Qui est ＿ ?','là'],['C’est ＿ que je dors.','là']]}],
+ [{c:['c’est','s’est'],aide:'Essaie de dire « cela est » à la place. Si la phrase reste juste, c’est c’est, avec un c.',p:[['＿ une comète !','c’est'],['Il ＿ trompé.','s’est'],['Elle ＿ levée tôt.','s’est'],['＿ trop tard.','c’est'],['Bip ＿ caché.','s’est'],['＿ mon ami.','c’est'],['Le robot ＿ arrêté.','s’est'],['＿ la plus grosse planète.','c’est']]},
+  {c:['peu','peut'],aide:'Essaie de dire « pouvait » à la place. Si la phrase reste juste, c’est peut.',p:[['Il ＿ venir.','peut'],['J’ai ＿ de temps.','peu'],['On ＿ voir Mars ce soir.','peut'],['Il mange ＿.','peu'],['Bip ＿ voler.','peut'],['Il y a ＿ d’air sur Mars.','peu'],['Elle ＿ t’aider.','peut'],['Un ＿ de patience !','peu']]},
+  {c:['ça','sa'],aide:'Essaie de dire « cela » à la place. Si la phrase reste juste, c’est ça.',p:[['＿ fusée est prête.','sa'],['＿ brille !','ça'],['Regarde ＿ !','ça'],['Il prend ＿ lampe.','sa'],['＿ sent bon.','ça'],['Aube cherche ＿ maison.','sa'],['J’adore ＿ !','ça'],['Bip met ＿ cape.','sa']]},
+  {c:['mes','mais'],aide:'Mes, ce sont les miens. Mais veut dire « pourtant ».',p:[['＿ amis arrivent.','mes'],['Il est petit, ＿ fort.','mais'],['J’ai perdu ＿ gants.','mes'],['Je veux bien, ＿ pas ce soir.','mais'],['Voici ＿ cristaux.','mes'],['C’est loin, ＿ c’est beau.','mais'],['＿ parents dorment.','mes'],['Il pleut, ＿ on sort.','mais']]}]];
+
+const FRA_HIER=[['＿, j’ai vu la Lune.','hier'],['＿, je verrai Mars.','demain'],['＿, on a joué.','hier'],['＿, on jouera.','demain'],['＿, il a plu.','hier'],['＿, il pleuvra.','demain'],['＿, j’ai mangé une pomme.','hier'],['＿, je mangerai une poire.','demain'],['＿, Bip a dormi.','hier'],['＿, Bip dormira.','demain']];
+const FRA_VERBES=[['regarder','la Lune',1],['jouer','avec Bip',1],['chanter','une chanson',1],['sauter','très haut',1],['danser','sur la Lune',1],['marcher','sur Mars',1],['parler','à Bip',1],['chercher','un cristal',1],['trouver','un trésor',1],['voler','dans le ciel',1],['compter','les étoiles',1],['dessiner','une comète',1],['porter','un casque',1],['rêver','de Saturne',1],['tourner','autour du Soleil',1],['écouter','la musique',1],['aimer','les étoiles',1],
+ ['arriver','sur Mars',0],['entrer','dans la base',0],['tomber','dans le sable',0],['monter','dans la fusée',0],['rester','dans la fusée',0]];
+const FRA_SUJETS=['je','tu','il','nous','vous','ils'];
+const FRA_FIN={present:['e','es','e','ons','ez','ent'],futur:['ai','as','a','ons','ez','ont'],imparfait:['ais','ais','ait','ions','iez','aient']};
+const FRA_ETRE=['suis','es','est','sommes','êtes','sont'],FRA_AVOIR=['ai','as','a','avons','avez','ont'];
+const FRA_FUTURS=[['être','ser','sur Mars'],['avoir','aur','un vaisseau'],['aller','ir','sur la Lune'],['faire','fer','un gâteau'],['voir','verr','une comète'],['venir','viendr','avec Bip'],['pouvoir','pourr','voler']];
+const fraSujet=(p,suite)=>p===0&&/^[aeiouyéèêàâîôûh]/.test(suite)?'j’':FRA_SUJETS[p]+' ';
+
+const FRA_CONTRAIRES=[['grand','petit','beau'],['chaud','froid','rond'],['jour','nuit','lune'],['haut','bas','loin'],['oui','non','et'],['dur','mou','sec'],['plein','vide','lourd'],['rapide','lent','fort'],['ouvert','fermé','cassé'],['propre','sale','beau'],['gentil','méchant','petit'],['long','court','rond'],['mouillé','sec','froid'],['lourd','léger','rouge']];
+const FRA_OPPOSES=[null,null,
+ [['monter','descendre'],['ouvrir','fermer'],['entrer','sortir'],['avant','après'],['dedans','dehors'],['dessus','dessous'],['premier','dernier'],['début','fin'],['gagner','perdre'],['allumer','éteindre'],['jeune','vieux'],['vrai','faux'],['facile','difficile'],['tôt','tard'],['toujours','jamais'],['plus','moins'],['beaucoup','peu'],['arriver','partir'],['pousser','tirer'],['rire','pleurer']],
+ [['possible','impossible','im'],['visible','invisible','in'],['connu','inconnu','in'],['utile','inutile','in'],['juste','injuste','in'],['pair','impair','im'],['parfait','imparfait','im'],['prudent','imprudent','im'],['patient','impatient','im'],['mobile','immobile','im'],['heureux','malheureux','mal'],['adroit','maladroit','mal'],['chance','malchance','mal'],['honnête','malhonnête','mal'],['faire','défaire','dé'],['coller','décoller','dé'],['brancher','débrancher','dé'],['boucher','déboucher','dé'],['plier','déplier','dé'],['bloquer','débloquer','dé']],
+ [['lisible','illisible','il'],['légal','illégal','il'],['logique','illogique','il'],['régulier','irrégulier','ir'],['réel','irréel','ir'],['responsable','irresponsable','ir'],['ordre','désordre','dés'],['accord','désaccord','dés'],['agréable','désagréable','dés'],['obéir','désobéir','dés'],['habiller','déshabiller','dés'],['espoir','désespoir','dés'],['normal','anormal','a'],['habité','inhabité','in'],['attentif','inattentif','in'],['égal','inégal','in'],['exact','inexact','in'],['apparaître','disparaître','dis']],
+ [['matière','antimatière'],['majuscule','minuscule'],['maximum','minimum'],['intérieur','extérieur'],['supérieur','inférieur'],['inclure','exclure'],['augmenter','diminuer'],['accélérer','ralentir'],['construire','détruire'],['attirer','repousser'],['transparent','opaque'],['avancer','reculer'],['croissant','décroissant'],['absent','présent'],['autoriser','interdire'],['multiplier','diviser'],['additionner','soustraire'],['horizontal','vertical'],['positif','négatif'],['nord','sud']]];
+const fraDe=m=>(/^[aeiuyéèêàâîôûoh]/.test(m)&&m!=='haut'&&m!=='oui'?'d’':'de ')+m;
+const FRA_PREFIXES={im:'Ajoute im devant le mot : devant m, b ou p, in devient im.',in:'Ajoute in devant le mot.',mal:'Ajoute mal devant le mot.','dé':'Ajoute dé devant le mot.',il:'Devant la lettre l, in devient il : ajoute il devant le mot.',ir:'Devant la lettre r, in devient ir : ajoute ir devant le mot.','dés':'Devant une voyelle ou un h muet, dé devient dés : ajoute dés devant le mot.',a:'Ajoute seulement la lettre a devant le mot.',dis:'Remplace le début du mot : ap devient dis.'};
+
+const FRA_GEN={
+ envers(lv){const w=pick(FRA_ENVERS[lv]),petit=lv<=1;
+  return{txt:petit?'Remets les lettres à l’endroit.':'Ce mot est à l’envers. Écris-le à l’endroit.',modele:[...w].reverse().join(''),
+   say:petit?`Bip a écrit le mot ${w} à l’envers ! Remets les lettres à l’endroit : ${w}.`:'Ce mot est écrit à l’envers ! Lis-le de droite à gauche, et écris-le à l’endroit.',
+   rep:w,full:`${fraMaj(w)} !`,aide:`Commence par la dernière lettre. C’est le mot ${w}.`}},
+ phrase(lv){
+  if(lv<=1){const[ph,mot]=pick(FRA_TROUS[lv]);return{txt:fraCache(ph,mot),say:`Écoute la phrase : ${ph} Écris le mot qui manque : ${mot}.`,rep:/^＿/.test(fraCache(ph,mot))?fraMaj(mot):mot,full:ph,aide:`Écoute encore : ${ph} Le mot qui manque est ${mot}.`}}
+  const ph=pick(FRA_DICTEES[lv-2]);
+  return{txt:'Écris la phrase que dit Bip.',say:`Écris la phrase : ${ph}`,rep:ph,full:ph,long:true,aide:`Écoute encore, mot par mot : ${ph.replace(/[.!?]/g,'').trim().split(' ').join(', ')}.${lv>=3?' Pense aux lettres muettes à la fin des mots.':''}`}},
+ pluriel(lv){
+  if(lv<=0){const[n,e,g]=pick(FRA_NOMS),un=g==='f'?'une':'un',plus=Math.random()<.5;
+   return{txt:plus?`${e}${e}${e}  ＿ ${n}s`:`${e}  ＿ ${n}`,choix:[un,'des'],cases:3,say:`Regarde l’image. ${g==='f'?'Une seule':'Un seul'}, ou plusieurs ? Écris ${un}, ou des.`,rep:plus?'des':un,full:plus?`Des ${n}s.`:`${fraMaj(un)} ${n}.`,
+    aide:plus?`Il y en a plusieurs : on dit des ${n}s.`:`Il y en a ${g==='f'?'une seule':'un seul'} : on dit ${un} ${n}.`}}
+  if(lv===1){const[n,e,g]=pick(FRA_NOMS),un=g==='f'?'une':'un';
+   return{txt:`${e} ${un} ${n}  →  ${e}${e} des ＿`,say:`${fraMaj(un)} ${n}. Quand il y en a plusieurs, on dit des ${n}s. Écris ${n}s, au pluriel.`,rep:n+'s',full:`Des ${n}s.`,aide:FRA_REGLES.s}}
+  const[sing,plur,regle]=pick(FRA_PLURIELS[lv]),art=/^une? /.test(sing);
+  return{txt:`${sing}  →  ${art?'des ':''}＿`,say:`${fraMaj(sing)}. Comment l’écrit-on au pluriel ?`,rep:plur,full:`${art?'Des ':''}${art?plur:fraMaj(plur)}.`,aide:FRA_REGLES[regle],...(regle==='grp'?{long:true}:{})}},
+ savant(lv){
+  if(lv<=0){const[grand,petit,indice]=pick(FRA_CACHES[0]);return{txt:'Quel petit mot se cache dedans ?',modele:grand,say:`Dans ${grand}, un petit mot se cache : ${indice}. Écris-le.`,rep:petit,full:`Dans ${grand}, il y a ${petit}.`,aide:`Regarde le début du mot. C’est ${petit}.`}}
+  if(lv===1){const[grand,petit]=pick(FRA_CACHES[1]);return{txt:'Quel petit mot se cache à la fin ?',modele:grand,say:`Dans ${grand}, un petit mot se cache à la fin. Écris-le.`,rep:petit,full:`Dans ${grand}, il y a ${petit}.`,aide:`Regarde la fin du mot. C’est ${petit}.`}}
+  if(lv===2){const[ph,mot]=pick(FRA_FAMILLES);return{txt:ph,say:`${ph.replace(/＿\.$/,'…')} Trouve le mot qui manque : il est de la même famille.`,rep:mot,full:ph.replace('＿',mot),aide:`Cherche un mot qui ressemble. Il commence par la lettre ${mot[0].toLowerCase()}.`}}
+  if(lv===3){const[ph,mot,sens]=pick(FRA_NOMBRES);return{txt:ph,say:`${ph.replace('＿','combien de')} Écris le nombre en lettres.`.replace('.',' ?'),rep:mot,full:`${ph.replace('＿',mot)} Car ${sens}.`,aide:`Regarde le début du mot : ${sens}.`}}
+  const colle=x=>x[1][0]+x[2][0]===x[0],sens=lv===5&&Math.random()<.5,R=pick(FRA_RACINES.filter(x=>sens||colle(x))),[mot,a,b,def]=R,leg=x=>`${x[0]} = ${x[1]}`;
+  const autre=pick(FRA_RACINES.filter(x=>x!==R&&![a[0],b[0]].includes(x[1][0])&&![a[0],b[0]].includes(x[2][0]))),trois=()=>shuffle([leg(a),leg(b),leg(pick([autre[1],autre[2]]))]);
+  if(sens){const q=pick([a,b].filter(x=>mot.includes(x[0])));
+   return{txt:`Dans ${mot}, « ${q[0]} » veut dire ＿.`,legende:trois(),say:`Dans le mot ${mot}, que veut dire le morceau ${q[0]} ? Cherche sur les étiquettes.`,rep:q[1],full:`Dans ${mot}, ${q[0]} veut dire ${q[1]}.`,aide:`Trouve l’étiquette qui commence par ${q[0]}.`}}
+  return{txt:`${def} : ＿`,legende:lv===4?[leg(a),leg(b)]:trois(),say:`${def}. ${lv===4?'Colle les deux morceaux':'Choisis les deux bons morceaux, et colle-les'} pour écrire le mot.`,rep:mot,full:`${fraMaj(mot)} : ${a[0]} veut dire ${a[1]}, et ${b[0]} veut dire ${b[1]}.`,aide:`D’abord ${a[0]}, ensuite ${b[0]}.`}},
+ jumeaux(lv){
+  if(lv<=1){const[ph,mot]=pick(FRA_OUTILS[lv]),txt=fraCache(ph,mot);return{txt,say:`Écoute la phrase : ${ph} Écris le petit mot qui manque : ${mot}.`,rep:/^＿/.test(txt)?fraMaj(mot):mot,full:ph,aide:`Écoute encore : ${ph} Le mot qui manque est ${mot}.`}}
+  const J=pick(FRA_JUMEAUX[lv]),[ph,mot]=pick(J.p),entiere=ph.replace('＿',mot),phrase=/^＿/.test(ph)?fraMaj(entiere):entiere,libre=J.c[0].length!==J.c[1].length;
+  return{txt:ph,choix:J.c,...(libre?{cases:Math.max(J.c[0].length,J.c[1].length)}:{}),say:`${phrase} Regarde les deux étiquettes, et écris le bon mot.`,rep:/^＿/.test(ph)?fraMaj(mot):mot,full:phrase,aide:J.aide}},
+ temps(lv){
+  if(lv<=0){const[ph,mot]=pick(FRA_HIER),phrase=fraMaj(ph.replace('＿',mot));return{txt:ph,choix:['hier','demain'],cases:6,say:`${ph.replace('＿, ','').replace(/^./,c=>c.toUpperCase())} C’était hier, ou ce sera demain ? Écris le bon mot.`,rep:fraMaj(mot),full:phrase,aide:mot==='hier'?'C’est déjà fini : c’était hier.':'Ce n’est pas encore arrivé : ce sera demain.'}}
+  const[v,suite,avoir]=pick(FRA_VERBES),rad=v.slice(0,-2),p=rint(0,5),S=fraSujet(p,v),conj=(t,q)=>t==='futur'?v+FRA_FIN.futur[q]:rad+FRA_FIN[t][q];
+  const Q=(avant,rep,apres,quoi,aide,extra)=>{const txt=`${avant}＿${apres}`;return{txt:fraMaj(txt),note:`verbe : ${v}`,say:`${fraMaj(avant+rep+apres)} Écris le verbe ${v} ${quoi}.`,rep,full:fraMaj(avant+rep+apres),aide,...extra}};
+  if(lv===1){const[w,sw]=pick(FRA_VERBES.filter(x=>x[2])),rw=w.slice(0,-2),t=pick(['passé','présent','futur']),ph=t==='passé'?`Hier, j’ai ${rw}é ${sw}.`:t==='présent'?`Maintenant, ${fraSujet(0,w)}${rw}e ${sw}.`:`Demain, ${fraSujet(0,w)}${w}ai ${sw}.`;
+   return{txt:ph,choix:['passé','présent','futur'],cases:7,say:`${ph} Est-ce le passé, le présent, ou le futur ? Écris le bon mot.`,rep:t,full:`${ph} C’est le ${t}.`,aide:'Hier, c’est le passé. Maintenant, c’est le présent. Demain, c’est le futur.'}}
+  const fin=(t,q)=>`Avec ${FRA_SUJETS[q]}, le verbe finit par ${[...FRA_FIN[t][q]].join(', ')}.`;
+  if(lv===2){const r=Math.random();
+   if(r<.2)return{...Q(`Maintenant, ${fraSujet(p,FRA_ETRE[p])}`,FRA_ETRE[p],' sur la Lune.','',''),note:'verbe : être',say:`${fraMaj(`maintenant, ${fraSujet(p,FRA_ETRE[p])}${FRA_ETRE[p]} sur la Lune.`)} Écris le verbe être au présent.`,aide:`Le verbe être : je suis, tu es, il est, nous sommes, vous êtes, ils sont.`};
+   if(r<.4)return{...Q(`Maintenant, ${fraSujet(p,FRA_AVOIR[p])}`,FRA_AVOIR[p],' un sabre.','',''),note:'verbe : avoir',say:`${fraMaj(`maintenant, ${fraSujet(p,FRA_AVOIR[p])}${FRA_AVOIR[p]} un sabre.`)} Écris le verbe avoir au présent.`,aide:`Le verbe avoir : j’ai, tu as, il a, nous avons, vous avez, ils ont.`};
+   return Q(`Maintenant, ${S}`,conj('present',p),` ${suite}.`,'au présent',fin('present',p))}
+  if(lv===3)return Math.random()<.6?Q(`Demain, ${S}`,conj('futur',p),` ${suite}.`,'au futur',`Au futur, on garde tout le verbe, ${v}, et on ajoute ${[...FRA_FIN.futur[p]].join(', ')}.`):Q(`Autrefois, ${S}`,conj('imparfait',p),` ${suite}.`,'à l’imparfait',fin('imparfait',p));
+  if(lv===4){if(Math.random()<.5){const[vb,r2,s2]=pick(FRA_FUTURS),rep=r2+FRA_FIN.futur[p],av=`Demain, ${fraSujet(p,rep)}`;
+    return{txt:fraMaj(`${av}＿ ${s2}.`),note:`verbe : ${vb}`,say:`${fraMaj(`${av}${rep} ${s2}.`)} Écris le verbe ${vb} au futur.`,rep,full:fraMaj(`${av}${rep} ${s2}.`),aide:`Au futur, le verbe ${vb} change : il commence par ${r2}.`}}
+   const[v2,s2]=pick(FRA_VERBES.filter(x=>x[2])),aux=FRA_AVOIR[p],av=`Hier, ${fraSujet(p,aux)}${aux} `,rep=v2.slice(0,-2)+'é';
+   return{txt:fraMaj(`${av}＿ ${s2}.`),note:`verbe : ${v2}`,say:`${fraMaj(`${av}${rep} ${s2}.`)} Écris le verbe ${v2} au passé composé.`,rep,full:fraMaj(`${av}${rep} ${s2}.`),aide:'Essaie de dire « vendu » à la place. Si la phrase reste juste, le verbe finit par é, avec un accent.'}}
+  if(Math.random()<.5){const plur=Math.random()<.5,rep=rad+(plur?'èrent':'a');
+   return{txt:`Ce jour-là, ${plur?'ils':'il'} ＿ ${suite}.`,note:`verbe : ${v}`,say:`Ce jour-là, ${plur?'ils':'il'} ${rep} ${suite}. Écris le verbe ${v} au passé simple.`,rep,full:`Ce jour-là, ${plur?'ils':'il'} ${rep} ${suite}.`,aide:plur?'Au passé simple, avec ils, le verbe finit par è, r, e, n, t.':'Au passé simple, avec il, le verbe finit par a.'}}
+  const[v2,s2]=pick(FRA_VERBES.filter(x=>!x[2])),k=rint(0,3),suj=['il','elle','ils','elles'][k],rep=v2.slice(0,-2)+['é','ée','és','ées'][k],av=`Hier, ${suj} ${k<2?'est':'sont'} `;
+  return{txt:fraMaj(`${av}＿ ${s2}.`),note:`verbe : ${v2}`,say:`${fraMaj(`${av}${rep} ${s2}.`)} Écris le verbe ${v2}, et pense à l’accord.`,rep,full:fraMaj(`${av}${rep} ${s2}.`),aide:'Avec être, le verbe s’accorde : un e pour elle, un s quand ils sont plusieurs.'}},
+ contraire(lv){
+  if(lv<=1){const C=pick(FRA_CONTRAIRES),sens=Math.random()<.5,mot=sens?C[0]:C[1],rep=sens?C[1]:C[0];
+   if(lv<=0){const faux=C[2]===rep?C[0]:C[2],choix=shuffle([rep,faux]);return{txt:`Le contraire ${fraDe(mot)} : ＿`,choix,cases:Math.max(rep.length,faux.length),say:`Le contraire ${fraDe(mot)}, c’est ${choix[0]}, ou c’est ${choix[1]} ? Écris le bon mot.`,rep,full:`Le contraire ${fraDe(mot)}, c’est ${rep}.`,aide:`${fraMaj(mot)} et ${rep} sont des contraires.`}}
+   return{txt:`Le contraire ${fraDe(mot)} : ＿`,donne:1,say:`Quel est le contraire ${fraDe(mot)} ? La première lettre est écrite.`,rep,full:`Le contraire ${fraDe(mot)}, c’est ${rep}.`,aide:`${fraMaj(mot)} et ${rep} sont des contraires.`}}
+  const[mot,rep,pre]=pick(FRA_OPPOSES[lv]);
+  return{txt:`Le contraire ${fraDe(mot)} : ＿`,say:`Quel est le contraire ${fraDe(mot)} ?${pre&&pre!=='dis'?' Ajoute un petit morceau devant le mot.':''}`,rep,full:`Le contraire ${fraDe(mot)}, c’est ${rep}.`,
+   aide:pre?FRA_PREFIXES[pre]:`Le mot commence par la lettre ${rep[0]}, et il a ${rep.length} lettres.`}}};
+
+const fraS=()=>{const S=SAVE.fra&&typeof SAVE.fra==='object'?SAVE.fra:(SAVE.fra={});S.i=S.i&&typeof S.i==='object'?S.i:{};if(!Array.isArray(S.ecrits))S.ecrits=[];return S};
+const fraDepart=()=>Math.max(0,M_CEIL[AGE()]-1),fraTop=()=>Math.min(5,M_CEIL[AGE()]+1);
+function fraI(id){const S=fraS(),I=S.i[id]||(S.i[id]={n:fraDepart(),s:0,m:0,ok:0,err:0});I.n=Math.max(0,Math.min(I.n|0,fraTop()));return I}
+const fraOuverts=()=>{const S=fraS();return FRA.filter(id=>S.i[id]&&S.i[id].o)};
+function fraOuvre(id){if(!FRA.includes(id))return false;const I=fraI(id);if(I.o)return false;I.o=today();save();return true}
+function fraAge(){const S=fraS();for(const id in S.i){S.i[id].n=fraDepart();S.i[id].s=0;S.i[id].m=0}}
+const fraRecent=[];
+function fraQ(id,lv){if(!FRA.includes(id)){const o=fraOuverts();id=pick(o.length?o:FRA)}const n=Number.isInteger(lv)?Math.max(0,Math.min(5,lv)):fraI(id).n;let F;
+ for(let k=0;k<8;k++){F=FRA_GEN[id](n);if(!fraRecent.includes(id+F.txt+F.rep))break}
+ fraRecent.push(id+F.txt+F.rep);if(fraRecent.length>8)fraRecent.shift();F.fra=id;F.lv=n;return F}
+function fraAuto(court){let o=fraOuverts();if(court)o=o.filter(id=>id!=='phrase'||fraI(id).n<2);if(!o.length||Math.random()>=.15)return null;const S=fraS(),vus=id=>S.i[id].ok+S.i[id].err,id=Math.random()<.6?o.slice().sort((a,b)=>vus(a)-vus(b))[0]:pick(o);
+ for(let k=0;k<6;k++){const F=fraQ(id);if(!court||!F.long)return F}return null}
+function fraResult(F,first){const I=fraI(F.fra),ici=F.lv===I.n;
+ if(first){I.ok++;I.m=0;if(ici&&++I.s>=3&&I.n<fraTop()){I.n++;I.s=0;setTimeout(()=>toast(`🎉 ${FRA_NOM[F.fra][0]} Nouveau défi : ${FRA_NIV[F.fra][I.n]}`),900)}}
+ else{I.err++;I.s=0;if(ici&&++I.m>=2&&I.n>0){I.n--;I.m=0}}
+ save()}
+
+const fraLettre=c=>/[a-zàâäéèêëîïôöùûüçœ]/.test(c);
+function fraCases(F){if(F.cases)return Array.from({length:F.cases},(_,i)=>({ch:'',v:'',maj:!i&&F.rep[0]!==F.rep[0].toLowerCase()}));
+ const C=[...F.rep.replace(/'/g,'’')].map(c0=>{const c=c0.toLowerCase();return fraLettre(c)?{ch:c,v:'',maj:c0!==c}:{ch:c0,v:c0,fixed:true}});
+ for(let i=0,n=0;i<C.length&&n<(F.donne||0);i++)if(!C[i].fixed){C[i].v=C[i].ch;C[i].lock=C[i].given=true;n++}
+ return C}
+const fraBut=F=>F.cases?[...F.rep.toLowerCase()].filter(fraLettre).join(''):[...F.rep.replace(/'/g,'’')].map(c=>c.toLowerCase()).join('');
+function askFra(o){
+ const F=o.F||fraQ(),cells=fraCases(F),libre=!!F.cases,but=fraBut(F),accents=/[^a-z]/.test([...(F.choix||[]),F.rep].join('').toLowerCase().replace(/[^a-zàâäéèêëîïôöùûüçœ]/g,''));
+ const texte=t=>esc(t).replace(/＿/g,'<u>＿＿＿</u>');
+ const boxes=()=>{let h='',mot='';const ferme=()=>{if(mot){h+=`<span class="amot">${mot}</span>`;mot=''}};
+  cells.forEach((c,i)=>{if(c.fixed&&c.ch===' '){ferme();h+='<i class="aesp"></i>'}else mot+=`<div class="abox${c.fixed?' fixed':''}${c.maj?' maj':''}" data-i="${i}">${esc(c.v)}</div>`});ferme();return h};
+ const m=askShell(o,`<p class="sonl">${FRA_NOM[F.fra][0]} ${esc(FRA_NOM[F.fra][1])}</p>${F.modele?`<div class="fram">${[...F.modele].map(c=>`<b>${esc(c)}</b>`).join('')}</div>`:''}
+  ${F.legende?`<div class="frac leg">${F.legende.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}<p class="fraq">${texte(F.txt)}${F.note?` <small>(${esc(F.note)})</small>`:''}</p>
+  ${F.choix?`<div class="frac">${F.choix.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}<div class="acopy hide" id="aCopy"></div><div class="aboxes${cells.length>14?' serre':''}" id="aB">${boxes()}</div>
+  <div class="kb wait" id="aKb">${KB_ROWS.map((r,ri)=>ri===3&&!accents?'':`<div class="krow">${[...r].map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}${ri===2?'<button class="key del" data-k="⌫">⌫</button><button class="key ok inl" data-k="✓" disabled>✓</button>':''}</div>`).join('')}
+   <div class="krow okrow"><button class="key ok wide" data-k="✓" disabled>✓ Vérifier</button></div></div>`);
+ const card=m.querySelector('.card.ask');card.classList.add('fra');const $a=s=>card.querySelector(s)||document.createElement('div');
+ const S={tries:0,copy:false,shown:false,busy:false,done:false,taps:[],dizzy:0,frappe:0};
+ askCur={kind:'fr',ans:but,F,libre,get shown(){return S.shown}};
+ const saisi=()=>libre?cells.map(c=>c.v).join(''):cells.map(c=>c.v.toLowerCase()).join('');
+ const draw=()=>{card.querySelectorAll('.abox').forEach(b=>{const c=cells[+b.dataset.i];b.textContent=c.v;b.classList.toggle('on',!!c.v&&!c.fixed);b.classList.toggle('good',!!(c.given||c.lock)||S.done&&!!c.v)});
+  const nx=cells.findIndex(c=>!c.v);card.querySelectorAll('.abox').forEach(b=>b.classList.toggle('next',+b.dataset.i===nx));card.querySelectorAll('.key.ok').forEach(b=>b.disabled=libre?!cells[0].v:nx>=0)};
+ const show=()=>{if(S.shown||!card.isConnected)return;S.shown=true;$a('#aKb').classList.remove('wait');draw()};
+ const dis=()=>speak(F.say);dis();setTimeout(show,Math.min(3600,900+F.say.length*40));$a('#aSay').onclick=()=>{SFX.tap();dis()};
+ const spam=()=>{const now=performance.now();if(now<S.dizzy)return true;S.taps=S.taps.filter(t=>now-t<500);S.taps.push(now);
+  if(!S.shown&&S.taps.length>=3){S.dizzy=now+2000;S.taps=[];$a('#aMsg').textContent='😵‍💫 Oh là là, tu as le tournis ! Écoute d’abord Bip…';speak('Écoute d’abord !');setTimeout(()=>{if(card.isConnected&&!S.shown)$a('#aMsg').textContent=''},2000);return true}
+  return!S.shown};
+ const vide=tout=>{cells.forEach(c=>{if(!c.fixed&&(tout?!c.given:!c.lock))c.v='';if(tout&&!c.given)c.lock=false});card.querySelectorAll('.abox').forEach(b=>b.classList.remove('bad',...(tout?['good']:[])));S.busy=false;draw()};
+ const check=()=>{if(S.busy||S.done||(libre?!cells[0].v:cells.some(c=>!c.v)))return;
+  if(saisi()===but){S.done=true;card.querySelectorAll('.abox').forEach(b=>{if(cells[+b.dataset.i].v)b.classList.add('good')});card.querySelectorAll('.key').forEach(b=>b.disabled=true);SFX.ok();burstDom();
+   const okFirst=S.tries===0&&!S.copy;fraResult(F,okFirst);$a('#aMsg').textContent=okFirst?'Bravo !':'Bien joué !';speak((okFirst?pick(['Bravo ! ','Parfait ! ','Super ! ']):'Bien joué ! ')+F.full);askFinish(m,o,okFirst,{k:'fr',F},kh);return}
+  SFX.no();S.busy=true;
+  if(S.copy){$a('#aMsg').textContent='Regarde bien le modèle et recopie-le.';setTimeout(()=>{if(card.isConnected)vide(true)},1300);return}
+  S.tries++;
+  if(!libre)card.querySelectorAll('.abox').forEach(b=>{const c=cells[+b.dataset.i];if(c.fixed)return;const ok=c.v.toLowerCase()===c.ch;b.classList.add(ok?'good':'bad');if(ok)c.lock=true});
+  if(S.tries>=2){S.copy=true;card.classList.add('copy');const cp=$a('#aCopy');cp.textContent=F.rep.replace(/'/g,'’');cp.classList.remove('hide');$a('#aMsg').textContent='Voici la réponse. Recopie-la lettre par lettre.';speak(`Voici la réponse : ${F.rep}${/[.!?]$/.test(F.rep)?'':'.'} Recopie-la.`);
+   setTimeout(()=>{if(card.isConnected)vide(true)},1800);return}
+  $a('#aMsg').textContent=F.aide||'Les lettres vertes sont justes. Corrige les autres !';speak('Presque ! '+(F.aide||'Les lettres vertes sont justes. Corrige les autres.'));
+  setTimeout(()=>{if(card.isConnected)vide(libre)},1700)};
+ const key=k=>{if(S.done||S.busy)return;if(spam())return;
+  if(k==='✓'){check();return}
+  if(k==='⌫'){for(let i=cells.length-1;i>=0;i--){const c=cells[i];if(c.v&&!c.fixed&&!c.lock){c.v='';break}}SFX.tap();draw();return}
+  const i=cells.findIndex(c=>!c.v);if(i<0)return;cells[i].v=k;SFX.tap();draw();const t=performance.now(),vite=t-S.frappe<180;S.frappe=t;if(!vite)direLettre(k);
+  if(!libre&&cells.every(c=>c.v)&&but.length<=3)setTimeout(check,250)};
+ $a('#aKb').addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(!b||b.disabled)return;e.preventDefault();key(b.dataset.k)});
+ const kh=e=>{if(!card.isConnected||$('modal').dataset.k!=='flash'){removeEventListener('keydown',kh);return}
+  if(e.key==='Backspace'){e.preventDefault();key('⌫')}else if(e.key==='Enter')key('✓');else if(e.key.length===1&&/[a-zàâéèêëîïôùûçœ]/i.test(e.key))key(e.key.toLowerCase())};
+ addEventListener('keydown',kh);
+}
+
+function fraLibre(o){o=o||{};const max=o.max||48,min=o.min||2;let t='';
+ const m=openModal(`<div class="card ask fra"><div class="ctop"><span class="tag">${esc(o.titre||'✍️ À toi d’écrire')}</span><button class="say" id="aSay" aria-label="Écouter">🔊</button></div>
+  <p class="fraq">${esc(o.consigne||'Écris ce que tu veux.')}</p><div class="fral" id="fL"></div>
+  <div class="kb" id="aKb">${KB_ROWS.map((r,ri)=>`<div class="krow">${[...r].map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}${ri===2?'<button class="key" data-k="’">’</button><button class="key" data-k="?">?</button><button class="key del" data-k="⌫">⌫</button>':''}</div>`).join('')}
+   <div class="krow"><button class="key wide" data-k=" ">espace</button><button class="key ok wide" data-k="✓" disabled>✓ J’ai fini</button></div></div><p class="amsg" id="aMsg"></p></div>`,'libre');
+ const L=m.querySelector('#fL'),ok=m.querySelector('.key.ok'),dis=()=>speak(o.dit||o.consigne||'Écris ce que tu veux.');
+ const draw=()=>{L.textContent=t?fraMaj(t):'';L.classList.toggle('vide',!t);ok.disabled=t.replace(/[^a-zàâäéèêëîïôöùûüçœ]/g,'').length<min};
+ const key=k=>{if(k==='✓'){if(ok.disabled)return;removeEventListener('keydown',kh);const S=fraS(),texte=fraMaj(t.trim());S.ecrits.push({j:today(),q:String(o.garde||o.titre||'').slice(0,60),t:texte});while(S.ecrits.length>30)S.ecrits.shift();save();
+    SFX.ok();closeModal();o.fin&&o.fin(texte);return}
+  if(k==='⌫')t=t.slice(0,-1);else if(t.length<max&&!(k===' '&&(!t||t.endsWith(' '))))t+=k;SFX.tap();draw()};
+ m.querySelector('#aKb').addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(!b||b.disabled)return;e.preventDefault();key(b.dataset.k)});
+ const kh=e=>{if(!L.isConnected||$('modal').dataset.k!=='libre'){removeEventListener('keydown',kh);return}
+  if(e.key==='Backspace'){e.preventDefault();key('⌫')}else if(e.key==='Enter')key('✓');else if(e.key===' '){e.preventDefault();key(' ')}else if(e.key==="'"||e.key==='’')key('’');else if(e.key==='?')key('?');else if(e.key.length===1&&/[a-zàâéèêëîïôùûçœ]/i.test(e.key))key(e.key.toLowerCase())};
+ addEventListener('keydown',kh);m.querySelector('#aSay').onclick=()=>{SFX.tap();dis()};dis();draw()}
+
+function fraCarnet(retour){const o=fraOuverts();retour=typeof retour==='function'?retour:()=>{if(state==='menu')showMenu()};$('bParents').classList.add('hide');
+ const m=openModal(`<div class="card"><div class="ctop"><span class="tag">📒 Le carnet de français · ${o.length} sur ${FRA.length}</span><button class="x" id="fcX">✕</button></div>
+  <h2>Les pages de Bip</h2>
+  <div class="arche mesb">${FRA.map(id=>o.includes(id)?`<button class="mesi" data-i="${id}"><em>${FRA_NOM[id][0]}</em><b>${FRA_NOM[id][1]}</b><br>${FRA_NIV[id][fraI(id).n]}</button>`:`<div class="vide"><em>${FRA_NOM[id][0]}</em>?</div>`).join('')}</div>
+  <p class="instr">Touche une page pour t’entraîner : trois questions, sans chrono.</p></div>`,'carnet');
+ m.querySelector('#fcX').onclick=()=>{SFX.tap();closeModal();retour()};
+ m.querySelectorAll('.mesi').forEach(b=>b.onclick=()=>{SFX.tap();const id=b.dataset.i;let i=0;
+  const suite=()=>{if(i>=3)return fraCarnet(retour);askQ({kind:'fr',F:fraQ(id),title:`${FRA_NOM[id][0]} ${FRA_NOM[id][1]}`,prog:[i,3],done:()=>{i++;setTimeout(suite,450)}})};closeModal();suite()});
+}
+jeuTest({FRA,FRA_GEN,FRA_NOM,FRA_NIV,fraQ,fraOuvre,fraOuverts,fraAuto,fraResult,fraI,fraS,fraAge,fraLibre,fraCarnet,askFra});
 const ETOILES=[[1013,-167,-15,1],[960,-527,-7,1],[2139,192,0,3],[2199,-608,0,2],[2792,388,0,0],[792,460,1,2],[786,-82,1,0],[1148,52,4,2],[244,-572,5,0],[888,74,5,4],[2110,-604,6,0],[2977,89,8,1],[690,165,9,3],[2474,-264,10,4],[2013,-112,10,0],[1163,280,11,3],[3444,-296,12,1],[1919,-597,13,0],[3104,453,13,1],[1867,-631,13,0],[1521,120,14,0],[1047,-290,15,0],[1878,-571,16,4],[2634,-371,16,0],[813,64,16,0],[816,286,17,0],[1383,-697,17,1],[841,-12,17,0],[3321,-470,17,0],[1935,560,18,0],[1224,-473,18,0],[511,499,18,2],[1659,618,18,3],[1071,-264,18,2],[2760,-344,19,0],[1256,-595,19,3],[2069,493,19,0],[2643,-430,19,1],[899,449,19,1],[2522,-690,19,3],[994,164,19,0],[3064,-567,19,0],[1312,-547,20,1],[957,-180,20,0],[1137,319,20,1],[1419,-87,20,3],[318,235,20,3],[2399,259,20,0],[380,893,20,2],[2838,-263,20,0],[109,-180,20,3],[852,-19,21,0],[21,291,21,0],[174,356,21,4],[869,-97,21,0],[2117,-364,21,3],[2227,742,21,3],[2637,126,21,1],[3407,-469,21,4],[470,410,21,0],[1773,146,21,1],[1904,-490,22,1],[3056,403,22,2],[1370,-434,22,3],[101,565,22,3],[830,-3,22,0],[2337,267,22,0],[2692,515,22,3],[1209,-400,23,0],[1393,-593,23,1],[310,423,23,3],[23,592,23,1],[2010,549,23,1],[2525,-343,23,3],[2050,-535,23,0],[2205,-474,23,0],[2189,-422,23,0],[2401,-226,23,0],[1655,564,24,1],[66,-423,24,3],[3260,99,24,3],[2656,-390,24,0],[3459,281,24,4],[2576,-157,24,1],[1785,537,24,0],[3196,626,24,1],[1110,-293,25,0],[3116,340,25,3],[142,607,25,0],[3462,152,25,0],[1405,-550,25,0],[456,41,25,4],[2089,-473,26,0],[1685,205,26,1],[2493,-106,26,0],[832,-178,26,1],[1840,-175,26,0],[1821,-507,26,0],[2857,-299,26,1],[1550,198,26,3],[2293,-94,26,0],[899,372,26,0],[2414,-198,26,0],[287,208,26,1],[849,-341,26,0],[1886,-234,27,2],[2361,64,27,3],[215,602,27,1],[2087,184,27,2],[2246,-431,27,0],[742,332,27,3],[1617,-494,27,2],[1893,-691,27,0],[2627,-373,27,0],[1093,-371,27,3],[2212,271,27,3],[2752,-298,27,3],[2966,106,27,3],[2436,-37,27,4],[2460,615,27,2],[2001,-367,28,1],[2227,-160,28,1],[1607,-644,28,0],[839,-59,28,0],[2476,215,28,2],[2659,46,28,3],[2338,-412,28,0],[770,-51,28,1],[2626,523,28,2],[64,-773,28,2],[1838,-587,28,0],[1219,-243,28,2],[2503,316,28,2],[2770,-254,28,3],[2490,-282,28,0],[33,152,28,0],[1955,110,28,2],[821,-208,28,2],[585,319,29,0],[2388,-634,29,1],[2613,-555,29,3],[297,-616,29,1],[3346,-603,29,3],[569,241,29,0],[2962,451,29,0],[3268,-161,29,1],[957,225,29,4],[595,400,29,0],[2297,-687,29,1],[2397,-261,29,0],[2453,-256,29,0],[2874,-210,29,1],[1118,83,29,0],[1940,383,29,0],[3229,-56,29,2],[462,535,29,2],[1025,-506,29,3],[3408,302,29,2],[595,-135,30,4],[1875,-165,30,0],[2630,-499,30,0],[3314,-3,30,2],[1010,251,30,2],[1465,238,30,2],[755,438,30,1],[2715,-304,30,3],[2864,139,30,0],[324,350,30,1],[844,211,30,0],[1825,-226,30,3],[1997,-232,30,2],[557,478,30,0],[1468,-651,30,1],[1674,445,30,3],[3285,-374,30,0],[951,-301,30,0],[1058,-238,30,0],[2180,383,30,1],[2669,-401,30,1],[348,-30,30,4],[2074,-425,30,0],[1556,415,31,4],[1916,-681,31,0],[2302,718,31,1],[2881,677,31,3],[2530,-380,31,0],[2927,280,31,3],[3053,-148,31,2],[1338,59,31,3],[1624,-162,31,3],[2744,-368,31,4],[3094,-473,31,3],[877,-358,31,3],[1403,344,31,3],[1428,-570,31,3],[1739,-630,31,0],[2248,-421,31,0],[2547,-560,31,3],[1348,480,31,1],[2588,248,31,1],[2588,368,32,3],[766,412,32,0],[994,-432,32,0],[1432,517,32,2],[2572,657,32,0],[2814,-270,32,0],[725,70,32,2],[764,-224,32,3],[2206,-650,32,1],[2544,94,32,3],[3182,302,32,2],[2675,-370,32,3],[3548,776,32,3],[2303,-406,32,0],[3028,-8,32,0],[3222,706,32,0],[446,-403,32,1],[568,-742,32,4],[2446,-47,32,3],[2847,327,32,0],[1123,-433,33,3],[2753,-29,33,3],[98,309,33,3],[685,-550,33,0],[1020,-619,33,1],[2116,-267,33,3],[2605,-250,33,0],[3437,-158,33,1],[937,225,33,4],[2260,-253,33,4],[2312,590,33,3],[165,-467,33,2],[782,-162,33,0],[1839,570,33,1],[1534,-700,33,0],[1580,-617,33,0],[2867,-277,33,3],[2580,-432,33,1],[1173,-249,33,2],[1686,154,33,1],[2613,-564,33,0],[2698,-98,33,3],[636,-625,34,2],[3327,582,34,3],[811,-24,34,0],[1013,129,34,2],[1276,607,34,2],[2914,31,34,1],[2037,-6,34,1],[2307,-447,34,0],[286,637,34,0],[1317,64,34,2],[1939,34,34,4],[463,388,34,4],[672,159,34,1],[1543,-613,34,3],[3404,108,34,0],[221,-433,34,4],[283,296,34,2],[2074,-417,34,0],[2281,-521,34,2],[2400,-384,34,0],[2666,277,34,2],[3112,-662,34,1],[3113,618,34,3],[123,578,34,2],[1377,-590,34,0],[1542,234,34,1],[2866,-49,34,0],[171,-102,35,3],[1543,429,35,1],[2825,334,35,0],[408,32,35,1],[602,125,35,0],[1054,-279,35,3],[1192,-530,35,0],[2289,333,35,2],[2997,195,35,4],[1696,331,35,3],[2587,144,35,4],[3425,246,35,2],[3421,-513,35,1],[260,-159,35,2],[2255,404,35,2],[2767,-460,35,0],[2844,-211,35,3],[1241,92,35,3],[1453,99,35,2],[1518,168,35,0],[3424,662,35,3],[672,192,35,3],[1100,220,35,1],[2374,-34,35,0],[2507,389,35,2],[3326,62,35,1],[558,-98,35,3],[838,99,35,0],[1492,-546,35,0],[1733,-319,35,2],[2644,-154,35,1],[867,-148,36,1],[2149,-461,36,0],[49,-88,36,3],[341,-515,36,0],[645,-338,36,0],[1698,-148,36,2],[2305,-363,36,3],[3022,-662,36,2],[245,486,36,3],[1161,244,36,2],[2531,-380,36,0],[2753,727,36,2],[3045,-125,36,2],[1095,165,36,1],[2180,304,36,3],[2343,-281,36,3],[1853,-604,36,3],[210,-82,36,3],[512,90,36,2],[794,-68,36,0],[861,-224,36,2],[1032,340,36,1],[1359,472,36,1],[1427,-405,36,1],[1777,18,36,2],[2536,-424,36,3],[649,156,37,3],[1904,-14,37,1],[2111,644,37,0],[2320,291,37,1],[756,411,38,3],[2684,569,38,3],[657,175,38,3],[1060,206,38,2],[1729,693,38,4],[2357,263,38,0],[1884,698,39,0],[1482,260,39,3],[1850,-7,39,1],[2551,309,39,0],[1312,182,39,3],[1317,288,40,2],[2332,314,41,0],[2394,269,42,3],[2515,820,42,2],[1346,119,43,1],[1884,414,43,2],[1980,279,43,2],[1975,175,43,2],[2836,369,43,4],[2360,778,43,1],[1867,283,44,3],[2631,866,44,1],[2812,376,44,1],[2374,261,46,2],[1308,215,47,1],[2631,552,49,1],[2444,758,50,2],[2404,299,50,0]];
 const ETOILE_NOM={"0":"Sirius","1":"Canopus","2":"Arcturus","4":"Véga","5":"Capella","6":"Rigel","7":"Procyon","9":"Bételgeuse","11":"Altaïr","12":"Aldébaran","13":"Antarès","14":"Spica","15":"Pollux","16":"Fomalhaut","18":"Deneb","20":"Régulus","23":"Shaula","24":"Bellatrix","25":"Elnath","27":"Alnilam","31":"Mirfak","32":"Dubhé","36":"Alkaïd","44":"Castor","45":"Alphard","46":"Hamal","48":"l’étoile Polaire","49":"Nunki","51":"Alnitak","52":"Alphératz","54":"Saïph","56":"Kochab","57":"Ras Alhague","59":"Algol","60":"Dénébola","64":"Schedar","65":"Mintaka","66":"la Perle","67":"Etamin","71":"Caph","72":"Mizar","78":"Mérak","80":"Enif","99":"Algieba","153":"Cor Caroli","179":"Mira","186":"Albiréo","279":"Ras Algethi","328":"Thuban"};
 const CIEL_FIG={"triangle-hiver":{"n":"le Triangle d’hiver","l":[[9,7],[7,0],[0,9]]},"orion":{"n":"Orion","l":[[9,24],[24,65],[65,27],[27,51],[51,54],[54,6],[6,65],[51,9]]},"taureau":{"n":"le Taureau","l":[[25,290],[290,332],[332,326],[326,254],[254,12],[12,168]]},"grand-chien":{"n":"le Grand Chien","l":[[43,0],[0,176],[176,33],[33,86],[33,21]]},"gemeaux":{"n":"les Gémeaux","l":[[146,162],[162,44],[44,15],[15,291],[291,333],[333,40]]},"cocher":{"n":"le Cocher","l":[[5,38],[38,101],[101,25],[25,110],[110,5]],"p":[164,330,201]},"hexagone":{"n":"le Grand Hexagone d’hiver","l":[[0,7],[7,15],[15,5],[5,12],[12,6],[6,0]]},"lion":{"n":"le Lion","l":[[163,337],[337,267],[267,99],[99,288],[288,20],[20,239],[239,60],[60,93],[93,99]]},"crabe":{"n":"le Crabe","l":[[341,355],[355,340],[340,345],[340,286]]},"grande-ourse":{"n":"la Grande Ourse","l":[[36,72],[72,29],[29,233],[233,84],[84,78],[78,32],[32,233]]},"petite-ourse":{"n":"la Petite Ourse","l":[[48,352],[352,344],[344,350],[350,56],[56,183],[183,357],[357,350]]},"cassiopee":{"n":"Cassiopée","l":[[71,64],[64,88],[88,107],[107,250]]},"bouvier":{"n":"le Bouvier","l":[[108,2],[2,115],[115,276],[276,283],[283,177],[177,314],[314,2]]},"couronne":{"n":"la Couronne boréale","l":[[342,329],[329,66],[66,335],[335,354],[354,343],[343,358]]},"chevelure":{"n":"la Chevelure de Bérénice","l":[[348,347],[347,351]]},"chiens":{"n":"les Chiens de chasse","l":[[153,346]]},"vierge":{"n":"la Vierge","l":[[14,327],[327,252],[252,136],[327,338],[338,324]]},"hercule":{"n":"Hercule","l":[[124,132],[132,293],[293,200],[200,339],[339,199],[339,132]]},"lyre":{"n":"la Lyre","l":[[4,353],[353,349],[349,219],[219,271],[271,353]]},"dragon":{"n":"le Dragon","l":[[67,128],[128,356],[356,331],[331,67],[331,184],[184,204],[204,119],[119,230],[230,328],[328,336],[336,334]]},"scorpion":{"n":"le Scorpion","l":[[102,77],[77,149],[77,150],[150,13],[13,134],[134,73],[73,185],[185,325],[325,237],[237,37],[37,81],[81,23]]},"serpentaire":{"n":"le Serpentaire","l":[[57,125],[125,83],[83,94],[94,118],[118,209],[209,57]]},"cygne":{"n":"le Cygne","l":[[18,62],[62,186],[144,62],[62,87]]},"sagittaire":{"n":"le Sagittaire","l":[[165,116],[116,34],[34,165],[34,98],[98,205],[205,116],[116,133],[133,205],[205,49],[49,236],[236,98]]},"triangle-ete":{"n":"le Triangle d’été","l":[[4,18],[18,11],[11,4]]}};
@@ -7499,8 +7761,8 @@ function sablierQuestions(k,o){const n=sablierN();
   const D=spDefi(n).map(x=>{const w=[x.m.w,x.m.e||'',null];w.lv=2;w.m=x.m;w.flash=x.flash;w.why='rev';w.isNew=false;return{kind:'sp',w}});
   while(D.length<n)D.push({kind:'sp',easy:true});return D}
  if(k===1)return mDefi(n).map(M=>({kind:'m',M}));
- const outils=mesOuverts().length>0;
- return Array.from({length:n},(_,i)=>o&&o.theme?{kind:'m',M:o.theme(i)}:i%2?(outils?{kind:'m',M:mesQ()}:{kind:'m',easy:false}):{kind:'sp',easy:false})}
+ const outils=mesOuverts().length>0,carnet=fraOuverts().length>0,theme=t=>t&&t.fra?{kind:'fr',F:t}:{kind:'m',M:t};
+ return Array.from({length:n},(_,i)=>o&&o.theme?theme(o.theme(i)):i%2?(outils?{kind:'m',M:mesQ()}:{kind:'m',easy:false}):carnet?{kind:'fr',F:fraQ()}:{kind:'sp',easy:false})}
 const sablierGrains=(g,n)=>`<div class="sabl">${Array.from({length:n},(_,i)=>`<i class="${i<g?'on':''}">⏳</i>`).join('')}</div>`;
 let sablierCur=null;
 function sablierManche(k,o){o=o||{};const Qs=sablierQuestions(k,o),n=Qs.length,T={k,n,i:0,grains:0,fini:false};sablierCur=T;
@@ -7527,11 +7789,12 @@ function sablierOuvre(){const S=sablierS(),n=sablierN(),k=S.m.findIndex(x=>x===n
   <h2>${k<0?'Le sablier est plein pour aujourd’hui !':'La révision de la semaine'}</h2>
   <div class="sabm">${SABLIER_NOMS.map((t,i)=>`<div class="${S.m[i]!==null?'fait':''}"><b>${['✏️','🔢','🎁'][i]} Manche ${i+1}</b>${t}<br>${S.m[i]!==null?`${S.m[i]} grain${S.m[i]>1?'s':''} sur ${n} ✓`:'à jouer'}</div>`).join('')}</div>
   <p class="instr">${k<0?`Tu as gagné ${tot} grain${tot>1?'s':''} de temps. Reviens demain !`:'Les mots et les calculs qui t’ont résisté reviennent. Chaque bonne réponse du premier coup donne un grain de temps.'}</p>
-  <div class="btns">${k<0?'<button class="btn" id="soRe">Rejouer une manche</button>':`<button class="btn main" id="soGo">${S.m.some(x=>x!==null)?'Manche suivante':'C’est parti !'}</button>`}${SAVE.arche?'<button class="btn" id="soAr">🚢 L’Arche</button>':''}${mesOuverts().length?'<button class="btn" id="soMes">🧰 Boîte à mesures</button>':''}</div></div>`,'sablier');
+  <div class="btns">${k<0?'<button class="btn" id="soRe">Rejouer une manche</button>':`<button class="btn main" id="soGo">${S.m.some(x=>x!==null)?'Manche suivante':'C’est parti !'}</button>`}${SAVE.arche?'<button class="btn" id="soAr">🚢 L’Arche</button>':''}${mesOuverts().length?'<button class="btn" id="soMes">🧰 Boîte à mesures</button>':''}${fraOuverts().length?'<button class="btn" id="soFra">📒 Carnet de français</button>':''}</div></div>`,'sablier');
  speak(k<0?'Le sablier est plein pour aujourd’hui ! Reviens demain.':'Le Défi du Sablier : la révision de la semaine. '+SABLIER_NOMS[k]+' !');
  m.querySelector('#soX').onclick=sablierFerme;
  const go=m.querySelector('#soGo'),re=m.querySelector('#soRe'),ar=m.querySelector('#soAr'),bm=m.querySelector('#soMes');
  if(bm)bm.onclick=()=>{SFX.tap();mesBoite(sablierOuvre)};
+ const bf=m.querySelector('#soFra');if(bf)bf.onclick=()=>{SFX.tap();fraCarnet(sablierOuvre)};
  if(go)go.onclick=()=>{SFX.tap();sablierManche(k,{fin:sablierOuvre})};
  if(re)re.onclick=()=>{SFX.tap();sablierManche(Math.floor(Math.random()*3),{fin:sablierOuvre})};
  if(ar)ar.onclick=()=>{SFX.tap();archeMontre(sablierOuvre)};
@@ -7731,6 +7994,268 @@ function mesBoite(retour){const o=mesOuverts();retour=typeof retour==='function'
   const suite=()=>{if(i>=3)return mesBoite(retour);askQ({kind:'m',M:mesQ(id),title:`${MES_NOM[id][0]} ${MES_NOM[id][1]}`,prog:[i,3],done:()=>{i++;setTimeout(suite,450)}})};closeModal();suite()});
 }
 jeuTest({MES,MES_GEN,mesQ,mesOuvre,mesOuverts,mesAuto,mesResult,mesI,mesS,mesBoite,mesAge});
+MES.push('compteur','diagramme','calendrier','partage');
+Object.assign(MES_NOM,{compteur:['🧮','Le compteur'],diagramme:['📊','Le diagramme'],calendrier:['📅','Le calendrier'],partage:['🍰','Le partage']});
+Object.assign(MES_NIV,{
+ compteur:['La boîte de dix','Dizaines et unités','Les centaines','Multiplier par 10 et par 100','Diviser par 10, multiplier par 1 000','Les nombres à virgule et les zéros'],
+ diagramme:['Compter les cases','Lire une barre, lire une case','Comparer deux barres','De 5 en 5, et le total','Entre deux traits, et la case qui manque','Les grands nombres, et « combien de fois plus »'],
+ calendrier:['Les jours de la semaine','Le calendrier du mois','Les mois de l’année','Lire une année sur la frise','Les siècles','Les millions d’années'],
+ partage:['Partager entre amis','La moitié','Le quart et le tiers','Lire une fraction','La fraction d’un nombre','Les dixièmes et la virgule']});
+const mesOpts=(ans,L)=>[...new Set(L.map(mesR))].filter(v=>v>0&&v!==ans&&Number.isFinite(v)&&(Number.isInteger(v)||!Number.isInteger(ans)));
+
+function mesDixSVG(n,aide){
+ let s='<svg class="mesv large" viewBox="0 0 300 132" role="img" aria-label="Une boîte de dix cases"><rect x="12" y="10" width="276" height="112" rx="12" fill="#3b2f7a"/>';
+ for(let i=0;i<10;i++){const cx=42+(i%5)*54,cy=39+Math.floor(i/5)*54,plein=i<n;
+  s+=`<rect x="${cx-25}" y="${cy-25}" width="50" height="50" rx="8" fill="${plein?'#fffaf0':'#e9e2ff'}"/>`;
+  if(plein)s+=`<circle cx="${cx}" cy="${cy}" r="18" fill="#ffc23d" stroke="#d9a520" stroke-width="3"/>`;
+  if(aide==='pleins'&&plein)s+=`<text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle" font-size="19" font-weight="700" fill="#5a3a00">${i+1}</text>`;
+  if(aide==='vides'&&!plein)s+=`<text x="${cx}" y="${cy}" dy=".35em" text-anchor="middle" font-size="19" font-weight="700" fill="#e0457b">${i-n+1}</text>`}
+ return s+'</svg>'}
+function mesCubesSVG(c,d,u,aide){const k=c?8:9,H=10*k,cols=Math.ceil(u/5),W=c*(H+6)+d*(k+4)+(u?cols*(k+3)+6:0),VW=Math.max(W+40,c?270:200);let x=mesR((VW-W)/2);
+ const lignes=(x0,nx)=>{let p='';for(let i=1;i<nx;i++)p+=`M${mesR(x0+i*k)} 8V${8+H}`;for(let j=1;j<10;j++)p+=`M${x0} ${8+j*k}H${mesR(x0+nx*k)}`;return p};
+ let s=`<svg class="mesv large" viewBox="0 0 ${VW} ${H+40}" role="img" aria-label="Des cubes : des plaques de cent, des barres de dix et des cubes seuls">`;
+ for(let i=0;i<c;i++){s+=`<rect x="${x}" y="8" width="${H}" height="${H}" rx="3" fill="#8fd3ff" stroke="#1d7fd1" stroke-width="2"/><path d="${lignes(x,10)}" fill="none" stroke="#1d7fd1" stroke-width="1" opacity=".55"/>`;x=mesR(x+H+6)}
+ for(let i=0;i<d;i++){s+=`<rect x="${x}" y="8" width="${k}" height="${H}" rx="2" fill="#ffd166" stroke="#d9a520" stroke-width="2"/><path d="${lignes(x,1)}" fill="none" stroke="#d9a520" stroke-width="1"/>`;x=mesR(x+k+4)}
+ x=mesR(x+6);for(let i=0;i<u;i++)s+=`<rect x="${mesR(x+Math.floor(i/5)*(k+3))}" y="${8+H-k-(i%5)*(k+3)}" width="${k}" height="${k}" rx="2" fill="#ff9ab8" stroke="#e0457b" stroke-width="2"/>`;
+ if(aide){const P=[];if(c)P.push(mesPl(c,'centaine'));if(d)P.push(mesPl(d,'dizaine'));if(u)P.push(mesPl(u,'unité'));
+  s+=`<text x="${VW/2}" y="${H+29}" text-anchor="middle" font-size="15" font-weight="700" fill="#e0457b">${P.length>2?P[0]+', '+P[1]+' et '+P[2]:P.join(' et ')}</text>`}
+ return s+'</svg>'}
+function mesGlisseSVG(a,k,o){o=o||{};const r=mesR(a*Math.pow(10,k)),N=Number.isInteger(a)&&Number.isInteger(r)?4:5,W=60,X0=(336-N*W)/2;
+ const NOMS=['milliers','centaines','dizaines','unités','dixièmes'],cx=i=>X0+i*W+W/2;
+ const D=v=>{const t=Math.round(v*10);return[0,1,2,3,4].map(i=>Math.floor(t/Math.pow(10,4-i))%10)};
+ const vus=d=>{let p=d.findIndex(x=>x>0);if(p<0||p>3)p=3;return d.map((x,i)=>i<=3?i>=p:x>0)};
+ const dA=D(a),vA=vus(dA),dR=D(r),vR=vus(dR),f=Math.pow(10,Math.abs(k));
+ let s='<svg class="mesv large" viewBox="0 0 336 148" role="img" aria-label="Le tableau des nombres : milliers, centaines, dizaines, unités">';
+ for(let i=0;i<N;i++){const x=X0+i*W;
+  s+=`<rect x="${x}" y="6" width="${W}" height="24" fill="${i===3?'#ffd3e2':i===4?'#d6f3ff':'#e9e2ff'}" stroke="#3b2f7a" stroke-width="2"/><text x="${cx(i)}" y="18" dy=".35em" text-anchor="middle" font-size="11.5" font-weight="700" fill="#26214d">${NOMS[i]}</text>`;
+  s+=`<rect x="${x}" y="30" width="${W}" height="44" fill="#fffaf0" stroke="#3b2f7a" stroke-width="2"/><rect x="${x}" y="100" width="${W}" height="42" fill="#fff" stroke="#3b2f7a" stroke-width="2"/>`;
+  if(vA[i])s+=`<text x="${cx(i)}" y="52" dy=".35em" text-anchor="middle" font-size="30" font-weight="700" fill="#26214d">${dA[i]}</text>`}
+ if(vA[4])s+=`<text x="${X0+4*W}" y="66" text-anchor="middle" font-size="40" font-weight="700" fill="#e0457b">,</text>`;
+  if(o.aide){for(let j=0;j<N;j++){if(!vR[j])continue;const src=j+k,x=X0+j*W;
+   if(src>=0&&src<=4&&vA[src])s+=`<line x1="${cx(src)}" y1="72" x2="${cx(j)}" y2="102" stroke="#ff6f9f" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/><text x="${cx(j)}" y="121" dy=".35em" text-anchor="middle" font-size="30" font-weight="700" fill="#e0457b">${dR[j]}</text>`;
+   else s+=`<rect x="${x+9}" y="106" width="${W-18}" height="30" rx="6" fill="#ffd3e2" stroke="#e0457b" stroke-width="2.5" stroke-dasharray="6 4"/>`}
+  if(vR[4])s+=`<text x="${X0+4*W}" y="134" text-anchor="middle" font-size="40" font-weight="700" fill="#e0457b">,</text>`}
+ return s+`<text x="168" y="87" dy=".35em" text-anchor="middle" font-size="16" font-weight="700" fill="#3b2f7a" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">🧮 ${o.badge||`${k>0?'×':'÷'} ${f===1000?'1 000':f}`}</text></svg>`}
+function mesZerosSVG(z,aide){const pos=[];let x=0;for(let i=0;i<=z;i++){if(i&&(z-i+1)%3===0)x+=10;pos.push(x);x+=26}const x0=mesR((336-x)/2);
+ let s='<svg class="mesv large" viewBox="0 0 336 96" role="img" aria-label="Un grand nombre : un 1 suivi de zéros">';
+ pos.forEach((p,i)=>{const X=mesR(x0+p);
+  s+=`<rect x="${X}" y="14" width="24" height="44" rx="6" fill="${i?'#fffaf0':'#ffe08a'}" stroke="#3b2f7a" stroke-width="2"/><text x="${X+12}" y="36" dy=".35em" text-anchor="middle" font-size="28" font-weight="700" fill="#26214d">${i?0:1}</text>`;
+  if(aide&&i)s+=`<text x="${X+12}" y="78" text-anchor="middle" font-size="14" font-weight="700" fill="#e0457b">${i}</text>`});
+ return s+'</svg>'}
+
+const MES_SERIES=[
+ {tout:'de cristaux',cat:[['','cristal rouge','cristaux rouges','#e8413c','Rouges'],['','cristal bleu','cristaux bleus','#2f8fe0','Bleus'],['','cristal vert','cristaux verts','#3fae5a','Verts'],['','cristal jaune','cristaux jaunes','#f2b90c','Jaunes']]},
+ {tout:'d’animaux',cat:[['🐱','chat','chats','#f08a3c','Chats'],['🐶','chien','chiens','#a9744f','Chiens'],['🐰','lapin','lapins','#9a8fbf','Lapins'],['🐔','poule','poules','#e0457b','Poules']]},
+ {tout:'de fruits',cat:[['🍎','pomme','pommes','#e8413c','Pommes'],['🍌','banane','bananes','#f2b90c','Bananes'],['🍓','fraise','fraises','#e0457b','Fraises'],['🍐','poire','poires','#7fbf3f','Poires']]}];
+const MES_AMIS=['Bip','Pip','Aube'];
+const mesNb=(v,c)=>`${v} ${v>1?c[2]:c[1]}`;
+const mesIcone=(c,x,y,t)=>c[0]?`<text x="${x}" y="${y}" dy=".35em" text-anchor="middle" font-size="${t}">${c[0]}</text>`:`<path d="M${x} ${mesR(y-t/2)} L${mesR(x+t*.42)} ${y} L${x} ${mesR(y+t/2)} L${mesR(x-t*.42)} ${y} Z" fill="${c[3]}" stroke="#3b2f7a" stroke-width="1.5" stroke-linejoin="round"/>`;
+function mesBarresSVG(V,o){const n=V.length,Y0=184,HP=150,y=v=>mesR(Y0-v/o.max*HP),bw=n>3?36:44,gap=(196-n*bw)/(n+1),aide=o.aide||[];
+ let s='<svg class="mesv" viewBox="0 0 260 226" role="img" aria-label="Un diagramme en barres">';
+ for(let i=0;i*o.pas<=o.max;i++){const v=i*o.pas,gros=v%o.lab===0;
+  s+=`<line x1="52" y1="${y(v)}" x2="252" y2="${y(v)}" stroke="${gros?'#b9a7e6':'#e4dcf7'}" stroke-width="${gros?1.6:1}"/>`;
+  if(gros&&!o.sansNombres)s+=`<text x="46" y="${y(v)}" dy=".35em" text-anchor="end" font-size="${o.max>=100?11.5:13}" font-weight="700" fill="#26214d">${v}</text>`}
+ V.forEach(([v,c],i)=>{const x=mesR(54+gap+i*(bw+gap)),xc=mesR(x+bw/2),h1=HP/o.max;
+  if(o.cases)for(let j=0;j<v;j++){s+=`<rect x="${x}" y="${mesR(y(j+1)+1)}" width="${bw}" height="${mesR(h1-2)}" rx="4" fill="${c[3]}"/>`;
+   if(aide.includes(i))s+=`<text x="${xc}" y="${mesR(y(j+1)+h1/2)}" dy=".35em" text-anchor="middle" font-size="${Math.min(15,mesR(h1-3))}" font-weight="700" fill="#fff">${j+1}</text>`}
+  else{s+=`<rect x="${x}" y="${y(v)}" width="${bw}" height="${mesR(Y0-y(v))}" rx="3" fill="${c[3]}"/>`;
+   if(aide.includes(i))s+=`<line x1="40" y1="${y(v)}" x2="${mesR(x+bw)}" y2="${y(v)}" stroke="#e0457b" stroke-width="2.5" stroke-dasharray="6 4"/>`}
+  s+=mesIcone(c,xc,203,20)});
+ return s+`<path d="M52 26 V${Y0} H254" fill="none" stroke="#3b2f7a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+function mesTableSVG(L,C,T,o){o=o||{};const nc=C.length+(o.tot?1:0),cw=mesR(236/nc),H=44+L.length*36+30,X=j=>mesR(92+j*cw),Y=i=>44+i*36;
+ let s=`<svg class="mesv large" viewBox="0 0 336 ${H}" role="img" aria-label="Un tableau à double entrée">`;
+ const boite=(x,y,w,f)=>`<rect x="${x}" y="${y}" width="${w}" height="36" fill="${f}" stroke="#3b2f7a" stroke-width="2"/>`;
+ C.forEach((c,j)=>{s+=boite(X(j),8,cw,'#e9e2ff')+mesIcone(c,mesR(X(j)+cw/2),26,19)});
+ if(o.tot)s+=boite(X(C.length),8,cw,'#d6f3ff')+`<text x="${mesR(X(C.length)+cw/2)}" y="26" dy=".35em" text-anchor="middle" font-size="13" font-weight="700" fill="#26214d">Total</text>`;
+ L.forEach((nom,i)=>{s+=boite(8,Y(i),84,'#fff3d6')+`<text x="50" y="${Y(i)+18}" dy=".35em" text-anchor="middle" font-size="15" font-weight="700" fill="#5a3a00">${nom}</text>`;
+  T[i].forEach((v,j)=>{s+=boite(X(j),Y(i),cw,v===null?'#ffd3e2':'#fffaf0')+`<text x="${mesR(X(j)+cw/2)}" y="${Y(i)+18}" dy=".35em" text-anchor="middle" font-size="19" font-weight="700" fill="${v===null?'#e0457b':'#26214d'}">${v===null?'?':v}</text>`});
+  if(o.tot)s+=boite(X(C.length),Y(i),cw,'#eefaff')+`<text x="${mesR(X(C.length)+cw/2)}" y="${Y(i)+18}" dy=".35em" text-anchor="middle" font-size="19" font-weight="700" fill="#1d7fd1">${o.tot[i]}</text>`});
+ for(const[i,j]of o.vise||[])s+=`<rect x="${mesR(X(j)+2.5)}" y="${Y(i)+2.5}" width="${mesR(cw-5)}" height="31" rx="5" fill="none" stroke="#e0457b" stroke-width="3.5"/>`;
+ if(o.calcul)s+=`<text x="168" y="${H-9}" text-anchor="middle" font-size="18" font-weight="700" fill="#e0457b">${o.calcul}</text>`;
+ return s+'</svg>'}
+
+const MES_JOURS=['lundi','mardi','mercredi','jeudi','vendredi','samedi','dimanche'];
+const MES_MOIS=['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+const MES_MOIS_COURT=['janv.','févr.','mars','avril','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const mesDe=mot=>(/^[aeiouéèo]/.test(mot)?'d’':'de ')+mot;
+const mesMaj=t=>t.charAt(0).toUpperCase()+t.slice(1);
+function mesSemaineSVG(a,b,aide){
+ let s='<svg class="mesv large" viewBox="0 0 336 118" role="img" aria-label="Les sept jours de la semaine">';
+ for(let i=0;i<7;i++){const x=7+i*46,f=i===a?'#ffe08a':i===b?'#ffd3e2':'#fffaf0',t=i===a?'#d9a520':i===b?'#e0457b':'#b9a7e6';
+  s+=`<rect x="${x}" y="36" width="42" height="42" rx="9" fill="${f}" stroke="${t}" stroke-width="${i===a||i===b?3.5:2}"/><text x="${x+21}" y="57" dy=".35em" text-anchor="middle" font-size="13" font-weight="700" fill="#26214d">${MES_JOURS[i].slice(0,3)}.</text>`;
+  if(i===a||i===b)s+=`<text x="${x+21}" y="26" text-anchor="middle" font-size="22">${i===a?'🤖':'🎉'}</text>`;
+  if(aide&&i>a&&i<=b)s+=`<path d="M${x-25} 82 Q${x-2} 100 ${x+21} 82" fill="none" stroke="#e0457b" stroke-width="2.5" stroke-linecap="round"/><text x="${x-2}" y="112" text-anchor="middle" font-size="14" font-weight="700" fill="#e0457b">${i-a}</text>`}
+ return s+'</svg>'}
+const mesAn=()=>{const a=+String(today()).slice(0,4);return a>=2020&&a<=2100?a:2027};
+function mesCalendrierSVG(an,m,j,cible){const d0=(new Date(an,m,1).getDay()+6)%7,nb=new Date(an,m+1,0).getDate(),rangs=Math.ceil((d0+nb)/7);
+ let s=`<svg class="mesv" viewBox="0 0 300 ${58+rangs*30}" role="img" aria-label="Le calendrier du mois"><rect x="8" y="4" width="284" height="${50+rangs*30}" rx="12" fill="#fffaf0" stroke="#3b2f7a" stroke-width="3"/>`;
+ s+=`<text x="150" y="23" text-anchor="middle" font-size="16" font-weight="700" fill="#3b2f7a">${MES_MOIS[m]} ${an}</text>`;
+ 'LMMJVSD'.split('').forEach((c,i)=>{s+=`<text x="${30+i*40}" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="${i>4?'#e0457b':'#5d5285'}">${c}</text>`});
+ for(let n=1;n<=nb;n++){const p=d0+n-1,x=30+(p%7)*40,y=65+Math.floor(p/7)*30;
+  if(n===j)s+=`<rect x="${x-17}" y="${y-13}" width="34" height="26" rx="8" fill="#ffc23d" stroke="#d9a520" stroke-width="2"/>`;
+  if(n===cible)s+=`<rect x="${x-17}" y="${y-13}" width="34" height="26" rx="8" fill="#ffd3e2" stroke="#e0457b" stroke-width="2.5" stroke-dasharray="5 3"/>`;
+  s+=`<text x="${x}" y="${y}" dy=".35em" text-anchor="middle" font-size="15" font-weight="700" fill="#26214d">${n}</text>`}
+ return s+'</svg>'}
+function mesAnneeSVG(a,b,sous){
+ let s='<svg class="mesv large" viewBox="0 0 336 124" role="img" aria-label="Les douze mois de l’année">';
+ for(let i=0;i<12;i++){const x=6+(i%6)*54,y=i<6?10:66,f=i===a?'#ffe08a':i===b?'#ffd3e2':'#fffaf0',t=i===a?'#d9a520':i===b?'#e0457b':'#b9a7e6',p=sous?sous(i):'';
+  s+=`<rect x="${x}" y="${y}" width="52" height="48" rx="9" fill="${f}" stroke="${t}" stroke-width="${i===a||i===b?3.5:2}"/><text x="${x+26}" y="${y+(sous?19:25)}" dy=".35em" text-anchor="middle" font-size="13.5" font-weight="700" fill="#26214d">${MES_MOIS_COURT[i]}</text>`;
+  if(p!=='')s+=`<text x="${x+26}" y="${y+37}" dy=".35em" text-anchor="middle" font-size="14" font-weight="700" fill="#e0457b">${p}</text>`}
+ return s+'</svg>'}
+function mesFriseSVG(t0,t1,pas,lab,P,o){o=o||{};const sens=t1>t0?1:-1,x=t=>mesR(20+(t-t0)/(t1-t0)*296),nt=Math.round(Math.abs(t1-t0)/pas);
+ let s='<svg class="mesv large" viewBox="0 0 336 132" role="img" aria-label="Une frise du temps">';
+ if(o.titre)s+=`<text x="168" y="13" text-anchor="middle" font-size="12" font-weight="700" fill="#5d5285">${o.titre}</text>`;
+ if(o.bande)s+=`<rect x="${Math.min(x(o.bande[0]),x(o.bande[1]))}" y="64" width="${mesR(Math.abs(x(o.bande[1])-x(o.bande[0])))}" height="32" rx="5" fill="#ffd3e2"/><text x="${mesR((x(o.bande[0])+x(o.bande[1]))/2)}" y="126" text-anchor="middle" font-size="13" font-weight="700" fill="#e0457b">${o.bande[2]}</text>`;
+ s+='<line x1="12" y1="80" x2="324" y2="80" stroke="#3b2f7a" stroke-width="4" stroke-linecap="round"/>';
+ for(let i=0;i<=nt;i++){const t=t0+sens*i*pas,gros=t%lab===0,moyen=!gros&&t%(lab/2)===0,rose=o.compte!==undefined&&P[0]&&(t-o.compte)*sens>0&&(t-P[0][0])*sens<=0;
+  s+=`<line x1="${x(t)}" y1="${gros?65:moyen?70:75}" x2="${x(t)}" y2="${gros?95:moyen?90:85}" stroke="${rose?'#e0457b':'#3b2f7a'}" stroke-width="${rose?2.6:gros?3:moyen?2:1.3}" stroke-linecap="round"/>`;
+  if(gros)s+=`<text x="${x(t)}" y="110" text-anchor="middle" font-size="12.5" font-weight="700" fill="#26214d">${o.fin&&i===nt?o.fin:t}</text>`}
+ P.forEach(([t,e],i)=>{s+=`<line x1="${x(t)}" y1="48" x2="${x(t)}" y2="80" stroke="#1d7fd1" stroke-width="2.5" stroke-linecap="round"/><circle cx="${x(t)}" cy="80" r="4.5" fill="#1d7fd1"/><text x="${x(t)}" y="40" text-anchor="middle" font-size="22">${e}</text>`;
+  if(o.compte!==undefined&&!i)s+=`<line x1="${x(t)}" y1="82" x2="${x(t)}" y2="122" stroke="#e0457b" stroke-width="2.5" stroke-dasharray="5 4" stroke-linecap="round"/>`;
+  if(o.dates)s+=`<text x="${x(t)}" y="126" text-anchor="middle" font-size="13" font-weight="700" fill="#e0457b">${t}</text>`});
+ return s+'</svg>'}
+const MES_ESPACE=[
+ [1610,'🪐','Galilée voit les lunes de Jupiter'],[1781,'🔭','On découvre Uranus'],[1846,'🔵','On découvre Neptune'],[1930,'❄️','On découvre Pluton'],
+ [1957,'🛰️','Spoutnik, le premier satellite, part'],[1961,'🌍','Gagarine fait le tour de la Terre'],[1969,'🌙','On marche sur la Lune'],[1977,'📡','Les sondes Voyager partent'],
+ [1981,'🚀','La première navette décolle'],[1990,'🔭','Le télescope Hubble part'],[1997,'🚙','Un petit robot roule sur Mars'],[2000,'🏠','On habite la Station spatiale'],
+ [2012,'🤖','Curiosity se pose sur Mars'],[2014,'☄️','Philae se pose sur une comète'],[2015,'💙','New Horizons survole Pluton'],[2019,'⚫','On voit la première image d’un trou noir'],[2021,'🚁','Un hélicoptère vole sur Mars']];
+const MES_JADIS=[[375,'🐟','Le Tiktaalik'],[335,'🌍','La Pangée'],[300,'🦟','La libellule géante'],[150,'🦕','Le stégosaure'],[66,'☄️','L’astéroïde']];
+
+function mesBiscuitsSVG(n,k,aide){const par=n/k,biscuit=(x,y,r)=>`<circle cx="${mesR(x)}" cy="${y}" r="${r}" fill="#d9a05b" stroke="#8a5a2b" stroke-width="2.5"/><circle cx="${mesR(x-r*.3)}" cy="${mesR(y-r*.2)}" r="${mesR(r*.17)}" fill="#5a3a00"/><circle cx="${mesR(x+r*.35)}" cy="${mesR(y+r*.25)}" r="${mesR(r*.17)}" fill="#5a3a00"/>`;
+ let s='<svg class="mesv large" viewBox="0 0 336 168" role="img" aria-label="Des biscuits à partager dans des assiettes">';
+ if(!aide)for(let i=0;i<n;i++){const r1=Math.min(n,5),rang=i<r1?0:1,nb=rang?n-r1:r1,j=rang?i-r1:i;s+=biscuit(168+(j-(nb-1)/2)*38,(n>5?22:40)+rang*36,15)}
+ for(let a=0;a<k;a++){const X=336*(a+.5)/k;
+  s+=`<ellipse cx="${mesR(X)}" cy="132" rx="${k>2?52:70}" ry="22" fill="#fff" stroke="#3b2f7a" stroke-width="3"/><ellipse cx="${mesR(X)}" cy="130" rx="${k>2?38:54}" ry="13" fill="#f1ecff"/>`;
+  if(aide)for(let i=0;i<par;i++)s+=biscuit(X+(i-(par-1)/2)*(k>2?27:26),118,12)}
+ return s+'</svg>'}
+function mesTabletteSVG(r,c,part){const S=Math.min(30,Math.floor(300/c)),VW=Math.max(c*S+40,170),x0=mesR((VW-c*S)/2),H=r*S+20;
+ let s=`<svg class="mesv large" viewBox="0 0 ${VW} ${H}" role="img" aria-label="Une tablette de chocolat à partager"><rect x="${mesR(x0-5)}" y="5" width="${c*S+10}" height="${r*S+10}" rx="9" fill="#5a3a00"/>`;
+ for(let i=0;i<r;i++)for(let j=0;j<c;j++)s+=`<rect x="${mesR(x0+j*S+2)}" y="${10+i*S+2}" width="${S-4}" height="${S-4}" rx="5" fill="${part&&i===0?'#ff9ab8':'#a9744f'}"/>`;
+ if(part)s+=`<line x1="${mesR(x0-9)}" y1="${10+S}" x2="${mesR(x0+c*S+9)}" y2="${10+S}" stroke="#e0457b" stroke-width="3" stroke-dasharray="7 4" stroke-linecap="round"/>`;
+ return s+'</svg>'}
+function mesDisqueSVG(n,k,num){const pt=(a,r)=>[mesR(120+r*Math.sin(a)),mesR(120-r*Math.cos(a))];
+ let s='<svg class="mesv" viewBox="0 0 240 240" role="img" aria-label="Un gâteau coupé en parts égales">';
+ for(let i=0;i<n;i++){const a0=i*2*Math.PI/n,a1=(i+1)*2*Math.PI/n,[x0,y0]=pt(a0,104),[x1,y1]=pt(a1,104),[tx,ty]=pt((a0+a1)/2,66);
+  s+=`<path d="M120 120 L${x0} ${y0} A104 104 0 0 1 ${x1} ${y1} Z" fill="${i<k?'#ff9ab8':'#fffaf0'}" stroke="#3b2f7a" stroke-width="3" stroke-linejoin="round"/>`;
+  if(num==='n'||num==='k'&&i<k)s+=`<text x="${tx}" y="${ty}" dy=".35em" text-anchor="middle" font-size="${n>6?19:23}" font-weight="700" fill="${i<k?'#fff':'#e0457b'}">${i+1}</text>`}
+ return s+'</svg>'}
+function mesBandeSVG(n,k,total,une){const w=300/n;
+ let s=`<svg class="mesv large" viewBox="0 0 336 118" role="img" aria-label="Une bande partagée en parts égales"><path d="M18 30 V22 H318 V30" fill="none" stroke="#3b2f7a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="168" y="15" text-anchor="middle" font-size="16" font-weight="700" fill="#3b2f7a">${total} en tout</text>`;
+ for(let i=0;i<n;i++){s+=`<rect x="${mesR(18+i*w)}" y="38" width="${mesR(w)}" height="40" fill="${i<k?'#ff9ab8':'#fffaf0'}" stroke="#3b2f7a" stroke-width="2.5"/>`;
+  if(une)s+=`<text x="${mesR(18+(i+.5)*w)}" y="58" dy=".35em" text-anchor="middle" font-size="${n>8?14:17}" font-weight="700" fill="${i<k?'#fff':'#9a8fbf'}">${une}</text>`}
+ return s+`<path d="M18 86 V94 H${mesR(18+k*w)} V86" fill="none" stroke="#e0457b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><text x="${mesR(18+k*w/2)}" y="112" text-anchor="middle" font-size="17" font-weight="700" fill="#e0457b">?</text></svg>`}
+function mesDroiteSVG(v,aide){const x=t=>mesR(18+t*150),e=Math.floor(v+1e-9);
+ let s='<svg class="mesv large" viewBox="0 0 336 112" role="img" aria-label="Une droite graduée en dixièmes"><line x1="10" y1="62" x2="326" y2="62" stroke="#3b2f7a" stroke-width="4" stroke-linecap="round"/>';
+ for(let i=0;i<=20;i++){const t=i/10,gros=i%10===0,moyen=i%5===0,rose=aide&&t>e+1e-9&&t<=v+1e-9;
+  s+=`<line x1="${x(t)}" y1="${gros?46:moyen?51:55}" x2="${x(t)}" y2="${gros?78:moyen?73:69}" stroke="${rose?'#e0457b':'#3b2f7a'}" stroke-width="${rose?3:gros?3.2:1.5}" stroke-linecap="round"/>`;
+  if(gros)s+=`<text x="${x(t)}" y="98" text-anchor="middle" font-size="18" font-weight="700" fill="#26214d">${i/10}</text>`}
+ return s+`<path d="M${x(v)} 44 L${mesR(x(v)-9)} 22 L${mesR(x(v)+9)} 22 Z" fill="#ffc23d" stroke="#d9a520" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
+const mesFrac=(n,k)=>({2:'demi',3:'tiers',4:'quart',5:'cinquième',6:'sixième',8:'huitième',10:'dixième'})[n]+(k>1&&n!==3?'s':'');
+
+Object.assign(MES_GEN,{
+ compteur(lv){
+  const glisse=(a,k)=>{const r=mesR(a*Math.pow(10,k)),f=Math.pow(10,Math.abs(k)),n=Math.abs(k),col=n===1?'d’une colonne':n===2?'de deux colonnes':'de trois colonnes';
+   return{txt:`${fr(a)} ${k>0?'×':'÷'} ${f===1000?'1 000':f} = ?`,say:`${fr(a)} ${k>0?'fois':'divisé par'} ${f} ? Les chiffres glissent vers la ${k>0?'gauche':'droite'}.`,ans:r,
+    full:`${fr(a)} ${k>0?'fois':'divisé par'} ${f}, ça fait ${fr(r)} : chaque chiffre glisse ${col} vers la ${k>0?'gauche':'droite'}.`,
+    svg:mesGlisseSVG(a,k),aide:mesGlisseSVG(a,k,{aide:true}),opts:mesOpts(r,[r*10,r/10,a,r+f,k>0?a*f/10:a/f*10]),...(Number.isInteger(r)?{}:{dec:1})}};
+  if(lv<=0){if(Math.random()<.5){const n=rint(3,10);return{txt:'? jetons',say:'Combien de jetons y a-t-il dans la boîte de dix ?',ans:n,full:`Il y a ${n} jetons${n===10?' : la boîte de dix est pleine':''}.`,svg:mesDixSVG(n),aide:mesDixSVG(n,'pleins')}}
+   const n=rint(1,9),v=10-n;return{txt:'Cases vides : ?',say:'La boîte a 10 cases. Combien de cases sont encore vides ?',ans:v,full:`${mesPl(n,'jeton')} et ${v} case${v>1?'s':''} vide${v>1?'s':''}, ça fait 10.`,svg:mesDixSVG(n),aide:mesDixSVG(n,'vides')}}
+  if(lv===1){const d=rint(1,5),u=rint(0,9),n=10*d+u;
+   if(Math.random()<.65)return{txt:'? cubes',say:'Une barre, c’est 10 cubes. Combien de cubes y a-t-il en tout ?',ans:n,full:`${mesPl(d,'barre')} de dix${u?' et '+mesPl(u,'cube'):''}, ça fait ${n}.`,svg:mesCubesSVG(0,d,u),aide:mesCubesSVG(0,d,u,true),opts:mesOpts(n,[10*u+d,n+10,n-10,d+u])};
+   return{txt:`Dans ${n} : ? dizaines`,say:`Il y a ${n} cubes. Combien de dizaines, les barres de dix, vois-tu ?`,ans:d,full:`Dans ${n}, il y a ${mesPl(d,'dizaine')}${u?' et '+mesPl(u,'unité'):''}.`,svg:mesCubesSVG(0,d,u),aide:mesCubesSVG(0,d,u,true),opts:mesOpts(d,[u,d+1,d-1,n])}}
+  if(lv===2){if(Math.random()<.6){const c=rint(1,2),d=rint(0,9),u=rint(0,9),n=100*c+10*d+u;
+    return{txt:'? cubes',say:'Une plaque, c’est 100 cubes, et une barre, c’est 10. Combien de cubes en tout ?',ans:n,full:`${mesPl(c,'centaine')}, ${mesPl(d,'dizaine')} et ${mesPl(u,'unité')} : ${n}.`,svg:mesCubesSVG(c,d,u),aide:mesCubesSVG(c,d,u,true),opts:mesOpts(n,[100*c+10*u+d,n+10,n-10,n+100,c+d+u])}}
+   const d=rint(2,9);return{txt:`${d} × 10 = ?`,say:`${d} barres de dix : ${d} fois 10 ?`,ans:10*d,full:`${d} fois 10, ça fait ${10*d} : ${d} dizaines.`,svg:mesCubesSVG(0,d,0),aide:mesCubesSVG(0,d,0,true),opts:mesOpts(10*d,[d,10+d,10*d+10,10*d-10])}}
+  if(lv===3){const r=Math.random();return r<.5?glisse(rint(2,99),1):r<.8?glisse(rint(2,40),2):glisse(rint(101,500),1)}
+  if(lv===4){const r=Math.random();if(r<.25)return glisse(rint(2,9),3);if(r<.6)return glisse(rint(3,300)*10,-1);if(r<.8)return glisse(rint(2,60)*100,-2);
+   const[k1,k2]=pick([[1,1],[1,2],[2,1]]),a=rint(2,9),f=Math.pow(10,k1+k2),p=k=>k===1?'10':'100';
+   return{txt:`× ${p(k1)} puis × ${p(k2)} : × ?`,say:`Bip multiplie par ${p(k1)}, puis encore par ${p(k2)}. En tout, il a multiplié par combien ?`,ans:f,full:`Fois ${p(k1)}, puis fois ${p(k2)} : en tout, fois ${f}. ${a} devient ${a*f}.`,
+    svg:mesGlisseSVG(a,k1+k2,{badge:`× ${p(k1)}, puis × ${p(k2)}`}),aide:mesGlisseSVG(a,k1+k2,{badge:`× ${p(k1)}, puis × ${p(k2)}`,aide:true}),opts:mesOpts(f,[10,20,100,110,200,1000])}}
+  const r=Math.random();
+  if(r<.3)return glisse(rint(1,9)+rint(1,9)/10,1);
+  if(r<.45)return glisse(rint(1,9)+rint(1,9)/10,2);
+  if(r<.7){let n=rint(11,999);if(n%10===0)n+=rint(1,9);return glisse(n,-1)}
+  if(r<.85)return glisse(rint(1,9)/10,pick([1,2]));
+  const[z,nom]=pick([[3,'mille'],[4,'dix mille'],[5,'cent mille'],[6,'un million'],[7,'dix millions'],[8,'cent millions'],[9,'un milliard']]);
+  return{txt:`${mesMaj(nom)} : ? zéros`,say:`Combien de zéros faut-il pour écrire ${nom} en chiffres ?`,ans:z,full:`${mesMaj(nom)} s’écrit avec un 1 et ${z} zéros.`,svg:mesZerosSVG(z),aide:mesZerosSVG(z,true),opts:mesOpts(z,[z-1,z+1,z+2,z-2])}},
+ diagramme(lv){
+  const S=pick(MES_SERIES),tirer=(n,f)=>{for(;;){const V=shuffle(S.cat).slice(0,n).map(c=>[f(),c]);if(new Set(V.map(v=>v[0])).size===n)return V}};
+  const barres=(V,o,quoi,paire)=>{const B=(txt,say,ans,full,aide,opts)=>({txt,say,ans,full,opts,svg:mesBarresSVG(V,o),aide:mesBarresSVG(V,{...o,aide})});
+   const[i,j]=paire||shuffle(V.map((_,x)=>x)),[a,b]=V[i][0]>V[j][0]?[i,j]:[j,i],va=V[a][0],vb=V[b][0],A=V[a][1],Bc=V[b][1];
+   if(quoi==='lire'){const[v,c]=V[i];return B(`${c[4]} : ?`,`Regarde le diagramme. Combien de ${c[2]} ?`,v,`Il y a ${mesNb(v,c)}.`,[i],mesOpts(v,[v+o.pas,v-o.pas,...V.map(x=>x[0])]))}
+   if(quoi==='ecart')return B(`${A[4]} − ${Bc[4].toLowerCase()} = ?`,`Combien de ${A[2]} de plus que de ${Bc[2]} ?`,va-vb,`${va} moins ${vb}, ça fait ${va-vb} : il y a ${mesNb(va-vb,A)} de plus.`,[a,b],mesOpts(va-vb,[va+vb,va,vb,va-vb+o.pas]));
+   if(quoi==='somme')return B(`${A[4]} + ${Bc[4].toLowerCase()} = ?`,`Combien de ${A[2]} et de ${Bc[2]} en tout ?`,va+vb,`${va} plus ${vb}, ça fait ${va+vb}.`,[a,b],mesOpts(va+vb,[va-vb,va,va+vb+o.pas,va+vb-o.pas]));
+   if(quoi==='fois')return B(`${A[4]} : ? fois les ${Bc[4].toLowerCase()}`,`Combien de fois plus de ${A[2]} que de ${Bc[2]} ?`,va/vb,`${vb} fois ${va/vb}, ça fait ${va} : il y a ${va/vb} fois plus de ${A[2]}.`,[a,b],mesOpts(va/vb,[va-vb,va/vb+1,va/vb-1,vb]));
+   const T=V.reduce((s,v)=>s+v[0],0);return B('En tout : ?',`Combien ${S.tout} en tout ? Ajoute toutes les barres.`,T,`${V.map(v=>v[0]).join(' plus ')}, ça fait ${T}.`,V.map((_,x)=>x),mesOpts(T,[T+o.pas,T-o.pas,T+10,T-10]))};
+  const table=(nl,ncol,f,quoi)=>{const C=shuffle(S.cat).slice(0,ncol),L=MES_AMIS.slice(0,nl),T=L.map(()=>C.map(()=>f())),i=rint(0,nl-1),j=rint(0,ncol-1),c=C[j],
+    Q=(txt,say,ans,full,o1,o2,opts)=>({txt,say,ans,full,opts,svg:mesTableSVG(L,C,T,o1),aide:mesTableSVG(L,C,T,{...o1,...o2})});
+   if(quoi==='case')return Q(`${L[i]}, ${c[4].toLowerCase()} : ?`,`Regarde le tableau. Combien de ${c[2]} pour ${L[i]} ?`,T[i][j],`${L[i]} a ${mesNb(T[i][j],c)}.`,{},{vise:[[i,j]]},mesOpts(T[i][j],T.flat()));
+   if(quoi==='ligne'){const t=T[i].reduce((a,b)=>a+b,0);return Q(`Total de ${L[i]} : ?`,`Combien ${S.tout} en tout pour ${L[i]} ? Ajoute toute sa ligne.`,t,`${T[i].join(' plus ')}, ça fait ${t}.`,{},{vise:C.map((_,x)=>[i,x]),calcul:T[i].join(' + ')+' = ?'},mesOpts(t,[t+1,t-1,t+2,t+10]))}
+   if(quoi==='colonne'){const col=T.map(l=>l[j]),t=col.reduce((a,b)=>a+b,0);return Q(`Total des ${c[4].toLowerCase()} : ?`,`Combien de ${c[2]} en tout ? Ajoute toute la colonne.`,t,`${col.join(' plus ')}, ça fait ${t}.`,{},{vise:L.map((_,x)=>[x,j]),calcul:col.join(' + ')+' = ?'},mesOpts(t,[t+1,t-1,t+10,t-10]))}
+   const tot=T.map(l=>l.reduce((a,b)=>a+b,0)),v=T[i][j],autres=T[i].filter((_,x)=>x!==j);T[i][j]=null;
+   return Q('La case qui manque : ?',`Quel nombre manque dans la ligne de ${L[i]} ? Sers-toi du total.`,v,`${tot[i]} moins ${autres.join(' moins ')}, ça fait ${v}.`,{tot},{vise:[...C.map((_,x)=>[i,x]),[i,ncol]],calcul:`${tot[i]} − ${autres.join(' − ')} = ?`},mesOpts(v,[v+1,v-1,v+10,tot[i],autres[0]]))};
+  if(lv<=0)return barres(tirer(3,()=>rint(1,5)),{max:5,pas:1,lab:1,cases:true,sansNombres:true},'lire');
+  if(lv===1)return Math.random()<.6?barres(tirer(4,()=>rint(1,10)),{max:10,pas:1,lab:1,cases:true},'lire'):table(2,3,()=>rint(1,9),'case');
+  if(lv===2){const r=Math.random();return r<.35?barres(tirer(3,()=>rint(1,10)*2),{max:20,pas:2,lab:4},'ecart'):r<.7?barres(tirer(3,()=>rint(1,10)*2),{max:20,pas:2,lab:4},'somme'):table(3,3,()=>rint(1,6),'ligne')}
+  if(lv===3){const r=Math.random(),d=Math.random()<.5?5:10,o={max:10*d,pas:d,lab:2*d};
+   return r<.25?barres(tirer(4,()=>rint(1,10)*d),o,'lire'):r<.5?barres(tirer(3,()=>rint(1,10)*d),o,'ecart'):r<.75?barres(tirer(3,()=>rint(1,10)*d),o,'tout'):table(3,3,()=>rint(2,20),'colonne')}
+  if(lv===4){const r=Math.random(),o={max:100,pas:10,lab:20};
+   return r<.3?barres(tirer(4,()=>rint(1,20)*5),o,'lire'):r<.5?barres(tirer(3,()=>rint(1,20)*5),o,'ecart'):r<.7?barres(tirer(3,()=>rint(1,20)*5),o,'tout'):table(3,3,()=>rint(3,40),'manque')}
+  const r=Math.random(),o={max:500,pas:50,lab:100};
+  if(r<.25)return barres(tirer(4,()=>rint(1,20)*25),o,'lire');
+  if(r<.45)return barres(tirer(3,()=>rint(1,20)*25),o,'ecart');
+  if(r<.7){const b=rint(1,4)*25,k=rint(2,Math.min(5,Math.floor(500/b))),c2=shuffle(S.cat);let v3;do v3=rint(1,20)*25;while(v3===b||v3===k*b);const V=shuffle([[k*b,c2[0]],[b,c2[1]],[v3,c2[2]]]);return barres(V,o,'fois',[V.findIndex(x=>x[1]===c2[0]),V.findIndex(x=>x[1]===c2[1])])}
+  return table(3,3,()=>rint(4,60)*5,'manque')},
+ calendrier(lv){
+  if(lv<=0){const a=rint(0,5),b=rint(a+1,6),k=b-a;
+   return{txt:`${mesMaj(MES_JOURS[b])} : dans ? jours`,say:`Aujourd’hui, c’est ${MES_JOURS[a]}. La fête est ${MES_JOURS[b]}. C’est dans combien de jours ?`,ans:k,full:`De ${MES_JOURS[a]} à ${MES_JOURS[b]}, il y a ${mesPl(k,'jour')}.`,svg:mesSemaineSVG(a,b),aide:mesSemaineSVG(a,b,true),opts:mesOpts(k,[k+1,k-1,b+1,7-k])}}
+  if(lv===1){const an=mesAn(),m=rint(0,11),nb=new Date(an,m+1,0).getDate(),M=MES_MOIS[m],J=n=>n===1?'1er':n,r=Math.random(),
+    Q=(j,txt,say,ans,full)=>({txt,say,ans,full,svg:mesCalendrierSVG(an,m,j),aide:mesCalendrierSVG(an,m,j,ans),opts:mesOpts(ans,[j,ans+1,ans-1,j+10,ans+7])});
+   if(r<.4){const j=rint(1,nb-7),jour=MES_JOURS[(new Date(an,m,j).getDay()+6)%7];
+    return Q(j,`Le ${jour} d’après : le ?`,`Le ${J(j)} ${M} est un ${jour}. Quel est le numéro du ${jour} d’après ?`,j+7,`${j} plus 7, ça fait ${j+7} : le ${jour} d’après, c’est le ${j+7} ${M}.`)}
+   if(r<.7){const j=rint(1,nb-1);return Q(j,'Demain : le ?',`Aujourd’hui, on est le ${J(j)} ${M}. Demain, on sera le combien ?`,j+1,`Après le ${J(j)}, il y a le ${j+1} : demain, on sera le ${j+1} ${M}.`)}
+   const j=rint(2,nb);return Q(j,'Hier : le ?',`Aujourd’hui, on est le ${j} ${M}. Hier, on était le combien ?`,j-1,`Avant le ${j}, il y a le ${J(j-1)} : hier, on était le ${J(j-1)} ${M}.`)}
+  if(lv===2){const r=Math.random(),m=rint(0,11),M=MES_MOIS[m];
+   if(r<.45){const a=rint(0,10),b=rint(a+1,11),k=b-a;
+    return{txt:`De ${MES_MOIS_COURT[a]} à ${MES_MOIS_COURT[b]} : ? mois`,say:`On est en ${MES_MOIS[a]}. La fête est en ${MES_MOIS[b]}. C’est dans combien de mois ?`,ans:k,full:`De ${MES_MOIS[a]} à ${MES_MOIS[b]}, il y a ${k} mois.`,svg:mesAnneeSVG(a,b),aide:mesAnneeSVG(a,b,i=>i>a&&i<=b?i-a:''),opts:mesOpts(k,[k+1,k-1,b+1,12-k])}}
+   if(r<.75)return{txt:`${mesMaj(M)} : le mois n° ?`,say:`${mesMaj(M)} est le mois numéro combien de l’année ?`,ans:m+1,full:`${mesMaj(M)} est le mois numéro ${m+1} de l’année.`,svg:mesAnneeSVG(m,-1),aide:mesAnneeSVG(m,-1,i=>i+1),opts:mesOpts(m+1,[m,m+2,12-m,m+3])};
+   const nb=new Date(2027,m+1,0).getDate();
+   return{txt:`${mesMaj(M)} : ? jours`,say:`Combien de jours y a-t-il dans le mois ${mesDe(M)} ?`,ans:nb,full:`Le mois ${mesDe(M)} a ${nb} jours${m===1?', et 29 une année sur quatre':''}.`,svg:mesAnneeSVG(m,-1),aide:mesAnneeSVG(m,-1,i=>new Date(2027,i+1,0).getDate()),opts:mesOpts(nb,[28,29,30,31])}}
+  if(lv===3){const[t0,t1]=Math.random()<.4?[1950,1990]:[1980,2025],E=MES_ESPACE.filter(e=>e[0]>t0&&e[0]<t1),A=pick(E);
+   if(Math.random()<.6)return{txt:`${A[1]} En quelle année ?`,say:`${A[2]} : en quelle année ? Lis la frise.`,ans:A[0],full:`${A[2]} en ${A[0]}.`,svg:mesFriseSVG(t0,t1,1,10,[A]),aide:mesFriseSVG(t0,t1,1,10,[A],{compte:Math.floor(A[0]/10)*10}),opts:mesOpts(A[0],[A[0]+1,A[0]-1,A[0]+10,A[0]-10])};
+   const B=pick(E.filter(e=>Math.abs(e[0]-A[0])>=6)),[P,Q]=A[0]<B[0]?[A,B]:[B,A],d=Q[0]-P[0];
+   return{txt:`${P[1]} → ${Q[1]} : ? ans`,say:`${P[2]} en ${P[0]}. ${Q[2]} en ${Q[0]}. Combien d’années entre les deux ?`,ans:d,full:`De ${P[0]} à ${Q[0]}, il y a ${d} ans.`,svg:mesFriseSVG(t0,t1,1,10,[P,Q]),aide:mesFriseSVG(t0,t1,1,10,[P,Q],{dates:true}),opts:mesOpts(d,[d+1,d-1,d+10,d-10])}}
+  if(lv===4){const E=MES_ESPACE.filter(e=>e[0]%100),A=pick(E);
+   if(Math.random()<.5){const s=Math.floor(A[0]/100)+1;
+    return{txt:`${A[0]} : le ?e siècle`,say:`${A[2]} en ${A[0]}. C’est pendant quel siècle ? Écris son numéro.`,ans:s,full:`${A[0]}, c’est le ${s}e siècle : il va de ${s*100-99} à ${s*100}.`,svg:mesFriseSVG(1600,2100,10,100,[A]),aide:mesFriseSVG(1600,2100,10,100,[A],{bande:[s*100-100,s*100,`de ${s*100-99} à ${s*100}`]}),opts:mesOpts(s,[s-1,s+1,s-2,Math.floor(A[0]/100)])}}
+   const B=pick(E.filter(e=>Math.abs(e[0]-A[0])>=60)),[P,Q]=A[0]<B[0]?[A,B]:[B,A],d=Q[0]-P[0];
+   return{txt:`De ${P[0]} à ${Q[0]} : ? ans`,say:`${P[2]} en ${P[0]}. ${Q[2]} en ${Q[0]}. Combien d’années entre les deux ?`,ans:d,full:`${Q[0]} moins ${P[0]}, ça fait ${d} ans.`,svg:mesFriseSVG(1600,2100,10,100,[P,Q]),aide:mesFriseSVG(1600,2100,10,100,[P,Q],{dates:true}),opts:mesOpts(d,[d+10,d-10,d+100,d-1])}}
+  if(Math.random()<.6){const[A,B]=shuffle(MES_JADIS),[P,Q]=A[0]>B[0]?[A,B]:[B,A],d=P[0]-Q[0];
+   return{txt:`De ${P[0]} à ${Q[0]} : ? millions`,say:`${P[2]} : il y a ${P[0]} millions d’années. ${Q[2]} : ${Q[0]} millions. Combien de millions d’années entre les deux ?`,ans:d,full:`${P[0]} moins ${Q[0]}, ça fait ${d} millions d’années.`,
+    svg:mesFriseSVG(400,0,10,100,[P,Q],{titre:'il y a … millions d’années',fin:'nous'}),aide:mesFriseSVG(400,0,10,100,[P,Q],{titre:'il y a … millions d’années',fin:'nous',dates:true}),opts:mesOpts(d,[d+10,d-10,P[0]+Q[0],d+100])}}
+  const g=rint(2,10)/2,v=g*1000,o={titre:'il y a … millions d’années',fin:'nous'};
+  return{txt:`${fr(g)} milliard${g>=2?'s':''} = ? millions`,say:`Un milliard, c’est 1000 millions. ${fr(g)} milliard${g>=2?'s':''}, ça fait combien de millions ?`,ans:v,full:`${fr(g)} milliard${g>=2?'s':''}, c’est ${v} millions${g===4.5?' : il y a 4500 millions d’années, la Lune naissait':''}.`,
+   svg:mesFriseSVG(5000,0,500,1000,[[v,'⭐']],o),aide:mesFriseSVG(5000,0,500,1000,[[v,'⭐']],{...o,compte:Math.ceil(v/1000)*1000}),opts:mesOpts(v,[g*100,g*10000,v+500,v-500,g*10])}},
+ partage(lv){
+  if(lv<=0){const[k,par]=Math.random()<.6?[2,rint(1,5)]:[3,rint(1,3)],n=k*par;
+   return{txt:`${n} biscuits, ${k} amis : ?`,say:`Bip partage ${n} biscuits entre ${k} amis. Tout le monde en a autant. Combien de biscuits pour chacun ?`,ans:par,full:`${n} biscuits partagés entre ${k} amis : ${mesPl(par,'biscuit')} chacun.`,svg:mesBiscuitsSVG(n,k),aide:mesBiscuitsSVG(n,k,true),opts:mesOpts(par,[par+1,par-1,k,n])}}
+  if(lv===1){const h=rint(1,10),n=2*h;
+   return{txt:`La moitié de ${n} : ?`,say:`La tablette a ${n} carrés. Combien de carrés dans la moitié de la tablette ?`,ans:h,full:`La moitié de ${n}, c’est ${h} : ${h} plus ${h}, ça fait ${n}.`,svg:mesTabletteSVG(2,h),aide:mesTabletteSVG(2,h,true),opts:mesOpts(h,[h+1,h-1,n,2])}}
+  if(lv===2){const q=Math.random()<.55,r=q?4:3,c=rint(1,10),n=r*c;
+   return{txt:`Le ${q?'quart':'tiers'} de ${n} : ?`,say:`On partage la tablette de ${n} carrés en ${r} parts égales. Combien de carrés dans ${q?'un quart':'un tiers'} ?`,ans:c,full:`Le ${q?'quart':'tiers'} de ${n}, c’est ${c} : ${n} partagé en ${r}.`,svg:mesTabletteSVG(r,c),aide:mesTabletteSVG(r,c,true),opts:mesOpts(c,[c+1,c-1,r,n/2,n])}}
+  if(lv===3){const n=pick([2,3,4,5,6,8,10]),k=rint(1,n-1),nom=`${k} ${mesFrac(n,k)}`;
+   if(Math.random()<.6)return{txt:`Part coloriée : ?/${n}`,say:`Le gâteau est coupé en ${n} parts égales. Combien de parts sont coloriées ?`,ans:k,full:`${mesPl(k,'part')} sur ${n} : la fraction coloriée, c’est ${nom}.`,svg:mesDisqueSVG(n,k),aide:mesDisqueSVG(n,k,'k'),opts:mesOpts(k,[n-k,k+1,k-1,n])};
+   return{txt:`Part coloriée : ${k}/?`,say:`${k>1?k+' parts sont coloriées':'Une part est coloriée'}. En combien de parts égales le gâteau est-il coupé ?`,ans:n,full:`Le gâteau est coupé en ${n} parts égales : la fraction coloriée, c’est ${nom}.`,svg:mesDisqueSVG(n,k),aide:mesDisqueSVG(n,k,'n'),opts:mesOpts(n,[n-k,k,n+1,n-1])}}
+  if(lv===4){const[k,n]=pick([[2,3],[3,4],[2,5],[3,5],[4,5],[3,10],[7,10],[5,6],[3,8],[5,8]]),u=rint(2,9),T=n*u,a=k*u;
+   return{txt:`${k}/${n} de ${T} = ?`,say:`Combien font ${k} ${mesFrac(n,k)} de ${T} ? Partage ${T} en ${n} parts égales, puis prends-en ${k}.`,ans:a,full:`${T} partagé en ${n}, ça fait ${u}. ${k} fois ${u}, ça fait ${a}.`,svg:mesBandeSVG(n,k,T),aide:mesBandeSVG(n,k,T,u),opts:mesOpts(a,[u,T-a,a+u,T/2,k*n])}}
+  const r=Math.random(),D=(txt,say,v,full)=>({txt,say,ans:v,full,dec:1,svg:mesDroiteSVG(v),aide:mesDroiteSVG(v,true),opts:mesOpts(v,[v+.1,v-.1,v*10,v+1,v+.5])});
+  if(r<.4){let t=rint(1,19);if(t===10)t=13;const v=t/10,e=Math.floor(v),d=t-10*e;
+   return D('La flèche montre ?','Quel nombre la flèche montre-t-elle ? Compte les dixièmes après le nombre entier.',v,`La flèche montre ${fr(v)} : ${e} et ${mesPl(d,'dixième')}.`)}
+  if(r<.75){let t=rint(1,19);if(t===10)t=17;const v=t/10;
+   return D(`${t}/10 = ?`,`Comment écrit-on ${t} dixième${t>1?'s':''} avec une virgule ?`,v,`${t} dixième${t>1?'s':''}, ça s’écrit ${fr(v)}.`)}
+  const[k,n]=pick([[1,2],[3,2],[1,5],[2,5],[3,5],[4,5],[6,5],[7,5],[8,5],[9,5]]),v=k/n;
+  return D(`${k}/${n} = ?`,`Combien vaut ${k} ${mesFrac(n,k)} ? Écris le nombre avec une virgule.`,v,`${k} ${mesFrac(n,k)}, c’est ${fr(v)}.`)}
+});
 const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();
 function updCam(dt,snap){
  const tgt=(me.car?car.p:me.p).clone();tgt.y+=me.car?1.8:1.5;
