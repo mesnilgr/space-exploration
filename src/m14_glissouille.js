@@ -52,7 +52,7 @@ const glChain=()=>EC.s.friend;
 if(EC.s.friend&&SAVE.mon.replay&&SAVE.mon.replay.lune&&!GS.s.friend)SAVE.mon.replay=Object.assign({},SAVE.mon.replay,{saturne:true});
 function satOpen(){return EC.s.friend||!!SAVE.saturne.intro||monFriends('saturne').length>0}
 function satCall(){return glChain()&&!GS.s.friend}
-function gsLockCar(){return SAT&&fight.on&&fight.m===GS}
+function gsLockCar(){return SAT&&fight.on&&(fight.m===GS||!!(fight.m.lugeLock&&fight.m.lugeLock()))}// (aussi Madame Grêlon, phase 3)
 const GSS={asking:false,saidT:0,slide:null,splT:0,emptyT:0,robo:null,hintT:0,told:false,toldT:0};
 // ailleurs que sur Saturne : Bip montre la Comète quand Glissouille attend
 function satShipHint(){if(SAT||!WS.boss||!satCall()||monCur()||tour.on||fight.on)return null;/* seulement sur une planète déjà libérée : sinon sa mission garde le rayon */return[P.ship[0],P.ship[1],'Une ombre glisse sur Saturne ! Monte dans la Comète : cap sur Saturne']}

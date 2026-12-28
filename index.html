@@ -533,12 +533,12 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 })();
 </script>
 <div id="rotate"><div><div class="ic">📱</div><div>Tourne ta tablette<br>pour jouer !</div></div></div>
-<script>/* (écrit par la construction) le paquet du monde en cours se télécharge pendant que la page se prépare */try{var w=(JSON.parse(localStorage.getItem('etoiles.save')||'{}')||{}).world,N={"soleil":"lieux/soleil.017c0804.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.44d89c12.js"},p=typeof w==='string'&&Object.prototype.hasOwnProperty.call(N,w)?N[w]:w==='terre'?null:N.mars;if(p){var l=document.createElement('link');l.rel='modulepreload';l.href=p;document.head.appendChild(l)}}catch(e){}</script>
+<script>/* (écrit par la construction) le paquet du monde en cours se télécharge pendant que la page se prépare */try{var w=(JSON.parse(localStorage.getItem('etoiles.save')||'{}')||{}).world,N={"soleil":"lieux/soleil.017c0804.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.71573626.js"},p=typeof w==='string'&&Object.prototype.hasOwnProperty.call(N,w)?N[w]:w==='terre'?null:N.mars;if(p){var l=document.createElement('link');l.rel='modulepreload';l.href=p;document.head.appendChild(l)}}catch(e){}</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 const rest=()=>new Promise(r=>{let ok=0;const f=()=>{if(!ok){ok=1;r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)});let menuStill=3;await rest();
 {
-const LIEUX_PAQUETS={"soleil":"lieux/soleil.017c0804.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.44d89c12.js"};
+const LIEUX_PAQUETS={"soleil":"lieux/soleil.017c0804.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.71573626.js"};
 const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -3612,8 +3612,8 @@ const P=ICI?{ship:[0,0],speeder:[300,300],camp:[300,-300],door:[-300,-300],start
  :{ship:[0,0],speeder:[11,14],camp:[78,-62],door:[-92,-38],start:[22,38],boss:[-18,22],base:[-36,-8]};
 const HAS_RACE=IS_MARS;
 const RACE_PTS=HAS_RACE?[[22,44],[26,80],[46,112],[78,130],[104,158],[100,196],[70,218],[38,232],[10,250]]:[[300,300],[310,310]];
-const FLAT=ICI?[[0,0,24],[36,40,14],...ICI.plats]:IS_SAT?[[0,0,24],[36,40,14],[-30,120,14],[40,90,34],[0,-88,18],[-40,-50,10],[-118,70,14],[-84,-34,9],[-112,-36,10],[-104,2,12],[-127,2,8],[-62,108,10],[-100,104,9],[-80,141,10],[-101,124,13],[-124,124,9],[-56,100,5]]:IS_EARTH?[[0,0,24],[-82,-64,24],[-58,74,18],[-18,24,14],[40,110,12]]:IS_MOON?[[0,0,24],[74,58,26],[-78,30,14],[-62,-56,22]]:[[0,0,24],[78,-62,26],[-92,-38,20],[22,38,10],[11,14,6],[10,250,10],[-42,-8,20],[-17,-140,19]];
-const NO_ROCKS=ICI?ICI.sansRoche:IS_MOON?[[62,-74,30]]:IS_SAT?[[-60,-72,26],[-24,90,20],[0,-88,20],[24,64,16],[72,-118,12],...SAT_SLIDE.map(([x,z])=>[x,z,12]),[84,-80,12],[106,-10,12],[-118,70,18],[-14,12,6]]:[];
+const FLAT=ICI?[[0,0,24],[36,40,14],...ICI.plats]:IS_SAT?[[0,0,24],[36,40,14],[-30,120,14],[40,90,34],[0,-88,18],[-40,-50,10],[-118,70,14],[-84,-34,9],[-112,-36,10],[-104,2,12],[-127,2,8],[-62,108,10],[-100,104,9],[-80,141,10],[-101,124,13],[-124,124,9],[-56,100,5],[134,82,13],[154,98,9]]:IS_EARTH?[[0,0,24],[-82,-64,24],[-58,74,18],[-18,24,14],[40,110,12]]:IS_MOON?[[0,0,24],[74,58,26],[-78,30,14],[-62,-56,22]]:[[0,0,24],[78,-62,26],[-92,-38,20],[22,38,10],[11,14,6],[10,250,10],[-42,-8,20],[-17,-140,19]];
+const NO_ROCKS=ICI?ICI.sansRoche:IS_MOON?[[62,-74,30]]:IS_SAT?[[-60,-72,26],[-24,90,20],[0,-88,20],[24,64,16],[72,-118,12],...SAT_SLIDE.map(([x,z])=>[x,z,12]),[84,-80,12],[106,-10,12],[-118,70,18],[-14,12,6],[134,82,24],[154,98,12],[92,48,12],[100,92,12],[136,40,12]]:[];
 function smoothE(t){return t*t*(3-2*t)}
 function baseH(x,z){
  let h=WV(1,.55,.6)*(3.2*Math.sin(x*.021)*Math.cos(z*.017)+1.8*Math.sin(x*.052+1.3)*Math.sin(z*.046+.7))+.7*Math.sin(x*.13+z*.11)+.35*Math.sin(x*.31-z*.27);
@@ -5952,7 +5952,7 @@ const glChain=()=>EC.s.friend;
 if(EC.s.friend&&SAVE.mon.replay&&SAVE.mon.replay.lune&&!GS.s.friend)SAVE.mon.replay=Object.assign({},SAVE.mon.replay,{saturne:true});
 function satOpen(){return EC.s.friend||!!SAVE.saturne.intro||monFriends('saturne').length>0}
 function satCall(){return glChain()&&!GS.s.friend}
-function gsLockCar(){return SAT&&fight.on&&fight.m===GS}
+function gsLockCar(){return SAT&&fight.on&&(fight.m===GS||!!(fight.m.lugeLock&&fight.m.lugeLock()))}
 const GSS={asking:false,saidT:0,slide:null,splT:0,emptyT:0,robo:null,hintT:0,told:false,toldT:0};
 function satShipHint(){if(SAT||!WS.boss||!satCall()||monCur()||tour.on||fight.on)return null; return[P.ship[0],P.ship[1],'Une ombre glisse sur Saturne ! Monte dans la Comète : cap sur Saturne']}
 function satTarget(){
@@ -6183,7 +6183,42 @@ GY.always=dt=>{
  GYS.toldT+=dt;if(GYS.toldT>10&&$('modal').classList.contains('hide')&&!voixParle()){GYS.told=true;say(SAT?'Bip bip ! Pschhh ! Tu entends ? Un geyser gronde, tout près de Saturne. Retourne à la Comète et décolle de Titan !':'Bip bip ! Un message radio de Saturne : « Pschhh ! Mon chapeau ! » Monte dans la Comète et touche Saturne !')}
 };
 jeuTest({GY,GYS,gyBoost});
-const NOYAU={$,get AC(){return AC},AGE,AX,AXS,AXV,BM,BMB,BMS,BM_FL,BM_FLG,BM_FLM,BR,COL,CR,CU,CX,CXR,EC,ECT,ENCE,EN_CR,EN_CW,EN_FLAT,EN_G,GL,GRAV,GS,GSS,GY,GYS,H,IS_MARS,IS_MOON,IS_SAT,ITEMS,MG,MOTS,MR,MSFX,MX,MXW,M_CONCEPTS,get Music(){return Music},P,PH,PLATS,PO,PX,get PXK(){return PXK},set PXK(v){PXK=v},get PXM(){return PXM},set PXM(v){PXM=v},PXS,get PXSAT(){return PXSAT},PX_BOX,PX_COLS,PX_FX,Q,RACE_SAMPLES,RF,SAT_CHUNKS,SAT_SLIDE,get SAVE(){return SAVE},get SFX(){return SFX},SPELL_LV,SV,TB,TBH,TBS,THREE,TITAN,TI_LAKES,WS,addCol,angDiff,applyCostumes,arrow,askQ,axV,beam,bigText,bip,bipGog,bmV,boss,bumpHero,burst,get camIdle(){return camIdle},set camIdle(v){camIdle=v},get camPitch(){return camPitch},set camPitch(v){camPitch=v},get camShake(){return camShake},set camShake(v){camShake=v},get camYaw(){return camYaw},set camYaw(v){camYaw=v},camera,car,cine,clamp,closeModal,cuLv,get cut(){return cut},set cut(v){cut=v},ecGoldTex,ecShowAlbum,enC,encH,esc,extFacts,extWords,fadeTo,fight,fightHit,fightPhase,fightStart,fightStun,film,flame,floatText,giveCostume,glChain,glowM,gyV,hemi,hero,inputVec,isTouch,jeuTest,lam,lerp,lieuRaconte,mIdx,mNext,mOptions,makeBoss,makeGoggles,makeLair,makePilotHelmet,makeRobot,makeSat,get master(){return master},me,mesh,get momentOk(){return momentOk},monAfter,monCrys,monCur,monGiveCrystal,monSession,monWaitMin,mount,mountAsk,mrRace,mrTrial,mxRockObj,onEnc,onTitan,openDroid,openModal,openSpell,pads,pick,pip,playFilm,poBadgeTex,poV,pushOut,pxV,race,reach,rest,rings,rint,robots,save,say,scene,setObjective,shipG,showFriendCard,showTeaser,showUnlock,shuffle,skyGroup,smoothE,sp,spAttend,spCeil,spInit,spLv,speak,starGeo,starMat,get state(){return state},sun,tbV,titanH,tm,toast,today,tour,unlockMove,updCam,updHUD,get voixParle(){return voixParle},wave};
+
+Object.assign(MSFX,{
+ grYou:()=>{sweep('sine',[520,980,720,1180],[.3,.62,1],.16,[900,1800,1200,2000]);tone(1400,.3,'triangle',.05,1.3,.7)},
+ grPaf:()=>{noise(.1,.22,4600);tone(1900,.07,'triangle',.09,.5)},
+ grBonk:()=>{tone(310,.2,'square',.1,.45);noise(.16,.22,2200);tone(150,.3,'sine',.2,.6,.05)},
+ grRing:()=>{[784,1046,1318,1568,2093].forEach((f,i)=>tone(f,.25,'sine',.1,1.02,i*.07));noise(.5,.06,6000,.1)},
+ grOrb:()=>{sweep('sawtooth',[180,420,900],[.4,1],.08,[600,1400,2600]);noise(.9,.08,3000)}
+});
+
+const GR=addMonster({id:'grelon',day:20,planet:'saturne',n:'Madame Grêlon',e:'🏄',where:'Saturne · les anneaux, à l’est',crysC:0xd6dcff,crysE:'🌨️',
+ fact:'Saturne a plus de 270 lunes connues : c’est la planète qui en a le plus ! Titan est très grande, mais la plupart sont de petits cailloux de glace et de roche, larges de quelques kilomètres.',
+ reward:'le coup Anneau tournoyant 💫 et l’album de stickers de Saturne, avec le sticker d’or',
+ next:{id:'orage',e:'⛈️',where:'Jupiter · la plus grosse planète',txt:'Brrr… Des éclairs partout ! Une énorme tempête rouge gronde sur Jupiter, la plus grosse planète du système solaire. Elle s’électrocute toute seule et elle a les cheveux en pétard ! C’est le Grand Orage.'}});
+GR.s.tr=Object.assign({e1:0,e2:0,e3:0,kid:[false,false,false]},GR.s.tr||{});
+const GRS={asking:false,told:false,toldT:0};
+const GRH={t:0,hit:0,R:null};
+
+if(GR.s.friend&&!SAVE.moves.includes('anneau'))SAVE.moves.push('anneau');
+MOVES.push({id:'anneau',n:'Anneau tournoyant',e:'💫',how:'Deviens l’ami de Madame Grêlon',d:'Touche Épée quatre fois de suite : ton épée boomerang laisse un anneau de glace qui tourne autour de toi, comme les anneaux de Saturne, et renvoie les robots dans les étoiles !'});
+const grSaber0=startSaber;
+startSaber=function(){grSaber0();if(hasMove('anneau')&&!me.car&&me.atk===me.atkDur&&(me.mv==='boom'||me.mv==='spin'&&!hasMove('boom'))&&GRH.t<=0){GRH.t=1.7;GRH.hit=0;MSFX.grRing();floatText('Anneau tournoyant !',me.p.clone().add(new THREE.Vector3(0,3.6,0)),'#d6dcff')}};
+function grRingUpd(dt){
+ if(!GRH.R){const g=new THREE.Group(),m=lam(0xeaf6ff,{emissive:0x6a7ab8,flatShading:true}),G=new THREE.IcosahedronGeometry(.32,0);GRH.C=[];for(let i=0;i<12;i++){const c=new THREE.Mesh(G,m);g.add(c);GRH.C.push(c)}
+  const r=new THREE.Mesh(new THREE.TorusGeometry(1,.03,6,40),glowM(0xbfd8ff,.55));r.rotation.x=Math.PI/2;g.add(r);GRH.T=r;g.visible=false;scene.add(g);GRH.R=g}
+ const g=GRH.R;if(GRH.t<=0){g.visible=false;return}GRH.t-=dt;const k=1-GRH.t/1.7;g.visible=state!=='menu';
+ g.position.copy(me.p).add(new THREE.Vector3(0,1.1+Math.sin(k*9)*.15,0));g.rotation.y+=dt*11;g.rotation.z=Math.sin(k*6)*.12;const r=Math.max(.3,1+Math.min(1,k*3)*2.8-(k>.85?(k-.85)*16:0));GRH.C.forEach((c,i)=>{const a=i/12*Math.PI*2;c.position.set(Math.cos(a)*r,0,Math.sin(a)*r)});GRH.T.scale.set(r,r,1);
+ if(GRH.hit<2&&k>(GRH.hit?.6:.2)&&state==='play'){GRH.hit++;me.hitSet.clear();me.bossHit=false;me.monHit=false;strike(4.4,false);burst(me.p.clone().add(new THREE.Vector3(0,1.1,0)),0xd6dcff,22,6)}
+}
+GR.always=dt=>{
+ grRingUpd(dt);
+ if(GRS.told||state!=='play'||cut||GR.s.friend||GR.s.film||!monAfter(GY)||tour.on||boss.on||fight.on)return;
+ if(SAT?!(onTitan()||onEnc()):monCur())return;
+ GRS.toldT+=dt;if(GRS.toldT>10&&$('modal').classList.contains('hide')&&!voixParle()){GRS.told=true;MSFX.grYou();say(SAT?'Bip bip ! « Youhouuu ! » Tu entends ? Quelqu’un surfe sur les anneaux de Saturne ! Retourne à la Comète et décolle pour voir.':'Bip bip ! Un message radio de Saturne : « Youhouuu ! Ça glisse ! » Quelqu’un surfe sur les anneaux… Monte dans la Comète et touche Saturne !')}
+};
+jeuTest({GR,GRS,GRH});
+const NOYAU={$,get AC(){return AC},AGE,AX,AXS,AXV,BM,BMB,BMS,BM_FL,BM_FLG,BM_FLM,BR,COL,CR,CU,CX,CXR,EC,ECT,ENCE,EN_CR,EN_CW,EN_FLAT,EN_G,GL,GR,GRAV,GRH,GRS,GS,GSS,GY,GYS,H,IS_MARS,IS_MOON,IS_SAT,ITEMS,MG,MONS,MOTS,MR,MSFX,MX,MXW,M_CONCEPTS,get Music(){return Music},P,PH,PLATS,PO,PX,get PXK(){return PXK},set PXK(v){PXK=v},get PXM(){return PXM},set PXM(v){PXM=v},PXS,get PXSAT(){return PXSAT},PX_BOX,PX_COLS,PX_FX,Q,RACE_SAMPLES,RF,SAT,SAT_CHUNKS,SAT_SLIDE,get SAVE(){return SAVE},get SFX(){return SFX},SPELL_LV,SV,TB,TBH,TBS,THREE,TITAN,TI_LAKES,WS,addCol,angDiff,applyCostumes,arrow,askQ,axV,beam,bigText,bip,bipGog,bmV,boss,bumpHero,burst,get camIdle(){return camIdle},set camIdle(v){camIdle=v},get camPitch(){return camPitch},set camPitch(v){camPitch=v},get camShake(){return camShake},set camShake(v){camShake=v},get camYaw(){return camYaw},set camYaw(v){camYaw=v},camera,car,cine,clamp,closeModal,cuLv,get cut(){return cut},set cut(v){cut=v},dayIdx,ecGoldTex,ecShowAlbum,enC,encH,esc,extFacts,extWords,fadeTo,fight,fightHit,fightPhase,fightStart,fightStun,film,flame,floatText,gabEpreuve,giveCostume,glChain,glowM,gyV,hemi,hero,inputVec,isTouch,jeuTest,lam,lerp,lieuRaconte,mIdx,mNext,mOptions,get mRevS(){return mRevS},makeBoss,makeGoggles,makeLair,makePilotHelmet,makeRobot,makeSat,get master(){return master},me,mesh,get momentOk(){return momentOk},monAfter,monCrys,monCur,monGiveCrystal,monSession,monWaitMin,mount,mountAsk,mrRace,mrTrial,mxRockObj,onEnc,onTitan,openDroid,openModal,openSpell,pads,parler,pick,pip,playFilm,poBadgeTex,poV,pushOut,pxV,race,reach,rest,rings,rint,robots,save,say,scene,setObjective,shipG,showFriendCard,showTeaser,showUnlock,shuffle,skyGroup,smoothE,sp,spAttend,spCeil,spDefi,spInit,spLv,speak,starGeo,starMat,get state(){return state},sun,tbV,titanH,tm,toast,today,tour,unlockMove,updCam,updHUD,get voixParle(){return voixParle},wave};
 await chargerLieu(NOYAU);
 const earth={carry:null,bees:[],turtles:[],trash:[],beds:[],saplings:[],bins:[]};
 const BINS=[{id:'jaune',n:'jaune',c:0xffd23d,what:'les emballages et les papiers'},{id:'vert',n:'verte',c:0x3fae4a,what:'le verre'},{id:'marron',n:'marron',c:0x8a5a32,what:'les restes de repas, pour le compost'}];
