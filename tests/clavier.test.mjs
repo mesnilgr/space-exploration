@@ -33,11 +33,28 @@ test('un mot recopié revient trois questions plus tard, une seule fois', () => 
   assert.ok(!k.boomLance(b), 'un boomerang ne repart pas'); assert.equal(k.boomPrend(), null);
 });
 
-test('chaque touche du clavier a un nom de lettre', () => {
-  const N = new Function(ui.match(/const NOM_LETTRE=\{[^}]*\};/)[0] + 'return NOM_LETTRE')();
-  const rows = JSON.parse(kb.match(/const KB_ROWS=(\[[^\]]*\])/)[1].replace(/'/g, '"'));
-  for (const c of rows.join('')) assert.ok(N[c] || 'aiou'.includes(c) || !/\p{L}/u.test(c), `touche ${c} sans nom`);
-  assert.equal(N.h, 'hache'); assert.equal(N.y, 'i grec');
+test('chaque touche du clavier dit le son de sa lettre (« n » fait « neu », pas « ène »), ou son nom si les parents le veulent', () => {
+  const T = new Function('SAVE', ui.match(/const SON_LETTRE=\{[^}]*\};/)[0] + ui.match(/const NOM_LETTRE=\{[^}]*\};/)[0] + ui.match(/const ACCENT_LETTRE=\{[^}]*\};/)[0]
+    + ui.match(/const clavierVoix=.*\n/)[0] + ui.match(/const motLettre=.*\n/)[0] + 'return {SON_LETTRE,NOM_LETTRE,ACCENT_LETTRE,clavierVoix,motLettre}');
+  const S = {}, { SON_LETTRE: SON, NOM_LETTRE: NOM, ACCENT_LETTRE: ACC, clavierVoix, motLettre } = T(S);
+  const rows = JSON.parse(kb.match(/const KB_ROWS=(\[[^\]]*\])/)[1].replace(/'/g, '"')), lettres = [...rows.join('')].filter(c => /\p{L}/u.test(c));
+  assert.ok(lettres.length >= 26 + 10, 'les 26 lettres et la rangée des accents');
+  for (const c of lettres) {
+    assert.ok(ACC[c] || SON[c] && NOM[c], `touche ${c} : il lui faut un son et un nom`);
+    // rien que des mots simples : la voix de la tablette doit pouvoir les lire (ni lettre seule répétée, ni signe)
+    for (const t of [motLettre(c, 'son'), motLettre(c, 'nom')]) assert.match(t, /^[a-zàâéèêëîïôùûçœ’ ,]+$/, `touche ${c} : « ${t} »`);
+  }
+  // le défaut : le son. Une consonne ne dit donc pas son nom (sauf h, w, x et y, qui n'ont pas de son à elles)
+  assert.equal(clavierVoix(), 'son'); assert.equal(motLettre('n', clavierVoix()), 'nœud'); assert.equal(motLettre('m', 'son'), 'meuh'); assert.equal(motLettre('s', 'son'), 'ceux');
+  for (const c of 'bcdfgjklmnpqrstvz') { assert.notEqual(SON[c], NOM[c], `la touche ${c} dirait son nom`); assert.match(SON[c], /(eu|eux|eue|œud|euh)$/, `le son de ${c} finit par « eu » : ${SON[c]}`); }
+  for (const c of 'hwxy') assert.equal(SON[c], NOM[c]);
+  for (const c of 'aeiou') assert.equal(SON[c], NOM[c], 'une voyelle : son nom est son son');
+  // des pièges de lecture connus : « emme » se lit « amme », « ne » se lit « nord-est », « ve » « cinquième », « eu » se dit « u »
+  for (const t of Object.values(SON).concat(Object.values(NOM))) assert.ok(!['emme', 'enne', 'ne', 've', 'we', 'eu', 'ème', 'ku'].includes(t), 'mot piège pour la voix : ' + t);
+  // les parents choisissent : le nom, ou le silence ; une valeur inconnue revient au son
+  S.clavier = 'nom'; assert.equal(clavierVoix(), 'nom'); assert.equal(motLettre('n', clavierVoix()), 'aine'); assert.equal(motLettre('é', 'nom'), 'et, accent aigu');
+  S.clavier = 'non'; assert.equal(clavierVoix(), 'non'); S.clavier = 'autre'; assert.equal(clavierVoix(), 'son');
+  assert.match(ui, /function direLettre\(c\)\{const v=clavierVoix\(\);if\(v==='non'\)return;speak\(''\);dire\(motLettre\(c,v\)\)\}/);
   assert.match(kb, /if\(!vite\)direLettre\(k\)/);
 });
 
