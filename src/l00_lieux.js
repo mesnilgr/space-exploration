@@ -35,15 +35,21 @@ const LIEU_DEFAUT={
  musique:null                                // la liste des morceaux, sinon celle de l'espace
 };
 const LIEU_TEXTES=['nom','titre','sur','de','cap','mission','ouvre','charge','gal'];
-// Déclare un lieu. Textes obligatoires : nom (« la station Parasol »), titre (« Station Parasol »), sur (« sur la station Parasol »),
+// Déclare un lieu. Son nom de code : 2 à 12 lettres minuscules ou chiffres, sans accent (« io », « europe », « ceinture »).
+// Textes obligatoires : nom (« la station Parasol »), titre (« Station Parasol »), sur (« sur la station Parasol »),
 // de (« de la station Parasol »), cap (la phrase de Bip au décollage), mission (le sous-titre du menu), ouvre (date AAAA-MM-JJ à partir
-// de laquelle la galaxie le montre), charge ([texte, fond] de l'écran d'arrivée), gal ({n,c,s,avant,le} : sa bille dans « Ma galaxie » ;
-// n peut être une planète déjà dessinée, comme « Mercure » ; le : son nom dans une phrase, « le Soleil », quand il faut un article).
+// de laquelle la galaxie le montre), charge ([texte, fond] de l'écran d'arrivée), gal ({n,c,s,avant,le,zone} : sa bille dans « Ma galaxie » ;
+// n : le nom écrit sous la bille, différent pour chaque lieu ; ce peut être une planète déjà dessinée et sans aventure, comme « Mercure » ;
+// c, s : sa couleur et sa taille ; avant : le nom de la bille devant laquelle elle se range ; le : son nom dans une phrase, « le Soleil »,
+// quand il faut un article ; zone : le chapitre de la galaxie où elle se range, « Le système solaire » si la fiche ne dit rien).
+const LIEU_BILLES_PRISES=['Mars','Lune','Terre','Saturne'];// ces billes mènent déjà à un monde : un lieu ne peut pas les reprendre
 function lieuDef(id,fiche){
- if(!/^[a-z][a-z0-9]{2,11}$/.test(id)||['mars','lune','terre','saturne'].includes(id)||LIEUX_DEF[id])throw new Error('lieuDef : nom de lieu refusé ou déjà pris : '+id);
+ if(!/^[a-z][a-z0-9]{1,11}$/.test(id))throw new Error(`lieuDef : « ${id} » n'est pas un nom de lieu (2 à 12 lettres minuscules ou chiffres, sans accent)`);
+ if(['mars','lune','terre','saturne'].includes(id)||LIEUX_DEF[id])throw new Error('lieuDef : nom de lieu déjà pris : '+id);
  for(const k of LIEU_TEXTES)if(fiche[k]==null)throw new Error(`lieuDef ${id} : il manque « ${k} »`);
  for(const k in fiche)if(!(k in LIEU_DEFAUT)&&!LIEU_TEXTES.includes(k))throw new Error(`lieuDef ${id} : « ${k} » n'existe pas dans une fiche de lieu`);
  if(!/^\d{4}-\d\d-\d\d$/.test(fiche.ouvre))throw new Error(`lieuDef ${id} : la date « ouvre » s'écrit AAAA-MM-JJ`);
+ if(!fiche.gal.n||LIEU_BILLES_PRISES.includes(fiche.gal.n)||Object.keys(LIEUX_DEF).some(k=>LIEUX_DEF[k].gal.n===fiche.gal.n))throw new Error(`lieuDef ${id} : la bille « ${fiche.gal.n} » est déjà prise dans la galaxie (gal.n doit être différent pour chaque lieu)`);
  // faits, histoire et bienvenue arrivent avec le paquet (lieuRaconte) : le noyau ne porte que le décor
  return LIEUX_DEF[id]=Object.assign({},LIEU_DEFAUT,fiche,{id,faits:[],histoire:'',bienvenue:['','']});
 }

@@ -18,15 +18,20 @@ test('le registre : une fiche incomplète, mal nommée ou avec un champ inconnu 
   const L = R.lieuDef('rocher', { ...MIN, grav: 15 });
   assert.equal(R.LIEUX_DEF.rocher, L); assert.equal(L.id, 'rocher'); assert.equal(L.grav, 15); assert.equal(L.nf, 8); assert.deepEqual([...L.faits], []); assert.deepEqual([...L.bienvenue], ['', '']);
   assert.throws(() => R.lieuDef('rocher', MIN), /déjà pris/);
-  for (const id of ['mars', 'lune', 'terre', 'saturne', 'Lune2', 'a', 'un-lieu', '2pac', 'constructor0123456'.slice(0, 13)]) assert.throws(() => R.lieuDef(id, MIN), /refusé/, id);
+  for (const id of ['mars', 'lune', 'terre', 'saturne']) assert.throws(() => R.lieuDef(id, MIN), /déjà pris/, id);
+  for (const id of ['Lune2', 'a', 'un-lieu', '2pac', 'été', 'constructor0123456'.slice(0, 13)]) assert.throws(() => R.lieuDef(id, MIN), /n'est pas un nom de lieu \(2 à 12 lettres/, id);
+  // deux lettres suffisent : Io, la lune de Jupiter
+  assert.equal(R.lieuDef('io', { ...MIN, gal: { n: 'Io' } }).id, 'io');
+  // une bille par lieu : ni celle d'un monde d'origine, ni celle d'un autre lieu
+  for (const n of ['Mars', 'Lune', 'Terre', 'Saturne', 'Rocher', 'Io', '']) assert.throws(() => R.lieuDef('doublon', { ...MIN, gal: { n } }), /la bille « .* » est déjà prise/, n);
   for (const k of Object.keys(MIN)) { const f = { ...MIN }; delete f[k]; assert.throws(() => R.lieuDef('autre', f), new RegExp('il manque « ' + k + ' »')); }
   assert.throws(() => R.lieuDef('autre', { ...MIN, gravite: 3 }), /« gravite » n'existe pas/);
   assert.throws(() => R.lieuDef('autre', { ...MIN, ouvre: '11/01/2027' }), /AAAA-MM-JJ/);
   // pas de piège avec les noms hérités des objets
   assert.equal(R.LIEUX_DEF.constructor, undefined); assert.equal(R.LIEUX_DEF.toString, undefined);
   // deux fiches ne partagent pas leurs listes
-  const M = R.lieuDef('autre', MIN); M.faits.push(1); assert.equal(L.faits.length, 0);
-  R.lieuDef('avant', { ...MIN, ouvre: '2027-01-15' }); assert.deepEqual([...R.lieuxListe()].map(x => x.id), ['avant', 'rocher', 'autre'], 'rangés par date d’ouverture');
+  const M = R.lieuDef('autre', { ...MIN, gal: { n: 'Autre' } }); M.faits.push(1); assert.equal(L.faits.length, 0);
+  R.lieuDef('avant', { ...MIN, ouvre: '2027-01-15', gal: { n: 'Avant' } }); assert.deepEqual([...R.lieuxListe()].map(x => x.id), ['avant', 'rocher', 'io', 'autre'], 'rangés par date d’ouverture');
 });
 
 test('chaque lieu : une fiche complète, un décor qui tient dans le terrain, des textes pour chaque usage', () => {
@@ -114,7 +119,7 @@ test('qui attend où : un monstre qui dit « apres » se passe de ready(), et le
 });
 
 test('la galaxie : une bille par lieu une fois sa date venue, à la bonne place', () => {
-  const src = prends('src/g3_ui.js', /function galaxieBilles\(\)\{[\s\S]*?\n\}/);
+  const src = prends('src/g3_ui.js', /const GAL_ZONE=.*\n/) + prends('src/g3_ui.js', /function galaxieBilles\(\)\{[\s\S]*?\n\}/);
   const L = [{ id: 'soleil', ouvre: '2027-01-11', gal: { n: 'Soleil', c: '#ffc531', s: 74, avant: 'Mercure' } }, { id: 'mercure', ouvre: '2027-01-18', gal: { n: 'Mercure' } }, { id: 'kuiper', ouvre: '2027-02-01', gal: { n: 'Kuiper', c: '#99aacc', s: 30 } }];
   const P = [{ n: 'Mercure', c: '#b9a99a', s: 30 }, { n: 'Terre', c: '#4f9be0', s: 42 }, { n: 'Mars', c: '#d2622f', s: 36 }, { n: 'Saturne', c: '#e6cf8e', s: 60, ring: 1 }];
   const B = jour => vm.runInNewContext(src + ';galaxieBilles()', { PLANETS: P, lieuxListe: () => L, today: () => jour }).map(b => b.n + (b.go ? '→' + b.go : ''));
@@ -123,6 +128,48 @@ test('la galaxie : une bille par lieu une fois sa date venue, à la bonne place'
   assert.deepEqual(B('2027-01-18'), ['Soleil→soleil', 'Mercure→mercure', 'Terre→terre', 'Mars→mars', 'Saturne→saturne'], 'une planète déjà dessinée devient un lieu');
   assert.deepEqual(B('2027-02-01').slice(-1), ['Kuiper→kuiper'], 'sans « avant », la bille se range au bout');
   assert.equal(P.length, 4, 'la liste des planètes n’est pas modifiée');
+});
+
+test('la galaxie par chapitres : chaque bille a le sien, on ouvre celui qui appelle, et la bille visée arrive au milieu', () => {
+  const src = prends('src/g3_ui.js', /const GAL_ZONE=[\s\S]*?\n(?=function showGalaxy)/) + prends('src/g3_ui.js', /const galaxieGlisse=.*\n/);
+  const L = [{ id: 'soleil', ouvre: '2027-01-11', gal: { n: 'Soleil', avant: 'Mercure' } }, { id: 'jupiter', ouvre: '2027-01-12', gal: { n: 'Jupiter' } },
+    { id: 'proxima', ouvre: '2027-02-08', gal: { n: 'Proxima', zone: 'Les étoiles voisines' } }, { id: 'orion', ouvre: '2027-02-15', gal: { n: 'Orion', zone: 'Les étoiles voisines', avant: 'Proxima' } },
+    { id: 'mammouths', ouvre: '2027-05-03', gal: { n: 'La Terre des mammouths', zone: 'Le voyage dans le temps' } }];
+  const P = [{ n: 'Mercure' }, { n: 'Terre' }, { n: 'Mars' }, { n: 'Jupiter' }, { n: 'Saturne' }];
+  const G = jour => vm.runInNewContext(src + ';({B:galaxieBilles(),galaxieZones,galaxieChoix,galaxieVise,galaxieGlisse,GAL_ZONE})', { PLANETS: P, lieuxListe: () => L, today: () => jour, Set });
+  let g = G('2027-01-12');
+  assert.deepEqual([...g.galaxieZones(g.B)], ['Le système solaire'], 'un seul chapitre : pas d’onglets');
+  assert.deepEqual(g.B.map(b => b.n + (b.go ? '→' + b.go : '')), ['Soleil→soleil', 'Mercure', 'Terre→terre', 'Mars→mars', 'Jupiter→jupiter', 'Saturne→saturne'], 'Jupiter, déjà dessinée, devient un lieu');
+  assert.ok(g.B.every(b => b.zone === g.GAL_ZONE));
+  g = G('2027-05-03');
+  assert.deepEqual([...g.galaxieZones(g.B)], ['Le système solaire', 'Les étoiles voisines', 'Le voyage dans le temps'], 'les chapitres, dans l’ordre où ils s’ouvrent');
+  assert.deepEqual(g.B.filter(b => b.zone === 'Les étoiles voisines').map(b => b.n), ['Orion', 'Proxima'], '« avant » range aussi dans un chapitre');
+  const bille = n => g.B.find(b => b.n === n), appelle = (...noms) => b => noms.includes(b.n);
+  assert.equal(g.galaxieChoix(g.B, undefined, bille('Orion'), 'Mars'), 'Les étoiles voisines', 'le chapitre où un monstre appelle');
+  assert.equal(g.galaxieChoix(g.B, undefined, undefined, 'La Terre des mammouths'), 'Le voyage dans le temps', 'sinon celui où l’on est');
+  assert.equal(g.galaxieChoix(g.B, 'Le système solaire', bille('Orion'), 'Mars'), 'Le système solaire', 'l’onglet touché passe avant tout');
+  assert.equal(g.galaxieChoix(g.B, 'Un chapitre inconnu', undefined, 'Mars'), 'Le système solaire');
+  assert.equal(g.galaxieChoix(g.B, undefined, undefined, 'Nulle part'), 'Le système solaire', 'jamais sans chapitre');
+  // la bille mise au milieu : celle que Bip annonce, sinon une autre qui appelle dans ce chapitre, sinon « Tu es ici »
+  const sol = g.B.filter(b => b.zone === g.GAL_ZONE), noms = i => i < 0 ? null : sol[i].n;
+  assert.equal(noms(g.galaxieVise(sol, bille('Jupiter'), appelle('Saturne', 'Jupiter'), 'Mars')), 'Jupiter', 'celle que Bip annonce passe avant Saturne');
+  assert.equal(noms(g.galaxieVise(sol, bille('Orion'), appelle('Saturne', 'Orion'), 'Mars')), 'Saturne', 'l’annonce est dans un autre chapitre : ici, c’est Saturne qui appelle');
+  assert.equal(noms(g.galaxieVise(sol, undefined, () => false, 'Mars')), 'Mars', 'personne n’appelle : « Tu es ici »');
+  assert.equal(g.galaxieVise(g.B.filter(b => b.zone === 'Les étoiles voisines'), undefined, () => false, 'Mars'), -1, 'ni appel ni « Tu es ici » dans ce chapitre : la bande reste au début');
+  // la bille visée arrive au milieu : 900 px visibles, une bille de 100 px placée à 1 200 px dans la bande
+  assert.equal(g.galaxieGlisse(900, 1200, 100), 800);
+  assert.equal(g.galaxieGlisse(900, 400, 100), 0, 'déjà au milieu : on ne bouge pas');
+  assert.equal(g.galaxieGlisse(900, 20, 100), 0, 'une bille du début : la bande reste au début');
+});
+
+test('la galaxie : aucune classe d’une bille n’est aussi celle d’un autre bouton (une règle « .go » écrasait la planète)', () => {
+  const page = lis('src/head.html'), css = page.slice(page.indexOf('<style>'), page.indexOf('</style>'));
+  const bille = prends('src/g3_ui.js', /<\$\{can\(p\)\?'button':'div'\} class="pl[^"]*"/);
+  const classes = ['pl', ...[...bille.matchAll(/' ([a-z]+)'/g)].map(m => m[1])];
+  assert.deepEqual(classes, ['pl', 'done', 'play', 'ring', 'va', 'appel', 'ici'], 'les classes d’une bille (mets cette liste à jour si tu en ajoutes une)');
+  // une règle « nue » : un sélecteur fait de cette seule classe (« .go{ », « .go:active{ », « .a,.go{ »), qui toucherait donc aussi la bille
+  for (const c of classes.slice(1)) for (const m of css.matchAll(/(^|[},\n])\s*\.([a-zA-Z0-9_-]+)(?::[a-z-]+)?\s*(?=[,{])/g)) assert.notEqual(m[2], c, `la classe « ${c} » d’une bille a aussi une règle à elle seule dans la page`);
+  assert.ok(/\.pl\.va\{/.test(css) && !/\.pl\.go\b/.test(css));
 });
 
 test('l’appel d’un lieu : le rayon ramène à la Comète et Bip le dit une fois, seulement quand rien ne presse ici', () => {

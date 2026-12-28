@@ -291,7 +291,17 @@ body.boot #play{animation:none}
 #nameIn:focus{outline:none;border-color:var(--pink)}
 
 /* Galaxie */
-.gal{display:flex;align-items:center;gap:14px;overflow-x:auto;padding:20px 8px;touch-action:pan-x;scrollbar-width:none}
+.gal{display:flex;align-items:center;gap:14px;overflow-x:auto;padding:20px 8px;touch-action:pan-x;scrollbar-width:none;position:relative}
+.gal::-webkit-scrollbar{display:none}
+.gal .pl:first-child{margin-left:auto}.gal .pl:last-child{margin-right:auto}
+.galw{position:relative}
+.galf{position:absolute;top:50%;margin-top:-24px;width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:var(--indigo);font-size:20px;box-shadow:0 3px 0 #d8cff0,0 6px 14px rgba(40,30,90,.25);z-index:2;cursor:pointer;touch-action:manipulation}
+.galf.g{left:-10px}.galf.d{right:-10px}
+.galz{display:flex;gap:8px;overflow-x:auto;padding:2px 4px 8px;scrollbar-width:none;justify-content:safe center}
+.galz::-webkit-scrollbar{display:none}
+.galz button{flex:none;font:600 15px Fredoka,sans-serif;color:var(--indigo);background:#ece6ff;border:0;border-radius:14px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+.galz button.sel{background:var(--indigo);color:#fff}
+.galz button.app::after{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--pink);margin-left:7px}
 .pl{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 16px Fredoka,sans-serif;color:var(--indigo)}
 .pl i{display:block;border-radius:50%;box-shadow:inset -8px -8px 16px rgba(0,0,0,.25),0 4px 10px rgba(0,0,0,.2);position:relative}
 .pl.ring i::after{content:'';position:absolute;left:-30%;right:-30%;top:42%;height:16%;border-radius:50%;border:4px solid rgba(230,207,142,.9)}
@@ -417,8 +427,9 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 .ropt.no{animation:shake .45s;opacity:.35;filter:grayscale(1);pointer-events:none}
 .ropt.yes{background:#7dff9a;box-shadow:0 7px 0 #3ec463}
 .ropt.glow{animation:pulse .9s infinite;background:#c9ffd6}
-.pl.go{cursor:pointer;background:#fff7d6;border-radius:20px;padding:8px;box-shadow:0 4px 0 #ecd9a2;animation:pulse 1.4s infinite}
-.pl.go small{background:var(--pink);color:#fff}
+/* (« va », et non « go » : la classe .go est celle du bouton vert du droïde, et sa hauteur fixe écrasait la planète) */
+.pl.va{cursor:pointer;background:#fff7d6;border-radius:20px;padding:8px;box-shadow:0 4px 0 #ecd9a2;animation:pulse 1.4s infinite}
+.pl.va small{background:var(--pink);color:#fff}
 @media (max-width:620px){.ropts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 #pw{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .pwp{background:linear-gradient(#fff4c2,#ffc23d);color:#5a3200;border-radius:16px;padding:4px 12px;font:700 19px Andika,Fredoka,sans-serif;box-shadow:0 4px 0 #c98a14;animation:pop .4s;white-space:nowrap}
@@ -457,6 +468,8 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
  .cmd{height:46px;font-size:24px}.cmd small{font-size:11px}.strip{min-height:52px;padding:6px}.blk{min-width:38px;height:38px;font-size:19px}.go,.clr{height:50px}.go{font-size:21px}.dside{gap:6px}.dwrap{gap:12px}
  .fact .emo{font-size:56px}.fact p{font-size:17px}.btn{min-height:48px;padding:8px 20px;font-size:19px}
  .card.pz .emo{display:none}.card.pz .btns{gap:8px;margin-top:8px}.card.pz .btn{min-height:42px;padding:6px 16px;font-size:17px}
+ .gal{--gz:.7;padding:8px 6px;gap:10px}.galz{padding:0 4px 4px}.galz button{padding:5px 12px;font-size:14px}.galf{width:40px;height:40px;margin-top:-20px;font-size:17px}
+ #modal[data-k="gal"] .btns{margin-top:6px}#modal[data-k="gal"] .btn{min-height:42px;padding:6px 16px;font-size:17px}#modal[data-k="gal"] .galz~.instr{font-size:15px}
  .title h1{font-size:clamp(34px,7vw,56px)}.title p{font-size:16px;margin-top:6px}#play{padding:10px 36px;font-size:26px}
  .ages .seg{min-width:64px;min-height:64px;font-size:24px}#nameIn{font-size:20px;padding:6px 12px}.sab{width:48px;height:48px}
 }
@@ -3462,11 +3475,14 @@ const LIEU_DEFAUT={
  musique:null                                
 };
 const LIEU_TEXTES=['nom','titre','sur','de','cap','mission','ouvre','charge','gal'];
+const LIEU_BILLES_PRISES=['Mars','Lune','Terre','Saturne'];
 function lieuDef(id,fiche){
- if(!/^[a-z][a-z0-9]{2,11}$/.test(id)||['mars','lune','terre','saturne'].includes(id)||LIEUX_DEF[id])throw new Error('lieuDef : nom de lieu refusé ou déjà pris : '+id);
+ if(!/^[a-z][a-z0-9]{1,11}$/.test(id))throw new Error(`lieuDef : « ${id} » n'est pas un nom de lieu (2 à 12 lettres minuscules ou chiffres, sans accent)`);
+ if(['mars','lune','terre','saturne'].includes(id)||LIEUX_DEF[id])throw new Error('lieuDef : nom de lieu déjà pris : '+id);
  for(const k of LIEU_TEXTES)if(fiche[k]==null)throw new Error(`lieuDef ${id} : il manque « ${k} »`);
  for(const k in fiche)if(!(k in LIEU_DEFAUT)&&!LIEU_TEXTES.includes(k))throw new Error(`lieuDef ${id} : « ${k} » n'existe pas dans une fiche de lieu`);
  if(!/^\d{4}-\d\d-\d\d$/.test(fiche.ouvre))throw new Error(`lieuDef ${id} : la date « ouvre » s'écrit AAAA-MM-JJ`);
+ if(!fiche.gal.n||LIEU_BILLES_PRISES.includes(fiche.gal.n)||Object.keys(LIEUX_DEF).some(k=>LIEUX_DEF[k].gal.n===fiche.gal.n))throw new Error(`lieuDef ${id} : la bille « ${fiche.gal.n} » est déjà prise dans la galaxie (gal.n doit être différent pour chaque lieu)`);
  return LIEUX_DEF[id]=Object.assign({},LIEU_DEFAUT,fiche,{id,faits:[],histoire:'',bienvenue:['','']});
 }
 const lieuxListe=()=>Object.keys(LIEUX_DEF).map(id=>LIEUX_DEF[id]).sort((a,b)=>a.ouvre<b.ouvre?-1:a.ouvre>b.ouvre?1:0);
@@ -6725,27 +6741,44 @@ function openFact(i){
 function albumHTML(){return`<div class="album">${WFACTS.map((F,i)=>WS.facts.includes(i)?`<div><em>${F.e}</em><b>${F.t}</b>${F.s}</div>`:`<div class="lock"><em>❔</em><b>Balise cachée</b>Trouve-la ${ICI?ICI.sur:WV('sur Mars','sur la Lune','sur la Terre','sur les anneaux')} !</div>`).join('')}</div>`}
 function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><span class="tag">Mon album ${ICI?ICI.de:WV('de Mars','de la Lune','de la Terre','de Saturne')} · ${WS.facts.length}/${WFACTS.length}</span><button class="x" id="aX">✕</button></div><h2>Ce que j'ai appris</h2>${albumHTML()}${techAlbumHTML()}</div>`,'album');m.querySelector('#aX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()}}
 
+const GAL_ZONE='Le système solaire';
 function galaxieBilles(){
- const B=PLANETS.map(p=>({...p,go:{Mars:'mars',Lune:'lune',Terre:'terre',Saturne:'saturne'}[p.n]||null}));
- for(const L of lieuxListe()){if(today()<L.ouvre)continue;let b=B.find(x=>x.n===L.gal.n);
-  if(!b){b={n:L.gal.n,c:L.gal.c||'#cfd3dc',s:L.gal.s||40,ring:L.gal.ring};const i=B.findIndex(x=>x.n===L.gal.avant);i<0?B.push(b):B.splice(i,0,b)}
-  if(!b.go){b.go=L.id;b.lieu=L}}
+ const B=PLANETS.map(p=>({...p,zone:GAL_ZONE,go:{Mars:'mars',Lune:'lune',Terre:'terre',Saturne:'saturne'}[p.n]||null}));
+ for(const L of lieuxListe()){if(today()<L.ouvre)continue;let b=B.find(x=>x.n===L.gal.n&&!x.go);
+  if(!b){b={n:L.gal.n,c:L.gal.c||'#cfd3dc',s:L.gal.s||40,ring:L.gal.ring,zone:L.gal.zone||GAL_ZONE};const i=B.findIndex(x=>x.n===L.gal.avant);i<0?B.push(b):B.splice(i,0,b)}
+  b.go=L.id;b.lieu=L}
  return B;
 }
-function showGalaxy(fromShip){
+const galaxieZones=B=>[...new Set(B.map(b=>b.zone))];
+const galaxieChoix=(B,zone,appel,here)=>galaxieZones(B).includes(zone)?zone:(appel||B.find(b=>b.n===here)||B[0]).zone;
+const galaxieVise=(Bz,appel,appelle,here)=>{let i=Bz.indexOf(appel);if(i<0)i=Bz.findIndex(appelle);return i<0?Bz.findIndex(b=>b.n===here):i};
+function showGalaxy(fromShip,zone){
  const here=ICI?ICI.gal.n:WV('Mars','Lune','Terre','Saturne');
  const st={Mars:{open:true,done:!!SAVE.boss},Lune:{open:!!SAVE.boss,done:!!SAVE.lune.boss},Terre:{open:!!SAVE.boss,done:!!SAVE.terre.boss},Saturne:{open:satOpen(),done:false}};
  const BILLES=galaxieBilles();
  for(const b of BILLES)if(b.lieu){const M=MONS.filter(m=>m.planet===b.go);st[b.n]={open:lieuOuvert(b.go),done:M.length>0&&M.every(m=>m.s.friend),att:monAttend(b.go)}}
+ const appelle=p=>p.n!==here&&!!st[p.n]&&st[p.n].open&&(p.lieu?!!st[p.n].att:p.n==='Saturne'&&satCall());
+ const la=lieuAppel(),appel=(la&&BILLES.find(p=>p.go===la.L.id&&appelle(p)))||BILLES.find(appelle);
+ const ZONES=galaxieZones(BILLES),Z=galaxieChoix(BILLES,zone,appel,here),Bz=BILLES.filter(p=>p.zone===Z),qui=Bz.includes(appel)?appel:Bz.find(appelle);
+ const dit=qui?`${qui.lieu?`${st[qui.n].att.e} ${st[qui.n].att.n} t’attend ${qui.lieu.sur} !`:'🦭 Une ombre glisse sur les anneaux de Saturne !'} ${fromShip?`Touche ${qui.lieu?qui.lieu.gal.le||qui.n:'Saturne'} pour y aller avec la Comète.`:'Monte dans la Comète pour y aller.'}`
+  :fromShip&&SAVE.boss?(Z===GAL_ZONE?'Touche une planète pour y voyager avec la Comète.':'Touche un lieu pour y voyager avec la Comète.'):SAVE.lune.boss?'Mars et la Lune sont libérées ! Va aussi sur la Terre : plein de missions t’y attendent.':SAVE.boss?'Mars est libérée ! Monte dans la Comète pour aller sur la Lune ou rentrer sur la Terre.':'Libère Mars pour commencer ton voyage !';
  const lab=p=>{const w=st[p.n];if(!w)return'Bientôt';if(p.n===here)return'Tu es ici';if(!w.open)return p.n==='Saturne'?'🔒 Après Écho, sur la Lune':'🔒 Libère Mars';if(p.lieu)return w.att?`${w.att.e} ${w.att.n} t’attend !`:w.done?'Amis ✓':'À explorer';return w.done?'Libérée ✓':p.n==='Saturne'&&satCall()?'🦭 Glissouille t’attend !':'À explorer'};
  const can=p=>fromShip&&st[p.n]&&st[p.n].open&&p.n!==here;
  const m=openModal(`<div class="card" style="width:min(980px,100%)"><div class="ctop"><span class="tag">Ma galaxie</span><button class="x" id="gX">✕</button></div>
-  <h2>Le système solaire</h2><p class="instr">${satCall()&&!IS_SAT?'🦭 Une ombre glisse sur les anneaux de Saturne ! Touche Saturne pour y aller avec la Comète.':fromShip&&SAVE.boss?'Touche une planète pour y voyager avec la Comète.':SAVE.lune.boss?'Mars et la Lune sont libérées ! Va aussi sur la Terre : plein de missions t’y attendent.':SAVE.boss?'Mars est libérée ! Monte dans la Comète pour aller sur la Lune ou rentrer sur la Terre.':'Libère Mars pour commencer ton voyage !'}</p>
-  <div class="gal">${BILLES.map(p=>{const w=st[p.n];return`<${can(p)?'button':'div'} class="pl${w?(w.done?' done':' play'):''}${p.ring?' ring':''}${can(p)?' go':''}"${can(p)?` data-go="${p.go}"`:''}><i style="width:${p.s*1.3}px;height:${p.s*1.3}px;background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${lab(p)}</small></${can(p)?'button':'div'}>`}).join('')}</div>
+  <h2>${Z}</h2>${ZONES.length>1?`<div class="galz">${ZONES.map(z=>`<button class="${z===Z?'sel':''}${z!==Z&&BILLES.some(p=>p.zone===z&&appelle(p))?' app':''}" data-z="${z}">${z}</button>`).join('')}</div>`:''}
+  <p class="instr">${dit}</p>
+  <div class="galw"><button class="galf g hide" id="gG" aria-label="Voir plus à gauche">◀</button><div class="gal">${Bz.map(p=>{const w=st[p.n];return`<${can(p)?'button':'div'} class="pl${w?(w.done?' done':' play'):''}${p.ring?' ring':''}${can(p)?' va':''}${appelle(p)?' appel':''}${p.n===here?' ici':''}"${can(p)?` data-go="${p.go}"`:''}><i style="width:calc(${p.s*1.3}px*var(--gz,1));height:calc(${p.s*1.3}px*var(--gz,1));background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${lab(p)}</small></${can(p)?'button':'div'}>`}).join('')}</div><button class="galf d hide" id="gD" aria-label="Voir plus à droite">▶</button></div>
   <div class="btns"><button class="btn main" id="gOk">${fromShip?'Rester '+(ICI?ICI.sur:WV('sur Mars','sur la Lune','sur la Terre','sur Saturne')):'OK'}</button></div></div>`,'gal');
  const c=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()};m.querySelector('#gX').onclick=c;m.querySelector('#gOk').onclick=c;
- m.querySelector('.gal').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.ok();travel(b.dataset.go)};
+ const G=m.querySelector('.gal'),fg=m.querySelector('#gG'),fd=m.querySelector('#gD');
+ G.onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.ok();travel(b.dataset.go)};
+ const vise=G.children[galaxieVise(Bz,appel,appelle,here)];
+ if(vise)G.scrollLeft=galaxieGlisse(G.clientWidth,vise.offsetLeft,vise.offsetWidth);
+ const fl=()=>{const max=G.scrollWidth-G.clientWidth;fg.classList.toggle('hide',G.scrollLeft<6);fd.classList.toggle('hide',G.scrollLeft>max-6)};fl();G.addEventListener('scroll',fl,{passive:true});
+ const va=s=>()=>{SFX.tap();G.scrollBy({left:s*G.clientWidth*.6,behavior:'smooth'})};fg.onclick=va(-1);fd.onclick=va(1);
+ for(const b of m.querySelectorAll('.galz button'))b.onclick=()=>{SFX.tap();showGalaxy(fromShip,b.dataset.z)};
 }
+const galaxieGlisse=(vue,gauche,largeur)=>Math.max(0,Math.round(gauche+largeur/2-vue/2));
 function showVictory(){
  const m=openModal(`<div class="card" style="overflow:hidden"><div class="emo">🏆</div><h2>${WV('Mars est libérée !','La Lune est libérée !','La Terre est libérée !')}</h2>
   <p class="instr">${SAVE.name?SAVE.name+', tu':'Tu'} as retrouvé les 3 cristaux${WV('',' de lune',' de la Terre')} et fait fuir le Capitaine Grisaille${WV(' !',' : il file vers Saturne… Prochaine aventure bientôt !',' ! Il reste des missions : les bébés tortues et les arbres de la colline.')}</p>

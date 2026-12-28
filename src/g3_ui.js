@@ -308,28 +308,55 @@ function showAlbum(){const m=openModal(`<div class="card"><div class="ctop"><spa
 
 /* ---------- Galaxie ---------- */
 // les billes de « Ma galaxie » : les planètes d'origine, et une bille par lieu sur gabarit une fois sa date venue (sa fiche dit laquelle : gal)
+// Chaque bille a son chapitre (zone) : « Le système solaire » pour les planètes, et celui que dit la fiche d'un lieu plus lointain.
+const GAL_ZONE='Le système solaire';
 function galaxieBilles(){
- const B=PLANETS.map(p=>({...p,go:{Mars:'mars',Lune:'lune',Terre:'terre',Saturne:'saturne'}[p.n]||null}));
- for(const L of lieuxListe()){if(today()<L.ouvre)continue;let b=B.find(x=>x.n===L.gal.n);
-  if(!b){b={n:L.gal.n,c:L.gal.c||'#cfd3dc',s:L.gal.s||40,ring:L.gal.ring};const i=B.findIndex(x=>x.n===L.gal.avant);i<0?B.push(b):B.splice(i,0,b)}
-  if(!b.go){b.go=L.id;b.lieu=L}}
+ const B=PLANETS.map(p=>({...p,zone:GAL_ZONE,go:{Mars:'mars',Lune:'lune',Terre:'terre',Saturne:'saturne'}[p.n]||null}));
+ for(const L of lieuxListe()){if(today()<L.ouvre)continue;let b=B.find(x=>x.n===L.gal.n&&!x.go);
+  if(!b){b={n:L.gal.n,c:L.gal.c||'#cfd3dc',s:L.gal.s||40,ring:L.gal.ring,zone:L.gal.zone||GAL_ZONE};const i=B.findIndex(x=>x.n===L.gal.avant);i<0?B.push(b):B.splice(i,0,b)}
+  b.go=L.id;b.lieu=L}
  return B;
 }
-function showGalaxy(fromShip){
+// les chapitres, dans l'ordre où ils se sont ouverts ; et celui qu'on montre : celui qu'on a touché, sinon celui où un monstre appelle, sinon celui où l'on est
+const galaxieZones=B=>[...new Set(B.map(b=>b.zone))];
+const galaxieChoix=(B,zone,appel,here)=>galaxieZones(B).includes(zone)?zone:(appel||B.find(b=>b.n===here)||B[0]).zone;
+// dans le chapitre montré, la bille à mettre au milieu : celle qui appelle en premier, sinon une autre qui appelle, sinon « Tu es ici » (-1 : aucune)
+const galaxieVise=(Bz,appel,appelle,here)=>{let i=Bz.indexOf(appel);if(i<0)i=Bz.findIndex(appelle);return i<0?Bz.findIndex(b=>b.n===here):i};
+function showGalaxy(fromShip,zone){
  const here=ICI?ICI.gal.n:WV('Mars','Lune','Terre','Saturne');
  const st={Mars:{open:true,done:!!SAVE.boss},Lune:{open:!!SAVE.boss,done:!!SAVE.lune.boss},Terre:{open:!!SAVE.boss,done:!!SAVE.terre.boss},Saturne:{open:satOpen(),done:false}};
  const BILLES=galaxieBilles();
  // un lieu sur gabarit : ouvert à sa date une fois Mars libérée ; « fini » quand tous ses monstres sont amis
  for(const b of BILLES)if(b.lieu){const M=MONS.filter(m=>m.planet===b.go);st[b.n]={open:lieuOuvert(b.go),done:M.length>0&&M.every(m=>m.s.friend),att:monAttend(b.go)}}
+ // une bille appelle quand un monstre y attend le chevalier
+ const appelle=p=>p.n!==here&&!!st[p.n]&&st[p.n].open&&(p.lieu?!!st[p.n].att:p.n==='Saturne'&&satCall());
+ // celle qui appelle en premier est celle que Bip annonce (lieuAppel) ; sinon Saturne, sinon la première venue
+ const la=lieuAppel(),appel=(la&&BILLES.find(p=>p.go===la.L.id&&appelle(p)))||BILLES.find(appelle);
+ const ZONES=galaxieZones(BILLES),Z=galaxieChoix(BILLES,zone,appel,here),Bz=BILLES.filter(p=>p.zone===Z),qui=Bz.includes(appel)?appel:Bz.find(appelle);
+ // la phrase du haut : qui appelle dans ce chapitre, sinon le conseil habituel
+ const dit=qui?`${qui.lieu?`${st[qui.n].att.e} ${st[qui.n].att.n} t’attend ${qui.lieu.sur} !`:'🦭 Une ombre glisse sur les anneaux de Saturne !'} ${fromShip?`Touche ${qui.lieu?qui.lieu.gal.le||qui.n:'Saturne'} pour y aller avec la Comète.`:'Monte dans la Comète pour y aller.'}`
+  :fromShip&&SAVE.boss?(Z===GAL_ZONE?'Touche une planète pour y voyager avec la Comète.':'Touche un lieu pour y voyager avec la Comète.'):SAVE.lune.boss?'Mars et la Lune sont libérées ! Va aussi sur la Terre : plein de missions t’y attendent.':SAVE.boss?'Mars est libérée ! Monte dans la Comète pour aller sur la Lune ou rentrer sur la Terre.':'Libère Mars pour commencer ton voyage !';
  const lab=p=>{const w=st[p.n];if(!w)return'Bientôt';if(p.n===here)return'Tu es ici';if(!w.open)return p.n==='Saturne'?'🔒 Après Écho, sur la Lune':'🔒 Libère Mars';if(p.lieu)return w.att?`${w.att.e} ${w.att.n} t’attend !`:w.done?'Amis ✓':'À explorer';return w.done?'Libérée ✓':p.n==='Saturne'&&satCall()?'🦭 Glissouille t’attend !':'À explorer'};
  const can=p=>fromShip&&st[p.n]&&st[p.n].open&&p.n!==here;
  const m=openModal(`<div class="card" style="width:min(980px,100%)"><div class="ctop"><span class="tag">Ma galaxie</span><button class="x" id="gX">✕</button></div>
-  <h2>Le système solaire</h2><p class="instr">${satCall()&&!IS_SAT?'🦭 Une ombre glisse sur les anneaux de Saturne ! Touche Saturne pour y aller avec la Comète.':fromShip&&SAVE.boss?'Touche une planète pour y voyager avec la Comète.':SAVE.lune.boss?'Mars et la Lune sont libérées ! Va aussi sur la Terre : plein de missions t’y attendent.':SAVE.boss?'Mars est libérée ! Monte dans la Comète pour aller sur la Lune ou rentrer sur la Terre.':'Libère Mars pour commencer ton voyage !'}</p>
-  <div class="gal">${BILLES.map(p=>{const w=st[p.n];return`<${can(p)?'button':'div'} class="pl${w?(w.done?' done':' play'):''}${p.ring?' ring':''}${can(p)?' go':''}"${can(p)?` data-go="${p.go}"`:''}><i style="width:${p.s*1.3}px;height:${p.s*1.3}px;background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${lab(p)}</small></${can(p)?'button':'div'}>`}).join('')}</div>
+  <h2>${Z}</h2>${ZONES.length>1?`<div class="galz">${ZONES.map(z=>`<button class="${z===Z?'sel':''}${z!==Z&&BILLES.some(p=>p.zone===z&&appelle(p))?' app':''}" data-z="${z}">${z}</button>`).join('')}</div>`:''}
+  <p class="instr">${dit}</p>
+  <div class="galw"><button class="galf g hide" id="gG" aria-label="Voir plus à gauche">◀</button><div class="gal">${Bz.map(p=>{const w=st[p.n];return`<${can(p)?'button':'div'} class="pl${w?(w.done?' done':' play'):''}${p.ring?' ring':''}${can(p)?' va':''}${appelle(p)?' appel':''}${p.n===here?' ici':''}"${can(p)?` data-go="${p.go}"`:''}><i style="width:calc(${p.s*1.3}px*var(--gz,1));height:calc(${p.s*1.3}px*var(--gz,1));background:radial-gradient(circle at 35% 30%,#fff8,${p.c} 45%)"></i>${p.n}<small>${lab(p)}</small></${can(p)?'button':'div'}>`}).join('')}</div><button class="galf d hide" id="gD" aria-label="Voir plus à droite">▶</button></div>
   <div class="btns"><button class="btn main" id="gOk">${fromShip?'Rester '+(ICI?ICI.sur:WV('sur Mars','sur la Lune','sur la Terre','sur Saturne')):'OK'}</button></div></div>`,'gal');
  const c=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()};m.querySelector('#gX').onclick=c;m.querySelector('#gOk').onclick=c;
- m.querySelector('.gal').onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.ok();travel(b.dataset.go)};
+ const G=m.querySelector('.gal'),fg=m.querySelector('#gG'),fd=m.querySelector('#gD');
+ G.onclick=e=>{const b=e.target.closest('[data-go]');if(!b)return;SFX.ok();travel(b.dataset.go)};
+ // la bande est plus large que l'écran dès qu'il y a beaucoup de lieux : elle s'ouvre sur la bille qui appelle (sinon sur « Tu es ici »),
+ // et deux flèches disent qu'il y a une suite, pour ceux qui ne pensent pas à faire glisser
+ // (positions de mise en page, et non à l'écran : la carte arrive en grossissant, ce qui fausserait la mesure)
+ const vise=G.children[galaxieVise(Bz,appel,appelle,here)];
+ if(vise)G.scrollLeft=galaxieGlisse(G.clientWidth,vise.offsetLeft,vise.offsetWidth);
+ const fl=()=>{const max=G.scrollWidth-G.clientWidth;fg.classList.toggle('hide',G.scrollLeft<6);fd.classList.toggle('hide',G.scrollLeft>max-6)};fl();G.addEventListener('scroll',fl,{passive:true});
+ const va=s=>()=>{SFX.tap();G.scrollBy({left:s*G.clientWidth*.6,behavior:'smooth'})};fg.onclick=va(-1);fd.onclick=va(1);
+ for(const b of m.querySelectorAll('.galz button'))b.onclick=()=>{SFX.tap();showGalaxy(fromShip,b.dataset.z)};
 }
+// où placer la bande pour que la bille visée arrive au milieu : largeur visible, puis place et largeur de la bille dans la bande
+const galaxieGlisse=(vue,gauche,largeur)=>Math.max(0,Math.round(gauche+largeur/2-vue/2));
 function showVictory(){
  const m=openModal(`<div class="card" style="overflow:hidden"><div class="emo">🏆</div><h2>${WV('Mars est libérée !','La Lune est libérée !','La Terre est libérée !')}</h2>
   <p class="instr">${SAVE.name?SAVE.name+', tu':'Tu'} as retrouvé les 3 cristaux${WV('',' de lune',' de la Terre')} et fait fuir le Capitaine Grisaille${WV(' !',' : il file vers Saturne… Prochaine aventure bientôt !',' ! Il reste des missions : les bébés tortues et les arbres de la colline.')}</p>
