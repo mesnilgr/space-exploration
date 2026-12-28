@@ -24,6 +24,8 @@ function askQ(o){
  o=o||{};flashT=0;boomTick();
  const kind=o.kind||(Math.random()<.5?'sp':'m');
  if(kind==='m')return askMath(o);
+ // les plus jeunes (étapes « Lettres » et « Syllabes ») : toute question de mots, même du carnet de français, devient une question de l'école des lettres (src/f0_lettres.js)
+ if(ecoleOn())return askEcole(o);
  // une notion de français (src/f1_francais.js) : demandée par un monstre, ou ressortie par Bip à la place d'un mot — jamais quand le mot est imposé
  if(kind==='fr')return askFra(o);
  const F=!o.w&&fraAuto(o.easy!==false);if(F)return askFra({...o,F});
@@ -113,6 +115,7 @@ function phraseTrou(ph,word){
  const re=new RegExp('(^|[^a-zàâäçéèêëîïôöùûüœ])('+word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')(?![a-zàâäçéèêëîïôöùûüœ])','i');
  const m=re.exec(ph);if(!m)return'';const i=m.index+m[1].length;
  return esc(ph.slice(0,i))+'<u>'+'＿'.repeat(Math.min(6,Math.max(3,Math.round(word.length/2))))+'</u>'+esc(ph.slice(i+word.length))}
+// (Depuis l'école des lettres, askQ n'arrive plus ici qu'à l'étape 2, le mot entier : les modes 'first' et 'syl' ci-dessous ne servent plus.)
 function askSpell(o){
  const w=o.w||boomPrend()||spNext(o.easy!==false);const lv=w.lv??spLv(),L=SPELL_LV[lv];const word=normL(w[0]);const first=L.mode==='first',letters=L.mode==='letters';
  // M : la fiche du mot dans la banque (son, phrase, image) ; flash : mot nouveau qu'on montre avant de le cacher

@@ -97,6 +97,7 @@ Le dossier `lieux/` est construit : on ne le modifie pas à la main, mais on le 
 | `src/s1_sablier.js` | Le Défi du Sablier (révision de la semaine en trois manches : `sablierOuvre`, `sablierManche`, `mDefi`) et l'Arche des seize Égarés (`archeAjoute`, `archeRentre`, `archeMontre`) |
 | `src/e1_mesures.js` | La boîte à mesures : cinq instruments dessinés (horloge, thermomètre, règle, balance, pichet), leurs questions par niveau (`mesQ`), leur progression (`mesResult`, `SAVE.mes`) et l'écran d'entraînement (`mesBoite`) |
 | `src/e2_instruments.js` | La boîte à mesures, suite : quatre instruments de plus (le compteur, le diagramme, le calendrier, le partage), sur le même contrat |
+| `src/f0_lettres.js` | L'école des lettres des plus jeunes : l'ordre des lettres et leurs mots (`ECO_MOTS`), les syllabes (`ECO_SYL`), le choix de la question (`ecoleQ`), la mémoire (`ecoleNote`), la carte et son clavier qui s'allume (`askEcole`), la page « Mes lettres ». |
 | `src/f1_francais.js` | Le carnet de français : sept notions (mots à l'endroit, dictée, pluriel, mots savants, mots jumeaux, temps, contraires), leurs questions par niveau (`fraQ`), la carte (`askFra`), leur progression (`fraResult`, `SAVE.fra`), l'écriture libre (`fraLibre`) et l'écran d'entraînement (`fraCarnet`) |
 | `src/g4_loop.js` | Caméra, mini-carte, boucle de jeu, démarrage |
 
@@ -115,6 +116,14 @@ Les jeux publiés sur `mesnilgr.github.io` partagent la mémoire du navigateur. 
 ```
 
 Chevaliers des Étoiles reprend un mot ou un calcul quand il a été raté au moins une fois ailleurs et pas encore réussi deux fois ici : environ un cadenas sur trois et une question de calcul sur trois. Il propose aussi l'âge déjà connu, et l'espace parents affiche ce qui vient des autres jeux.
+
+**Quand un jeu n'apparaît pas (28 déc. 2026).** La mémoire commune n'existe que sur un appareil, dans un navigateur, à l'adresse `mesnilgr.github.io`. Trois cas la coupent :
+
+- le jeu est ouvert depuis une icône de l'écran d'accueil : sur iPad et iPhone, chaque icône a sa propre mémoire, séparée de Safari et des autres icônes (c'est voulu par le système) ;
+- les jeux sont sur des appareils différents, ou dans des navigateurs différents, ou en navigation privée ;
+- le jeu est ouvert à une autre adresse (un lien Claude, un autre site).
+
+Chaque jeu écrit sa partie dès qu'on l'ouvre : pour vérifier, ouvrir les trois jeux dans le même navigateur, puis l'espace parents de Chevaliers des Étoiles. La rubrique « Avec les autres jeux » dit elle-même dans quel cas on est (`partageOu` et `sharedParentsHTML` dans `src/g2c_shared.js`) et donne les liens vers les jeux qui manquent. Le contrat entre les trois jeux est gardé par `tests/partage.test.mjs`.
 
 ## Les mondes
 
@@ -227,11 +236,37 @@ Les listes des tests d'orthophonie (BALE, ODEDYS…) ne sont pas recopiées : le
 - **jamais trop dur** : la difficulté maximale part de l'âge (5-6 ans : 1, 7 ans : 2, 8 ans : 3, 9 ans : 4, 10 ans et plus : 5), monte quand l'enfant réussit 85 % des mots de son niveau, redescend s'il en rate deux sur trois ; les parents peuvent la régler. Un mot « moyen » ou plus, raté avant que son son ait été étudié, attend la semaine de ce son ;
 - rien n'est jamais effacé : `SAVE.sp.ok` et `SAVE.sp.err` restent comme avant, les boîtes de révision (`SAVE.sp.b`) s'y ajoutent, et tout est recopié dans `etoiles.stats`.
 
-Les plus jeunes commencent par « première lettre » puis « syllabes » (mots simples avec image, comptés à part), et passent aux mots entiers quand c'est solide.
+Les plus jeunes passent d'abord par l'école des lettres (section suivante) : les lettres, puis les syllabes et les petits mots. Le moteur « un son par semaine » ne commence qu'ensuite.
 
 **Pour un monstre ou une mission** : ne pas écrire de liste de mots. `askQ({kind:'sp', easy:false})` demande le prochain mot au moteur (`spNext`). Si une épreuve a vraiment besoin de ses propres mots (les légumes de Glouglou), les passer dans `w` : ceux qui sont dans la banque ont droit à leur copie flash et sont comptés.
 
 **Ajouter ou corriger un mot** : `outils/mots/` (voir son `LISEZMOI.md`). On écrit la phrase du mot dans `outils/mots/phr/`, on relance les scripts, et `src/edu_mots.js` est réécrit. `node outils/mots/simule.mjs 8 28 10` compare l'ancien choix des mots et le nouveau sur un enfant simulé.
+
+## L'école des lettres (28 déc. 2026)
+
+Pour un enfant qui ne sait pas encore lire (5 ans, ou début de CP) : d'abord les lettres, puis les syllabes, et seulement après les mots. Tout est dans `src/f0_lettres.js`.
+
+**Rien à faire dans un monstre.** Tant que l'étape d'orthographe (`spLv()`) est 0 ou 1, `askQ` envoie toute question de mots à l'école des lettres : question de Bip, épreuve, repaire, Sablier, et même une question du carnet de français (`kind:'fr'`). Le calcul et la boîte à mesures ne changent pas. Un monstre continue d'écrire `askQ({kind:'sp'})` ; s'il passe un mot du décor dans `w` (un légume), l'école s'en sert quand l'enfant le peut : sa première lettre à l'étape des lettres, sa première syllabe à l'étape des syllabes, et jamais quand le début du mot est trompeur (oignon, chou, cerise).
+
+**Étape 0, les lettres.** Une lettre à la fois, des plus courantes aux plus rares : `a e i s t n r u l o d c p m v b f g h j q x z y k w` (le « a » avant le « e », dont le son est moins net). Chaque lettre a son mot de référence (m comme moto) et trois marches :
+
+1. montrée : « Voici la lettre M. Elle fait meuh. Comme dans moto. » Il faut la retrouver sur le clavier ;
+2. par son son : « Trouve la lettre qui fait meuh, comme dans moto. » Les voyelles, et h, x, y, w, sont demandées par leur nom ; c, k et q par leur nom et leur son, car elles font le même ;
+3. première lettre d'un mot : « Écoute bien : mouton. Au début, on entend meuh. » Puis, quand la lettre est solide : « Par quelle lettre commence le mot : mouton ? » Jamais pour e, h, x, y, w, k, q, dont le début du mot ne dit pas la lettre.
+
+À 5 ans : trois lettres nouvelles par jour au plus, et pas de nouvelle tant que deux sont en cours. La journée commence par revoir les lettres de la veille. Une lettre est « sue » quand elle est retrouvée par son son un autre jour ; elle revient ensuite après 3, 7, 21 et 60 jours. À 6 ans et plus, une lettre jamais vue est d'abord demandée par son son : trouvée, elle est sue sans être apprise.
+
+**Le clavier.** Chaque touche montre la majuscule et la minuscule. Les lettres pas encore rencontrées sont éteintes (quatre touches allumées au moins, pour qu'il y ait un choix). Après une seule erreur, le modèle s'affiche et la bonne touche clignote : seule cette touche répond, l'enfant réussit toujours. La voix dit le son de chaque touche.
+
+**Étape 1, les syllabes et les petits mots** (dès que six lettres sont sues et que huit des dix dernières réponses sont justes). Des syllabes consonne + voyelle sans piège (`ECO_SYL` : jamais ce, ci, ge, gi), faites de lettres connues, avec un mot qui commence par elles : « sa, comme au début de salade ». Les trois premières sont montrées, une syllabe ratée revient avec son modèle. Les lettres continuent d'arriver entre deux syllabes, et écrire une syllabe sans aide fait réviser ses lettres. Après douze syllabes réussies viennent les petits mots de la banque, syllabe par syllabe : d'abord les mots tout simples (moto, lama), puis ceux avec « é » (après quinze syllabes), puis ceux qui finissent par un « e » muet (lune).
+
+**Passage aux mots entiers** (étape 2, un son par semaine) : les 26 lettres retrouvées par leur son, 22 sues, 25 syllabes et 12 petits mots réussis, 7 petits mots sur 10 écrits du premier coup, 8 bonnes réponses sur les 10 dernières. Les parents peuvent toujours choisir l'étape.
+
+**Ce qui est retenu**, dans `SAVE.sp` (donc gardé avec les statistiques, jamais effacé) : `lt[lettre]`, `sl[syllabe]`, `sy[mot]`, `ec` (compteurs du jour). Les « premières lettres » réussies avant cette école (`pl`) sont reprises une fois : ces lettres sont vérifiées, pas réapprises.
+
+**Espace parents** : les 26 lettres dans l'ordre, avec leur état. Toucher une lettre que l'enfant connaît déjà la fait vérifier au lieu de l'apprendre ; toucher une lettre verte la fait réapprendre. Le tableau détaillé et la note exportée donnent les lettres sues, les syllabes et les petits mots. **Pour l'enfant** : la page « 🔤 Mes lettres » (menu pause) montre son alphabet qui s'allume, et dit chaque lettre quand on la touche.
+
+Fonctions : `ecoleOn()`, `ecoleQ(o)` (la prochaine question), `ecoleNote(Q, premierCoup)`, `ecoTexte(Q)` (ce que dit Bip), `askEcole(o)` (la carte), `ecoBilan()`, `ecoMarque(lettre, connue)`, `showLettres()`. Tests : `tests/lettres.test.mjs` (les listes relues une à une, des enfants simulés pendant des semaines).
 
 ## La Terre (16 déc. 2026)
 
@@ -332,7 +367,7 @@ Bouton « 📊 Tableau détaillé » (fin de `src/g3_ui.js`), cinq onglets :
 - **Phrases** : une phrase à lire ou à dicter pour chaque mot acquis ;
 - **Calculs**.
 
-Export de la note : copier, télécharger en .txt ou partager. Les mots de Spelling Empire et les calculs de la Course des Dragons sont inclus. Réglages dans l'espace parents : étape (première lettre, syllabes, un son par semaine), son précédent ou suivant, mots nouveaux par jour, difficulté maximale. L'enfant a sa page « 🔤 Mes sons » (menu pause) avec ses médailles : 🥉 10 mots acquis dans un son, 🥈 25, 🥇 presque tous.
+Export de la note : copier, télécharger en .txt ou partager. Les mots de Spelling Empire et les calculs de la Course des Dragons sont inclus. Réglages dans l'espace parents : étape (lettres, syllabes, un son par semaine), son précédent ou suivant, mots nouveaux par jour, difficulté maximale. L'enfant a sa page « 🔤 Mes sons » (menu pause) avec ses médailles : 🥉 10 mots acquis dans un son, 🥈 25, 🥇 presque tous.
 
 ## Démarrage
 

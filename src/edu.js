@@ -4,43 +4,14 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- Orthographe ---------- */
-// mode 'first' : trouver la première lettre ; 'syl' : syllabes ; 'letters' : le mot entier, lettre par lettre
+// Les trois étapes. 0 et 1 : l'école des lettres (src/f0_lettres.js), qui apprend les lettres, puis les syllabes et les petits mots.
+// 2 : le mot entier, lettre par lettre ; les mots viennent de la banque (edu_mots.js), un son par semaine (edu_sons.js).
 const SPELL_LV=[
- {name:'Lettres',lv:'Grande section',mode:'first',words:[
-  ['lune','🌙'],['moto','🏍️'],['robot','🤖'],['soleil','☀️'],['fusée','🚀'],['vélo','🚲'],['nez','👃'],['pomme','🍎'],
-  ['tomate','🍅'],['ballon','🎈'],['lapin','🐰'],['avion','✈️'],['olive','🫒'],['mouton','🐑'],['renard','🦊'],['souris','🐭'],['île','🏝️'],['dé','🎲']]},
- {name:'Syllabes',lv:'Grande section · CP',mode:'syl',words:[
-  ['lama','🦙','la|ma'],['moto','🏍️','mo|to'],['vélo','🚲','vé|lo'],['robot','🤖','ro|bot'],['kiwi','🥝','ki|wi'],['tomate','🍅','to|ma|te'],
-  ['piano','🎹','pi|a|no'],['pirate','🏴‍☠️','pi|ra|te'],['lune','🌙','lu|ne'],['salade','🥗','sa|la|de'],['tulipe','🌷','tu|li|pe'],['domino','🀄','do|mi|no'],['radis','🌱','ra|dis'],['canapé','🛋️','ca|na|pé']]},
- // À partir du CP : les mots viennent de la banque (edu_mots.js), un son par semaine (edu_sons.js).
- {name:'Un son par semaine',lv:'CP · CE1 · CE2',mode:'letters',words:[]}
+ {name:'Lettres',lv:'Grande section',mode:'first'},
+ {name:'Syllabes',lv:'Grande section · CP',mode:'syl'},
+ {name:'Un son par semaine',lv:'CP · CE1 · CE2',mode:'letters'}
 ];
 const SPELL_START={5:0,6:1,7:2,8:2,9:2,10:2,11:2};
-const CONFUSE={a:'oe',e:'éèa',é:'eè',è:'éeê',ê:'èe',i:'ey',o:'au',u:'ov',b:'dp',d:'bp',p:'bq',q:'pg',m:'n',n:'mu',s:'zc',z:'s',c:'sk',ç:'cs',g:'jq',j:'g',f:'v',v:'f',t:'d',l:'i',r:'l',h:'',k:'c',y:'i',w:'v',x:'s',â:'a',î:'i',ô:'o',û:'u',ë:'e',ï:'i'};
-const ALPHA='abcdefghijlmnoprstuv';
-
-function spellUnits(lvObj,w){
- if(lvObj.mode==='syl')return w[2].split('|');
- return [...w[0]];
-}
-function spellTiles(lvIdx,lvObj,w){
- const units=spellUnits(lvObj,w);
- if(lvObj.mode==='first'){
-  const first=w[0][0];const others=new Set();
-  const pool=shuffle(lvObj.words.map(x=>x[0][0]).concat([...ALPHA]));
-  for(const c of pool){if(c!==first&&!'éèêîâ'.includes(c))others.add(c);if(others.size>=2)break}
-  return shuffle([first,...others]);
- }
- if(lvObj.mode==='syl'){
-  const all=lvObj.words.flatMap(x=>x[2].split('|')).filter(s=>!units.includes(s));
-  return shuffle([...units,...shuffle([...new Set(all)]).slice(0,2)]);
- }
- const nd=[0,0,2,3,4,5,6][lvIdx];const extra=[];
- const conf=shuffle(units.flatMap(c=>[...(CONFUSE[c]||'')]));
- for(const c of conf){if(extra.length>=Math.ceil(nd*.6))break;if(!extra.includes(c))extra.push(c)}
- while(extra.length<nd){const c=pick([...ALPHA]);if(!extra.includes(c)&&!units.includes(c))extra.push(c)}
- return shuffle([...units,...extra]);
-}
 
 /* ---------- Calcul (GS → CM2) ---------- */
 const M_LV=['GS','CP','CE1','CE2','CM1','CM2'];

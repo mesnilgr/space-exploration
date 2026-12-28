@@ -350,6 +350,7 @@ body.boot #play{animation:none}
 .scard{background:#fff;border-radius:16px;padding:8px 6px;text-align:center;box-shadow:0 4px 0 #e6dccb;display:flex;flex-direction:column;gap:2px}
 .scard b{font:700 20px Andika,sans-serif;color:var(--indigo)}.scard small{font:600 13px Andika,sans-serif;color:#9a8fbf}.scard em{font:600 13px Fredoka,sans-serif;color:#1d7a3b;font-style:normal;min-height:17px}
 .scard.cur{background:#fff3c4;box-shadow:0 4px 0 #e8c64a}.scard.lock{opacity:.5}
+.sgrid.abc{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.scard.let b{font-size:24px;letter-spacing:.04em}.scard.let.sue{background:#eaffef;box-shadow:0 4px 0 #9fdcb1}
 .lvls{display:grid;gap:6px}
 .lvl{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:6px 12px;font-size:15px}
 .lvl.cur{outline:3px solid var(--pink)}
@@ -420,6 +421,15 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 .fral::after{content:'';display:inline-block;width:3px;height:1em;margin-left:3px;background:var(--pink);vertical-align:-.12em;animation:fracur 1s steps(2) infinite}@keyframes fracur{50%{opacity:0}}
 .krow{display:flex;justify-content:center;gap:6px}.kb .key{flex:1 1 0;max-width:62px;height:clamp(46px,7vh,58px);font-size:clamp(20px,3vw,28px);border-radius:12px;padding:0}
 .kb .key.del{max-width:80px}.kb .key.wide{max-width:260px;flex:3 1 0;font-size:clamp(18px,2.6vw,24px)}
+/* l'école des lettres : chaque touche montre la majuscule et la minuscule ; les lettres pas encore rencontrées sont éteintes ; après une erreur, la bonne touche clignote */
+.kb.eco .key i{font-style:normal;font-size:.62em;opacity:.65;margin-left:3px}
+.kb .key.eteinte{background:#ece8f6;color:#b3abc9;box-shadow:0 3px 0 #dcd6ec;opacity:.5;pointer-events:none}
+.kb .key.vise{background:#ffe14d;box-shadow:0 6px 0 #e0a800,0 0 0 4px #ff8ec7;animation:ecoVise .7s ease-in-out infinite;position:relative;z-index:1}
+.kb .key.ok.vise{background:var(--green);box-shadow:0 6px 0 #2f9e57,0 0 0 4px #ffe14d}
+@keyframes ecoVise{50%{transform:scale(1.12)}}
+.acopy.eco{font-size:clamp(40px,7vw,60px);letter-spacing:.14em;padding:0 22px}.arest.av{margin:0 2px 0 0}
+.pcard .seg.let{min-width:42px;padding:4px 6px;line-height:1.05}.pcard .seg.let small{display:block;font-size:.72em;opacity:.7}
+.pcard .seg.let.sue{background:#bff0cd;box-shadow:0 4px 0 #7fcf98}.pcard .seg.let.con{background:#e3f8d5;box-shadow:0 4px 0 #b9dfa3}.pcard .seg.let.enc{background:#fff3c4;box-shadow:0 4px 0 #e8c64a}
 @media (max-height:520px){.pad .key{height:46px;font-size:26px}.kb .key{height:38px;font-size:19px}.abox{height:44px;width:36px;font-size:26px}.ask .emo{font-size:40px}.ask .qq{font-size:34px}}
 /* la carte d'orthographe tient toujours dans l'écran : sur téléphone, « Vérifier » passe à côté de la touche effacer */
 .kb .key.ok.inl{display:none}
@@ -427,7 +437,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 @media (max-height:520px){
  .card.ask{padding:6px 14px 6px}.ask .sonl{display:none}.ask .emo{font-size:30px;margin:0;line-height:1.15}.ask .sonb{font-size:20px;padding:0 10px;margin-left:8px;box-shadow:0 3px 0 #e8c64a;border-radius:12px}
  .ask .clue{font-size:15px;margin:0 0 2px}.ask .aboxes{margin:2px 0 5px;gap:5px}.ask .abox{height:40px;width:34px;font-size:24px;border-width:3px;border-radius:10px}
- .ask .acopy{font-size:24px;margin:0 0 2px;padding:0 14px;border-radius:12px}.ask.copy .emo{display:none}
+ .ask .acopy{font-size:24px;margin:0 0 2px;padding:0 14px;border-radius:12px}.ask .acopy.eco{font-size:28px}.ask.copy .emo{display:none}
  .ask .kb{gap:5px;padding:6px}.ask .kb .key{height:35px}.ask .krow.okrow{display:none}.ask .kb .key.ok.inl{display:block;max-width:120px;flex:1.8 1 0;font-size:22px}
  .ask .amsg{margin:3px 0 0;font-size:14px;min-height:1.2em}
  .ask .fraq{font-size:16px;margin:0 0 2px}.ask .fram{margin:0 0 2px;gap:4px}.ask .fram b{font-size:19px;min-width:25px;padding:2px;box-shadow:0 2px 0 #26214d;border-radius:8px}.ask .frac{margin:0 0 3px;gap:7px}.ask .frac span{font-size:17px;padding:0 10px;box-shadow:0 2px 0 #e8c64a;border-radius:10px}.ask .frac.leg span{font-size:13px;box-shadow:0 2px 0 #b9a7e6}

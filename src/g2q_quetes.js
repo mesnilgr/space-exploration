@@ -181,29 +181,11 @@ function updQuests(dt,t){updFlash(dt);if(!IS_MARS)return;updPip(dt,t);updPads(dt
 const FLASH_EVERY=60;// secondes de jeu actif sans question, au plus (à pied, sur un glisseur, une luge, un buggy, ou en vol)
 const FLASH_ATTENTE=10;// … plus ce délai au maximum, pour ne pas couper Bip ni un saut ou un turbo
 let flashT=0;
-function misspell(w){// fautes plausibles, pour « Quel mot est bien écrit ? »
- const R=[[/mm/,'m'],[/nn/,'n'],[/ll/,'l'],[/tt/,'t'],[/ss/,'s'],[/rr/,'r'],[/pp/,'p'],[/([aeiou])s([aeiou])/,'$1ss$2'],[/([aeiou])m([aeiou])/,'$1mm$2'],[/([aeiou])l([aeiou])/,'$1ll$2'],
-  [/é/,'e'],[/è/,'é'],[/ê/,'è'],[/au/,'o'],[/eau/,'o'],[/o/,'au'],[/an/,'en'],[/en/,'an'],[/on/,'om'],[/qu/,'k'],[/c([aou])/,'k$1'],[/ph/,'f'],[/f/,'ph'],[/ain/,'in'],[/ai/,'è'],[/oi/,'oa'],[/ou/,'u'],[/gu/,'g'],[/ge/,'je'],[/s$/,''],[/t$/,''],[/d$/,''],[/x$/,'s'],[/e$/,''],[/h/,'']];
- const out=new Set();for(const [re,rep] of shuffle(R.slice())){if(re.test(w)){const v=w.replace(re,rep);if(v!==w&&v.length>1)out.add(v)}if(out.size>=3)break}
- while(out.size<2)out.add(w+(out.size?'e':'s'));return[...out];
-}
 function flashQuestion(src,onOk,kind){
  // src : 'lumi', 'jour', 'tour', 'mon', 'coup' ou 'bip' (question éclair). La réponse s'écrit au clavier.
  const title=src==='lumi'?'Le Lumi a peur… Réponds pour le rassurer !':src==='jour'?'💠 Cristal du jour : réponds pour ouvrir la bulle':src==='tour'||src==='mon'||src==='coup'?'⚡ Recharge ton épée : réponds juste !':'⚡ Question éclair de Bip';
  askQ({title,kind,done:first=>{const gain=first?3:1;SAVE.stars+=gain;save();updHUD();floatText(`+${gain} ⭐`,me.p.clone().add(new THREE.Vector3(0,2.4,0)),'#ffd23d');
   if(onOk)onOk(first);else if(first&&Math.random()<.5)grantPower(10);else say(pick(['Bravo !','Super, tu es un vrai chevalier !','Exact !','Bien joué !']))}});
-}
-// Une petite question à choix (calcul ou orthographe, au niveau réglé) : kind 'm', 'sp' ou rien (au hasard)
-function flashResult(Qd,first){if(Qd.k==='m')mResult(Qd.M,first);else if(SPELL_LV[spLv()].mode==='letters')spResult(Qd.w,first)}
-function makeFlashQ(kind){
- const L=SPELL_LV[spLv()];const doSpell=kind?kind==='sp':Math.random()<.5;let Qd;
- if(doSpell){const w=spNext();
-  if(L.mode==='first'||L.mode==='syl'){const l0=w[0][0].toLowerCase();const opts=shuffle([l0,...shuffle('abcdefgilmnoprstuv'.split('').filter(c=>c!==l0)).slice(0,2)]);
-   Qd={k:'sp',w,q:`${w[1]} Par quelle lettre commence « ${w[0]} » ?`,say:`Par quelle lettre commence le mot ${w[0]} ?`,opts:opts.map(o=>o.toUpperCase()),ans:l0.toUpperCase()}}
-  else{const wrong=misspell(w[0]).slice(0,AGE()<=7?1:2);Qd={k:'sp',w,q:`${w[1]} Quel mot est bien écrit ?`,say:`Quel mot est bien écrit : ${w[0]} ?`,opts:shuffle([w[0],...wrong]),ans:w[0]}}}
- else{const M=mNext();const opts=shuffle([M.ans,...M.opts.filter(o=>o!==M.ans).slice(0,AGE()<=6?1:2)]);
-  Qd={k:'m',M,q:M.dots&&M.txt==='Combien ?'?'Combien ? '+M.dots.map(n=>'●'.repeat(n)).join(' '):M.txt+(M.txt.includes('?')?'':' = ?'),say:M.say,opts:opts.map(o=>Number.isInteger(o)?String(o):fr(o)),ans:Number.isInteger(M.ans)?String(M.ans):fr(M.ans)}}
- return Qd;
 }
 function updFlash(dt){
  // le temps passé à conduire ou à voler compte aussi ; il ne s'arrête que là où d'autres questions arrivent (course, boss, combat, épreuve en cours)

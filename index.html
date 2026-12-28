@@ -350,6 +350,7 @@ body.boot #play{animation:none}
 .scard{background:#fff;border-radius:16px;padding:8px 6px;text-align:center;box-shadow:0 4px 0 #e6dccb;display:flex;flex-direction:column;gap:2px}
 .scard b{font:700 20px Andika,sans-serif;color:var(--indigo)}.scard small{font:600 13px Andika,sans-serif;color:#9a8fbf}.scard em{font:600 13px Fredoka,sans-serif;color:#1d7a3b;font-style:normal;min-height:17px}
 .scard.cur{background:#fff3c4;box-shadow:0 4px 0 #e8c64a}.scard.lock{opacity:.5}
+.sgrid.abc{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))}.scard.let b{font-size:24px;letter-spacing:.04em}.scard.let.sue{background:#eaffef;box-shadow:0 4px 0 #9fdcb1}
 .lvls{display:grid;gap:6px}
 .lvl{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;border-radius:12px;padding:6px 12px;font-size:15px}
 .lvl.cur{outline:3px solid var(--pink)}
@@ -420,6 +421,15 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 .fral::after{content:'';display:inline-block;width:3px;height:1em;margin-left:3px;background:var(--pink);vertical-align:-.12em;animation:fracur 1s steps(2) infinite}@keyframes fracur{50%{opacity:0}}
 .krow{display:flex;justify-content:center;gap:6px}.kb .key{flex:1 1 0;max-width:62px;height:clamp(46px,7vh,58px);font-size:clamp(20px,3vw,28px);border-radius:12px;padding:0}
 .kb .key.del{max-width:80px}.kb .key.wide{max-width:260px;flex:3 1 0;font-size:clamp(18px,2.6vw,24px)}
+/* l'école des lettres : chaque touche montre la majuscule et la minuscule ; les lettres pas encore rencontrées sont éteintes ; après une erreur, la bonne touche clignote */
+.kb.eco .key i{font-style:normal;font-size:.62em;opacity:.65;margin-left:3px}
+.kb .key.eteinte{background:#ece8f6;color:#b3abc9;box-shadow:0 3px 0 #dcd6ec;opacity:.5;pointer-events:none}
+.kb .key.vise{background:#ffe14d;box-shadow:0 6px 0 #e0a800,0 0 0 4px #ff8ec7;animation:ecoVise .7s ease-in-out infinite;position:relative;z-index:1}
+.kb .key.ok.vise{background:var(--green);box-shadow:0 6px 0 #2f9e57,0 0 0 4px #ffe14d}
+@keyframes ecoVise{50%{transform:scale(1.12)}}
+.acopy.eco{font-size:clamp(40px,7vw,60px);letter-spacing:.14em;padding:0 22px}.arest.av{margin:0 2px 0 0}
+.pcard .seg.let{min-width:42px;padding:4px 6px;line-height:1.05}.pcard .seg.let small{display:block;font-size:.72em;opacity:.7}
+.pcard .seg.let.sue{background:#bff0cd;box-shadow:0 4px 0 #7fcf98}.pcard .seg.let.con{background:#e3f8d5;box-shadow:0 4px 0 #b9dfa3}.pcard .seg.let.enc{background:#fff3c4;box-shadow:0 4px 0 #e8c64a}
 @media (max-height:520px){.pad .key{height:46px;font-size:26px}.kb .key{height:38px;font-size:19px}.abox{height:44px;width:36px;font-size:26px}.ask .emo{font-size:40px}.ask .qq{font-size:34px}}
 /* la carte d'orthographe tient toujours dans l'écran : sur téléphone, « Vérifier » passe à côté de la touche effacer */
 .kb .key.ok.inl{display:none}
@@ -427,7 +437,7 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 @media (max-height:520px){
  .card.ask{padding:6px 14px 6px}.ask .sonl{display:none}.ask .emo{font-size:30px;margin:0;line-height:1.15}.ask .sonb{font-size:20px;padding:0 10px;margin-left:8px;box-shadow:0 3px 0 #e8c64a;border-radius:12px}
  .ask .clue{font-size:15px;margin:0 0 2px}.ask .aboxes{margin:2px 0 5px;gap:5px}.ask .abox{height:40px;width:34px;font-size:24px;border-width:3px;border-radius:10px}
- .ask .acopy{font-size:24px;margin:0 0 2px;padding:0 14px;border-radius:12px}.ask.copy .emo{display:none}
+ .ask .acopy{font-size:24px;margin:0 0 2px;padding:0 14px;border-radius:12px}.ask .acopy.eco{font-size:28px}.ask.copy .emo{display:none}
  .ask .kb{gap:5px;padding:6px}.ask .kb .key{height:35px}.ask .krow.okrow{display:none}.ask .kb .key.ok.inl{display:block;max-width:120px;flex:1.8 1 0;font-size:22px}
  .ask .amsg{margin:3px 0 0;font-size:14px;min-height:1.2em}
  .ask .fraq{font-size:16px;margin:0 0 2px}.ask .fram{margin:0 0 2px;gap:4px}.ask .fram b{font-size:19px;min-width:25px;padding:2px;box-shadow:0 2px 0 #26214d;border-radius:8px}.ask .frac{margin:0 0 3px;gap:7px}.ask .frac span{font-size:17px;padding:0 10px;box-shadow:0 2px 0 #e8c64a;border-radius:10px}.ask .frac.leg span{font-size:13px;box-shadow:0 2px 0 #b9a7e6}
@@ -557,40 +567,11 @@ const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 const SPELL_LV=[
- {name:'Lettres',lv:'Grande section',mode:'first',words:[
-  ['lune','🌙'],['moto','🏍️'],['robot','🤖'],['soleil','☀️'],['fusée','🚀'],['vélo','🚲'],['nez','👃'],['pomme','🍎'],
-  ['tomate','🍅'],['ballon','🎈'],['lapin','🐰'],['avion','✈️'],['olive','🫒'],['mouton','🐑'],['renard','🦊'],['souris','🐭'],['île','🏝️'],['dé','🎲']]},
- {name:'Syllabes',lv:'Grande section · CP',mode:'syl',words:[
-  ['lama','🦙','la|ma'],['moto','🏍️','mo|to'],['vélo','🚲','vé|lo'],['robot','🤖','ro|bot'],['kiwi','🥝','ki|wi'],['tomate','🍅','to|ma|te'],
-  ['piano','🎹','pi|a|no'],['pirate','🏴‍☠️','pi|ra|te'],['lune','🌙','lu|ne'],['salade','🥗','sa|la|de'],['tulipe','🌷','tu|li|pe'],['domino','🀄','do|mi|no'],['radis','🌱','ra|dis'],['canapé','🛋️','ca|na|pé']]},
- {name:'Un son par semaine',lv:'CP · CE1 · CE2',mode:'letters',words:[]}
+ {name:'Lettres',lv:'Grande section',mode:'first'},
+ {name:'Syllabes',lv:'Grande section · CP',mode:'syl'},
+ {name:'Un son par semaine',lv:'CP · CE1 · CE2',mode:'letters'}
 ];
 const SPELL_START={5:0,6:1,7:2,8:2,9:2,10:2,11:2};
-const CONFUSE={a:'oe',e:'éèa',é:'eè',è:'éeê',ê:'èe',i:'ey',o:'au',u:'ov',b:'dp',d:'bp',p:'bq',q:'pg',m:'n',n:'mu',s:'zc',z:'s',c:'sk',ç:'cs',g:'jq',j:'g',f:'v',v:'f',t:'d',l:'i',r:'l',h:'',k:'c',y:'i',w:'v',x:'s',â:'a',î:'i',ô:'o',û:'u',ë:'e',ï:'i'};
-const ALPHA='abcdefghijlmnoprstuv';
-
-function spellUnits(lvObj,w){
- if(lvObj.mode==='syl')return w[2].split('|');
- return [...w[0]];
-}
-function spellTiles(lvIdx,lvObj,w){
- const units=spellUnits(lvObj,w);
- if(lvObj.mode==='first'){
-  const first=w[0][0];const others=new Set();
-  const pool=shuffle(lvObj.words.map(x=>x[0][0]).concat([...ALPHA]));
-  for(const c of pool){if(c!==first&&!'éèêîâ'.includes(c))others.add(c);if(others.size>=2)break}
-  return shuffle([first,...others]);
- }
- if(lvObj.mode==='syl'){
-  const all=lvObj.words.flatMap(x=>x[2].split('|')).filter(s=>!units.includes(s));
-  return shuffle([...units,...shuffle([...new Set(all)]).slice(0,2)]);
- }
- const nd=[0,0,2,3,4,5,6][lvIdx];const extra=[];
- const conf=shuffle(units.flatMap(c=>[...(CONFUSE[c]||'')]));
- for(const c of conf){if(extra.length>=Math.ceil(nd*.6))break;if(!extra.includes(c))extra.push(c)}
- while(extra.length<nd){const c=pick([...ALPHA]);if(!extra.includes(c)&&!units.includes(c))extra.push(c)}
- return shuffle([...units,...extra]);
-}
 
 const M_LV=['GS','CP','CE1','CE2','CM1','CM2'];
 const M_CEIL={5:0,6:1,7:2,8:3,9:4,10:5,11:5};
@@ -3368,6 +3349,7 @@ function sonTick(){const S=spInit(),t=dayIdx();
 function sonCur(){sonTick();return SONS[SAVE.sp.w.i]}
 function sonSet(i){const S=spInit();S.w.i=Math.max(0,Math.min(SONS.length-1,i));S.w.d0=dayIdx();S.w.ann=0}
 const sonJour=()=>Math.min(7,dayIdx()-spInit().w.d0+1); 
+function spLv(){const S=spInit();if(S.lv==null||S.lv<0)S.lv=SPELL_START[AGE()]??2;if(S.lv>2)S.lv=2;return S.lv}
 function spCeil(){const S=spInit();return Math.max(1,Math.min(5,(SP_BASE[AGE()]||3)+(S.dc||0)))}
 const spCap=()=>spInit().cap||SP_NEW[AGE()]||12;
 const wSt=w=>spInit().b[w]||null;
@@ -3444,14 +3426,6 @@ function spDefi(n){const S=spInit(),t=dayIdx(),ceil=spCeil(),rates=[],bons=[];
  for(let i=0;out.length<n;i++){const r=i<nr?rates[i]:null,b=bons[i];if(!r&&!b)break;if(r)out.push({m:r,flash:true});if(b&&out.length<n)out.push({m:b,flash:false})}
  if(out.length>1&&out[out.length-1].flash){const i=out.findIndex(x=>!x.flash);if(i>=0)out.push(out.splice(i,1)[0])}
  return out}
-function spNoteJeune(mode,word,first){const S=spInit(),t=dayIdx(),k=mode==='first'?'pl':'sy';
- const s=S[k][word]||(S[k][word]=[0,0]);s[first?0:1]++;const a=S.act[t]||(S.act[t]=[0,0]);a[0]++;if(first)a[1]++;
- S.last=(S.last||[]).concat(first?1:0).slice(-10)}
-function spPickJeune(mode){const S=spInit(),k=mode==='first'?'pl':'sy';
- const pool=SON_MOTS.base.filter(m=>m.d===1&&m.e&&m.w.length>=2&&m.w.length<=8&&/^[a-zéèêàâîôûç]+$/.test(m.w)&&(mode==='first'||m.syl)&&!spRecent.includes(m.w));
- const neufs=pool.filter(m=>!S[k][m.w]),rates=pool.filter(m=>S[k][m.w]&&S[k][m.w][1]>S[k][m.w][0]);
- const m=rates.length&&Math.random()<.3?pickTop(rates,5):neufs.length?pickTop(neufs,6):pickTop(pool,pool.length);
- spRecent.push(m.w);if(spRecent.length>6)spRecent.shift();return m}
 function sonStats(id){const o={tot:0,vus:0,acq:0,cours:0,rev:0,neufs:0};
  for(const m of SON_MOTS[id]||[]){o.tot++;const e=wEtat(m.w);if(e==='nouveau')o.neufs++;else{o.vus++;if(e==='acquis')o.acq++;else if(e==='revoir')o.rev++;else o.cours++}}
  return o}
@@ -4508,12 +4482,19 @@ function extFacts(){
  return[...seen.values()].sort((a,b)=>b.bad-a.bad).slice(0,40);
 }
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const JEUX_FAMILLE=[['spelling-empires','Spelling Empires','/spelling-empire/'],['course-des-dragons','Course des Dragons','/multiplication-dragon/']];
+function partageOu(){let site=false,app=false;try{site=location.hostname==='mesnilgr.github.io';app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}catch(e){}return{site,app}}
 function sharedParentsHTML(){
- const games=otherGames();
- if(!games.length)return`<h3>🎮 Avec les autres jeux</h3><p>Aucun autre jeu trouvé dans ce navigateur. Les progrès se partagent entre les jeux publiés sur mesnilgr.github.io (Spelling Empires, Course des Dragons), quand l'enfant y joue sur le même appareil et le même navigateur. Rien ne quitte l'appareil.</p>`;
+ const games=otherGames(),ou=partageOu(),vus=new Set(games.map(([id])=>id)),manque=JEUX_FAMILLE.filter(([id])=>!vus.has(id));
+ const lien=([id,nom,url])=>ou.site&&!ou.app?`<a href="${url}">${nom}</a>`:`<b>${nom}</b>`;
+ const aide=!manque.length?'':!ou.site?`<p>⚠️ Cette page n’est pas ouverte à l’adresse <b>mesnilgr.github.io</b> : ici, les progrès des autres jeux ne peuvent pas arriver. Ouvrez les trois jeux à cette adresse, dans le même navigateur.</p>`
+  :ou.app?`<p>⚠️ <b>Ce jeu est ouvert depuis une icône de l’écran d’accueil.</b> Sur iPad et iPhone, chaque icône a sa propre mémoire, séparée de Safari et des autres icônes : d’une icône à l’autre, les jeux ne se voient pas. Pour partager les progrès, ouvrez les trois jeux dans Safari.</p>`
+  :`<p>Pour le faire apparaître : ouvrez-le ici même, dans ce navigateur (${manque.map(lien).join(' · ')}), puis revenez dans cet espace parents. L’ouvrir suffit. Les progrès se partagent seulement sur le même appareil et dans le même navigateur : pas d’une tablette à l’autre, pas depuis une icône de l’écran d’accueil (sur iPad, chaque icône a sa propre mémoire), pas en navigation privée.</p>`;
+ if(!games.length)return`<h3>🎮 Avec les autres jeux</h3><p>Aucun autre jeu trouvé ici. Les jeux publiés sur mesnilgr.github.io (Spelling Empires, Course des Dragons) partagent leurs progrès dans la mémoire du navigateur. Rien ne quitte l'appareil.</p>${aide}`;
  const ws=extWords(),fs=extFacts();
  return`<h3>🎮 Avec les autres jeux</h3><p>Les mots et calculs ratés dans ces jeux reviennent ici en priorité : dans le cadenas magique, le bouclier du boss et la course du canyon. Rien ne quitte l'appareil.</p>
   ${games.map(([id,g])=>`<p>• <b>${esc(g.nom||id)}</b> : ${Object.keys(g.mots||{}).length} mots, ${Object.keys(g.calculs||{}).length} calculs${g.maj?` (mis à jour le ${new Date(g.maj).toLocaleDateString('fr-FR')})`:''}</p>`).join('')}
+  ${manque.length?`<p>• Pas encore vu ici : ${manque.map(x=>`<b>${x[1]}</b>`).join(', ')}.</p>${aide}`:''}
   ${ws.length?`<p>Mots à revoir venant des autres jeux :</p><div class="chips">${ws.slice(0,14).map(e=>`<b>${esc(e.w)}</b>`).join('')}</div>`:''}
   ${fs.length?`<p>Calculs à revoir venant des autres jeux :</p><div class="chips">${fs.slice(0,14).map(e=>`<b>${esc(e.txt.replace(/ = \?$/,''))}</b>`).join('')}</div>`:''}`;
 }
@@ -4967,27 +4948,10 @@ function updQuests(dt,t){updFlash(dt);if(!IS_MARS)return;updPip(dt,t);updPads(dt
 const FLASH_EVERY=60;
 const FLASH_ATTENTE=10;
 let flashT=0;
-function misspell(w){
- const R=[[/mm/,'m'],[/nn/,'n'],[/ll/,'l'],[/tt/,'t'],[/ss/,'s'],[/rr/,'r'],[/pp/,'p'],[/([aeiou])s([aeiou])/,'$1ss$2'],[/([aeiou])m([aeiou])/,'$1mm$2'],[/([aeiou])l([aeiou])/,'$1ll$2'],
-  [/é/,'e'],[/è/,'é'],[/ê/,'è'],[/au/,'o'],[/eau/,'o'],[/o/,'au'],[/an/,'en'],[/en/,'an'],[/on/,'om'],[/qu/,'k'],[/c([aou])/,'k$1'],[/ph/,'f'],[/f/,'ph'],[/ain/,'in'],[/ai/,'è'],[/oi/,'oa'],[/ou/,'u'],[/gu/,'g'],[/ge/,'je'],[/s$/,''],[/t$/,''],[/d$/,''],[/x$/,'s'],[/e$/,''],[/h/,'']];
- const out=new Set();for(const [re,rep] of shuffle(R.slice())){if(re.test(w)){const v=w.replace(re,rep);if(v!==w&&v.length>1)out.add(v)}if(out.size>=3)break}
- while(out.size<2)out.add(w+(out.size?'e':'s'));return[...out];
-}
 function flashQuestion(src,onOk,kind){
  const title=src==='lumi'?'Le Lumi a peur… Réponds pour le rassurer !':src==='jour'?'💠 Cristal du jour : réponds pour ouvrir la bulle':src==='tour'||src==='mon'||src==='coup'?'⚡ Recharge ton épée : réponds juste !':'⚡ Question éclair de Bip';
  askQ({title,kind,done:first=>{const gain=first?3:1;SAVE.stars+=gain;save();updHUD();floatText(`+${gain} ⭐`,me.p.clone().add(new THREE.Vector3(0,2.4,0)),'#ffd23d');
   if(onOk)onOk(first);else if(first&&Math.random()<.5)grantPower(10);else say(pick(['Bravo !','Super, tu es un vrai chevalier !','Exact !','Bien joué !']))}});
-}
-function flashResult(Qd,first){if(Qd.k==='m')mResult(Qd.M,first);else if(SPELL_LV[spLv()].mode==='letters')spResult(Qd.w,first)}
-function makeFlashQ(kind){
- const L=SPELL_LV[spLv()];const doSpell=kind?kind==='sp':Math.random()<.5;let Qd;
- if(doSpell){const w=spNext();
-  if(L.mode==='first'||L.mode==='syl'){const l0=w[0][0].toLowerCase();const opts=shuffle([l0,...shuffle('abcdefgilmnoprstuv'.split('').filter(c=>c!==l0)).slice(0,2)]);
-   Qd={k:'sp',w,q:`${w[1]} Par quelle lettre commence « ${w[0]} » ?`,say:`Par quelle lettre commence le mot ${w[0]} ?`,opts:opts.map(o=>o.toUpperCase()),ans:l0.toUpperCase()}}
-  else{const wrong=misspell(w[0]).slice(0,AGE()<=7?1:2);Qd={k:'sp',w,q:`${w[1]} Quel mot est bien écrit ?`,say:`Quel mot est bien écrit : ${w[0]} ?`,opts:shuffle([w[0],...wrong]),ans:w[0]}}}
- else{const M=mNext();const opts=shuffle([M.ans,...M.opts.filter(o=>o!==M.ans).slice(0,AGE()<=6?1:2)]);
-  Qd={k:'m',M,q:M.dots&&M.txt==='Combien ?'?'Combien ? '+M.dots.map(n=>'●'.repeat(n)).join(' '):M.txt+(M.txt.includes('?')?'':' = ?'),say:M.say,opts:opts.map(o=>Number.isInteger(o)?String(o):fr(o)),ans:Number.isInteger(M.ans)?String(M.ans):fr(M.ans)}}
- return Qd;
 }
 function updFlash(dt){
  if(state!=='play'||cut||race.on||boss.on||cine.on||monBusy())return;
@@ -6671,20 +6635,14 @@ let state='menu',cut=false,onModalClose=null;
 function openModal(html,k){const m=$('modal');m.innerHTML=html;m.dataset.k=k||'';m.classList.remove('hide');if(state==='play')state='modal';return m}
 function closeModal(){$('modal').classList.add('hide');$('modal').innerHTML='';$('modal').dataset.k='';if(state==='modal')state='play';speak('')}
 
-function spLv(){const S=spInit();if(S.lv==null||S.lv<0)S.lv=SPELL_START[AGE()]??2;if(S.lv>2)S.lv=2;return S.lv}
 function spNext(easy){
- const lv=spLv(),L=SPELL_LV[lv];
- if(L.mode!=='letters'){const m=spPickJeune(L.mode);const r=[m.w,m.e||'📝',L.mode==='syl'?m.syl.replace(/\./g,'|'):null];r.lv=lv;r.m=m;return r}
+ if(ecoleOn())return null;
  if(!easy&&Math.random()<.12){const ceil=spCeil(),ex=extWords().filter(e=>{const m=MOTS.get(e.w);return m&&m.d<=ceil&&!spAttend(e.w)&&!spRecent.includes(e.w)&&wEtat(e.w)!=='acquis'});
   if(ex.length){const e=pick(ex.slice(0,8)),m=MOTS.get(e.w);spRecent.push(e.w);if(spRecent.length>6)spRecent.shift();
    const r=[m.w,m.e||'',null];r.lv=2;r.m=m;r.why='ext';r.from=e.from;r.flash=false;r.isNew=wEtat(m.w)==='nouveau';return r}}
  const p=spPick(easy),m=p.m;const r=[m.w,m.e||'',null];r.lv=2;r.m=m;r.flash=p.flash;r.why=p.why;r.isNew=p.isNew;r.known=p.known;return r}
 function spResult(w,first,info){
- const k=w[0],lv=w.lv??spLv(),mode=SPELL_LV[lv].mode;
- if(mode!=='letters'){
-  spNoteJeune(mode,k,first);const S=SAVE.sp,bons=Object.values(mode==='first'?S.pl:S.sy).filter(x=>x[0]>0).length;
-  if(lv===spLv()&&lv<2&&bons>=14&&S.last.length>=10&&S.last.filter(Boolean).length>=8){S.lv=lv+1;S.last=[];if(S.lv===2)sonSet(S.w.i);setTimeout(()=>toast('🎉 Bravo ! '+(S.lv===1?'On passe aux syllabes.':'On passe aux mots entiers.')),900)}
-  save();return}
+ const k=w[0];if((w.lv??spLv())<2)return;
  const ev=spNote(k,first,!!(info&&info.flash));
  if(ev.med){const s=SON_BY[ev.med[0]],n=ev.med[1];SAVE.stars+=[0,5,10,20][n];setTimeout(()=>{toast(`${['','🥉','🥈','🥇'][n]} Médaille du son « ${s.t} » !`);SFX.win();updHUD()},1300)}
  else if(ev.plus)setTimeout(()=>toast('🎉 Tu écris de mieux en mieux : des mots un peu plus longs arrivent !'),900);
@@ -6843,8 +6801,8 @@ function showVictory(){
 function pause(){if(state!=='play')return;const m=openModal(`<div class="card pz"><div class="emo">⏸</div><h2>Pause</h2>
  <div class="btns"><button class="btn main" id="pR">Reprendre</button><button class="btn" id="pS">🚀 Retour au vaisseau</button></div>
  ${Music.now()&&SAVE.music?`<p class="instr">🎵 En ce moment : ${Music.now().t}, ${/^[AEIOUÉ]/.test(Music.now().c)?'d’':'de '}${Music.now().c}${Music.now().w?` (${Music.now().w})`:''}</p>`:''}
- ${spLv()===2?`<p class="instr">🔤 Son de la semaine : <b>${esc(sonCur().t)}</b>, comme dans « ${esc(sonCur().ex)} » · ${sonStats(sonCur().id).acq} mots appris</p>`:''}
- <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pSons">🔤 Mes sons</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pB2">🐾 Bestiaire</button><button class="btn" id="pCiel">🌙 Ciel du soir</button><button class="btn" id="pSab">⏳ Défi du Sablier</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
+ ${spLv()===2?`<p class="instr">🔤 Son de la semaine : <b>${esc(sonCur().t)}</b>, comme dans « ${esc(sonCur().ex)} » · ${sonStats(sonCur().id).acq} mots appris</p>`:`<p class="instr">🔤 École des lettres : <b>${ecoSues().length}</b> lettre${ecoSues().length>1?'s':''} sur 26</p>`}
+ <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pSons">${ecoleOn()?'🔤 Mes lettres':'🔤 Mes sons'}</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pB2">🐾 Bestiaire</button><button class="btn" id="pCiel">🌙 Ciel du soir</button><button class="btn" id="pSab">⏳ Défi du Sablier</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
  m.querySelector('#pR').onclick=resume;m.querySelector('#pSons').onclick=()=>{closeModal();state='play';showSons()};m.querySelector('#pB2').onclick=()=>{closeModal();state='play';showBestiaire()};m.querySelector('#pCiel').onclick=()=>{closeModal();state='play';cielCarte()};m.querySelector('#pSab').onclick=()=>{closeModal();state='play';sablierOuvre()};m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};m.querySelector('#pJ').onclick=()=>{closeModal();state='play';showMission()};m.querySelector('#pW2').onclick=()=>{closeModal();state='play';showWardrobe()};
  m.querySelector('#pS').onclick=()=>{resume();if(!boss.on)rescue()};
  m.querySelector('#pM').onclick=e=>{SAVE.music=!SAVE.music;save();e.target.textContent='🎵 Musique : '+(SAVE.music?'oui':'non')};
@@ -6895,7 +6853,7 @@ function openGate(){
  m.querySelector('#gB').onclick=()=>{closeModal();showMenu()};
 }
 function parents(){
- const age=SAVE.age||6;const sl=spLv(),mi=mIdx(),pl=pLv();
+ const age=SAVE.age||6;const sl=(ecoleOn(),spLv()),mi=mIdx(),pl=pLv();
  const mWeak=Object.entries(SAVE.m.err).sort((a,b)=>b[1]-a[1]).map(([k])=>k).slice(0,12);
  const m=openModal(`<div class="pcard"><h2>Espace parents</h2>
   <div class="btns" style="justify-content:flex-start;margin:4px 0 10px"><button class="btn main" id="pRep">📊 Tableau détaillé : sons, mots montrés, phrases, export</button><button class="btn" id="pSauv">💾 Copie de secours</button></div>
@@ -6903,11 +6861,12 @@ function parents(){
   <h3>Âge</h3><div class="row" id="pAge">${[5,6,7,8,9,10,11].map(a=>`<button class="seg${a===age?' sel':''}" data-a="${a}">${a===11?'11 ans et +':a+' ans'}</button>`).join('')}</div>
   <p style="font-size:14px;color:#7a6a9e">Changer l'âge remet le point de départ des trois matières au niveau correspondant (les mots et calculs réussis restent mémorisés).</p>
   <h3>✏️ Orthographe : un son par semaine</h3><div class="row" id="pSp">${SPELL_LV.map((L,i)=>`<button class="seg${i===sl?' sel':''}" data-l="${i}">${L.name}<small> · ${L.lv}</small></button>`).join('')}</div>
+  ${sl<2?ecoParents():''}
   ${sl===2?(()=>{const S=spInit(),c=sonCur(),st=sonStats(c.id),cap=spCap();return`<p>Son de la semaine : <b>${esc(c.t)}</b> (${esc(c.n)}), ${S.w.i+1}<sup>${S.w.i?'e':'er'}</sup> son sur ${SONS.length}, jour ${sonJour()} sur 7. Ses mots : <b>${st.acq}</b> acquis · ${st.cours} en cours · ${st.rev} à revoir · ${st.neufs} pas encore vus.</p>
   <div class="row" id="pSon"><button class="seg" data-d="-1">◀ Son précédent</button><button class="seg" data-d="1">Son suivant ▶</button><button class="seg${S.w.auto!==false?' sel':''}" data-a="1">${S.w.auto!==false?'✓ ':''}Change tout seul chaque semaine</button></div>
   <p>Mots nouveaux par jour :</p><div class="row" id="pCap">${[6,8,12,16,20].map(n=>`<button class="seg${n===cap?' sel':''}" data-c="${n}">${n}</button>`).join('')}</div>
   <p>Mots les plus difficiles montrés :</p><div class="row" id="pNiv">${[1,2,3,4,5].map(n=>`<button class="seg${n===spCeil()?' sel':''}" data-n="${n}">${D_NIV[n]}</button>`).join('')}</div>
-  <p style="font-size:14px;color:#7a6a9e">Le son change après 7 jours si l'enfant a vu au moins 12 de ses mots, sinon après 14 jours. Les mots nouveaux sont ceux du son de la semaine, les plus simples d'abord. Un mot qui a une difficulté est d'abord montré, son colorié, puis caché : l'enfant l'écrit de mémoire (copie flash). Il revient ensuite sans modèle le jour même, le lendemain, puis 3, 7, 21 et 60 jours après. La difficulté part de l'âge et suit l'enfant : elle monte quand il réussit 85 % des mots les plus difficiles, redescend s'il en rate deux sur trois. La banque compte ${MOTS.size} mots, dont tous ceux des évaluations nationales de CP, CE1 et début de CE2.</p>`})():`<p style="font-size:14px;color:#7a6a9e">${sl===0?'L’enfant trouve la première lettre d’un mot simple.':'L’enfant écrit un mot simple, syllabe par syllabe.'} Le jeu passe à l’étape suivante quand c’est solide.</p>`}
+  <p style="font-size:14px;color:#7a6a9e">Le son change après 7 jours si l'enfant a vu au moins 12 de ses mots, sinon après 14 jours. Les mots nouveaux sont ceux du son de la semaine, les plus simples d'abord. Un mot qui a une difficulté est d'abord montré, son colorié, puis caché : l'enfant l'écrit de mémoire (copie flash). Il revient ensuite sans modèle le jour même, le lendemain, puis 3, 7, 21 et 60 jours après. La difficulté part de l'âge et suit l'enfant : elle monte quand il réussit 85 % des mots les plus difficiles, redescend s'il en rate deux sur trois. La banque compte ${MOTS.size} mots, dont tous ceux des évaluations nationales de CP, CE1 et début de CE2.</p>`})():`<p style="font-size:14px;color:#7a6a9e">${sl===0?'Étape des lettres : une lettre à la fois, d’abord montrée, puis retrouvée par son son. Jamais plus de trois lettres nouvelles par jour à 5 ans. Les syllabes arrivent quand six lettres sont sues.':'Étape des syllabes : deux lettres connues qui chantent ensemble (sa, ti, mo), puis de petits mots (moto, lama). Les lettres continuent d’arriver. Les mots entiers viennent quand les 26 lettres sont passées et que les petits mots sont solides.'} Après une erreur, la bonne touche clignote : l’enfant réussit toujours.</p>`}
   <h3>🔢 Calcul : course du canyon et boss</h3><p>Étape en cours : <b>${M_CONCEPTS[mi].name}</b> (${M_LV[M_CONCEPTS[mi].lv]}). Plafond pour ${age} ans : ${M_LV[Math.min(5,M_CEIL[age]+1)]}.</p>
   <div class="row" id="pM">${M_LV.map((l,i)=>`<button class="seg${M_CONCEPTS[mi].lv===i?' sel':''}" data-m="${i}">${l}</button>`).join('')}</div>
   ${mWeak.length?`<p>Calculs ratés au premier essai :</p><div class="chips">${mWeak.map(w=>`<b>${w}</b>`).join('')}</div>`:''}
@@ -6938,6 +6897,7 @@ function parents(){
   <div class="btns" style="justify-content:flex-start"><button class="btn" id="pMis">Rejouer la mission ${ICI?ICI.de:WV('de Mars','de la Lune','de la Terre','de Saturne')}</button><span class="phint">La mission et ses monstres recommencent, les uns à la suite des autres. Les étoiles, coups et déguisements gagnés sont gardés.</span><button class="btn" id="pRes">Recommencer tout le jeu</button><span class="phint">Les statistiques de mots et de calculs ne sont jamais effacées.</span><button class="btn main" id="pB">Fermer</button></div></div>`,'parents');
  m.querySelector('#pCielV').onclick=()=>cielChoixVille(parents);
  m.querySelector('#pAge').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.age=+b.dataset.a;SAVE.sp.lv=-1;SAVE.sp.dc=0;SAVE.m.idx=-1;SAVE.p.lv=-1;mesAge();fraAge();save();parents()};
+ {const pe=m.querySelector('#pEco');if(pe)pe.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SFX.tap();ecoMarque(b.dataset.e,ecoBoite(b.dataset.e)<2);save();parents()}}
  m.querySelector('#pSp').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit(),av=S.lv;S.lv=+b.dataset.l;S.last=[];if(S.lv===2&&av!==2)sonSet(S.w.i);save();parents()};
  const pSon=m.querySelector('#pSon');if(pSon)pSon.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;const S=spInit();if(b.dataset.d)sonSet(S.w.i+ +b.dataset.d);else S.w.auto=S.w.auto===false;save();parents()};
  const pCap=m.querySelector('#pCap');if(pCap)pCap.onclick=e=>{const b=e.target.closest('.seg');if(!b)return;spInit().cap=+b.dataset.c;save();parents()};
@@ -6988,6 +6948,7 @@ function reportText(){
  const S=spInit(),W=wordStats(),C=calcStats(),d=new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
  const by=(L,e)=>L.filter(x=>x.etat===e);
  const lines=[`Chevaliers des Étoiles : bilan de ${SAVE.name||'mon enfant'}${SAVE.age?` (${SAVE.age} ans)`:''}`,`Le ${d}`,''];
+ if(spLv()<2)lines.push(...ecoRapport());
  if(spLv()===2){const c=sonCur(),st=sonStats(c.id);
   lines.push(`SON DE LA SEMAINE : ${c.t} (${c.n}), ${S.w.i+1}${S.w.i?'e':'er'} son sur ${SONS.length}, jour ${sonJour()} sur 7`,`Ses mots : ${st.acq} acquis, ${st.cours} en cours, ${st.rev} à revoir, ${st.neufs} pas encore vus (sur ${st.tot}).`,'')}
  lines.push(`MOTS ACQUIS (${by(W,'acquis').length})`,by(W,'acquis').map(x=>x.w).join(', ')||'(pas encore)','');
@@ -7041,7 +7002,7 @@ function showReport(tab,arg){
   const ph=W.filter(x=>x.etat==='acquis'&&MOTS.get(x.w));
   body=`<p class="phint">Une phrase simple pour chaque mot acquis, à lire ensemble ou à dicter.</p><ul class="phr">${ph.map(x=>{const p=MOTS.get(x.w).ph;return`<li><button class="say pSayP" data-p="${esc(p)}">🔊</button> ${esc(p).replace(new RegExp('('+reEsc(esc(x.w))+')','i'),'<b>$1</b>')}</li>`}).join('')||'<li>Quand un mot sera acquis, sa phrase apparaîtra ici.</li>'}</ul>`}
  const m=openModal(`<div class="card wide preport"><div class="ctop"><span class="tag">Tableau détaillé · ${esc(SAVE.name||'')}</span><button class="x" id="rX">✕</button></div>
-  <div class="psum"><div><b>${n(W,'acquis')}</b>mots acquis</div><div><b>${n(W,'cours')}</b>en cours</div><div><b>${n(W,'revoir')}</b>à revoir</div><div><b>${spLv()===2?esc(sonCur().t):n(C,'acquis')}</b>${spLv()===2?'son de la semaine':'calculs acquis'}</div></div>
+  <div class="psum">${spLv()<2?ecoTuiles():`<div><b>${n(W,'acquis')}</b>mots acquis</div><div><b>${n(W,'cours')}</b>en cours</div><div><b>${n(W,'revoir')}</b>à revoir</div><div><b>${esc(sonCur().t)}</b>son de la semaine</div>`}</div>
   <div class="ptabs">${[['sons','🔤 Sons'],['mots','📝 Mots'],['suivi','📊 Suivi'],['phrases','💬 Phrases'],['calculs','➗ Calculs']].map(([k,l])=>`<button class="seg${k===tab?' sel':''}" data-t="${k}">${l}</button>`).join('')}</div>
   <div class="pbody">${body}</div>
   <div class="btns"><button class="btn" id="rCopy">📋 Copier la note</button><button class="btn" id="rDl">⬇️ Télécharger</button>${navigator.share?'<button class="btn" id="rShare">📤 Partager</button>':''}<button class="btn main" id="rBack">Retour</button></div>
@@ -7094,6 +7055,7 @@ function showSauvegarde(note){
   $m('#sOk').onclick=()=>{SFX.tap();if(fichierEcrire(P,F.partage))location.reload();else msg('Plus assez de place sur cette tablette : rien n’a été changé.')}};
 }
 function showSons(){
+ if(ecoleOn())return showLettres();
  const S=spInit(),cur=sonCur();
  const m=openModal(`<div class="card wide"><div class="ctop"><span class="tag">🔤 Mes sons</span><button class="x" id="sX">✕</button></div>
   <h2>Cette semaine : « ${esc(cur.t)} », comme dans « ${esc(cur.ex)} »</h2>
@@ -7120,6 +7082,7 @@ function askQ(o){
  o=o||{};flashT=0;boomTick();
  const kind=o.kind||(Math.random()<.5?'sp':'m');
  if(kind==='m')return askMath(o);
+ if(ecoleOn())return askEcole(o);
  if(kind==='fr')return askFra(o);
  const F=!o.w&&fraAuto(o.easy!==false);if(F)return askFra({...o,F});
  askSpell(o);
@@ -7282,6 +7245,254 @@ function mountAsk(){if(!momentOk()){mount(true);return}askQ({title:'🛵 Mets le
 function dismountAsk(){mount(false)}
 let poofN=0;
 function robotPoofAsk(){poofN++;if(poofN%5||cut||race.on||!momentOk())return;setTimeout(()=>{if(state==='play'&&!boss.on)askQ({title:'⭐ Robot renvoyé dans les étoiles : une question !',done:first=>{SAVE.stars+=first?2:1;updHUD();if(first)grantPower(8)}})},700)}
+const ECO_ORDRE='aeistnrulodcpmvbfghjqxzykw';
+const ECO_MOTS={
+ a:'avion ✈️,arbre 🌳,ananas 🍍,abeille 🐝,ami 🤝',
+ e:'renard 🦊 1,melon 🍈 1,requin 🦈 1,cheval 🐴 2,petit 🤏 1',
+ i:'iguane 🦎,île 🏝️,image 🖼️,idée 💡,igloo 🧊',
+ s:'soleil ☀️,serpent 🐍,salade 🥗,souris 🐭,sapin 🌲,sac 🎒',
+ t:'tortue 🐢,tomate 🍅,tigre 🐯,train 🚆,tambour 🥁,tracteur 🚜',
+ n:'nuage ☁️,nez 👃,nuit 🌃,navire 🚢,nid 🐣,noisette 🌰',
+ r:'robot 🤖,renard 🦊,requin 🦈,rose 🌹,roi 🤴,radio 📻',
+ u:'lune 🌙 1,usine 🏭,univers 🌌,jupe 👗 1,tulipe 🌷 1',
+ l:'lapin 🐰,lion 🦁,livre 📕,lit 🛏️,loup 🐺,lampe 💡',
+ o:'orange 🍊,olive 🫒,os 🦴,otarie 🦭,océan 🌊,ogre 👹',
+ d:'dragon 🐉,dé 🎲,dent 🦷,dinosaure 🦕,dauphin 🐬,domino 🀄',
+ c:'canard 🦆,carotte 🥕,camion 🚚,cadeau 🎁,cochon 🐷,clé 🔑,crabe 🦀',
+ p:'pomme 🍎,papillon 🦋,poisson 🐟,poule 🐔,pizza 🍕,pirate 🏴‍☠️,panda 🐼',
+ m:'moto 🏍️,mouton 🐑,maison 🏠,main ✋,montagne ⛰️,melon 🍈',
+ v:'vélo 🚲,vache 🐄,voiture 🚗,volcan 🌋,valise 🧳',
+ b:'banane 🍌,ballon 🎈,bateau ⛵,bébé 👶,bus 🚌,baleine 🐋',
+ f:'fusée 🚀,fleur 🌸,fraise 🍓,fromage 🧀,fourmi 🐜,feu 🔥',
+ g:'gâteau 🎂,gorille 🦍,guitare 🎸,glace 🍦,grenouille 🐸,gant 🧤',
+ h:'hibou 🦉,hérisson 🦔,hélicoptère 🚁,hippopotame 🦛',
+ j:'jupe 👗,jardin 🏡,jus 🧃,jambe 🦵,jouet 🧸,judo 🥋',
+ q:'quatre 4️⃣,quille 🎳,question ❓',
+ x:'taxi 🚕 2,boxe 🥊 2,saxophone 🎷 2',
+ z:'zèbre 🦓,zéro 0️⃣,zoo 🦁,zigzag ⚡',
+ y:'yoyo 🪀,yaourt 🥛,yeux 👀',
+ k:'koala 🐨,kiwi 🥝,kangourou 🦘,karaté 🥋,kayak 🛶',
+ w:'wagon 🚃,kiwi 🥝 2'};
+const ECO_SYL={
+ sa:'salade 🥗,sapin 🌲,samedi 📅',se:'semaine 📅,secret 🤫',si:'sirène 🧜,sirop 🍯',so:'soleil ☀️,sofa 🛋️',su:'sucre 🍬,sucette 🍭',
+ ta:'tableau 🖼️,talon 👠,tabouret 🪑',te:'tenue 👕',ti:'tigre 🐯,tipi ⛺,tiroir 🗄️',to:'tomate 🍅,toboggan 🛝',tu:'tulipe 🌷,tutu 🩰,tuba 🎺',
+ na:'navire 🚢,nature 🌿,nageur 🏊',ne:'neveu 👦',ni:'niche 🐶,niveau 📏',no:'note 🎵,novembre 🍂',nu:'numéro 🔢',
+ ra:'radio 📻,radis 🌱,raquette 🏸',re:'renard 🦊,requin 🦈,regard 👀',ri:'rivière 🏞️,rideau 🪟,rire 😄',ro:'robot 🤖,robe 👗,rose 🌹',ru:'ruban 🎀,ruche 🐝',
+ la:'lapin 🐰,lama 🦙,lavabo 🚰',le:'leçon 📚',li:'livre 📕,limace 🐌,licorne 🦄',lo:'locomotive 🚂,loto 🎱',lu:'lune 🌙,lunettes 👓,lutin 🧝',
+ da:'dame 👩,date 📅',de:'demain 🌅,devinette ❓',di:'dinosaure 🦕,dimanche 📅',do:'domino 🀄,dodo 😴',du:'duvet 🪶',
+ ca:'canard 🦆,cabane 🛖,café ☕,carotte 🥕,camion 🚚',co:'cochon 🐷,colibri 🐦,copain 🧒',
+ pa:'papa 👨,papillon 🦋,patate 🥔,parapluie ☂️',pe:'petit 🤏,peluche 🧸,pelouse 🌱',pi:'pirate 🏴‍☠️,pile 🔋,pilote 🧑‍✈️',po:'poney 🐴,police 🚓,potiron 🎃',pu:'puma 🐆,purée 🥔',
+ ma:'maman 👩,mamie 👵,marin ⚓,matin 🌅',me:'melon 🍈,menu 📋,mesure 📏',mi:'midi 🕛,minute ⏱️,miroir 🪞',mo:'moto 🏍️,moteur ⚙️',mu:'musique 🎵,museau 🐽',
+ va:'vache 🐄,valise 🧳,vase 🏺',ve:'vedette ⭐',vi:'visage 🙂,vipère 🐍,vitesse 💨',vo:'volant 🏎️',
+ ba:'banane 🍌,bateau ⛵,balai 🧹,baleine 🐋',bi:'biberon 🍼,bijou 💍,bison 🦬',bo:'bocal 🫙,bobine 🧵',bu:'bureau 🖥️',
+ fa:'famille 👪,farine 🌾,fatigue 😴',fe:'fenêtre 🪟',fi:'filet 🥅,figure 🙂',fo:'forêt 🌲',fu:'fusée 🚀,fumée 💨',
+ ga:'garage 🚗,galette 🥞,gare 🚉',go:'gorille 🦍',
+ ja:'jaguar 🐆',je:'jeton 🪙',jo:'joli 😊,joker 🃏',ju:'jupe 👗,judo 🥋,jumelles 🔭',
+ ka:'karaté 🥋',ki:'kilo ⚖️,kimono 🥋,kiwi 🥝',ko:'koala 🐨',
+ bé:'bébé 👶',dé:'dé 🎲,défilé 🎉',lé:'légume 🥕',mé:'métro 🚇,médaille 🏅,météo ⛅',né:'nénuphar 🪷',pé:'pédalo 🚤',ré:'réveil ⏰,récré 🛝',té:'télé 📺,téléphone 📱',vé:'vélo 🚲',zé:'zéro 0️⃣,zébu 🐂'};
+const ecoLis=s=>s.split(',').map(x=>{const[mot,emo,p]=x.trim().split(' ');return{mot,emo,p:+p||0}});
+const ECO_L=Object.fromEntries(Object.entries(ECO_MOTS).map(([l,s])=>[l,ecoLis(s)]));
+const ECO_S=Object.fromEntries(Object.entries(ECO_SYL).map(([l,s])=>[l,ecoLis(s)]));
+const ecoNu=c=>c.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const ECO_PAR_NOM='aeiouhxyw';
+const ECO_NOM_SON='ckq';      
+const ecoT3=(S,l)=>!'ehxywkq'.includes(l)&&!(l==='c'&&(S.lt.k||S.lt.q));
+
+function ecoS(){const S=spInit();if(!S.lt)S.lt={};if(!S.sl)S.sl={};if(!S.sy)S.sy={};if(!S.ec)S.ec={q:0,nl:[0,0],ns:[0,0],v:0};
+ if(!S.ec.v){S.ec.v=1;
+  const t=dayIdx(),A={};for(const[k,x]of Object.entries(S.pl||{})){const l=ecoNu((k[0]||'').toLowerCase());if(!ECO_ORDRE.includes(l)||!x)continue;const a=A[l]||(A[l]=[0,0]);a[0]+=x[0]||0;a[1]+=x[1]||0}
+  for(const[l,a]of Object.entries(A))if(!S.lt[l]&&a[0]>=2&&a[0]>=2*a[1])S.lt[l]=[2,t,a[0]+a[1],0,0,a[0],a[1]];
+  if(S.lv===1&&AGE()<=5)S.lv=0}
+ return S}
+const ecoleOn=()=>{if(spLv()>=2)return false;ecoS();return spLv()<2};
+const ecoBoite=l=>{const x=ecoS().lt[l];return x?x[0]:-1};
+const ecoConnues=()=>[...ECO_ORDRE].filter(l=>ecoBoite(l)>=2);
+const ecoSues=()=>[...ECO_ORDRE].filter(l=>ecoBoite(l)>=3);   
+const ecoSylOk=S=>Object.values(S.sl).filter(x=>x[0]>0).length,ecoMotsOk=S=>Object.values(S.sy).filter(x=>x[0]>0).length;
+const ecoMotsSurs=S=>{let ok=0,err=0;for(const x of Object.values(S.sy)){ok+=x[0]||0;err+=x[1]||0}return ok*3>=err*7};
+const ecoCapL=()=>AGE()<=5?3:5,ecoCapS=()=>AGE()<=5?6:10,ecoMaxCours=()=>AGE()<=5?2:3,ecoMaxFragiles=()=>AGE()<=5?4:8;
+const ecoRapide=()=>AGE()>=6;
+function ecoJour(S,k){const t=dayIdx();if(!S.ec[k]||S.ec[k][0]!==t)S.ec[k]=[t,0];return S.ec[k]}
+function ecoLit(S,rep){const lit=new Set([...ECO_ORDRE].filter(c=>S.lt[c]));for(const c of rep)if(ECO_ORDRE.includes(c))lit.add(c);
+ for(const c of ECO_ORDRE){if(lit.size>=4)break;lit.add(c)}return[...lit]}
+
+function ecoLettre(S,o){o=o||{};
+ const t=dayIdx(),q=S.ec.q,L=[...ECO_ORDRE],vu=L.filter(l=>S.lt[l]),peu=vu.length<3;
+ const der=l=>S.lt[l][3]||0,frais=l=>peu||q-der(l)>=2,anc=(a,b)=>der(a)-der(b);
+ const c1=vu.filter(l=>(S.lt[l][0]<=1||S.lt[l][4])&&frais(l)).sort(anc);if(c1.length)return c1[0];
+ if(o.seul)return null;
+ const due=vu.filter(l=>S.lt[l][0]>=2&&S.lt[l][1]<=t&&frais(l)).sort((a,b)=>S.lt[a][1]-S.lt[b][1]||anc(a,b));
+ const suiv=L.find(l=>!S.lt[l]);
+ const neuve=suiv&&vu.filter(l=>S.lt[l][0]<=1).length<ecoMaxCours()&&vu.filter(l=>S.lt[l][0]===2).length<ecoMaxFragiles()&&ecoJour(S,'nl')[1]<ecoCapL()?suiv:null;
+ const l=o.neufAvant?neuve||due[0]:due[0]||neuve;if(l||!o.toujours)return l||null;
+ const c4=vu.filter(frais).sort(anc);if(c4.length)return pick(c4.slice(0,Math.min(3,c4.length)));
+ return vu.sort(anc)[0]||suiv||L[0]}
+function ecoQLettre(S,l){const x=S.lt[l],vues=x?x[2]:0,b=x?x[0]:0,K=ECO_L[l],T=K.filter(k=>!k.p);
+ const type=b<=0?(!vues&&ecoRapide()?2:1):b>=2&&!x[4]&&vues%2===1&&T.length&&ecoT3(S,l)?3:2;
+ const k=type===3?T[(vues>>1)%T.length]:b<=1?K[0]:K[vues%K.length];
+ return ecoFaitLettre(S,l,type,k,b<4)}
+function ecoFaitLettre(S,l,type,k,indice){const p=k.p||0;
+ return{eco:'L',type,l,mot:k.mot,emo:k.emo,p,rep:l,vrai:k.mot[p],avant:k.mot.slice(0,p),apres:k.mot.slice(p+1),montre:type===1,indice:!!indice,neuf:!S.lt[l],lit:ecoLit(S,l)}}
+function ecoReguliere(S,w){
+ if(!/^[a-zàâéèêëîïôùûçœ]{2,}$/.test(w))return false;const a=ecoNu(w[0]),b=w[1];
+ if(!ECO_ORDRE.includes(a)||!ecoT3(S,a))return false;
+ if('aiou'.includes(a))return!/^[aâ][iuyo]|^o[uiey]|^u[iy]/.test(w)&&!/^.[nm]([^aeiouyéèêàâîôûhnm]|$)/.test(w);
+ if(a==='c'||a==='g')return'aâouôlr'.includes(b);
+ if(a==='p'||a==='s'||a==='t')return b!=='h';   
+ return true}
+function ecoPremiereSyl(w,K,avecE){
+ if(!/^[a-zàâéèêëîïôùûçœ]{4,}$/.test(w))return null;const s=w.slice(0,2),c=w[2],d=w[3];
+ if(!ECO_S[s]||!K.has(s[0])||(s[1]==='é'?!avecE:!K.has(s[1])))return null;
+ if(!/[bcdfgjklmnprstvzç]/.test(c))return null;
+ if(/[aeiouyéèêàâîôû]/.test(d))return s;
+ return c!==d&&/^(bl|br|cl|cr|dr|fl|fr|gl|gr|pl|pr|tr|vr|ch|ph|gn|th)$/.test(c+d)?s:null}
+const ecoAvecE=(S,K)=>K.has('e')&&ecoSylOk(S)>=15;
+function ecoSylPossibles(S){const K=new Set(ecoConnues()),avecE=ecoAvecE(S,K);
+ return Object.keys(ECO_S).filter(s=>K.has(s[0])&&(s[1]==='é'?avecE:K.has(s[1])))}
+function ecoQSyl(S,P){const q=S.ec.q,vu=P.filter(s=>S.sl[s]),neuves=P.filter(s=>!S.sl[s]);
+ const servi={};for(const k in S.sl)servi[k[0]]=(servi[k[0]]||0)+1;
+ const frais=s=>q-(S.sl[s][2]||0)>=3,rang=s=>(servi[s[0]]||0)*1000+'aioueé'.indexOf(s[1])*100+ECO_ORDRE.indexOf(s[0]);
+ const rates=vu.filter(s=>S.sl[s][3]&&frais(s));
+ let s;
+ if(rates.length&&Math.random()<.6)s=rates[0];
+ else if(neuves.length&&ecoJour(S,'ns')[1]<ecoCapS()&&(vu.length<4||Math.random()<.6))s=pick(neuves.sort((a,b)=>rang(a)-rang(b)).slice(0,3));
+ else{const anc=vu.filter(frais).sort((a,b)=>(S.sl[a][2]||0)-(S.sl[b][2]||0));s=anc.length?pick(anc.slice(0,5)):rates[0]||vu[0]||neuves[0]||P[0]}
+ const x=S.sl[s];
+ return ecoFaitSyl(S,s,pick(ECO_S[s]),x?!!x[3]:Object.keys(S.sl).length<3)}
+function ecoFaitSyl(S,s,k,montre){
+ return{eco:'S',syl:s,mot:k.mot,emo:k.emo,rep:s,avant:'',apres:k.mot.slice(s.length),montre:!!montre,neuf:!S.sl[s],lit:ecoLit(S,s)}}
+let ECO_PETITS=null;
+function ecoPetits(){if(ECO_PETITS)return ECO_PETITS;const simple=/^[bdfjklmnprstvzcg]?[aeioué]$/;
+ ECO_PETITS=[...MOTS.values()].filter(m=>m.d===1&&m.e&&m.syl&&m.w.length>=3&&m.w.length<=7&&/^[a-zé]+$/.test(m.w)).map(m=>({m,syl:m.syl.split('.'),muet:/e$/.test(m.w)?1:0,acc:/é/.test(m.w)?1:0}))
+  .filter(x=>x.syl.length>=2&&x.syl.length<=3&&x.syl.join('')===x.m.w&&x.syl.every((s,i)=>simple.test(s)&&!/^[cg][eié]|^cu$/.test(s)&&!(i&&s[0]==='s')));
+ ECO_PETITS.sort((a,b)=>a.muet-b.muet||a.acc-b.acc||a.syl.length-b.syl.length||a.m.w.length-b.m.w.length||(a.m.w<b.m.w?-1:1));return ECO_PETITS}
+function ecoMotsPossibles(S){const K=new Set(ecoConnues()),avecE=ecoAvecE(S,K);
+ return ecoPetits().filter(x=>[...x.m.w].every(c=>c==='é'?avecE:K.has(c)))}
+function ecoQMot(S,P){const neufs=P.filter(x=>!S.sy[x.m.w]),rates=P.filter(x=>S.sy[x.m.w]&&S.sy[x.m.w][1]>S.sy[x.m.w][0]);
+ const x=rates.length&&Math.random()<.35?pick(rates):neufs.length?pick(neufs.slice(0,3)):pick(P);
+ return{eco:'M',mot:x.m.w,emo:x.m.e,rep:x.m.w,syls:x.syl,groupes:x.syl.map(s=>s.length),avant:'',apres:'',montre:false,neuf:!S.sy[x.m.w],lit:ecoLit(S,x.m.w)}}
+function ecoleQ(o){const S=ecoS(),lv=spLv();S.ec.q++;
+ const w=o&&o.w,hw=w&&w.lv==null&&typeof w[0]==='string'?{mot:w[0].toLowerCase().replace(/’/g,"'"),emo:w[1]||'✏️',p:0}:null;
+ if(lv===0){const l=ecoLettre(S);if(l)return ecoQLettre(S,l);
+  const h=hw&&ecoReguliere(S,hw.mot)?ecoNu(hw.mot[0]):'';
+  if(h&&ecoBoite(h)>=2)return ecoFaitLettre(S,h,3,hw,ecoBoite(h)<4);
+  return ecoQLettre(S,ecoLettre(S,{toujours:true}))}
+ const P=ecoSylPossibles(S);
+ if(P.length<4)return ecoQLettre(S,ecoLettre(S,{toujours:true}));
+ const PM=ecoMotsPossibles(S),mots=ecoSylOk(S)>=12&&PM.length>=4,quoi=(mots?'MSLM':'SSL')[S.ec.q%(mots?4:3)];
+ const l=ecoLettre(S,quoi==='L'?{neufAvant:true}:{seul:true});if(l)return ecoQLettre(S,l);
+ if(hw){const K=new Set(ecoConnues()),s=ecoPremiereSyl(hw.mot,K,ecoAvecE(S,K));if(s)return ecoFaitSyl(S,s,hw,S.sl[s]?!!S.sl[s][3]:Object.keys(S.sl).length<3)}
+ return quoi==='M'?ecoQMot(S,PM):ecoQSyl(S,P)}
+function ecoleNote(Q,first){const S=ecoS(),t=dayIdx(),q=S.ec.q,ev={};
+ const a=S.act[t]||(S.act[t]=[0,0]);a[0]++;if(first)a[1]++;S.last=(S.last||[]).concat(first?1:0).slice(-10);
+ if(Q.eco==='L'){const neuve=!S.lt[Q.l],x=S.lt[Q.l]||(S.lt[Q.l]=[0,t,0,0,0,0,0]),vues=x[2],avant=x[0];x[2]++;x[3]=q;
+  if(first){x[5]++;x[4]=0;
+   if(Q.type===1){if(x[0]<1)x[0]=1}                                           
+   else if(!vues){x[0]=3;x[1]=t+SP_INT[3]}                                     
+   else if(x[1]<=t){x[0]=Math.min(6,Math.max(1,x[0])+1);x[1]=t+SP_INT[x[0]]}}  
+  else{x[6]++;x[4]=1;if(Q.type!==3||x[0]<2){x[0]=x[0]>=2?1:0;x[1]=t}}          
+  if(neuve&&!(first&&Q.type===2))ecoJour(S,'nl')[1]++;
+  if(avant<3&&x[0]>=3)ev.sue=Q.l}
+ else if(Q.eco==='S'){const neuve=!S.sl[Q.syl],x=S.sl[Q.syl]||(S.sl[Q.syl]=[0,0,0,0]);if(neuve)ecoJour(S,'ns')[1]++;x[first?0:1]++;x[2]=q;x[3]=first?0:1}
+ else{const x=S.sy[Q.mot]||(S.sy[Q.mot]=[0,0]);x[first?0:1]++}
+ if(Q.eco!=='L'&&first)for(const c of new Set(Q.rep)){const x=S.lt[c];if(x&&x[0]>=2&&!x[4]&&x[1]<=t){const avant=x[0];x[0]=Math.min(6,x[0]+1);x[1]=t+SP_INT[x[0]];if(avant<3&&!ev.sue)ev.sue=c}}
+ const bien=S.last.length>=10&&S.last.filter(Boolean).length>=8,lv=spLv();
+ if(lv===0&&bien&&ecoSues().length>=6){S.lv=1;S.last=[];ev.etape=1}
+ else if(lv===1&&bien&&ecoConnues().length>=26&&ecoSues().length>=22&&ecoSylOk(S)>=25&&ecoMotsOk(S)>=12&&ecoMotsSurs(S)){S.lv=2;S.last=[];sonSet(S.w.i);ev.etape=2}
+ return ev}
+function ecoTexte(Q){
+ if(Q.eco==='L'){const l=Q.l,nom=NOM_LETTRE[l],son=SON_LETTRE[l],parNom=ECO_PAR_NOM.includes(l),M=Q.mot[0].toUpperCase()+Q.mot.slice(1);
+  const fait=l==='h'?' Elle ne fait pas de bruit.':parNom?'':` Elle fait ${son}.`;
+  return{ligne:Q.type===1?'🌟 Regarde bien cette lettre':Q.type===2?'👂 Écoute, et trouve la lettre':'✏️ La première lettre du mot',
+   dit:Q.type===1?`Voici la lettre ${nom}.${fait} Comme dans ${Q.mot}. Touche-la sur le clavier.`
+    :Q.type===2?(parNom?`Trouve la lettre ${nom}, comme dans ${Q.mot}.`:ECO_NOM_SON.includes(l)?`Trouve la lettre ${nom}. Elle fait ${son}, comme dans ${Q.mot}.`:`Trouve la lettre qui fait ${son}, comme dans ${Q.mot}.`)
+    :!Q.indice?`Par quelle lettre commence le mot : ${Q.mot} ?`
+    :parNom?`Écoute bien : ${Q.mot}. Au début, on entend ${nom}. Trouve la lettre ${nom}.`:`Écoute bien : ${Q.mot}. Au début, on entend ${son}. Trouve la lettre qui fait ${son}.`,
+   bravo:Q.type===3?`${M} commence par la lettre ${nom}${Q.vrai!==l?', avec un petit accent':''}.`:parNom?`C’est la lettre ${nom}.`:`La lettre ${nom} fait ${son}.`,
+   aide:`C’est la lettre ${nom}.${fait} Touche-la : elle clignote.`,aideTxt:`C’est la lettre ${l.toUpperCase()} ! Touche-la : elle clignote.`,modele:`${l.toUpperCase()} ${l}`}}
+ const sons=s=>[...s].map(c=>c==='é'?'é':SON_LETTRE[c]).join(', ');
+ if(Q.eco==='S'){const ou=Q.mot===Q.syl?'':` Comme au début de ${Q.mot}.`;
+  return{ligne:Q.montre?'🧩 Deux lettres qui chantent ensemble':'🧩 Écris la syllabe',
+   dit:Q.montre?`Regarde : ${sons(Q.syl)}, ça fait ${Q.syl}.${ou} Écris : ${Q.syl}.`:`Écris la syllabe : ${Q.syl}.${ou}`,
+   bravo:Q.mot===Q.syl?`${Q.syl}.`:`${Q.syl}, comme au début de ${Q.mot}.`,aide:`Écoute : ${sons(Q.syl)}. ${Q.syl}. Touche les lettres qui clignotent.`,aideTxt:'Regarde le modèle, et touche les lettres qui clignotent.',modele:Q.syl}}
+ return{ligne:'📝 Un petit mot, syllabe par syllabe',dit:`Écris le mot : ${Q.mot}.`,bravo:`${Q.mot}.`,
+  aide:`Écoute les syllabes : ${Q.syls.join(', ')}. Touche les lettres qui clignotent.`,aideTxt:'Regarde le modèle, et touche les lettres qui clignotent.',modele:Q.syls.join(' ')}}
+
+function ecoBilan(){const S=ecoS(),etat={};for(const l of ECO_ORDRE)etat[l]=S.lt[l]?S.lt[l][0]:-1;
+ return{etat,sues:ecoSues(),connues:ecoConnues(),cours:[...ECO_ORDRE].filter(l=>S.lt[l]&&S.lt[l][0]<=1),
+  syls:Object.keys(S.sl).filter(k=>S.sl[k][0]>0),mots:Object.keys(S.sy).filter(k=>S.sy[k][0]>0)}}
+function ecoMarque(l,connue){const S=ecoS(),t=dayIdx(),x=S.lt[l];if(!ECO_ORDRE.includes(l))return;
+ if(connue)S.lt[l]=[2,t,x?x[2]:0,0,0,x?x[5]:0,x?x[6]:0];else if(x){x[0]=0;x[1]=t;x[4]=0}}
+function ecoParents(){const B=ecoBilan();
+ return`<p>📚 <b>L’école des lettres.</b> Avant les mots entiers : les lettres, des plus courantes aux plus rares, puis les syllabes, puis de petits mots. Lettres sues : <b>${B.sues.length}</b> sur 26${B.cours.length?` · en cours : <b>${B.cours.map(l=>l.toUpperCase()).join(', ')}</b>`:''} · syllabes réussies : <b>${B.syls.length}</b> · petits mots : <b>${B.mots.length}</b>.</p>
+  <div class="row eco" id="pEco">${[...ECO_ORDRE].map(l=>{const b=B.etat[l];return`<button class="seg let${b>=3?' sue':b>=2?' con':b>=0?' enc':''}" data-e="${l}">${l.toUpperCase()}<small>${l}</small></button>`}).join('')}</div>
+  <p style="font-size:14px;color:#7a6a9e">Dans l’ordre où elles arrivent. Vert : lettre sue (retrouvée un autre jour). Vert clair : trouvée aujourd’hui, ou cochée par vous. Jaune : en cours. Gris : pas encore vue.<br>Votre enfant connaît déjà une lettre ? Touchez-la : le jeu la vérifiera au lieu de l’apprendre. Touchez une lettre verte pour qu’il la réapprenne.</p>`}
+function ecoTuiles(){const B=ecoBilan();return`<div><b>${B.sues.length}</b>lettres sues</div><div><b>${B.cours.length}</b>lettres en cours</div><div><b>${B.syls.length}</b>syllabes</div><div><b>${B.mots.length}</b>petits mots</div>`}
+function ecoRapport(){const B=ecoBilan(),maj=a=>a.map(l=>l.toUpperCase()).join(' ');
+ return['L’ÉCOLE DES LETTRES (avant les mots entiers)',`Étape : ${spLv()?'les syllabes et les petits mots':'les lettres'}`,`Lettres sues (${B.sues.length} sur 26) : ${maj(B.sues)||'(pas encore)'}`,
+  `Lettres en cours : ${maj(B.cours)||'(aucune)'}`,`Syllabes réussies (${B.syls.length}) : ${B.syls.join(', ')||'(pas encore)'}`,`Petits mots réussis (${B.mots.length}) : ${B.mots.join(', ')||'(pas encore)'}`,'']}
+
+const ecoDitLettre=l=>{const k=ECO_L[l][0];return ecoTexte({eco:'L',type:1,l,mot:k.mot,p:k.p,vrai:k.mot[k.p]}).dit.replace(' Touche-la sur le clavier.','')};
+function showLettres(){const B=ecoBilan(),n=B.sues.length;
+ const m=openModal(`<div class="card wide"><div class="ctop"><span class="tag">🔤 Mes lettres</span><button class="x" id="sX">✕</button></div>
+  <h2>${n?`Tu connais ${n} lettre${n>1?'s':''} sur 26 !`:'Les lettres arrivent une par une'}</h2>
+  <div class="sgrid abc">${[...'abcdefghijklmnopqrstuvwxyz'].map(l=>{const b=B.etat[l],k=ECO_L[l][0];
+   return`<button class="scard let${b>=3?' sue':b>=0?' cur':' lock'}" data-l="${l}"><b>${l.toUpperCase()} ${l}</b><small>${b>=0?k.emo+' '+esc(k.mot):'bientôt'}</small><em>${b>=3?'⭐':b>=2?'✓':''}</em></button>`}).join('')}</div>
+  <p class="instr">Touche une lettre pour l’écouter. Une étoile : tu la connais !</p>
+  <div class="btns"><button class="btn main" id="sOk">OK</button></div></div>`,'sons');
+ speak(n?`Tu connais ${n} lettre${n>1?'s':''} ! Touche une lettre pour l’écouter.`:'Touche une lettre pour l’écouter.');
+ m.querySelector('.sgrid').onclick=e=>{const b=e.target.closest('.scard');if(!b)return;SFX.tap();speak(ecoDitLettre(b.dataset.l))};
+ m.querySelector('#sX').onclick=m.querySelector('#sOk').onclick=()=>{SFX.tap();closeModal()};
+}
+
+function askEcole(o){
+ const Q=ecoleQ(o),T=ecoTexte(Q),rep=Q.rep,n=rep.length,long=n>3,cells=[...rep].map(ch=>({ch,v:''})),lit=new Set(Q.lit);
+ const acc=[...new Set([...rep].filter(c=>!/[a-z]/.test(c)))];
+ const boxes=()=>{let g=0,gi=0;return cells.map((c,i)=>{let sep='';if(Q.groupes){if(gi>=Q.groupes[g]){g++;gi=0;sep='<i class="sylsep"></i>'}gi++}return sep+`<div class="abox" data-i="${i}"></div>`}).join('')};
+ const touche=c=>`<button class="key${lit.has(c)?'':' eteinte'}" data-k="${c}"><b>${c.toUpperCase()}</b><i>${c}</i></button>`;
+ const m=askShell({...o,intro:''},`<p class="sonl">${T.ligne}</p><div class="emo">${Q.emo||'🔤'}</div>
+  <div class="acopy eco${Q.montre?'':' hide'}" id="aCopy">${esc(T.modele)}</div>
+  <div class="aboxes" id="aB">${Q.avant?`<span class="arest av">${esc(Q.avant)}</span>`:''}${boxes()}${Q.apres?`<span class="arest">${esc(Q.apres)}</span>`:''}</div>
+  <div class="kb eco wait" id="aKb">${KB_ROWS.slice(0,3).map((r,ri)=>`<div class="krow">${[...r].map(touche).join('')}${ri===2&&n>1?'<button class="key del" data-k="⌫">⌫</button>':''}${ri===2&&long?'<button class="key ok inl" data-k="✓" disabled>✓</button>':''}</div>`).join('')}
+   ${acc.length?`<div class="krow">${acc.map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}</div>`:''}
+   ${long?'<div class="krow okrow"><button class="key ok wide" data-k="✓" disabled>✓ Vérifier</button></div>':''}</div>`);
+ const card=m.querySelector('.card.ask');const $a=s=>card.querySelector(s)||document.createElement('div');
+ const S={tries:0,aide:false,shown:false,busy:false,done:false};
+ askCur={kind:'sp',ans:rep,eco:Q,get shown(){return S.shown}};
+ const draw=()=>{const nx=cells.findIndex(c=>!c.v);
+  card.querySelectorAll('.abox').forEach(b=>{const i=+b.dataset.i,c=cells[i];b.textContent=c.v;b.classList.toggle('on',!!c.v);b.classList.toggle('next',i===nx)});
+  card.querySelectorAll('.key.ok').forEach(b=>b.disabled=nx>=0);
+  card.querySelectorAll('.key.vise').forEach(b=>b.classList.remove('vise'));
+  const sel=S.done?'':nx<0?'.key.ok':S.aide?`.key[data-k="${cells[nx].ch}"]`:'';
+  if(sel)card.querySelectorAll(sel).forEach(b=>{b.classList.add('vise');b.classList.remove('eteinte')})};
+ const show=()=>{if(S.shown||!card.isConnected)return;S.shown=true;$a('#aKb').classList.remove('wait');draw()};
+ speak(T.dit);apresVoix(show,1400,3600);$a('#aSay').onclick=()=>{SFX.tap();speak(S.aide?T.aide:T.dit)};
+ const check=()=>{if(cells.some(c=>!c.v)||S.busy||S.done)return;
+  if(cells.map(c=>c.v).join('')===rep){S.done=true;card.querySelectorAll('.abox').forEach(b=>b.classList.add('good'));
+   if(Q.eco==='L'&&Q.vrai!==rep){const b0=card.querySelector('.abox');if(b0)b0.textContent=Q.vrai}
+   card.querySelectorAll('.key').forEach(b=>{b.disabled=true;b.classList.remove('vise')});SFX.ok();burstDom();
+   const okFirst=S.tries===0,ev=ecoleNote(Q,okFirst);if(ev.sue)SAVE.stars+=3;save();if(ev.sue)updHUD();$a('#aMsg').textContent=okFirst?'Bravo !':'Bien joué !';
+   speak((okFirst?pick(['Bravo ! ','Parfait ! ','Super ! ']):'Bien joué ! ')+T.bravo);
+   if(ev.etape)setTimeout(()=>{toast(ev.etape===1?'🎉 Bravo ! Tu connais déjà plein de lettres : voici les syllabes !':'🎉 Bravo ! Tu sais écrire des syllabes et des petits mots : voici les mots entiers !');SFX.win()},1100);
+   else if(ev.sue)setTimeout(()=>toast(`⭐ Tu connais la lettre ${ev.sue.toUpperCase()} ! +3 ⭐`),900);
+   askFinish(m,o,okFirst,{k:'eco',eco:Q},kh);return}
+  SFX.no();S.busy=true;S.tries++;
+  card.querySelectorAll('.abox').forEach(b=>{const c=cells[+b.dataset.i];b.classList.add(c.v===c.ch?'good':'bad')});
+  S.aide=true;card.classList.add('copy');$a('#aMsg').textContent=T.aideTxt;const cp=$a('#aCopy');cp.textContent=T.modele;cp.classList.remove('hide');speak(T.aide);
+  setTimeout(()=>{if(!card.isConnected)return;cells.forEach(c=>c.v='');card.querySelectorAll('.abox').forEach(b=>b.classList.remove('good','bad'));S.busy=false;draw()},1300)};
+ const key=k=>{if(S.done||S.busy||!S.shown)return;
+  if(k==='✓'){check();return}
+  if(k==='⌫'){if(S.aide)return;for(let i=cells.length-1;i>=0;i--)if(cells[i].v){cells[i].v='';break}SFX.tap();draw();return}
+  const i=cells.findIndex(c=>!c.v);if(i<0||!lit.has(k)&&!acc.includes(k))return;
+  if(S.aide&&k!==cells[i].ch){SFX.boing();return}
+  cells[i].v=k;SFX.tap();direLettre(k);draw();
+  if(cells.every(c=>c.v)&&(!long||S.aide)){S.busy=true;apresVoix(()=>{S.busy=false;if(card.isConnected)check()},n===1?450:300,1000)}};
+ $a('#aKb').addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(!b||b.disabled||b.classList.contains('eteinte'))return;e.preventDefault();key(b.dataset.k)});
+ const kh=e=>{if(!card.isConnected||$('modal').dataset.k!=='flash'){removeEventListener('keydown',kh);return}
+  if(e.key==='Backspace'){e.preventDefault();key('⌫')}else if(e.key==='Enter')key('✓');else if(e.key.length===1&&/[a-zàâéèêëîïôùûçœ]/i.test(e.key))key(e.key.toLowerCase())};
+ addEventListener('keydown',kh);
+}
+jeuTest({ECO_ORDRE,ECO_L,ECO_S,ecoleOn,ecoleQ,ecoleNote,ecoTexte,ecoS,ecoBilan,ecoMarque,ecoPetits,askEcole,showLettres,ecoDitLettre,dayIdx});
 const FRA=['envers','phrase','pluriel','savant','jumeaux','temps','contraire'];
 const FRA_NOM={envers:['🔁','Les mots à l’endroit'],phrase:['✏️','La dictée de Bip'],pluriel:['🍒','Un, des : le pluriel'],savant:['🧩','Les mots savants'],jumeaux:['👂','Les mots jumeaux'],temps:['🕰️','Hier, aujourd’hui, demain'],contraire:['↔️','Les contraires']};
 const FRA_NIV={
@@ -8409,7 +8620,7 @@ $('loading').classList.add('hide');document.body.classList.remove('boot');$('pla
 requestAnimationFrame(loop);__boot.ready=true;
 if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
 else if(__boot.want)playStart();
-jeuTest({get ask(){return askCur},onEnc,encH,enC,ENCE,onTitan,titanH,TITAN,MOTS,SONS,SON_MOTS,spInit,spPick,spNote,spNext,spCeil,spAttend,sonCur,sonSet,sonStats,wEtat,wordStats,showSons,dayIdx,reportText,showReport,renderer,scene,camera,say,showGalaxy,get camYaw(){return camYaw},SAT_SLIDE,applyCostumes,COSTUMES,giveCostume,mount,WS,Q,earth,earthTarget,crystals,getCrystal,get droidWin(){return droidCur},parents,MONS_:MONS,monReplay,travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},makeFlashQ,today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,campCleared,startBoss,act,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact});
+jeuTest({get ask(){return askCur},onEnc,encH,enC,ENCE,onTitan,titanH,TITAN,MOTS,SONS,SON_MOTS,spInit,spPick,spNote,spNext,spCeil,spAttend,sonCur,sonSet,sonStats,wEtat,wordStats,showSons,dayIdx,reportText,showReport,renderer,scene,camera,say,showGalaxy,get camYaw(){return camYaw},SAT_SLIDE,applyCostumes,COSTUMES,giveCostume,mount,WS,Q,earth,earthTarget,crystals,getCrystal,get droidWin(){return droidCur},parents,MONS_:MONS,monReplay,travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,campCleared,startBoss,act,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact});
 window.__game=JEU_TEST;
 }
 </script></body></html>
