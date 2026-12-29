@@ -47,7 +47,7 @@ test('chaque lieu : une fiche complète, un décor qui tient dans le terrain, de
     // les textes
     assert.match(L.nom, /^(la |le |les |l’)?[\p{L}]/u, ou + 'nom'); assert.match(L.titre, /^\p{Lu}/u, ou + 'titre'); assert.match(L.sur, /^(sur|dans|près|au|aux|à|en) /, ou + 'sur');
     assert.match(L.de, /^(de |du |des |d’)/, ou + 'de'); assert.match(L.cap, /[.!]$/, ou + 'cap'); assert.ok(L.mission.length > 12 && L.mission.length <= 60, ou + 'mission (sous-titre du menu)');
-    assert.ok(L.ouvre >= '2027-01-09' && L.ouvre <= '2027-06-27', ou + 'date d’ouverture dans le plan'); assert.equal(new Date(L.ouvre + 'T12:00:00Z').toISOString().slice(0, 10), L.ouvre);
+    assert.ok(L.ouvre >= '2026-12-09' && L.ouvre <= '2027-06-27', ou + 'date d’ouverture dans le plan (les jours 2 à 30 du premier plan s’ouvrent le jour de leur release, en décembre 2026)'); assert.equal(new Date(L.ouvre + 'T12:00:00Z').toISOString().slice(0, 10), L.ouvre);
     assert.match(L.charge[0], /…$/, ou + 'écran d’arrivée'); assert.match(L.charge[1], /^linear-gradient\(#[0-9a-f]{3,6},#[0-9a-f]{3,6}\)$/);
     assert.ok(L.gal.n && (PLANETES.includes(L.gal.n) || couleur(L.gal.c) && L.gal.s >= 20 && L.gal.s <= 90), ou + 'bille de la galaxie');
     if (L.gal.avant) assert.ok(PLANETES.includes(L.gal.avant), ou + 'gal.avant est une planète de la galaxie');
