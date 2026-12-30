@@ -10,7 +10,8 @@
      3. « Écoute bien : mouton. Au début, on entend meuh. » Puis, plus tard, sans l'aide : « Par quelle lettre commence le mot : mouton ? »
    Une lettre nouvelle n'arrive que si l'enfant n'en a pas déjà deux en cours, et jamais plus de trois par jour à 5 ans : on avance à son rythme.
    Les lettres reviennent comme les mots : le jour même, le lendemain, puis 3, 7, 21 et 60 jours après. « Sue » = retrouvée par son son un autre jour.
-   Le clavier s'allume lettre par lettre : les lettres pas encore rencontrées sont éteintes, et chaque touche montre la majuscule et la minuscule.
+   Le clavier : chaque touche montre la majuscule et la minuscule. À 5 ans, il se limite aux lettres du mot (les autres touches ne sont que des places vides) ;
+   à 6 ans et plus, il s'allume lettre par lettre : les lettres pas encore rencontrées sont éteintes.
    Après UNE erreur, pas de deuxième essai à l'aveugle : la lettre est montrée, sa touche clignote, et l'enfant réussit toujours.
 
    Étape 1, les syllabes (dès que 6 lettres sont sues). Deux lettres connues qui chantent ensemble : « sa », comme au début de salade.
@@ -103,8 +104,16 @@ const ecoMotsSurs=S=>{let ok=0,err=0;for(const x of Object.values(S.sy)){ok+=x[0
 const ecoCapL=()=>AGE()<=5?3:5,ecoCapS=()=>AGE()<=5?6:10,ecoMaxCours=()=>AGE()<=5?2:3,ecoMaxFragiles=()=>AGE()<=5?4:8;
 const ecoRapide=()=>AGE()>=6;// à 6 ans et plus : une lettre jamais vue est d'abord demandée par son son
 function ecoJour(S,k){const t=dayIdx();if(!S.ec[k]||S.ec[k][0]!==t)S.ec[k]=[t,0];return S.ec[k]}
-// Les touches allumées : les lettres déjà rencontrées et celles de la réponse ; au tout début, les suivantes complètent pour qu'il y ait un vrai choix.
-function ecoLit(S,rep){const lit=new Set([...ECO_ORDRE].filter(c=>S.lt[c]));for(const c of rep)if(ECO_ORDRE.includes(c))lit.add(c);
+// Les touches allumées.
+// À 5 ans (règle du propriétaire, 30 déc. 2026 : « limite le clavier aux lettres du mot ») : seulement les lettres du mot montré avec son image,
+// celles de la réponse et celles du reste du mot. Un accent qui n'est pas à écrire ne se voit pas sur le clavier (vélo, pour la lettre v : v, e, l, o).
+// À 6 ans et plus : les lettres déjà rencontrées et celles de la réponse ; au tout début, les suivantes complètent pour qu'il y ait un vrai choix.
+const ecoJuste=()=>AGE()<=5;
+function ecoLit(S,rep,mot){
+ if(ecoJuste()&&mot){const lit=new Set([...rep].filter(c=>ECO_ORDRE.includes(c)));
+  for(const c of mot.toLowerCase())if(!rep.includes(c))for(const b of ecoNu(c==='œ'?'oe':c))if(ECO_ORDRE.includes(b))lit.add(b);
+  return[...lit]}
+ const lit=new Set([...ECO_ORDRE].filter(c=>S.lt[c]));for(const c of rep)if(ECO_ORDRE.includes(c))lit.add(c);
  for(const c of ECO_ORDRE){if(lit.size>=4)break;lit.add(c)}return[...lit]}
 
 /* ---------- Choisir la prochaine question ---------- */
@@ -132,7 +141,7 @@ function ecoQLettre(S,l){const x=S.lt[l],vues=x?x[2]:0,b=x?x[0]:0,K=ECO_L[l],T=K
  const k=type===3?T[(vues>>1)%T.length]:b<=1?K[0]:K[vues%K.length];// tant qu'on apprend la lettre : toujours son mot de référence
  return ecoFaitLettre(S,l,type,k,b<4)}
 function ecoFaitLettre(S,l,type,k,indice){const p=k.p||0;
- return{eco:'L',type,l,mot:k.mot,emo:k.emo,p,rep:l,vrai:k.mot[p],avant:k.mot.slice(0,p),apres:k.mot.slice(p+1),montre:type===1,indice:!!indice,neuf:!S.lt[l],lit:ecoLit(S,l)}}
+ return{eco:'L',type,l,mot:k.mot,emo:k.emo,p,rep:l,vrai:k.mot[p],avant:k.mot.slice(0,p),apres:k.mot.slice(p+1),montre:type===1,indice:!!indice,neuf:!S.lt[l],lit:ecoLit(S,l,k.mot)}}
 // Un mot du décor (un légume de la serre…) : son début fait-il entendre sa première lettre ? Sinon, l'école pose sa propre question.
 function ecoReguliere(S,w){
  if(!/^[a-zàâéèêëîïôùûçœ]{2,}$/.test(w))return false;const a=ecoNu(w[0]),b=w[1];
@@ -164,7 +173,7 @@ function ecoQSyl(S,P){const q=S.ec.q,vu=P.filter(s=>S.sl[s]),neuves=P.filter(s=>
  const x=S.sl[s];
  return ecoFaitSyl(S,s,pick(ECO_S[s]),x?!!x[3]:Object.keys(S.sl).length<3)}
 function ecoFaitSyl(S,s,k,montre){
- return{eco:'S',syl:s,mot:k.mot,emo:k.emo,rep:s,avant:'',apres:k.mot.slice(s.length),montre:!!montre,neuf:!S.sl[s],lit:ecoLit(S,s)}}
+ return{eco:'S',syl:s,mot:k.mot,emo:k.emo,rep:s,avant:'',apres:k.mot.slice(s.length),montre:!!montre,neuf:!S.sl[s],lit:ecoLit(S,s,k.mot)}}
 // Les petits mots : des syllabes simples, sans piège ; d'abord les mots tout simples (moto), puis ceux avec « é » (vélo), puis ceux qui finissent par un « e » muet (lune).
 let ECO_PETITS=null;
 function ecoPetits(){if(ECO_PETITS)return ECO_PETITS;const simple=/^[bdfjklmnprstvzcg]?[aeioué]$/;
@@ -175,7 +184,7 @@ function ecoMotsPossibles(S){const K=new Set(ecoConnues()),avecE=ecoAvecE(S,K);
  return ecoPetits().filter(x=>[...x.m.w].every(c=>c==='é'?avecE:K.has(c)))}
 function ecoQMot(S,P){const neufs=P.filter(x=>!S.sy[x.m.w]),rates=P.filter(x=>S.sy[x.m.w]&&S.sy[x.m.w][1]>S.sy[x.m.w][0]);
  const x=rates.length&&Math.random()<.35?pick(rates):neufs.length?pick(neufs.slice(0,3)):pick(P);
- return{eco:'M',mot:x.m.w,emo:x.m.e,rep:x.m.w,syls:x.syl,groupes:x.syl.map(s=>s.length),avant:'',apres:'',montre:false,neuf:!S.sy[x.m.w],lit:ecoLit(S,x.m.w)}}
+ return{eco:'M',mot:x.m.w,emo:x.m.e,rep:x.m.w,syls:x.syl,groupes:x.syl.map(s=>s.length),avant:'',apres:'',montre:false,neuf:!S.sy[x.m.w],lit:ecoLit(S,x.m.w,x.m.w)}}
 /** La prochaine question de l'école des lettres. o.w : un mot du décor proposé par l'épreuve (un tableau sans niveau) ; on s'en sert si l'enfant le peut. */
 function ecoleQ(o){const S=ecoS(),lv=spLv();S.ec.q++;
  const w=o&&o.w,hw=w&&w.lv==null&&typeof w[0]==='string'?{mot:w[0].toLowerCase().replace(/’/g,"'"),emo:w[1]||'✏️',p:0}:null;
@@ -269,7 +278,7 @@ function askEcole(o){
  const m=askShell({...o,intro:''},`<p class="sonl">${T.ligne}</p><div class="emo">${Q.emo||'🔤'}</div>
   <div class="acopy eco${Q.montre?'':' hide'}" id="aCopy">${esc(T.modele)}</div>
   <div class="aboxes" id="aB">${Q.avant?`<span class="arest av">${esc(Q.avant)}</span>`:''}${boxes()}${Q.apres?`<span class="arest">${esc(Q.apres)}</span>`:''}</div>
-  <div class="kb eco wait" id="aKb">${KB_ROWS.slice(0,3).map((r,ri)=>`<div class="krow">${[...r].map(touche).join('')}${ri===2&&n>1?'<button class="key del" data-k="⌫">⌫</button>':''}${ri===2&&long?'<button class="key ok inl" data-k="✓" disabled>✓</button>':''}</div>`).join('')}
+  <div class="kb eco${ecoJuste()?' mot':''} wait" id="aKb">${KB_ROWS.slice(0,3).map((r,ri)=>`<div class="krow">${[...r].map(touche).join('')}${ri===2&&n>1?'<button class="key del" data-k="⌫">⌫</button>':''}${ri===2&&long?'<button class="key ok inl" data-k="✓" disabled>✓</button>':''}</div>`).join('')}
    ${acc.length?`<div class="krow">${acc.map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}</div>`:''}
    ${long?'<div class="krow okrow"><button class="key ok wide" data-k="✓" disabled>✓ Vérifier</button></div>':''}</div>`);
  const card=m.querySelector('.card.ask');const $a=s=>card.querySelector(s)||document.createElement('div');

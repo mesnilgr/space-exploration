@@ -117,7 +117,7 @@ test('5 ans, premier jour : la lettre « a » est montrée, puis retrouvée ; tr
   const Q1 = E.ecoleQ({});
   assert.deepEqual([Q1.eco, Q1.l, Q1.type, Q1.montre, Q1.mot, Q1.rep, Q1.neuf], ['L', 'a', 1, true, 'avion', 'a', true]);
   assert.match(E.ecoTexte(Q1).dit, /^Voici la lettre a\. Comme dans avion\. Touche-la/); assert.equal(E.ecoTexte(Q1).modele, 'A a');
-  assert.ok(Q1.lit.length >= 4 && Q1.lit.includes('a'), 'un vrai choix dès la première question : quatre touches allumées');
+  assert.equal([...Q1.lit].sort().join(''), 'ainov', 'à 5 ans, le clavier se limite aux lettres du mot : a, v, i, o, n (un vrai choix : au moins quatre touches)');
   E.ecoleNote(Q1, true); assert.equal(boite(S, 'a'), 1);
   const Q2 = E.ecoleQ({}); assert.deepEqual([Q2.l, Q2.type, Q2.montre, Q2.mot], ['a', 2, false, 'avion'], 'tout de suite après : la retrouver sans modèle, avec le même mot');
   assert.match(E.ecoTexte(Q2).dit, /^Trouve la lettre a, comme dans avion\./);
@@ -179,7 +179,10 @@ test('syllabes et petits mots : seulement avec des lettres connues ; les mots ap
       const ou = `graine ${g} : « ${Q.rep} »`;
       for (const c of Q.rep) assert.ok(BASE.has(c) || c === 'é', `${ou} ne se tape pas`);
       for (const c of Q.rep) if (c !== 'é') assert.ok(Q.lit.includes(c), `${ou} : la touche « ${c} » est éteinte`);
-      assert.ok(Q.lit.length >= 4 && Q.lit.every(c => ALPHABET.includes(c)), `${ou} : touches allumées ${Q.lit}`);
+      // à 5 ans : seulement les lettres du mot montré (sans accent quand il n'est pas à écrire), jamais une autre
+      const duMot = new Set([...Q.mot].map(c => E.ecoNu(c)));
+      assert.ok(Q.lit.length >= 1 && Q.lit.every(c => ALPHABET.includes(c) && duMot.has(c)), `${ou} (${Q.mot}) : touches allumées ${Q.lit}`);
+      for (const c of duMot) if (ALPHABET.includes(c) && !(c === 'e' && Q.rep.includes('é') && ![...Q.mot].includes('e'))) assert.ok(Q.lit.includes(c), `${ou} (${Q.mot}) : la lettre « ${c} » du mot manque au clavier`);
       if (Q.eco === 'L') { if (lv === 1) lettres1++; assert.equal(Q.rep, Q.l); assert.equal(E.ecoNu(Q.vrai), Q.l); if (Q.type === 3) { assert.equal(Q.p, 0); assert.ok(!'ehxywkq'.includes(Q.l), `${ou} : pas de « par quelle lettre commence » pour ${Q.l}`); assert.ok(!(Q.l === 'c' && (avant.lt.k || avant.lt.q)), 'le c ne se demande plus ainsi quand k ou q sont là'); assert.ok(boite(avant, Q.l) >= 2, 'seulement pour une lettre déjà retrouvée par son son'); } return; }
       assert.equal(lv, 1, `${ou} : une syllabe ou un mot à l’étape des lettres`);
       for (const c of Q.rep) if (c !== 'é') assert.ok(boite(avant, c) >= 2, `${ou} : la lettre « ${c} » n’est pas encore connue`);
@@ -207,6 +210,37 @@ test('passage aux mots entiers : un enfant qui réussit y arrive en quelques sem
     assert.equal(E.spLv(), 1, `graine ${g} : un petit mot sur deux raté, on ne passe pas aux mots entiers`);
     assert.ok(E.ecoSues().length >= 15, 'mais les lettres, elles, avancent');
   }
+});
+
+test('à 5 ans, le clavier se limite aux lettres du mot ; à 6 ans et plus, il garde les lettres déjà rencontrées', () => {
+  const tri = Q => [...Q.lit].sort().join('');
+  // 1. une lettre, avec son mot de référence : les lettres du mot, pas une de plus — même quand l'enfant en connaît beaucoup d'autres
+  let w = monde({ age: 5 }), E = w.E, S = toutSu(w, 0);
+  for (const [l, mot, touches] of [['a', 'avion', 'ainov'], ['m', 'moto', 'mot'], ['y', 'yoyo', 'oy'], ['v', 'vélo', 'elov'], ['x', 'taxi', 'aitx']]) {
+    const k = E.ECO_L[l].find(k => k.mot === mot); assert.ok(k, `${mot} n'est plus un mot de la lettre ${l}`);
+    S.lt[l] = [1, 0, 1, 0, 0, 1, 0]; S.ec.q += 5; const Q = E.ecoleQ({}); assert.deepEqual([Q.eco, Q.l, Q.mot], ['L', l, mot]); assert.equal(tri(Q), touches, `${mot} pour la lettre ${l}`);
+    assert.ok(!Q.lit.includes('é'), 'un accent qui n’est pas à écrire ne se montre pas'); E.ecoleNote(Q, true); S.lt[l] = [4, E.dayIdx() + 5, 4, 0, 0, 4, 0];
+  }
+  // 2. un mot du décor : « île » se demande par sa première lettre, i ; le clavier : i, l, e
+  { const Q = E.ecoleQ({ w: ['île', '🏝️'] }); assert.deepEqual([Q.eco, Q.rep, Q.vrai, Q.mot], ['L', 'i', 'î', 'île']); assert.equal(tri(Q), 'eil'); }
+  // 3. une syllabe : les lettres du mot qui la porte ; un petit mot : ses lettres ; le « é » à écrire a sa propre touche (rangée des accents), pas le « e »
+  w = monde({ age: 5 }); E = w.E; S = toutSu(w, 1, { syllabes: 80 }); const vus = { S: 0, M: 0, é: 0 };
+  for (let i = 0; i < 400; i++) {
+    const Q = E.ecoleQ({}); if (Q.eco === 'L') { E.ecoleNote(Q, true); continue; } vus[Q.eco]++;
+    const mot = new Set([...Q.mot].filter(c => !Q.rep.includes(c)).map(c => E.ecoNu(c))), attendu = new Set([...Q.rep].filter(c => ALPHABET.includes(c))); for (const c of mot) if (ALPHABET.includes(c)) attendu.add(c);
+    assert.equal(tri(Q), [...attendu].sort().join(''), `${Q.eco} « ${Q.rep} » dans ${Q.mot}`);
+    if (Q.rep.includes('é')) { vus.é++; assert.ok(!Q.lit.includes('é')); if (![...Q.mot].includes('e')) assert.ok(!Q.lit.includes('e'), `« ${Q.mot} » : pas de touche e à côté du é`); }
+    E.ecoleNote(Q, true);
+  }
+  assert.ok(vus.S > 20 && vus.M > 20 && vus.é > 3, `syllabes, petits mots et accents ont été essayés : ${JSON.stringify(vus)}`);
+  // 4. à 6 ans, rien ne change : toutes les lettres rencontrées restent allumées (et au moins quatre touches au tout début)
+  w = monde({ age: 6 }); E = w.E; S = E.ecoS(); S.lv = 0; let Q = E.ecoleQ({}); assert.ok(Q.lit.length >= 4, 'au tout début : ' + Q.lit);
+  S = toutSu(w, 1, { syllabes: 80 }); Q = E.ecoleQ({}); assert.equal(Q.lit.length, 26, 'à 6 ans, les 26 lettres connues sont allumées');
+  // le câblage : la carte de l'école et celle des mots entiers (un enfant de 5 ans monté jusqu'aux mots) éteignent les autres touches, qui ne répondent pas
+  assert.match(ecole, /<div class="kb eco\$\{ecoJuste\(\)\?' mot':''\} wait" id="aKb">/); assert.match(ecole, /if\(!b\|\|b\.disabled\|\|b\.classList\.contains\('eteinte'\)\)return/); assert.match(ecole, /if\(i<0\|\|!lit\.has\(k\)&&!acc\.includes\(k\)\)return/);
+  assert.match(clavier, /const juste=AGE\(\)<=5&&!first\?new Set\(cells\.filter\(c=>!c\.fixed\)\.map\(c=>c\.ch\)\):null/);
+  assert.match(clavier, /class="key\$\{juste&&!juste\.has\(c\)\?' eteinte':''\}"/); assert.match(clavier, /filter\(c=>ri<3\|\|!juste\|\|juste\.has\(c\)\)/); assert.match(clavier, /if\(juste&&!juste\.has\(k\)\)return;/);
+  assert.match(lis('head.html'), /\.kb \.key\.eteinte\{[^}]*pointer-events:none\}/);
 });
 
 test('à 6 ans : une lettre est d’abord demandée par son son ; trouvée, elle est sue sans être apprise ; ratée, elle est montrée', () => {

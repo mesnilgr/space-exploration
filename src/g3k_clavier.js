@@ -128,6 +128,8 @@ function askSpell(o){
  // cases : une par lettre ; espaces, apostrophes et tirets sont déjà écrits
  const cells=[...target].map(ch=>/[a-zàâäéèêëîïôöùûüçœ]/.test(ch)?{ch,v:'',lock:false}:{ch,v:ch,lock:true,fixed:true});
  const groups=L.mode==='syl'&&w[2]?w[2].split('|').map(s=>s.length):null;
+ // À 5 ans, le clavier se limite aux lettres du mot (règle du propriétaire, 30 déc. 2026) : les autres touches sont éteintes, et seuls ses accents sont là.
+ const juste=AGE()<=5&&!first?new Set(cells.filter(c=>!c.fixed).map(c=>c.ch)):null,tch=c=>`<button class="key${juste&&!juste.has(c)?' eteinte':''}" data-k="${c}">${c}</button>`;
  // le son du mot : colorié pendant la copie flash, et rappelé dans une bulle tant que le mot n'est pas encore su
  const st=M&&letters?wSt(M.w):null,son=M&&letters&&M.son!=='base'?SON_BY[M.son]:null;
  // la première lettre est une aide. Mot de la banque : toujours jusqu'à 6 ans ; à 7 et 8 ans, seulement pour un mot
@@ -151,7 +153,7 @@ function askSpell(o){
  const clue=w[2]&&L.mode!=='syl'&&!first?`<p class="clue">${w[2]}</p>`:phr&&!sylItem?`<p class="clue">${phraseTrou(phr,word)}</p>`:'';// (une syllabe : l'exemple est seulement dit, l'écrire donnerait la réponse)
  const m=askShell(o,`${sonLine?`<p class="sonl">${sonLine}</p>`:''}<div class="emo">${w[1]||(bulle?'':'✏️')}${bulle}</div>${clue}
   <div class="acopy hide" id="aCopy"></div><div class="aboxes" id="aB">${boxes()}</div>
-  <div class="kb wait" id="aKb">${KB_ROWS.map((r,ri)=>ri===3&&(first||!/[^a-z' -]/.test(word))?'':`<div class="krow">${[...r].map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}${ri===2?'<button class="key del" data-k="⌫">⌫</button><button class="key ok inl" data-k="✓" disabled>✓</button>':''}</div>`).join('')}
+  <div class="kb${juste?' mot':''} wait" id="aKb">${KB_ROWS.map((r,ri)=>ri===3&&(first||!/[^a-z' -]/.test(word))?'':`<div class="krow">${[...r].filter(c=>ri<3||!juste||juste.has(c)).map(tch).join('')}${ri===2?'<button class="key del" data-k="⌫">⌫</button><button class="key ok inl" data-k="✓" disabled>✓</button>':''}</div>`).join('')}
    <div class="krow okrow"><button class="key ok wide" data-k="✓" disabled>✓ Vérifier</button></div></div>`);
  const card=m.querySelector('.card.ask');const $a=s=>card.querySelector(s)||document.createElement('div');
  const S={tries:0,copy:false,shown:false,busy:false,done:false,taps:[],dizzy:0,peek:false,frappes:[],salades:0};
@@ -202,6 +204,7 @@ function askSpell(o){
  const key=k=>{if(S.done||S.busy)return;if(spam())return;
   if(k==='✓'){check();return}
   if(k==='⌫'){for(let i=cells.length-1;i>=0;i--){const c=cells[i];if(c.v&&!c.fixed&&!c.lock){c.v='';S.frappes.pop();break}}SFX.tap();draw();return}
+  if(juste&&!juste.has(k))return;// (un vrai clavier branché sur la tablette : les lettres éteintes ne répondent pas non plus)
   const i=cells.findIndex(c=>!c.v);if(i<0)return;cells[i].v=k;SFX.tap();draw();const t=performance.now(),vite=S.frappes.length&&t-S.frappes[S.frappes.length-1]<180;S.frappes.push(t);if(!vite)direLettre(k);if(S.copy)timide(true);
   if(first||cells.every(c=>c.v)&&target.length<=3)setTimeout(check,250)};
  $a('#aKb').addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(!b||b.disabled)return;e.preventDefault();key(b.dataset.k)});
