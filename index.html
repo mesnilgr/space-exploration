@@ -556,12 +556,12 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 })();
 </script>
 <div id="rotate"><div><div class="ic">📱</div><div>Tourne ta tablette<br>pour jouer !</div></div></div>
-<script>/* (écrit par la construction) le paquet du monde en cours se télécharge pendant que la page se prépare */try{var w=(JSON.parse(localStorage.getItem('etoiles.save')||'{}')||{}).world,N={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.93ee7914.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.71573626.js"},p=typeof w==='string'&&Object.prototype.hasOwnProperty.call(N,w)?N[w]:w==='terre'?null:N.mars;if(p){var l=document.createElement('link');l.rel='modulepreload';l.href=p;document.head.appendChild(l)}}catch(e){}</script>
+<script>/* (écrit par la construction) le paquet du monde en cours se télécharge pendant que la page se prépare */try{var w=(JSON.parse(localStorage.getItem('etoiles.save')||'{}')||{}).world,N={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.93ee7914.js","europe":"lieux/europe.a90dc0ef.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.71573626.js"},p=typeof w==='string'&&Object.prototype.hasOwnProperty.call(N,w)?N[w]:w==='terre'?null:N.mars;if(p){var l=document.createElement('link');l.rel='modulepreload';l.href=p;document.head.appendChild(l)}}catch(e){}</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 const rest=()=>new Promise(r=>{let ok=0;const f=()=>{if(!ok){ok=1;r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)});let menuStill=3;await rest();
 {
-const LIEUX_PAQUETS={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.93ee7914.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.71573626.js"};
+const LIEUX_PAQUETS={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.93ee7914.js","europe":"lieux/europe.a90dc0ef.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.71573626.js"};
 const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -3501,6 +3501,23 @@ lieuDef('jupiter',{
  balises:[[-22,-24],[30,-26],[-40,20],[120,-40],[-120,-60],[140,-90],[-10,140],[-150,70]],
  robots:[[110,-110],[-110,-110],[-130,110],[120,130],[20,70]]
 });
+lieuDef('europe',{
+ nom:'Europe',titre:'Europe',sur:'sur Europe',de:'d’Europe',em:'🧊',
+ cap:'Cap sur Europe, la lune de glace de Jupiter ! Sous sa glace se cache un océan.',
+ mission:'Mission Europe : l’océan sous la glace !',
+ ouvre:'2026-12-30',charge:['Arrivée sur Europe…','linear-gradient(#0a1830,#a9c8de)'],
+ gal:{n:'Europe',le:'Europe',c:'#e6dccd',s:30,avant:'Saturne'},
+ ciel:['#141a33','#020308'],brume:[0x0b1022,300,1300],hemi:[0xdde8ff,0x6a5a50,.95],soleil:[0xfff6e8,1.9],disque:[5,0xfff6dc],etoiles:true,
+ astres:[
+  {r:200,pos:[-420,330,-640],c:['#ecd9b8','#c98d5a','#f5ead6','#b7744a','#dcc19a'],penche:.05},
+  {plat:true,r:15,pos:[-319,199,-518],c:'#c4502f'},
+  {r:12,pos:[380,420,-520],c:['#e8d25a','#d9a83a','#f2e48a'],halo:'#fff2a0'}
+ ],
+ sol:['#cfd9df','#f2f6f8','#b8a690','#9a4a2c'],carte:'#dfe6ea',roches:[140,0xe6eef4],relief:.5,crateres:[[95,-95,12]],grav:5.3,glisse:true,
+ plats:[[0,-46,12],[0,112,40]],
+ balises:[[-34,-20],[36,-22],[-70,20],[80,10],[-110,-70],[120,-80],[-30,-120],[60,-120]],
+ robots:[[110,-110],[-110,-110],[-130,40],[130,30],[-60,-70]]
+});
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -6234,7 +6251,23 @@ COSTUMES.push({id:'bouclier',slot:'bras',n:'Bouclier anti-éclair du Grand Orage
  const b=mesh(new THREE.BoxGeometry(.07,.3,.03),glowM(0xffe14d),0,0,.05,g);b.rotation.z=.45;
  hero.armL.add(g);cosParts.bouclier=g;g.visible=Q.cos.bras==='bouclier'}
 jeuTest({OR});
-const NOYAU={$,get AC(){return AC},AGE,AX,AXS,AXV,BM,BMB,BMS,BM_FL,BM_FLG,BM_FLM,BR,COL,CR,CU,CX,CXR,EC,ECT,ENCE,EN_CR,EN_CW,EN_FLAT,EN_G,GL,GR,GRAV,GRH,GRS,GS,GSS,GY,GYS,H,IS_MARS,IS_MOON,IS_SAT,ITEMS,MG,MONS,MOTS,MR,MSFX,MX,MXW,M_CONCEPTS,get Music(){return Music},OR,P,PH,PLATS,PO,PX,get PXK(){return PXK},set PXK(v){PXK=v},get PXM(){return PXM},set PXM(v){PXM=v},PXS,get PXSAT(){return PXSAT},PX_BOX,PX_COLS,PX_FX,Q,RACE_SAMPLES,RF,SAT,SAT_CHUNKS,SAT_SLIDE,get SAVE(){return SAVE},get SFX(){return SFX},SPELL_LV,SV,TB,TBH,TBS,THREE,TITAN,TI_LAKES,WS,addCol,angDiff,applyCostumes,arrow,askQ,axV,beam,bigText,bip,bipGog,bmV,boss,bumpHero,burst,get camIdle(){return camIdle},set camIdle(v){camIdle=v},get camPitch(){return camPitch},set camPitch(v){camPitch=v},get camShake(){return camShake},set camShake(v){camShake=v},get camYaw(){return camYaw},set camYaw(v){camYaw=v},camera,car,cine,clamp,closeModal,cuLv,get cut(){return cut},set cut(v){cut=v},dayIdx,ecGoldTex,ecShowAlbum,enC,encH,esc,extFacts,extWords,fadeTo,fight,fightHit,fightPhase,fightStart,fightStun,film,flame,floatText,gabEpreuve,giveCostume,glChain,glowM,gyV,hemi,hero,inputVec,isTouch,jeuTest,lam,lerp,lieuRaconte,mIdx,mNext,mOptions,get mRevS(){return mRevS},makeBoss,makeGoggles,makeLair,makePilotHelmet,makeRobot,makeSat,get master(){return master},me,mesh,get momentOk(){return momentOk},monAfter,monCrys,monCur,monGiveCrystal,monSession,monWaitMin,mount,mountAsk,mrRace,mrTrial,mxRockObj,onEnc,onTitan,openDroid,openModal,openSpell,pads,parler,pick,pip,playFilm,poBadgeTex,poV,pushOut,pxV,race,reach,rest,rings,rint,robots,save,say,scene,setObjective,shipG,showFriendCard,showTeaser,showUnlock,shuffle,skyGroup,smoothE,sp,spAttend,spCeil,spDefi,spInit,spLv,speak,starGeo,starMat,get state(){return state},sun,tbV,titanH,tm,toast,today,tone,tour,unlockMove,updCam,updHUD,get voixParle(){return voixParle},wave};
+
+Object.assign(MSFX,{
+ abBlub:()=>{[0,.08,.17,.27].forEach((d,i)=>tone(220+i*90,.09,'sine',.16,2.4,d));noise(.25,.05,700)},
+ abRire:()=>{[0,.12,.24,.36].forEach((d,i)=>tone(700-i*60,.1,'triangle',.12,1.5,d))},
+ abForet:()=>{noise(.35,.25,1800);tone(140,.3,'sawtooth',.08,1.2);tone(2400,.1,'triangle',.06,.6,.1)},
+ abPing:()=>tone(1320,.35,'sine',.22,.5),
+ abPong:()=>tone(440,.45,'sine',.26,.6)
+});
+
+const AB=addMonster({id:'abyssou',day:22,planet:'europe',apres:'orage',appel:'« Blub, blub, bloup ! » Quelqu’un fait des bulles sous la glace d’Europe.',
+ n:'Abyssou',e:'🫧',where:'Europe · la lune de glace de Jupiter',crysC:0x7fe3ff,crysE:'🫧',
+ fact:'Sous sa glace, Europe cache sans doute un océan d’eau salée.',
+ reward:'le sous-marin bulle 🫧 (pour explorer l’océan d’Europe)',
+ next:{id:'volcanix',e:'🌋',where:'Io · la lune volcanique de Jupiter',txt:'Atchoum ! Sur Io, une autre lune de Jupiter, quelqu’un éternue des nuages jaunes qui sentent l’œuf pourri… C’est Volcanix, le cracheur de soufre !'}});
+AB.s.tr=Object.assign({f:0,h:0,trou:false,vu:false,e2:0,son:[false,false,false],bul:[false,false,false]},AB.s.tr||{});
+jeuTest({AB});
+const NOYAU={$,AB,get AC(){return AC},AGE,AX,AXS,AXV,BM,BMB,BMS,BM_FL,BM_FLG,BM_FLM,BR,COL,CR,CU,CX,CXR,EC,ECT,ENCE,EN_CR,EN_CW,EN_FLAT,EN_G,GL,GR,GRAV,GRH,GRS,GS,GSS,GY,GYS,H,IS_MARS,IS_MOON,IS_SAT,ITEMS,MG,MONS,MOTS,MR,MSFX,MX,MXW,M_CONCEPTS,get Music(){return Music},OR,P,PH,PLATS,PO,PX,get PXK(){return PXK},set PXK(v){PXK=v},get PXM(){return PXM},set PXM(v){PXM=v},PXS,get PXSAT(){return PXSAT},PX_BOX,PX_COLS,PX_FX,Q,RACE_SAMPLES,RF,SAT,SAT_CHUNKS,SAT_SLIDE,get SAVE(){return SAVE},get SFX(){return SFX},SPELL_LV,SV,TB,TBH,TBS,THREE,TITAN,TI_LAKES,WS,addCol,angDiff,applyCostumes,arrow,askQ,axV,beam,bigText,bip,bipGog,bmV,boss,bumpHero,burst,get camIdle(){return camIdle},set camIdle(v){camIdle=v},get camPitch(){return camPitch},set camPitch(v){camPitch=v},get camShake(){return camShake},set camShake(v){camShake=v},get camYaw(){return camYaw},set camYaw(v){camYaw=v},camera,car,cine,clamp,closeModal,cuLv,get cut(){return cut},set cut(v){cut=v},dayIdx,ecGoldTex,ecShowAlbum,enC,encH,esc,extFacts,extWords,fadeTo,fight,fightHit,fightPhase,fightStart,fightStun,film,flame,floatText,gabEpreuve,gabEtiquette,giveCostume,glChain,glowM,gyV,hemi,hero,inputVec,isTouch,jeuTest,lam,lerp,lieuRaconte,mIdx,mNext,mOptions,get mRevS(){return mRevS},makeBoss,makeGoggles,makeLair,makePilotHelmet,makeRobot,makeSat,get master(){return master},me,mesh,get momentOk(){return momentOk},monAfter,monCrys,monCur,monGiveCrystal,monSession,monWaitMin,mount,mountAsk,mrRace,mrTrial,mxRockObj,onEnc,onTitan,openDroid,openModal,openSpell,pads,parler,pick,pip,playFilm,poBadgeTex,poV,pushOut,pxV,race,reach,rest,rings,rint,robots,save,say,scene,setObjective,shipG,showFriendCard,showTeaser,showUnlock,shuffle,skyGroup,smoothE,sp,spAttend,spCeil,spDefi,spInit,spLv,speak,starGeo,starMat,get state(){return state},sun,tbV,titanH,tm,toast,today,tone,tour,unlockMove,updCam,updHUD,get voixParle(){return voixParle},wave};
 await chargerLieu(NOYAU);
 const earth={carry:null,bees:[],turtles:[],trash:[],beds:[],saplings:[],bins:[]};
 const BINS=[{id:'jaune',n:'jaune',c:0xffd23d,what:'les emballages et les papiers'},{id:'vert',n:'verte',c:0x3fae4a,what:'le verre'},{id:'marron',n:'marron',c:0x8a5a32,what:'les restes de repas, pour le compost'}];
@@ -6486,15 +6519,16 @@ const BRUITS={
  miaou:t=>{for(const[f,a]of[[700,1.2],[1500,1.4],[2700,.5]])brNote(t,[[0,420],[.18,720],[.6,380]],.22*a,'sawtooth',{att:.07,tenu:1,filtres:[[f,5]]});return .66},
  bloup:(t,k)=>{const f=k%2?660:523;[1,1.5,1.26,2].forEach((m,i)=>brNote(t+i*.055,[[0,f*m],[.05,f*m]],.12,'square',{tenu:1,filtres:[[3000,.7,'lowpass']]}));brNote(t+.24,[[0,f*.5],[.12,f*.45]],.1,'square',{filtres:[[2000,.7,'lowpass']]});return .4},
  tac:t=>{brSouffle(t,.09,2600,1700,.55,.9,'bandpass',.002);brNote(t,[[0,330],[.06,240]],.2,'triangle',{att:.002});return .16},
+ blub:(t,k)=>{const f=k%2?300:240;[0,.07,.15].forEach((d,i)=>brNote(t+d,[[0,f*(1+i*.35)],[.06,f*(1.9+i*.5)]],.2,'sine',{att:.004}));brSouffle(t,.12,900,1800,.05,2);return .3},
  zou:t=>{brSouffle(t,.5,500,3800,.34,1.6,'bandpass',.12);brNote(t,[[0,280],[.45,1250]],.09,'sine',{att:.06});return .52}
 };
-const BR_VOL={bip:1.3,chut:1.7,pschitt:0.9,siffle:2.2,pfff:1.7,bzz:2.0,tut:1.5,pouet:2.0,boum:0.9,boing:1.8,clac:2.0,crac:2.8,toc:1.6,ding:1.8,dong:1.4,plop:2.1,plouf:1.7,glou:1.5,gloup:1.7,atchoum:1.6,crunch:2.2,vroum:0.6,grr:2.1,ron:1.3,burp:2.5,hihi:7,haha:6.0,snif:4.2,paf:1.2,hic:2.5,brr:3.1,pfiou:0.9,clang:1.6,bee:3.2,zou:3.4,bloup:2.2,keuh:2.4,miaou:1.7,tac:1.6};
+const BR_VOL={bip:1.3,chut:1.7,pschitt:0.9,siffle:2.2,pfff:1.7,bzz:2.0,tut:1.5,pouet:2.0,boum:0.9,boing:1.8,clac:2.0,crac:2.8,toc:1.6,ding:1.8,dong:1.4,plop:2.1,plouf:1.7,glou:1.5,gloup:1.7,atchoum:1.6,crunch:2.2,vroum:0.6,grr:2.1,ron:1.3,burp:2.5,hihi:7,haha:6.0,snif:4.2,paf:1.2,hic:2.5,brr:3.1,pfiou:0.9,clang:1.6,bee:3.2,zou:3.4,bloup:2.2,blub:2.4,keuh:2.4,miaou:1.7,tac:1.6};
 const BR_MOTS=[
  ['bip','bi+p',2],
  ['pschitt','p+s+c?h+i*t*|p+s{2,}t*'],['hic','hic'],['brr','brr+'],['pfiou','pfiou+'],['clang','cla+ng'],['keuh','keuh'],['miaou','mia+ou+'],['bee','bê{2,}'],['siffle','t?s{3,}|ts{2,}'],['pfff','p+f{2,}[a-zé]*|f{3,}[a-zé]*'],['bzz','b?z{3,}|bzz+|z(?: z)+'],['tut','t+u+t+'],
  ['pouet','pou[eë]t'],['boum','badabou+m|bou+m|bada+m'],['boing','boi+ng'],['clac','cl[ai]c'],['crac','cra+c'],['toc','toc'],['tac','tac'],['ding','di+ng'],['dong','[db]o+ng'],
  ['plop','[pb]lo+p'],['plouf','plou+f|splash'],['gloup','glou+p'],['glou','glou'],['atchoum','a+tch(?:ou+|a+)m'],['crunch','s?crunch|scro+tch'],['vroum','vrou+m'],
- ['ron','r{2,}on|ron',0],['grr','[gk]?r{3,}|grr+'],['burp','bu+rp'],['hihi','hi',2],['haha','[hg]a',2],['snif','sni+f+'],['paf','pa+f'],['zou','zou{2,}|w+i{3,}z*'],['bloup','blou+p'],['chut','ch{2,}u*t?|s+h{2,}u*t*']
+ ['ron','r{2,}on|ron',0],['grr','[gk]?r{3,}|grr+'],['burp','bu+rp'],['hihi','hi',2],['haha','[hg]a',2],['snif','sni+f+'],['paf','pa+f'],['zou','zou{2,}|w+i{3,}z*'],['bloup','blou+p'],['blub','blu+b'],['chut','ch{2,}u*t?|s+h{2,}u*t*']
 ].map(([id,r,min])=>({id,min:id==='ron'?1:min||1,one:new RegExp(`^(?:${r})$`,'i'),
  re:new RegExp(`(?<![\\wà-ÿ’'-])(?:${r})(?:[ ,!…-]+(?:${r}))*(?![\\wà-ÿ’'-]|, le)[ ]?[!…?]*`,'gi')}));
 const BR_CHUT=/(^|[.!?…«»:]\s*)(chut|bip)(?=\s*[!…])/gi;
