@@ -424,6 +424,8 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 /* l'école des lettres : chaque touche montre la majuscule et la minuscule ; les lettres pas encore rencontrées sont éteintes ; après une erreur, la bonne touche clignote */
 .kb.eco .key i{font-style:normal;font-size:.62em;opacity:.65;margin-left:3px}
 .kb .key.eteinte{background:#ece8f6;color:#b3abc9;box-shadow:0 3px 0 #dcd6ec;opacity:.5;pointer-events:none}
+/* à 5 ans, le clavier se limite aux lettres du mot : les autres touches ne sont plus que des places vides */
+.kb.mot .key.eteinte{color:transparent;opacity:.4;box-shadow:none}
 .kb .key.vise{background:#ffe14d;box-shadow:0 6px 0 #e0a800,0 0 0 4px #ff8ec7;animation:ecoVise .7s ease-in-out infinite;position:relative;z-index:1}
 .kb .key.ok.vise{background:var(--green);box-shadow:0 6px 0 #2f9e57,0 0 0 4px #ffe14d}
 @keyframes ecoVise{50%{transform:scale(1.12)}}
@@ -7269,6 +7271,7 @@ function askSpell(o){
  const target=first?noAcc(word[0]):word;
  const cells=[...target].map(ch=>/[a-zàâäéèêëîïôöùûüçœ]/.test(ch)?{ch,v:'',lock:false}:{ch,v:ch,lock:true,fixed:true});
  const groups=L.mode==='syl'&&w[2]?w[2].split('|').map(s=>s.length):null;
+ const juste=AGE()<=5&&!first?new Set(cells.filter(c=>!c.fixed).map(c=>c.ch)):null,tch=c=>`<button class="key${juste&&!juste.has(c)?' eteinte':''}" data-k="${c}">${c}</button>`;
  const st=M&&letters?wSt(M.w):null,son=M&&letters&&M.son!=='base'?SON_BY[M.son]:null;
  const donne=M&&letters?AGE()<=6||AGE()<=8&&M.d>=2&&!w.known&&(!st||st[0]<=1):AGE()<=8;
  if(!first&&donne&&cells.length>2&&!cells[0].fixed){cells[0].v=cells[0].ch;cells[0].lock=true;cells[0].given=true}
@@ -7288,7 +7291,7 @@ function askSpell(o){
  const clue=w[2]&&L.mode!=='syl'&&!first?`<p class="clue">${w[2]}</p>`:phr&&!sylItem?`<p class="clue">${phraseTrou(phr,word)}</p>`:'';
  const m=askShell(o,`${sonLine?`<p class="sonl">${sonLine}</p>`:''}<div class="emo">${w[1]||(bulle?'':'✏️')}${bulle}</div>${clue}
   <div class="acopy hide" id="aCopy"></div><div class="aboxes" id="aB">${boxes()}</div>
-  <div class="kb wait" id="aKb">${KB_ROWS.map((r,ri)=>ri===3&&(first||!/[^a-z' -]/.test(word))?'':`<div class="krow">${[...r].map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}${ri===2?'<button class="key del" data-k="⌫">⌫</button><button class="key ok inl" data-k="✓" disabled>✓</button>':''}</div>`).join('')}
+  <div class="kb${juste?' mot':''} wait" id="aKb">${KB_ROWS.map((r,ri)=>ri===3&&(first||!/[^a-z' -]/.test(word))?'':`<div class="krow">${[...r].filter(c=>ri<3||!juste||juste.has(c)).map(tch).join('')}${ri===2?'<button class="key del" data-k="⌫">⌫</button><button class="key ok inl" data-k="✓" disabled>✓</button>':''}</div>`).join('')}
    <div class="krow okrow"><button class="key ok wide" data-k="✓" disabled>✓ Vérifier</button></div></div>`);
  const card=m.querySelector('.card.ask');const $a=s=>card.querySelector(s)||document.createElement('div');
  const S={tries:0,copy:false,shown:false,busy:false,done:false,taps:[],dizzy:0,peek:false,frappes:[],salades:0};
@@ -7335,6 +7338,7 @@ function askSpell(o){
  const key=k=>{if(S.done||S.busy)return;if(spam())return;
   if(k==='✓'){check();return}
   if(k==='⌫'){for(let i=cells.length-1;i>=0;i--){const c=cells[i];if(c.v&&!c.fixed&&!c.lock){c.v='';S.frappes.pop();break}}SFX.tap();draw();return}
+  if(juste&&!juste.has(k))return;
   const i=cells.findIndex(c=>!c.v);if(i<0)return;cells[i].v=k;SFX.tap();draw();const t=performance.now(),vite=S.frappes.length&&t-S.frappes[S.frappes.length-1]<180;S.frappes.push(t);if(!vite)direLettre(k);if(S.copy)timide(true);
   if(first||cells.every(c=>c.v)&&target.length<=3)setTimeout(check,250)};
  $a('#aKb').addEventListener('pointerdown',e=>{const b=e.target.closest('.key');if(!b||b.disabled)return;e.preventDefault();key(b.dataset.k)});
@@ -7416,7 +7420,12 @@ const ecoMotsSurs=S=>{let ok=0,err=0;for(const x of Object.values(S.sy)){ok+=x[0
 const ecoCapL=()=>AGE()<=5?3:5,ecoCapS=()=>AGE()<=5?6:10,ecoMaxCours=()=>AGE()<=5?2:3,ecoMaxFragiles=()=>AGE()<=5?4:8;
 const ecoRapide=()=>AGE()>=6;
 function ecoJour(S,k){const t=dayIdx();if(!S.ec[k]||S.ec[k][0]!==t)S.ec[k]=[t,0];return S.ec[k]}
-function ecoLit(S,rep){const lit=new Set([...ECO_ORDRE].filter(c=>S.lt[c]));for(const c of rep)if(ECO_ORDRE.includes(c))lit.add(c);
+const ecoJuste=()=>AGE()<=5;
+function ecoLit(S,rep,mot){
+ if(ecoJuste()&&mot){const lit=new Set([...rep].filter(c=>ECO_ORDRE.includes(c)));
+  for(const c of mot.toLowerCase())if(!rep.includes(c))for(const b of ecoNu(c==='œ'?'oe':c))if(ECO_ORDRE.includes(b))lit.add(b);
+  return[...lit]}
+ const lit=new Set([...ECO_ORDRE].filter(c=>S.lt[c]));for(const c of rep)if(ECO_ORDRE.includes(c))lit.add(c);
  for(const c of ECO_ORDRE){if(lit.size>=4)break;lit.add(c)}return[...lit]}
 
 function ecoLettre(S,o){o=o||{};
@@ -7435,7 +7444,7 @@ function ecoQLettre(S,l){const x=S.lt[l],vues=x?x[2]:0,b=x?x[0]:0,K=ECO_L[l],T=K
  const k=type===3?T[(vues>>1)%T.length]:b<=1?K[0]:K[vues%K.length];
  return ecoFaitLettre(S,l,type,k,b<4)}
 function ecoFaitLettre(S,l,type,k,indice){const p=k.p||0;
- return{eco:'L',type,l,mot:k.mot,emo:k.emo,p,rep:l,vrai:k.mot[p],avant:k.mot.slice(0,p),apres:k.mot.slice(p+1),montre:type===1,indice:!!indice,neuf:!S.lt[l],lit:ecoLit(S,l)}}
+ return{eco:'L',type,l,mot:k.mot,emo:k.emo,p,rep:l,vrai:k.mot[p],avant:k.mot.slice(0,p),apres:k.mot.slice(p+1),montre:type===1,indice:!!indice,neuf:!S.lt[l],lit:ecoLit(S,l,k.mot)}}
 function ecoReguliere(S,w){
  if(!/^[a-zàâéèêëîïôùûçœ]{2,}$/.test(w))return false;const a=ecoNu(w[0]),b=w[1];
  if(!ECO_ORDRE.includes(a)||!ecoT3(S,a))return false;
@@ -7463,7 +7472,7 @@ function ecoQSyl(S,P){const q=S.ec.q,vu=P.filter(s=>S.sl[s]),neuves=P.filter(s=>
  const x=S.sl[s];
  return ecoFaitSyl(S,s,pick(ECO_S[s]),x?!!x[3]:Object.keys(S.sl).length<3)}
 function ecoFaitSyl(S,s,k,montre){
- return{eco:'S',syl:s,mot:k.mot,emo:k.emo,rep:s,avant:'',apres:k.mot.slice(s.length),montre:!!montre,neuf:!S.sl[s],lit:ecoLit(S,s)}}
+ return{eco:'S',syl:s,mot:k.mot,emo:k.emo,rep:s,avant:'',apres:k.mot.slice(s.length),montre:!!montre,neuf:!S.sl[s],lit:ecoLit(S,s,k.mot)}}
 let ECO_PETITS=null;
 function ecoPetits(){if(ECO_PETITS)return ECO_PETITS;const simple=/^[bdfjklmnprstvzcg]?[aeioué]$/;
  ECO_PETITS=[...MOTS.values()].filter(m=>m.d===1&&m.e&&m.syl&&m.w.length>=3&&m.w.length<=7&&/^[a-zé]+$/.test(m.w)).map(m=>({m,syl:m.syl.split('.'),muet:/e$/.test(m.w)?1:0,acc:/é/.test(m.w)?1:0}))
@@ -7473,7 +7482,7 @@ function ecoMotsPossibles(S){const K=new Set(ecoConnues()),avecE=ecoAvecE(S,K);
  return ecoPetits().filter(x=>[...x.m.w].every(c=>c==='é'?avecE:K.has(c)))}
 function ecoQMot(S,P){const neufs=P.filter(x=>!S.sy[x.m.w]),rates=P.filter(x=>S.sy[x.m.w]&&S.sy[x.m.w][1]>S.sy[x.m.w][0]);
  const x=rates.length&&Math.random()<.35?pick(rates):neufs.length?pick(neufs.slice(0,3)):pick(P);
- return{eco:'M',mot:x.m.w,emo:x.m.e,rep:x.m.w,syls:x.syl,groupes:x.syl.map(s=>s.length),avant:'',apres:'',montre:false,neuf:!S.sy[x.m.w],lit:ecoLit(S,x.m.w)}}
+ return{eco:'M',mot:x.m.w,emo:x.m.e,rep:x.m.w,syls:x.syl,groupes:x.syl.map(s=>s.length),avant:'',apres:'',montre:false,neuf:!S.sy[x.m.w],lit:ecoLit(S,x.m.w,x.m.w)}}
 function ecoleQ(o){const S=ecoS(),lv=spLv();S.ec.q++;
  const w=o&&o.w,hw=w&&w.lv==null&&typeof w[0]==='string'?{mot:w[0].toLowerCase().replace(/’/g,"'"),emo:w[1]||'✏️',p:0}:null;
  if(lv===0){const l=ecoLettre(S);if(l)return ecoQLettre(S,l);
@@ -7556,7 +7565,7 @@ function askEcole(o){
  const m=askShell({...o,intro:''},`<p class="sonl">${T.ligne}</p><div class="emo">${Q.emo||'🔤'}</div>
   <div class="acopy eco${Q.montre?'':' hide'}" id="aCopy">${esc(T.modele)}</div>
   <div class="aboxes" id="aB">${Q.avant?`<span class="arest av">${esc(Q.avant)}</span>`:''}${boxes()}${Q.apres?`<span class="arest">${esc(Q.apres)}</span>`:''}</div>
-  <div class="kb eco wait" id="aKb">${KB_ROWS.slice(0,3).map((r,ri)=>`<div class="krow">${[...r].map(touche).join('')}${ri===2&&n>1?'<button class="key del" data-k="⌫">⌫</button>':''}${ri===2&&long?'<button class="key ok inl" data-k="✓" disabled>✓</button>':''}</div>`).join('')}
+  <div class="kb eco${ecoJuste()?' mot':''} wait" id="aKb">${KB_ROWS.slice(0,3).map((r,ri)=>`<div class="krow">${[...r].map(touche).join('')}${ri===2&&n>1?'<button class="key del" data-k="⌫">⌫</button>':''}${ri===2&&long?'<button class="key ok inl" data-k="✓" disabled>✓</button>':''}</div>`).join('')}
    ${acc.length?`<div class="krow">${acc.map(c=>`<button class="key" data-k="${c}">${c}</button>`).join('')}</div>`:''}
    ${long?'<div class="krow okrow"><button class="key ok wide" data-k="✓" disabled>✓ Vérifier</button></div>':''}</div>`);
  const card=m.querySelector('.card.ask');const $a=s=>card.querySelector(s)||document.createElement('div');

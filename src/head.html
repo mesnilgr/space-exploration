@@ -424,6 +424,8 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 /* l'école des lettres : chaque touche montre la majuscule et la minuscule ; les lettres pas encore rencontrées sont éteintes ; après une erreur, la bonne touche clignote */
 .kb.eco .key i{font-style:normal;font-size:.62em;opacity:.65;margin-left:3px}
 .kb .key.eteinte{background:#ece8f6;color:#b3abc9;box-shadow:0 3px 0 #dcd6ec;opacity:.5;pointer-events:none}
+/* à 5 ans, le clavier se limite aux lettres du mot : les autres touches ne sont plus que des places vides */
+.kb.mot .key.eteinte{color:transparent;opacity:.4;box-shadow:none}
 .kb .key.vise{background:#ffe14d;box-shadow:0 6px 0 #e0a800,0 0 0 4px #ff8ec7;animation:ecoVise .7s ease-in-out infinite;position:relative;z-index:1}
 .kb .key.ok.vise{background:var(--green);box-shadow:0 6px 0 #2f9e57,0 0 0 4px #ffe14d}
 @keyframes ecoVise{50%{transform:scale(1.12)}}
