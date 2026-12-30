@@ -10,6 +10,8 @@ const paquets = JSON.parse(html.match(/const LIEUX_PAQUETS=(\{[^;]*\});/)[1]);
 const coupe = f => { const s = lis(f), m = /^\/\/==== LIEU ([a-z0-9]+) ====.*$/m.exec(s); return { haut: s.slice(0, m.index), bas: s.slice(m.index + m[0].length), lieu: m[1] }; };
 const registre = () => vm.runInNewContext(lis('src/l00_lieux.js') + ';({LIEUX_DEF,LIEU_DEFAUT,lieuDef,lieuxListe})', { Object, Error });
 const couleur = c => typeof c === 'number' ? c >= 0 && c <= 0xffffff : /^#[0-9a-f]{6}$/i.test(c);
+// les morceaux que le jeu sait jouer (TRACKS, dans src/g3_ui.js) : la liste d'un lieu ne peut citer que ceux-là
+const MORCEAUX = (g => Object.keys(new Function(g.slice(g.indexOf('const TRACKS={'), g.indexOf('const NOTE_I')) + 'return TRACKS')()))(lis('src/g3_ui.js'));
 const PLANETES = [...lis('src/edu.js').matchAll(/\{n:'([^']+)',c:'#/g)].map(m => m[1]);
 const MIN = { nom: 'le rocher', titre: 'Rocher', sur: 'sur le rocher', de: 'du rocher', cap: 'Cap sur le rocher !', mission: 'Mission Rocher', ouvre: '2027-02-01', charge: ['Arrivée…', 'linear-gradient(#000,#111)'], gal: { n: 'Rocher' } };
 
@@ -67,7 +69,7 @@ test('chaque lieu : une fiche complète, un décor qui tient dans le terrain, de
       for (const [a, b, q] of [...fixes, ...L.plats.slice(0, i)]) assert.ok(Math.hypot(x - a, z - b) >= r + q, ou + `la zone plate ${i} en touche une autre`); });
     for (const [x, z, r] of [...L.crateres, ...L.sansRoche]) assert.ok(Math.hypot(x, z) <= 200 && r > 0 && r <= 60);
     assert.ok(Number.isInteger(L.nf) && L.nf >= 1 && L.nf <= 8); if (L.balises) assert.ok(L.balises.length >= L.nf && L.balises.every(([x, z]) => Math.hypot(x, z) <= 190));
-    if (L.robots) assert.ok(L.robots.every(([x, z]) => Math.hypot(x, z) <= 190)); if (L.musique) assert.ok(L.musique.length >= 2);
+    if (L.robots) assert.ok(L.robots.every(([x, z]) => Math.hypot(x, z) <= 190)); if (L.musique) { assert.ok(L.musique.length >= 2); for (const id of L.musique) assert.ok(MORCEAUX.includes(id), `${L.id} : le morceau « ${id} » n'existe pas (il n'y aurait plus de musique sur ce lieu)`); }
   }
 });
 

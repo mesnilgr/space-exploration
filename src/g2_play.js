@@ -2,6 +2,9 @@
 const SAVE_DEF={name:'',age:0,color:0,stars:0,crys:[false,false,false],camp:false,door:false,race:false,boss:false,facts:[],starsTaken:[],
  sp:{lv:-1,ok:{},err:{}},m:{idx:-1,streak:{},ok:{},err:{}},p:{lv:-1,wins:0},music:true,hurt:null,intro:false};
 let SAVE=Object.assign(JSON.parse(JSON.stringify(SAVE_DEF)),store.get('save',{}));
+// 30 déc. 2026 : jusqu'ici, le bouton « Musique » du menu de pause la coupait pour toujours, et un enfant pouvait le toucher sans le vouloir.
+// On la remet donc une fois. Désormais, seuls les parents la coupent durablement (espace parents).
+if(SAVE.musV!==1){SAVE.music=true;SAVE.musV=1}
 /* Les statistiques de mots et de calculs sont précieuses : elles ont leur propre copie ('etoiles.stats'),
    jamais effacée par le jeu. Si la sauvegarde en a moins que la copie, on reprend la copie. */
 const STAT_KEYS=['sp','m','r','p','mes','fra'];// mots, calculs, lecture, programmation, mesures, français : jamais effacés

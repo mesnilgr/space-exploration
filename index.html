@@ -3885,6 +3885,7 @@ await rest();
 const SAVE_DEF={name:'',age:0,color:0,stars:0,crys:[false,false,false],camp:false,door:false,race:false,boss:false,facts:[],starsTaken:[],
  sp:{lv:-1,ok:{},err:{}},m:{idx:-1,streak:{},ok:{},err:{}},p:{lv:-1,wins:0},music:true,hurt:null,intro:false};
 let SAVE=Object.assign(JSON.parse(JSON.stringify(SAVE_DEF)),store.get('save',{}));
+if(SAVE.musV!==1){SAVE.music=true;SAVE.musV=1}
 const STAT_KEYS=['sp','m','r','p','mes','fra'];
 const statWeight=o=>{let n=0;for(const k of['sp','m','r'])for(const f of['ok','err'])for(const v of Object.values((o&&o[k]&&o[k][f])||{}))n+=+v||0;return n};
 {const bk=store.get('stats',null);if(bk&&statWeight(bk)>statWeight(SAVE))for(const k of STAT_KEYS)if(bk[k])SAVE[k]=bk[k]}
@@ -6629,7 +6630,12 @@ for(const tr of Object.values(TRACKS)){
  else if(tr.mel)tr.melP=parseScore(tr.mel);
  tr.bassP=tr.bass?parseScore(tr.bass):null;
 }
-const MUS_SOUS_VOIX=.2;
+const MUS_REC=2.4,MUS_VOL=[.7,1,1.5];
+const MUS_SOUS_VOIX=.6,MUS_SOUS_QUESTION=.35,MUS_SOUS_IOS=[1,.6];
+const SUR_IOS=typeof navigator!=='undefined'&&(/iP(ad|hone|od)/.test(navigator.userAgent||'')||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const musSous=question=>SUR_IOS?MUS_SOUS_IOS[question?1:0]:question?MUS_SOUS_QUESTION:MUS_SOUS_VOIX;
+const musVolI=()=>SAVE.musVol===0||SAVE.musVol===2?SAVE.musVol:1,musVol=()=>MUS_VOL[musVolI()];
+let musPause=false;const musOn=()=>!!SAVE.music&&!musPause;
 const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,mode='explore',speed=1,lastAnn='';
  const playlist=()=>mode==='boss'?['baba','orage','hiver']:state==='menu'?['printemps']:IS_SAT?(ICI&&ICI.musique||['kiev','largo','aria']):IS_MOON?['aria','largo','nuit']:IS_EARTH?['printemps','printemps3','automne','poussins']:['nuit','printemps','brandebourg','automne','poussins'];
  const joue=id=>TRACKS[id].melP&&!TRACKS[id].rec||!ko[id]||!TRACKS[id].sub?TRACKS[id]:TRACKS[TRACKS[id].sub];
@@ -6641,27 +6647,47 @@ const Music=(()=>{let timer=null,bus=null,cur=null,pass=null,passEnd=0,plays=0,m
   if(tr.bassP){let tb=t0;while(tb<t-.01)for(const[f,d]of tr.bassP){if(tb>=t-.01)break;if(f)voice(g,f,tb,d*u*.9,'sine',.09);tb+=d*u}}
   if(pass){const old=pass;setTimeout(()=>{try{old.disconnect()}catch(e){}},Math.max(0,(t0-AC.currentTime)*1000+400))}
   pass=g;passEnd=t;plays++}
- const ko={};let essai=0,recOk=0,recKo=0;
- function playRec(id){const tr=TRACKS[id],no=++essai;if(!tr.rec||ko[id])return false;passEnd=Infinity;let tard=false;
+ const ko={};let essai=0,recOk=0,recKo=0,der=null,testFin=0;
+ function playRec(id){const tr=TRACKS[id],no=++essai;if(!tr.rec||ko[id])return false;passEnd=Infinity;let tard=false;const D=der={id,etape:'charge',err:''};
   const secours=()=>{ko[id]=1;passEnd=AC.currentTime+.1;schedulePass()};
   const lent=setTimeout(()=>{if(no!==essai)return;tard=true;secours()},15000);
-  fetch('musique/'+tr.rec+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,no2)=>AC.decodeAudioData(b,ok,no2))).then(buf=>{clearTimeout(lent);recOk++;if(tard)delete ko[id];if(no!==essai)return;
+  fetch('musique/'+tr.rec+'.mp3').then(r=>{if(!r.ok)throw'le fichier est absent du site';return r.arrayBuffer()},()=>{throw'pas de réseau'})
+   .then(b=>{D.etape='decode';return new Promise((ok,no2)=>AC.decodeAudioData(b,ok,()=>no2('la tablette ne sait pas lire le fichier')))}).then(buf=>{clearTimeout(lent);recOk++;if(tard)delete ko[id];if(no!==essai)return;
    if(tard&&pass){const old=pass;old.gain.setTargetAtTime(0,AC.currentTime,.12);setTimeout(()=>{try{old.disconnect()}catch(e){}},900);pass=null}
-   const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;s.loop=!!tr.boss;g.gain.value=tr.recV||1.7;s.connect(g);g.connect(bus);
-   const t0=AC.currentTime+(tard?.4:.05);s.start(t0);pass=g;recSrc=s;passEnd=tr.boss?Infinity:t0+buf.duration+1;plays=9}).catch(()=>{clearTimeout(lent);recKo++;const dejaSecours=tard&&ko[id];ko[id]=1;if(no===essai&&!dejaSecours)secours()});
+   const s=AC.createBufferSource(),g=AC.createGain();s.buffer=buf;s.loop=!!tr.boss;g.gain.value=tr.recV||MUS_REC;s.connect(g);g.connect(bus);
+   const t0=AC.currentTime+(tard?.4:.05);s.start(t0);pass=g;recSrc=s;passEnd=tr.boss?Infinity:t0+buf.duration+1;plays=9;D.etape='joue'})
+   .catch(e=>{clearTimeout(lent);recKo++;D.etape='echec';D.err=typeof e==='string'?e:'erreur';const dejaSecours=tard&&ko[id];ko[id]=1;if(no===essai&&!dejaSecours)secours()});
   return true}
  let recSrc=null;
+ function tais(){essai++;if(recSrc){const s=recSrc;recSrc=null;try{s.stop(AC.currentTime+.5)}catch(e){}}if(pass){const old=pass;old.gain.setTargetAtTime(0,AC.currentTime,.1);setTimeout(()=>{try{old.disconnect()}catch(e){}},700);pass=null}cur=null;passEnd=0}
  function switchTo(id){if(recSrc){const s=recSrc;recSrc=null;try{s.stop(AC.currentTime+.9)}catch(e){}}if(pass){const old=pass;old.gain.setTargetAtTime(0,AC.currentTime,.12);setTimeout(()=>{try{old.disconnect()}catch(e){}},900);pass=null}
   cur=id;plays=0;speed=1;passEnd=AC.currentTime+.25;if(!playRec(id))schedulePass()}
- function niveau(){if(!AC||!bus)return;const parle=voixParle();bus.gain.setTargetAtTime((SAVE.music?(state==='menu'?.32:.5):0)*(parle?MUS_SOUS_VOIX:1)*(typeof tbHush==='function'&&tbHush()?.2:1),AC.currentTime,parle?.06:.3)}
+ function niveau(){if(!AC||!bus)return;const parle=voixParle(),test=AC.currentTime<testFin;
+  const v=test?.5:(musOn()?(state==='menu'?.32:.5):0)*(parle?musSous(!!askCur):1)*(typeof tbHush==='function'&&tbHush()?.2:1);
+  bus.gain.setTargetAtTime(v*musVol(),AC.currentTime,parle&&!test?.06:.3)}
  function tick(){if(!AC||!bus)return;niveau();if(voixDem&&!voixDem.vu&&window.speechSynthesis&&speechSynthesis.speaking)voixDem.vu=true;
-  if(!SAVE.music&&!cur)return;
+  if(!musOn()&&!(AC.currentTime<testFin)){if(cur)tais();return}
   const list=playlist();if(!list.includes(cur)){switchTo(list[Math.floor(Math.random()*list.length)]);return}
-  if(state==='play'&&SAVE.music&&cur!==lastAnn){lastAnn=cur;const tr=joue(cur);toast(`🎵 ${tr.c} : ${tr.t}`)}
+  if(state==='play'&&musOn()&&cur!==lastAnn){lastAnn=cur;const tr=joue(cur);toast(`🎵 ${tr.c} : ${tr.t}`)}
   if(AC.currentTime>passEnd-.5){if(TRACKS[cur].boss)speed=Math.min(1.6,speed*1.1);
    if(plays>=2&&list.length>1)switchTo(list[(list.indexOf(cur)+1)%list.length]);else schedulePass()}}
  return{start(){if(timer||!AC)return;bus=AC.createGain();bus.gain.value=0;bus.connect(master);timer=setInterval(tick,200)},
-  boss(b){mode=b?'boss':'explore'},now(){return cur?joue(cur):null},niveau,etat(){return{ok:recOk,ko:recKo}}}})();
+  boss(b){mode=b?'boss':'explore'},now(){return cur?joue(cur):null},niveau,etat(){return{ok:recOk,ko:recKo}},
+  diag(){return{ok:recOk,ko:recKo,cur,on:musOn(),entend:!cur?'rien':TRACKS[cur].rec&&!ko[cur]&&der&&der.id===cur&&der.etape==='joue'?'orchestre':TRACKS[cur].rec&&!ko[cur]?'attente':'notes',der:der?{...der}:null,gain:bus?bus.gain.value:0,test:!!AC&&AC.currentTime<testFin}},
+  essayer(){if(!AC||!bus)return false;testFin=AC.currentTime+12;const rate=cur&&ko[cur];for(const k in ko)delete ko[k];if(rate)switchTo(cur);niveau();return true}}})();
+function musEtat(){const d=Music.diag(),tr=Music.now();
+ if(!AC)return'Le son n’a pas encore démarré : touchez « Tester la musique ».';
+ if(AC.state!=='running')return'Le son de la tablette est en attente : touchez l’écran, puis « Tester la musique ».';
+ if(!d.test&&!SAVE.music)return'Musique coupée.';
+ if(!d.test&&musPause)return'Musique coupée depuis le menu de pause : elle revient à la prochaine partie.';
+ const quoi=tr?`${tr.c} : ${tr.t}`:'';
+ if(d.entend==='orchestre')return`On entend : ${quoi} (enregistrement d’orchestre).`;
+ if(d.entend==='attente')return'L’enregistrement d’orchestre se charge…';
+ if(d.entend==='notes')return d.der&&d.der.id===d.cur&&d.der.etape==='echec'?`L’orchestre ne se charge pas ici (${d.der.err}) : le jeu joue l’air lui-même, note par note.`
+  :d.der&&d.der.id===d.cur?'L’orchestre tarde à arriver : en attendant, le jeu joue l’air lui-même.':`On entend : ${quoi} (un air joué par le jeu).`;
+ return'La musique démarre…'}
+const musLigne=()=>!SAVE.music?'🔇 Musique coupée dans l’espace parents.':musPause?'🔇 Musique coupée pour cette partie. Elle reviendra à la prochaine.'
+ :Music.now()?`🎵 En ce moment : ${Music.now().t}, ${/^[AEIOUÉ]/.test(Music.now().c)?'d’':'de '}${Music.now().c}${Music.now().w?` (${Music.now().w})`:''}`:'';
 
 let frVoice=null;
 function pickVoice(){if(!window.speechSynthesis)return;const vs=speechSynthesis.getVoices();frVoice=vs.find(v=>/fr[-_]FR/i.test(v.lang)&&/Amélie|Audrey|Thomas|Marie|Google/i.test(v.name))||vs.find(v=>/fr[-_]FR/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null}
@@ -6873,12 +6899,12 @@ function showVictory(){
 
 function pause(){if(state!=='play')return;const m=openModal(`<div class="card pz"><div class="emo">⏸</div><h2>Pause</h2>
  <div class="btns"><button class="btn main" id="pR">Reprendre</button><button class="btn" id="pS">🚀 Retour au vaisseau</button></div>
- ${Music.now()&&SAVE.music?`<p class="instr">🎵 En ce moment : ${Music.now().t}, ${/^[AEIOUÉ]/.test(Music.now().c)?'d’':'de '}${Music.now().c}${Music.now().w?` (${Music.now().w})`:''}</p>`:''}
+ <p class="instr" id="pMi"${musLigne()?'':' hidden'}>${musLigne()}</p>
  ${spLv()===2?`<p class="instr">🔤 Son de la semaine : <b>${esc(sonCur().t)}</b>, comme dans « ${esc(sonCur().ex)} » · ${sonStats(sonCur().id).acq} mots appris</p>`:`<p class="instr">🔤 École des lettres : <b>${ecoSues().length}</b> lettre${ecoSues().length>1?'s':''} sur 26</p>`}
- <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pSons">${ecoleOn()?'🔤 Mes lettres':'🔤 Mes sons'}</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pB2">🐾 Bestiaire</button><button class="btn" id="pCiel">🌙 Ciel du soir</button><button class="btn" id="pSab">⏳ Défi du Sablier</button><button class="btn" id="pM">🎵 Musique : ${SAVE.music?'oui':'non'}</button><button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
+ <div class="btns"><button class="btn" id="pJ">📜 Mission</button><button class="btn" id="pSons">${ecoleOn()?'🔤 Mes lettres':'🔤 Mes sons'}</button><button class="btn" id="pW2">👕 Garde-robe</button><button class="btn" id="pV">⚔️ Mes coups</button><button class="btn" id="pA">📖 Album</button><button class="btn" id="pB2">🐾 Bestiaire</button><button class="btn" id="pCiel">🌙 Ciel du soir</button><button class="btn" id="pSab">⏳ Défi du Sablier</button>${SAVE.music?`<button class="btn" id="pM">${musPause?'🔇 Musique : non':'🎵 Musique : oui'}</button>`:''}<button class="btn" id="pQ">🏠 Menu</button></div></div>`,'pause');
  m.querySelector('#pR').onclick=resume;m.querySelector('#pSons').onclick=()=>{closeModal();state='play';showSons()};m.querySelector('#pB2').onclick=()=>{closeModal();state='play';showBestiaire()};m.querySelector('#pCiel').onclick=()=>{closeModal();state='play';cielCarte()};m.querySelector('#pSab').onclick=()=>{closeModal();state='play';sablierOuvre()};m.querySelector('#pA').onclick=()=>{closeModal();state='play';showAlbum()};m.querySelector('#pV').onclick=()=>{closeModal();state='play';showMoves()};m.querySelector('#pJ').onclick=()=>{closeModal();state='play';showMission()};m.querySelector('#pW2').onclick=()=>{closeModal();state='play';showWardrobe()};
  m.querySelector('#pS').onclick=()=>{resume();if(!boss.on)rescue()};
- m.querySelector('#pM').onclick=e=>{SAVE.music=!SAVE.music;save();e.target.textContent='🎵 Musique : '+(SAVE.music?'oui':'non')};
+ {const pM=m.querySelector('#pM');if(pM)pM.onclick=e=>{musPause=!musPause;e.target.textContent=musPause?'🔇 Musique : non':'🎵 Musique : oui';const li=m.querySelector('#pMi');li.textContent=musLigne();li.hidden=!li.textContent;Music.niveau()}}
  m.querySelector('#pQ').onclick=()=>{closeModal();showMenu()}}
 function resume(){SFX.tap();closeModal()}
 $('bMenu').addEventListener('click',()=>{audioInit();pause()});
@@ -6954,7 +6980,8 @@ function parents(){
   <p style="font-size:14px;color:#7a6a9e">Par défaut : douce jusqu'à 6 ans, normale ensuite. La réserve se remplit dans le dôme de la base ou près du vaisseau.</p>
   <label class="tog"><input type="checkbox" id="pHurt" ${hurtOn()?'checked':''}> Les robots font perdre des cœurs (sinon ils ne font que repousser). Par défaut : à partir de 7 ans.</label>
   <label class="tog"><input type="checkbox" id="pMus" ${SAVE.music?'checked':''}> Musique</label>
-  ${Music.etat().ko&&!Music.etat().ok?'<p style="font-size:14px;color:#7a6a9e">🎵 Les enregistrements d’orchestre ne se chargent pas ici (pas de réseau, ou fichiers absents de ce site) : le jeu joue les airs lui-même, note par note.</p>':''}
+  <div class="row" id="pMV">${['Douce','Normale','Forte'].map((l,i)=>`<button class="seg${musVolI()===i?' sel':''}" data-v="${i}">${l}</button>`).join('')}<button class="seg" id="pMT">▶ Tester la musique</button></div>
+  <p style="font-size:14px;color:#7a6a9e"><span id="pMS">${esc(musEtat())}</span><br>Le bouton « Musique » du menu de pause ne la coupe que pour la partie en cours. Aucun son du tout ? Montez le volume de la tablette, et vérifiez qu’elle n’est pas en mode silencieux (la cloche du centre de contrôle).</p>
   <p>Quand on touche une lettre du clavier, la voix dit :</p><div class="row" id="pKb">${[['son','le son de la lettre : « n » fait « neu »'],['nom','le nom de la lettre : « ène »'],['non','rien']].map(([k,l])=>`<button class="seg${clavierVoix()===k?' sel':''}" data-k="${k}">${l}</button>`).join('')}</div>
   <p>🌙 Ciel du soir : calculé pour <b>${esc(cielVille()[1])}</b>${cielS().v?'':' (ville devinée d’après l’heure de la tablette)'}. <button class="seg" id="pCielV">Changer de ville</button></p>
   <p style="font-size:14px;color:#7a6a9e">Le jeu n’utilise jamais la position de la tablette : on choisit seulement une grande ville dans une liste, et ce choix reste sur la tablette.</p>
@@ -6979,7 +7006,10 @@ function parents(){
  m.querySelector('#pP').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.p.lv=+b.dataset.p;SAVE.p.wins=0;save();parents()};
  m.querySelector('#pHurt').onchange=e=>{SAVE.hurt=e.target.checked;save()};
  m.querySelector('#pSv').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SV.on=b.dataset.s;save();parents()};
- m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save()};
+ {const etat=()=>{const el=document.getElementById('pMS');if(el)el.textContent=musEtat();return!!el},iv=setInterval(()=>{if(!etat())clearInterval(iv)},500);
+  m.querySelector('#pMus').onchange=e=>{SAVE.music=e.target.checked;save();Music.niveau();etat()};
+  m.querySelector('#pMV').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;
+   if(b.id==='pMT'){audioInit();Music.essayer()}else{SAVE.musVol=+b.dataset.v;save();for(const x of m.querySelectorAll('#pMV [data-v]'))x.classList.toggle('sel',x===b);Music.niveau()}etat()}}
  m.querySelector('#pKb').onclick=e=>{const b=e.target.closest('.seg');if(!b)return;SAVE.clavier=b.dataset.k;save();parents();direLettre('n')};
  m.querySelector('#pRep').onclick=()=>{SFX.tap();showReport()};
  m.querySelector('#pSauv').onclick=()=>{SFX.tap();showSauvegarde()};
@@ -8625,6 +8655,7 @@ function loop(now){
 }
 
 function startGame(){
+ musPause=false;
  $('menu').classList.add('hide');$('bParents').classList.add('hide');
  fadeTo(()=>{
   state='play';$('hud').classList.remove('hide');$('acts').classList.remove('hide');if(isTouch)$('stickHint').classList.remove('hide');
@@ -8693,7 +8724,8 @@ $('loading').classList.add('hide');document.body.classList.remove('boot');$('pla
 requestAnimationFrame(loop);__boot.ready=true;
 if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
 else if(__boot.want)playStart();
-jeuTest({get ask(){return askCur},onEnc,encH,enC,ENCE,onTitan,titanH,TITAN,MOTS,SONS,SON_MOTS,spInit,spPick,spNote,spNext,spCeil,spAttend,sonCur,sonSet,sonStats,wEtat,wordStats,showSons,dayIdx,reportText,showReport,renderer,scene,camera,say,showGalaxy,get camYaw(){return camYaw},SAT_SLIDE,applyCostumes,COSTUMES,giveCostume,mount,WS,Q,earth,earthTarget,crystals,getCrystal,get droidWin(){return droidCur},parents,MONS_:MONS,monReplay,travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,campCleared,startBoss,act,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact});
+{let parti=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)parti=Date.now();else{if(parti&&Date.now()-parti>6e5)musPause=false;parti=0}})}
+jeuTest({get ask(){return askCur},musEtat,musLigne,voixParle,get musPause(){return musPause},onEnc,encH,enC,ENCE,onTitan,titanH,TITAN,MOTS,SONS,SON_MOTS,spInit,spPick,spNote,spNext,spCeil,spAttend,sonCur,sonSet,sonStats,wEtat,wordStats,showSons,dayIdx,reportText,showReport,renderer,scene,camera,say,showGalaxy,get camYaw(){return camYaw},SAT_SLIDE,applyCostumes,COSTUMES,giveCostume,mount,WS,Q,earth,earthTarget,crystals,getCrystal,get droidWin(){return droidCur},parents,MONS_:MONS,monReplay,travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,campCleared,startBoss,act,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact});
 window.__game=JEU_TEST;
 }
 </script></body></html>

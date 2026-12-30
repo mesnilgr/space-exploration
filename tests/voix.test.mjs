@@ -99,8 +99,13 @@ test('la musique se fait petite pendant que la voix parle, et revient après',()
  J.speak('Bip !');T.now+=5000;assert.equal(J.voixParle(),false);
  // et tout de suite quand on coupe la voix
  J.speak('Une très longue phrase que l’on coupe en fermant la fenêtre.');J.speak('');assert.equal(J.voixParle(),false);
- assert.match(ui,/const parle=voixParle\(\);bus\.gain\.setTargetAtTime\(.*\*\(parle\?MUS_SOUS_VOIX:1\)/,'le niveau de la musique doit suivre la voix');
- const sous=+ui.match(/const MUS_SOUS_VOIX=([\d.]+)/)[1];assert.ok(sous>0&&sous<=.3,'sous la voix, la musique garde au plus 30 % de son niveau');
+ assert.match(ui,/const parle=voixParle\(\),test=[^\n]*\n[^\n]*\*\(parle\?musSous\(!!askCur\):1\)/,'le niveau de la musique doit suivre la voix');
+ // 30 déc. 2026 : à 20 %, on n'entendait plus la musique (sur iPad, le système la baisse déjà lui-même sous la voix, et les deux baisses s'ajoutaient).
+ // Elle reste donc présente, mais toujours sous la voix : la moitié aux trois quarts sous une phrase de Bip, 30 à 50 % sous la voix d'une question.
+ const[sous,quest]=ui.match(/const MUS_SOUS_VOIX=([\d.]+),MUS_SOUS_QUESTION=([\d.]+)/).slice(1).map(Number);
+ assert.ok(sous>=.5&&sous<=.75,'sous une phrase de Bip : ni presque rien, ni par-dessus la voix');assert.ok(quest>=.3&&quest<=.5&&quest<sous,'sous une question : un peu moins');
+ // sur iPad et iPhone, le système baisse déjà la musique sous la voix : le jeu n'en rajoute pas sous une phrase, et peu sous une question
+ const ios=ui.match(/MUS_SOUS_IOS=\[([\d.]+),([\d.]+)\]/).slice(1).map(Number);assert.ok(ios[0]>=.9&&ios[0]<=1&&ios[1]>=.5&&ios[1]<ios[0],'sur iPad : '+ios);
 });
 
 test('dès l’ouverture de la page, chaque appui lance une phrase vide, puis passe la main au jeu',()=>{
