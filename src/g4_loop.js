@@ -80,6 +80,7 @@ function loop(now){
 
 /* ---------- Démarrage ---------- */
 function startGame(){
+ musPause=false;// la musique coupée au menu de pause revient à chaque nouvelle partie
  $('menu').classList.add('hide');$('bParents').classList.add('hide');
  fadeTo(()=>{
   state='play';$('hud').classList.remove('hide');$('acts').classList.remove('hide');if(isTouch)$('stickHint').classList.remove('hide');
@@ -154,5 +155,8 @@ if(SAVE.justTraveled&&SAVE.age)setTimeout(startGame,300);
 // l'enfant a déjà appuyé pendant la construction : on part tout de suite
 else if(__boot.want)playStart();
 // crochets pour les essais automatiques (chaque fichier de monstre ajoute les siens avec jeuTest)
-jeuTest({get ask(){return askCur},onEnc,encH,enC,ENCE,onTitan,titanH,TITAN,MOTS,SONS,SON_MOTS,spInit,spPick,spNote,spNext,spCeil,spAttend,sonCur,sonSet,sonStats,wEtat,wordStats,showSons,dayIdx,reportText,showReport,renderer,scene,camera,say,showGalaxy,get camYaw(){return camYaw},SAT_SLIDE,applyCostumes,COSTUMES,giveCostume,mount,WS,Q,earth,earthTarget,crystals,getCrystal,get droidWin(){return droidCur},parents,MONS_:MONS,monReplay,travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,campCleared,startBoss,act,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact});
+// La musique coupée au menu de pause revient aussi quand on rouvre le jeu après une vraie absence (plus de dix minutes ailleurs) :
+// sur tablette, une page gardée en mémoire reprend là où elle était, sans repasser par le menu.
+{let parti=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)parti=Date.now();else{if(parti&&Date.now()-parti>6e5)musPause=false;parti=0}})}
+jeuTest({get ask(){return askCur},musEtat,musLigne,voixParle,get musPause(){return musPause},onEnc,encH,enC,ENCE,onTitan,titanH,TITAN,MOTS,SONS,SON_MOTS,spInit,spPick,spNote,spNext,spCeil,spAttend,sonCur,sonSet,sonStats,wEtat,wordStats,showSons,dayIdx,reportText,showReport,renderer,scene,camera,say,showGalaxy,get camYaw(){return camYaw},SAT_SLIDE,applyCostumes,COSTUMES,giveCostume,mount,WS,Q,earth,earthTarget,crystals,getCrystal,get droidWin(){return droidCur},parents,MONS_:MONS,monReplay,travel,askQ,H,MONS,fight,film,monCur,monSession,fightStart,fightHit,endFilm,showBestiaire,pickDailySkin,get tourSkin(){return tourSkin},today,tour,tm,dcrys,get DLY(){return DLY},dailyStart,startTour,tourHit,lumis,nest,flashQuestion,get flashT(){return flashT},set flashT(v){flashT=v},pip,chests,pads,wheels,Music,SV,panels,base,get humGain(){return humN?humN.g.gain.value:0},get cut(){return cut},get cineOn(){return cine.on},PLATS,moon,COL,hero,setCam(y){camYaw=y;camIdle=0},grantPower,unlockMove,PW,boomr,hasMove,SAVE,me,car,robots,boss,race,get state(){return state},set state(v){state=v},startGame,openSpell,openQuiz,openDroid,campCleared,startBoss,act,keys,P,door,RACE_SAMPLES,rings,bossSaberHit,openFact});
 window.__game=JEU_TEST;
