@@ -285,7 +285,7 @@ const ITEMS=[
  {pos:()=>shipG.position,r:9,icon:'🚀',label:'Vaisseau',cond:()=>!me.car&&!boss.on,act:()=>{
   if(IS_SAT||WS.boss||(IS_MOON||IS_EARTH)&&!boss.on&&WS.crys.filter(Boolean).length<3){showGalaxy(true);return}
   if(IS_MOON){say('Les trois cristaux de lune ! Va à la base du Capitaine Grisaille, son bouclier est éteint.');return}
-  const n=WS.crys.filter(Boolean).length;if(n<3){say(`Il nous manque encore ${3-n} cristal${3-n>1?'x':''} pour faire décoller la Comète !`);return}startBoss()}}
+  const n=WS.crys.filter(Boolean).length;if(n<3){say(`Il nous manque encore ${3-n} ${3-n>1?'cristaux':'cristal'} pour faire décoller la Comète !`);return}startBoss()}}
 ];
 let curItem=null;
 function nearest(){
@@ -419,7 +419,7 @@ function openDoor(){SAVE.door=true;save();door.col.off=true;SFX.open();door.scr.
 function getCrystal(i){
  if(WS.crys[i])return;WS.crys[i]=true;SAVE.stars+=10;save();crystals[i].g.visible=false;burst(crystals[i].g.position,CRYS_C[i],50,8);SFX.crystal();bigText('Cristal !');updHUD();
  const n=WS.crys.filter(Boolean).length;checkUnlocks();
- say(n<3?`Super ! Encore ${3-n} cristal${3-n>1?'x':''} à retrouver.`:IS_MOON?'Les trois cristaux de lune ! Le bouclier de la base de Grisaille s’éteint. Vas-y !':IS_EARTH?'Les trois cristaux de la Terre ! Retourne au vaisseau : le Capitaine Grisaille va sûrement se montrer…':'Les trois cristaux ! Retourne au vaisseau pour décoller !');setObjective();
+ say(n<3?`Super ! Encore ${3-n} ${3-n>1?'cristaux':'cristal'} à retrouver.`:IS_MOON?'Les trois cristaux de lune ! Le bouclier de la base de Grisaille s’éteint. Vas-y !':IS_EARTH?'Les trois cristaux de la Terre ! Retourne au vaisseau : le Capitaine Grisaille va sûrement se montrer…':'Les trois cristaux ! Retourne au vaisseau pour décoller !');setObjective();
  if(n===3&&IS_MARS)setTimeout(shortcutHome,3500);
 }
 // Raccourci : avec les trois cristaux, loin du vaisseau, Bip ramène le héros (et le glisseur) au vaisseau

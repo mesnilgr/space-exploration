@@ -193,7 +193,7 @@ function monJournalHTML(){
 }
 function monJournalSay(){
  const m=monCur();if(!m||!m.s.film)return'';const se=monSession(m);const tr=m.trials();const c=tr.find(x=>!x.d);
- if(se===1)return`Monstre du jour : ${m.n}. Session 1 : ${monCrys(m)} cristal${monCrys(m)>1?'x':''} sur 3. Maintenant : ${c?c.t:''}.`;
+ if(se===1)return`Monstre du jour : ${m.n}. Session 1 : ${monCrys(m)} ${monCrys(m)>1?'cristaux':'cristal'} sur 3. Maintenant : ${c?c.t:''}.`;
  if(se===1.5)return`Tu as les trois cristaux ! ${m.n} fait la sieste. Son repaire s’ouvre dans ${monWaitMin(m)} minutes, ou à ta prochaine visite.`;
  if(se===2)return`Session 2 : le repaire de ${m.n} est ouvert. ${m.fightT}.`;
  return'';
