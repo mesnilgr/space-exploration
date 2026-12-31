@@ -558,12 +558,12 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 })();
 </script>
 <div id="rotate"><div><div class="ic">📱</div><div>Tourne ta tablette<br>pour jouer !</div></div></div>
-<script>/* (écrit par la construction) le paquet du monde en cours se télécharge pendant que la page se prépare */try{var w=(JSON.parse(localStorage.getItem('etoiles.save')||'{}')||{}).world,N={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.93ee7914.js","europe":"lieux/europe.a90dc0ef.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.71573626.js"},p=typeof w==='string'&&Object.prototype.hasOwnProperty.call(N,w)?N[w]:w==='terre'?null:N.mars;if(p){var l=document.createElement('link');l.rel='modulepreload';l.href=p;document.head.appendChild(l)}}catch(e){}</script>
+<script>/* (écrit par la construction) le paquet du monde en cours se télécharge pendant que la page se prépare */try{var w=(JSON.parse(localStorage.getItem('etoiles.save')||'{}')||{}).world,N={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.93ee7914.js","europe":"lieux/europe.a90dc0ef.js","io":"lieux/io.9ffbbbf2.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.71573626.js"},p=typeof w==='string'&&Object.prototype.hasOwnProperty.call(N,w)?N[w]:w==='terre'?null:N.mars;if(p){var l=document.createElement('link');l.rel='modulepreload';l.href=p;document.head.appendChild(l)}}catch(e){}</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 const rest=()=>new Promise(r=>{let ok=0;const f=()=>{if(!ok){ok=1;r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)});let menuStill=3;await rest();
 {
-const LIEUX_PAQUETS={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.93ee7914.js","europe":"lieux/europe.a90dc0ef.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.71573626.js"};
+const LIEUX_PAQUETS={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.93ee7914.js","europe":"lieux/europe.a90dc0ef.js","io":"lieux/io.9ffbbbf2.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.71573626.js"};
 const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -3520,6 +3520,23 @@ lieuDef('europe',{
  balises:[[-34,-20],[36,-22],[-70,20],[80,10],[-110,-70],[120,-80],[-30,-120],[60,-120]],
  robots:[[110,-110],[-110,-110],[-130,40],[130,30],[-60,-70]]
 });
+lieuDef('io',{
+ nom:'Io',titre:'Io',sur:'sur Io',de:'d’Io',em:'🌋',
+ cap:'Cap sur Io, la lune volcanique de Jupiter ! Attention, ça fume.',
+ mission:'Mission Io : la lune des volcans !',
+ ouvre:'2026-12-31',charge:['Arrivée sur Io…','linear-gradient(#2a1206,#e8c84a)'],
+ gal:{n:'Io',le:'Io',c:'#e8d25a',s:30,avant:'Saturne'},
+ ciel:['#1e1408','#030205'],brume:[0x1a1008,300,1300],hemi:[0xfff0c8,0x7a4a20,1],soleil:[0xfff2dc,2],disque:[5,0xfff6dc],etoiles:true,
+ astres:[
+  {r:230,pos:[380,360,-620],c:['#ecd9b8','#c98d5a','#f5ead6','#b7744a','#dcc19a'],penche:-.08},
+  {plat:true,r:17,pos:[318,260,-536],c:'#c4502f'},
+  {r:9,pos:[-520,430,-480],c:['#efe6d6','#c9b49a','#f7f1e6']}
+ ],
+ sol:['#d9b93a','#f2e27a','#9a3a1c','#2a1a12'],carte:'#e0c85a',roches:[150,0x5a3a22],relief:.8,crateres:[[120,30,14],[-125,-30,12],[20,135,10]],grav:7,
+ plats:[[-45,-90,30],[85,-40,18],[-95,40,20],[62,105,30]],
+ balises:[[-28,-22],[30,-24],[-40,22],[130,-90],[-140,-60],[10,-140],[-60,120],[140,40]],
+ robots:[[110,-110],[-110,-110],[-130,110],[130,-10],[0,80]]
+});
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -4142,7 +4159,7 @@ const ITEMS=[
  {pos:()=>shipG.position,r:9,icon:'🚀',label:'Vaisseau',cond:()=>!me.car&&!boss.on,act:()=>{
   if(IS_SAT||WS.boss||(IS_MOON||IS_EARTH)&&!boss.on&&WS.crys.filter(Boolean).length<3){showGalaxy(true);return}
   if(IS_MOON){say('Les trois cristaux de lune ! Va à la base du Capitaine Grisaille, son bouclier est éteint.');return}
-  const n=WS.crys.filter(Boolean).length;if(n<3){say(`Il nous manque encore ${3-n} cristal${3-n>1?'x':''} pour faire décoller la Comète !`);return}startBoss()}}
+  const n=WS.crys.filter(Boolean).length;if(n<3){say(`Il nous manque encore ${3-n} ${3-n>1?'cristaux':'cristal'} pour faire décoller la Comète !`);return}startBoss()}}
 ];
 let curItem=null;
 function nearest(){
@@ -4263,7 +4280,7 @@ function openDoor(){SAVE.door=true;save();door.col.off=true;SFX.open();door.scr.
 function getCrystal(i){
  if(WS.crys[i])return;WS.crys[i]=true;SAVE.stars+=10;save();crystals[i].g.visible=false;burst(crystals[i].g.position,CRYS_C[i],50,8);SFX.crystal();bigText('Cristal !');updHUD();
  const n=WS.crys.filter(Boolean).length;checkUnlocks();
- say(n<3?`Super ! Encore ${3-n} cristal${3-n>1?'x':''} à retrouver.`:IS_MOON?'Les trois cristaux de lune ! Le bouclier de la base de Grisaille s’éteint. Vas-y !':IS_EARTH?'Les trois cristaux de la Terre ! Retourne au vaisseau : le Capitaine Grisaille va sûrement se montrer…':'Les trois cristaux ! Retourne au vaisseau pour décoller !');setObjective();
+ say(n<3?`Super ! Encore ${3-n} ${3-n>1?'cristaux':'cristal'} à retrouver.`:IS_MOON?'Les trois cristaux de lune ! Le bouclier de la base de Grisaille s’éteint. Vas-y !':IS_EARTH?'Les trois cristaux de la Terre ! Retourne au vaisseau : le Capitaine Grisaille va sûrement se montrer…':'Les trois cristaux ! Retourne au vaisseau pour décoller !');setObjective();
  if(n===3&&IS_MARS)setTimeout(shortcutHome,3500);
 }
 function shortcutHome(tries=0){
@@ -5461,7 +5478,7 @@ function monJournalHTML(){
 }
 function monJournalSay(){
  const m=monCur();if(!m||!m.s.film)return'';const se=monSession(m);const tr=m.trials();const c=tr.find(x=>!x.d);
- if(se===1)return`Monstre du jour : ${m.n}. Session 1 : ${monCrys(m)} cristal${monCrys(m)>1?'x':''} sur 3. Maintenant : ${c?c.t:''}.`;
+ if(se===1)return`Monstre du jour : ${m.n}. Session 1 : ${monCrys(m)} ${monCrys(m)>1?'cristaux':'cristal'} sur 3. Maintenant : ${c?c.t:''}.`;
  if(se===1.5)return`Tu as les trois cristaux ! ${m.n} fait la sieste. Son repaire s’ouvre dans ${monWaitMin(m)} minutes, ou à ta prochaine visite.`;
  if(se===2)return`Session 2 : le repaire de ${m.n} est ouvert. ${m.fightT}.`;
  return'';
@@ -6270,7 +6287,34 @@ const AB=addMonster({id:'abyssou',day:22,planet:'europe',apres:'orage',appel:'«
  next:{id:'volcanix',e:'🌋',where:'Io · la lune volcanique de Jupiter',txt:'Atchoum ! Sur Io, une autre lune de Jupiter, quelqu’un éternue des nuages jaunes qui sentent l’œuf pourri… C’est Volcanix, le cracheur de soufre !'}});
 AB.s.tr=Object.assign({f:0,h:0,trou:false,vu:false,e2:0,son:[false,false,false],bul:[false,false,false]},AB.s.tr||{});
 jeuTest({AB});
-const NOYAU={$,AB,get AC(){return AC},AGE,AX,AXS,AXV,BM,BMB,BMS,BM_FL,BM_FLG,BM_FLM,BR,COL,CR,CU,CX,CXR,EC,ECT,ENCE,EN_CR,EN_CW,EN_FLAT,EN_G,GL,GR,GRAV,GRH,GRS,GS,GSS,GY,GYS,H,IS_MARS,IS_MOON,IS_SAT,ITEMS,MG,MONS,MOTS,MR,MSFX,MX,MXW,M_CONCEPTS,get Music(){return Music},OR,P,PH,PLATS,PO,PX,get PXK(){return PXK},set PXK(v){PXK=v},get PXM(){return PXM},set PXM(v){PXM=v},PXS,get PXSAT(){return PXSAT},PX_BOX,PX_COLS,PX_FX,Q,RACE_SAMPLES,RF,SAT,SAT_CHUNKS,SAT_SLIDE,get SAVE(){return SAVE},get SFX(){return SFX},SPELL_LV,SV,TB,TBH,TBS,THREE,TITAN,TI_LAKES,WS,addCol,angDiff,applyCostumes,arrow,askQ,axV,beam,bigText,bip,bipGog,bmV,boss,bumpHero,burst,get camIdle(){return camIdle},set camIdle(v){camIdle=v},get camPitch(){return camPitch},set camPitch(v){camPitch=v},get camShake(){return camShake},set camShake(v){camShake=v},get camYaw(){return camYaw},set camYaw(v){camYaw=v},camera,car,cine,clamp,closeModal,cuLv,get cut(){return cut},set cut(v){cut=v},dayIdx,ecGoldTex,ecShowAlbum,enC,encH,esc,extFacts,extWords,fadeTo,fight,fightHit,fightPhase,fightStart,fightStun,film,flame,floatText,gabEpreuve,gabEtiquette,giveCostume,glChain,glowM,gyV,hemi,hero,inputVec,isTouch,jeuTest,lam,lerp,lieuRaconte,mIdx,mNext,mOptions,get mRevS(){return mRevS},makeBoss,makeGoggles,makeLair,makePilotHelmet,makeRobot,makeSat,get master(){return master},me,mesh,get momentOk(){return momentOk},monAfter,monCrys,monCur,monGiveCrystal,monSession,monWaitMin,mount,mountAsk,mrRace,mrTrial,mxRockObj,onEnc,onTitan,openDroid,openModal,openSpell,pads,parler,pick,pip,playFilm,poBadgeTex,poV,pushOut,pxV,race,reach,rest,rings,rint,robots,save,say,scene,setObjective,shipG,showFriendCard,showTeaser,showUnlock,shuffle,skyGroup,smoothE,sp,spAttend,spCeil,spDefi,spInit,spLv,speak,starGeo,starMat,get state(){return state},sun,tbV,titanH,tm,toast,today,tone,tour,unlockMove,updCam,updHUD,get voixParle(){return voixParle},wave};
+
+Object.assign(MSFX,{
+ vxAtch:()=>{tone(520,.25,'triangle',.16,1.6);noise(.6,.4,1400,.28);tone(180,.4,'sawtooth',.12,.5,.3)},
+ vxGrond:()=>{sweep('sawtooth',[55,80,50],[.4,.8],.18,[200,400,150]);noise(.8,.12,300)},
+ vxPlok:()=>{tone(180,.15,'sine',.3,.6);noise(.12,.25,900);tone(120,.2,'sine',.2,.5,.08)},
+ vxPfff:()=>{noise(.5,.18,2400);tone(300,.3,'sine',.06,.5)},
+ vxLave:()=>{tone(260,.12,'sine',.16,2.5);tone(390,.1,'sine',.12,2,.08);noise(.25,.1,600)}
+});
+
+const VX=addMonster({id:'volcanix',day:23,planet:'io',apres:'abyssou',appel:'« A… a… ATCHOUM ! » Sur Io, quelqu’un éternue des nuages jaunes.',
+ n:'Volcanix',e:'🌋',where:'Io · la lune volcanique de Jupiter',crysC:0xffb03d,crysE:'🌋',
+ fact:'Io est le monde le plus volcanique du système solaire : elle a des centaines de volcans.',
+ reward:'la combinaison anti-chaleur 🧥 (dans ta garde-robe)',
+ next:{id:'aimantor',e:'🧲',where:'Ganymède · la plus grande lune de Jupiter',txt:'Clong ! Cling ! Sur Ganymède, la plus grande lune de Jupiter, un géant attire toutes les casseroles de la base… C’est Aimantor, le géant magnétique !'}});
+VX.s.tr=Object.assign({p:0,e2:0,m:0,fum:[false,false,false]},VX.s.tr||{});
+
+COSTUMES.push({id:'antichaleur',slot:'suit',n:'Combinaison anti-chaleur de Volcanix',e:'🧥'});
+{const arg=lam(0xd8dce4,{emissive:0x3a3a44}),or=lam(0xff9a2e,{emissive:0x5a2a00}),parts=[];
+ const add=(par,geo,mat,x,y,z)=>{const m=mesh(geo,mat,x,y,z,par);parts.push(m);return m};
+ add(hero.torso,new THREE.CapsuleGeometry(.33,.4,4,10),arg,0,.38,0);
+ add(hero.torso,new THREE.TorusGeometry(.34,.06,6,18),or,0,.16,0).rotation.x=Math.PI/2;
+ for(const L of[hero.legL,hero.legR])add(L,new THREE.CapsuleGeometry(.15,.5,4,8),arg,0,-.38,0);
+ for(const A of[hero.armL,hero.armR])add(A,new THREE.CapsuleGeometry(.11,.42,4,8),arg,0,-.28,0);
+ add(hero.head,new THREE.TorusGeometry(.32,.05,6,18),or,0,-.02,0).rotation.x=Math.PI/2;
+ const g=new THREE.Group();cosParts.antichaleur=g;
+ Object.defineProperty(g,'visible',{get(){return this._v},set(v){this._v=v;for(const p of parts)p.visible=v}});g.visible=Q.cos.suit==='antichaleur'}
+jeuTest({VX});
+const NOYAU={$,AB,get AC(){return AC},AGE,AX,AXS,AXV,BM,BMB,BMS,BM_FL,BM_FLG,BM_FLM,BR,COL,CR,CU,CX,CXR,EC,ECT,ENCE,EN_CR,EN_CW,EN_FLAT,EN_G,GL,GR,GRAV,GRH,GRS,GS,GSS,GY,GYS,H,IS_MARS,IS_MOON,IS_SAT,ITEMS,MG,MONS,MOTS,MR,MSFX,MX,MXW,M_CONCEPTS,get Music(){return Music},OR,P,PH,PLATS,PO,PX,get PXK(){return PXK},set PXK(v){PXK=v},get PXM(){return PXM},set PXM(v){PXM=v},PXS,get PXSAT(){return PXSAT},PX_BOX,PX_COLS,PX_FX,Q,RACE_SAMPLES,RF,SAT,SAT_CHUNKS,SAT_SLIDE,get SAVE(){return SAVE},get SFX(){return SFX},SPELL_LV,SV,TB,TBH,TBS,THREE,TITAN,TI_LAKES,VX,WS,addCol,angDiff,applyCostumes,arrow,askQ,axV,beam,bigText,bip,bipGog,bmV,boss,bumpHero,burst,get camIdle(){return camIdle},set camIdle(v){camIdle=v},get camPitch(){return camPitch},set camPitch(v){camPitch=v},get camShake(){return camShake},set camShake(v){camShake=v},get camYaw(){return camYaw},set camYaw(v){camYaw=v},camera,car,cine,clamp,closeModal,cuLv,get cut(){return cut},set cut(v){cut=v},dayIdx,ecGoldTex,ecShowAlbum,enC,encH,esc,extFacts,extWords,fadeTo,fight,fightHit,fightPhase,fightStart,fightStun,film,flame,floatText,gabEpreuve,gabEtiquette,giveCostume,glChain,glowM,gyV,hemi,hero,inputVec,isTouch,jeuTest,lam,lerp,lieuRaconte,mIdx,mNext,mOptions,get mRevS(){return mRevS},makeBoss,makeGoggles,makeLair,makePilotHelmet,makeRobot,makeSat,get master(){return master},me,mesh,get momentOk(){return momentOk},monAfter,monCrys,monCur,monGiveCrystal,monSession,monWaitMin,mount,mountAsk,mrRace,mrTrial,mxRockObj,onEnc,onTitan,openDroid,openModal,openSpell,pads,parler,pick,pip,playFilm,poBadgeTex,poV,pushOut,pxV,race,reach,rest,rings,rint,robots,save,say,scene,setObjective,shipG,showFriendCard,showTeaser,showUnlock,shuffle,skyGroup,smoothE,sp,spAttend,spCeil,spDefi,spInit,spLv,speak,starGeo,starMat,get state(){return state},sun,tbV,titanH,tm,toast,today,tone,tour,unlockMove,updCam,updHUD,get voixParle(){return voixParle},wave};
 await chargerLieu(NOYAU);
 const earth={carry:null,bees:[],turtles:[],trash:[],beds:[],saplings:[],bins:[]};
 const BINS=[{id:'jaune',n:'jaune',c:0xffd23d,what:'les emballages et les papiers'},{id:'vert',n:'verte',c:0x3fae4a,what:'le verre'},{id:'marron',n:'marron',c:0x8a5a32,what:'les restes de repas, pour le compost'}];
