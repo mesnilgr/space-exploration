@@ -249,7 +249,7 @@ GR.strike=R=>{
 
 /* ---------- Session 2 : les Grêlounets et leurs stickers ---------- */
 function grCatch(k){
- if(k.st!=='run'||GRS.asking)return;me.monHit=true;k.st='ask';k.K.sq=1.2;MSFX.grPaf();SFX.hit();const n=GRT.kid.filter(Boolean).length;floatText('Attrapé !',k.K.g.position.clone().add(grV(0,2.2,0)),'#ffe14d');
+ if(k.st!=='run'||GRS.asking)return;GRS.asking=true;me.monHit=true;k.st='ask';k.K.sq=1.2;MSFX.grPaf();SFX.hit();const n=GRT.kid.filter(Boolean).length;floatText('Attrapé !',k.K.g.position.clone().add(grV(0,2.2,0)),'#ffe14d');
  say(n===0?'Hi hi ! Un Grêlounet, un bébé nuage ! Il serre un sticker de Bip. Il te le rend si tu réponds à sa question :':n===1?'Encore un Grêlounet ! Sa question :':'Le dernier Grêlounet ! Sa question :');
  setTimeout(()=>grAsk(['sp','m','sp'][n],`☁️ Le Grêlounet ${n+1}/3`,()=>{GRT.kid[k.i]=true;save();k.st='fly';k.t=0;SFX.star();floatText('🏷️ Un sticker !',me.p.clone().add(grV(0,2.8,0)),'#ffe14d');const r=3-GRT.kid.filter(Boolean).length;
   if(r)say(`Bip a récupéré un sticker ! Encore ${r} Grêlounet${r>1?'s':''} à attraper.`);else{SFX.unlock();say('Tous les stickers des Grêlounets sont rentrés ! Va devant la grotte : Madame Grêlon t’attend sur sa planche.')}setObjective()}),1300);

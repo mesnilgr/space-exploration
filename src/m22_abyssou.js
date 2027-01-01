@@ -318,7 +318,7 @@ const abBouee=R=>{let b=null,bd=1e9;for(const x of ABW.buoys){if(ABT.son[x.i])co
 /* ---------- Session 2 : les Bullons qui s'échappent ---------- */
 const abKidNext=()=>{let b=null,bd=1e9;for(const k of ABW.kids){if(k.st!=='run')continue;const d=k.g.position.distanceTo(me.p);if(d<bd){bd=d;b=k}}return b};
 function abCatch(k){
- if(k.st!=='run'||ABS.asking)return;me.monHit=true;k.st='ask';MSFX.pop();SFX.hit();const n=ABT.bul.filter(Boolean).length;floatText('Attrapé !',k.g.position.clone().add(abV(0,1.6,0)),'#ff8fd8');
+ if(k.st!=='run'||ABS.asking)return;ABS.asking=true;me.monHit=true;k.st='ask';MSFX.pop();SFX.hit();const n=ABT.bul.filter(Boolean).length;floatText('Attrapé !',k.g.position.clone().add(abV(0,1.6,0)),'#ff8fd8');
  say(n===0?'Tu as attrapé un Bullon, un bébé d’Abyssou dans sa bulle ! Il rentre chez lui si tu réponds à sa question :':n===1?'Encore un Bullon ! Sa question :':'Le dernier Bullon ! Sa question :');
  setTimeout(()=>abAsk(['sp','m','sp'][n],`🫧 Le Bullon ${n+1}/3`,()=>{ABT.bul[k.i]=true;save();k.st='fly';k.t=0;SFX.star();const r=3-ABT.bul.filter(Boolean).length;
   if(r)say(`Le Bullon file vers la grotte ! Encore ${r} à attraper.`);else{SFX.unlock();say('Tous les Bullons sont rentrés ! Va devant la grotte : Abyssou veut jouer à cache-cache.')}setObjective()}),1200);

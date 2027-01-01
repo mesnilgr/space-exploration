@@ -195,14 +195,14 @@ function vxMemFrappe(V){
   say(VXM.miss>=2?'Pas grave ! Je te montre encore, et le bon volcan brillera.':'Pas grave ! Écoute encore une fois.');VXM.k=0;VXM.joue=true;VXM.t0=performance.now();setTimeout(()=>{if(VXM.on)vxMemJoue()},1700);return}
  VXM.k++;burst(V.g.position.clone().add(vxV(0,3,0)),V.col,18,4);floatText(String(VXM.k),V.g.position.clone().add(vxV(0,4.2,0)),'#fff');
  if(VXM.k<VXM.seq.length)return;
- VXM.on=false;NOYAU.SFX.ok();bigText('Bravo !');const n=VXT.m;setTimeout(()=>vxAsk(['sp','m','sp'][n],`🌋 Les volcans qui grondent ${n+1}/3`,()=>{VXT.m=n+1;save();setObjective();
+ VXM.on=false;VXS.asking=true;NOYAU.SFX.ok();bigText('Bravo !');const n=VXT.m;setTimeout(()=>vxAsk(['sp','m','sp'][n],`🌋 Les volcans qui grondent ${n+1}/3`,()=>{VXT.m=n+1;save();setObjective();
   if(VXT.m<3){say('Bravo ! Une autre suite, un peu plus longue…');setTimeout(()=>{if(vxTrial()===3)vxMemManche()},1500);return}
   say('Les trois volcans font la fête : PFFF, PFFF, PFFF ! Ils lancent un cristal !');for(const V of VXW.mini)vxNuage(V.g.position.clone().add(vxV(0,3.4,0)),{sz:2});const p=me.p.clone().add(vxV(0,2.5,0));setTimeout(()=>monGiveCrystal(VX,2,p,''),1300)}),700)}
 const vxMiniNear=R=>{let b=null,bd=1e9;for(const V of VXW.mini){const d=Math.hypot(me.p.x-V.x,me.p.z-V.z);if(d<R+2.4&&d<bd){bd=d;b=V}}return b};
 
 const vxKidNext=()=>{let b=null,bd=1e9;for(const k of VXW.kids){if(k.st!=='run')continue;const d=k.g.position.distanceTo(me.p);if(d<bd){bd=d;b=k}}return b};
 function vxCatch(k){
- if(k.st!=='run'||VXS.asking)return;me.monHit=true;k.st='ask';MSFX.pop();NOYAU.SFX.hit();const n=VXT.fum.filter(Boolean).length;floatText('Attrapé !',k.g.position.clone().add(vxV(0,1.6,0)),'#ffe14d');
+ if(k.st!=='run'||VXS.asking)return;VXS.asking=true;me.monHit=true;k.st='ask';MSFX.pop();NOYAU.SFX.hit();const n=VXT.fum.filter(Boolean).length;floatText('Attrapé !',k.g.position.clone().add(vxV(0,1.6,0)),'#ffe14d');
  say(n===0?'Tu as attrapé un Fumeron, un petit nuage de Volcanix ! Il rentre chez lui si tu réponds à sa question :':n===1?'Encore un Fumeron ! Sa question :':'Le dernier Fumeron ! Sa question :');
  setTimeout(()=>vxAsk(['sp','m','sp'][n],`💨 Le Fumeron ${n+1}/3`,()=>{VXT.fum[k.i]=true;save();k.st='fly';k.t=0;NOYAU.SFX.star();const r=3-VXT.fum.filter(Boolean).length;
   if(r)say(`Le Fumeron s’envole vers le volcan ! Encore ${r} à attraper.`);else{NOYAU.SFX.unlock();say('Tous les Fumerons sont rentrés ! Va devant le volcan de Volcanix : il veut jouer.')}setObjective()}),1200);

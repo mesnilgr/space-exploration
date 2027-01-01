@@ -219,7 +219,7 @@ function orCloudNear(R){let b=null,bd=1e9;for(const c of ORW.clouds){const d=Mat
 
 const orSparkNext=()=>{let b=null,bd=1e9;for(const s of ORW.sparks){if(s.st!=='run')continue;const d=s.g.position.distanceTo(me.p);if(d<bd){bd=d;b=s}}return b};
 function orCatch(s){
- if(s.st!=='run'||ORS.asking)return;me.monHit=true;s.st='ask';MSFX.orZap();NOYAU.SFX.hit();const n=ORT.sp.filter(Boolean).length;floatText('Attrapée !',s.g.position.clone().add(orV(0,1.6,0)),'#ffe14d');
+ if(s.st!=='run'||ORS.asking)return;ORS.asking=true;me.monHit=true;s.st='ask';MSFX.orZap();NOYAU.SFX.hit();const n=ORT.sp.filter(Boolean).length;floatText('Attrapée !',s.g.position.clone().add(orV(0,1.6,0)),'#ffe14d');
  say(n===0?'Bzzz ! Tu as attrapé une boule d’éclair ! Elle se calme si tu réponds à sa question :':n===1?'Encore une boule d’éclair ! Sa question :':'La dernière boule d’éclair ! Sa question :');
  setTimeout(()=>orAsk(['m','sp','g'][n],`⚡ La boule d’éclair ${n+1}/3`,()=>{ORT.sp[s.i]=true;save();s.st='fly';s.t=0;NOYAU.SFX.star();const r=3-ORT.sp.filter(Boolean).length;
   if(r)say(`La boule d’éclair file dans le nuage ! Encore ${r} à attraper.`);else{NOYAU.SFX.unlock();say('Toutes les boules d’éclair sont calmées ! Va devant la grotte : le Grand Orage t’attend.')}setObjective()}),1200);

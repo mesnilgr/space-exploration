@@ -558,12 +558,12 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 })();
 </script>
 <div id="rotate"><div><div class="ic">📱</div><div>Tourne ta tablette<br>pour jouer !</div></div></div>
-<script>/* (écrit par la construction) le paquet du monde en cours se télécharge pendant que la page se prépare */try{var w=(JSON.parse(localStorage.getItem('etoiles.save')||'{}')||{}).world,N={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.93ee7914.js","europe":"lieux/europe.a90dc0ef.js","io":"lieux/io.9ffbbbf2.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.71573626.js"},p=typeof w==='string'&&Object.prototype.hasOwnProperty.call(N,w)?N[w]:w==='terre'?null:N.mars;if(p){var l=document.createElement('link');l.rel='modulepreload';l.href=p;document.head.appendChild(l)}}catch(e){}</script>
+<script>/* (écrit par la construction) le paquet du monde en cours se télécharge pendant que la page se prépare */try{var w=(JSON.parse(localStorage.getItem('etoiles.save')||'{}')||{}).world,N={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.0898a0c7.js","europe":"lieux/europe.e89e4d32.js","io":"lieux/io.4e6b8227.js","ganymede":"lieux/ganymede.b6cd1ce2.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.201d0e56.js"},p=typeof w==='string'&&Object.prototype.hasOwnProperty.call(N,w)?N[w]:w==='terre'?null:N.mars;if(p){var l=document.createElement('link');l.rel='modulepreload';l.href=p;document.head.appendChild(l)}}catch(e){}</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 const rest=()=>new Promise(r=>{let ok=0;const f=()=>{if(!ok){ok=1;r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)});let menuStill=3;await rest();
 {
-const LIEUX_PAQUETS={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.93ee7914.js","europe":"lieux/europe.a90dc0ef.js","io":"lieux/io.9ffbbbf2.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.71573626.js"};
+const LIEUX_PAQUETS={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.0898a0c7.js","europe":"lieux/europe.e89e4d32.js","io":"lieux/io.4e6b8227.js","ganymede":"lieux/ganymede.b6cd1ce2.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.201d0e56.js"};
 const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -3537,6 +3537,24 @@ lieuDef('io',{
  balises:[[-28,-22],[30,-24],[-40,22],[130,-90],[-140,-60],[10,-140],[-60,120],[140,40]],
  robots:[[110,-110],[-110,-110],[-130,110],[130,-10],[0,80]]
 });
+lieuDef('ganymede',{
+ nom:'Ganymède',titre:'Ganymède',sur:'sur Ganymède',de:'de Ganymède',em:'🧲',
+ cap:'Cap sur Ganymède, la plus grande lune de tout le système solaire !',
+ mission:'Mission Ganymède : la lune aimantée !',
+ ouvre:'2027-01-01',charge:['Arrivée sur Ganymède…','linear-gradient(#0a1020,#8fa3b8)'],
+ gal:{n:'Ganymède',le:'Ganymède',c:'#9aa6b4',s:34,avant:'Saturne'},
+ ciel:['#121a2a','#02030a'],brume:[0x0e1422,300,1300],hemi:[0xdde8ff,0x4a4a58,.95],soleil:[0xfff4e6,2.1],disque:[5,0xfff6dc],etoiles:true,
+ astres:[
+  {r:170,pos:[420,330,-640],c:['#ecd9b8','#c98d5a','#f5ead6','#b7744a','#dcc19a'],penche:-.08},
+  {plat:true,r:12,pos:[371,268,-567],c:'#c4502f'},
+  {r:7,pos:[-480,400,-520],c:['#e8d25a','#c98a3a','#f2e27a']},
+  {r:6,pos:[-300,470,-600],c:['#efe6d6','#c9b49a','#f7f1e6']}
+ ],
+ sol:['#8d8679','#c4c2bc','#4f4a42','#e2e4e6'],carte:'#a9a49a',roches:[170,0x6e675c],relief:.9,crateres:[[125,20,16],[-130,-20,13],[20,-140,12],[-20,140,10]],grav:5.7,
+ plats:[[-55,-85,28],[88,-42,16],[-92,48,20],[62,105,30]],
+ balises:[[-28,-22],[30,-24],[-40,22],[130,-95],[-140,-55],[10,-145],[-60,125],[140,45]],
+ robots:[[110,-110],[-110,-110],[-130,110],[130,-10],[0,80]]
+});
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -6314,7 +6332,35 @@ COSTUMES.push({id:'antichaleur',slot:'suit',n:'Combinaison anti-chaleur de Volca
  const g=new THREE.Group();cosParts.antichaleur=g;
  Object.defineProperty(g,'visible',{get(){return this._v},set(v){this._v=v;for(const p of parts)p.visible=v}});g.visible=Q.cos.suit==='antichaleur'}
 jeuTest({VX});
-const NOYAU={$,AB,get AC(){return AC},AGE,AX,AXS,AXV,BM,BMB,BMS,BM_FL,BM_FLG,BM_FLM,BR,COL,CR,CU,CX,CXR,EC,ECT,ENCE,EN_CR,EN_CW,EN_FLAT,EN_G,GL,GR,GRAV,GRH,GRS,GS,GSS,GY,GYS,H,IS_MARS,IS_MOON,IS_SAT,ITEMS,MG,MONS,MOTS,MR,MSFX,MX,MXW,M_CONCEPTS,get Music(){return Music},OR,P,PH,PLATS,PO,PX,get PXK(){return PXK},set PXK(v){PXK=v},get PXM(){return PXM},set PXM(v){PXM=v},PXS,get PXSAT(){return PXSAT},PX_BOX,PX_COLS,PX_FX,Q,RACE_SAMPLES,RF,SAT,SAT_CHUNKS,SAT_SLIDE,get SAVE(){return SAVE},get SFX(){return SFX},SPELL_LV,SV,TB,TBH,TBS,THREE,TITAN,TI_LAKES,VX,WS,addCol,angDiff,applyCostumes,arrow,askQ,axV,beam,bigText,bip,bipGog,bmV,boss,bumpHero,burst,get camIdle(){return camIdle},set camIdle(v){camIdle=v},get camPitch(){return camPitch},set camPitch(v){camPitch=v},get camShake(){return camShake},set camShake(v){camShake=v},get camYaw(){return camYaw},set camYaw(v){camYaw=v},camera,car,cine,clamp,closeModal,cuLv,get cut(){return cut},set cut(v){cut=v},dayIdx,ecGoldTex,ecShowAlbum,enC,encH,esc,extFacts,extWords,fadeTo,fight,fightHit,fightPhase,fightStart,fightStun,film,flame,floatText,gabEpreuve,gabEtiquette,giveCostume,glChain,glowM,gyV,hemi,hero,inputVec,isTouch,jeuTest,lam,lerp,lieuRaconte,mIdx,mNext,mOptions,get mRevS(){return mRevS},makeBoss,makeGoggles,makeLair,makePilotHelmet,makeRobot,makeSat,get master(){return master},me,mesh,get momentOk(){return momentOk},monAfter,monCrys,monCur,monGiveCrystal,monSession,monWaitMin,mount,mountAsk,mrRace,mrTrial,mxRockObj,onEnc,onTitan,openDroid,openModal,openSpell,pads,parler,pick,pip,playFilm,poBadgeTex,poV,pushOut,pxV,race,reach,rest,rings,rint,robots,save,say,scene,setObjective,shipG,showFriendCard,showTeaser,showUnlock,shuffle,skyGroup,smoothE,sp,spAttend,spCeil,spDefi,spInit,spLv,speak,starGeo,starMat,get state(){return state},sun,tbV,titanH,tm,toast,today,tone,tour,unlockMove,updCam,updHUD,get voixParle(){return voixParle},wave};
+
+Object.assign(MSFX,{
+ amClang:()=>{for(const[f,v]of[[523,.16],[1187,.12],[1741,.08],[2963,.05]])tone(f*(.9+Math.random()*.2),.5,'triangle',v,.99);noise(.08,.18,4000)},
+ amHum:()=>{tone(110,.5,'sawtooth',.06,1.02);tone(220,.5,'sine',.08,1.01)},
+ amBoing:()=>{sweep('sine',[220,520,180],[.12,.35],.2,[900,1800,600]);tone(660,.12,'triangle',.08,1.5,.05)},
+ amBip:()=>{tone(1320,.06,'sine',.12,1)},
+ amFlip:()=>{sweep('square',[300,900,400,1100],[.1,.2,.3],.07,[900,2400,1100,2600]);tone(880,.2,'sine',.12,1.4,.15)}
+});
+
+const AM=addMonster({id:'aimantor',day:24,planet:'ganymede',apres:'volcanix',appel:'« CLANG ! CLANG ! » Sur Ganymède, toutes les casseroles s’envolent.',
+ n:'Aimantor',e:'🧲',where:'Ganymède · la plus grande lune de Jupiter',crysC:0xff5a5a,crysE:'🧲',
+ fact:'Ganymède, la plus grande lune du système solaire, est la seule lune connue qui a son propre champ magnétique.',
+ reward:'les gants aimants 🧤 : les étoiles viennent toutes seules dans tes mains, sur toutes les planètes',
+ next:{id:'roulette',e:'🎡',where:'Jupiter · la station Nimbus',txt:'Tic, tic, tic… Sur la station Nimbus, au-dessus de Jupiter, une grande roue tourne toute seule. Qui veut jouer ? C’est Roulette, le monstre de la chance !'}});
+AM.s.tr=Object.assign({c:0,e2:0,p:0,kid:[false,false,false]},AM.s.tr||{});
+
+COSTUMES.push({id:'gantsaimants',slot:'gants',n:'Gants aimants d’Aimantor (attirent les étoiles)',e:'🧤'});
+{const parts=[],g=new THREE.Group();
+ [[hero.armL,0xe23b4e],[hero.armR,0x3d7bff]].forEach(([A,col])=>{const G=new THREE.Group();G.position.y=-.58;A.add(G);
+  mesh(new THREE.SphereGeometry(.16,10,8),lam(col,{emissive:0x220a0a}),0,0,0,G);mesh(new THREE.TorusGeometry(.14,.045,6,14),lam(0xd8dce4),0,.13,0,G).rotation.x=Math.PI/2;parts.push(G)});
+ cosParts.gantsaimants=g;
+ Object.defineProperty(g,'visible',{get(){return this._v},set(v){this._v=v;for(const p of parts)p.visible=v}});g.visible=Q.cos.gants==='gantsaimants'}
+const AM_ATTIRE=9;
+AM.always=dt=>{
+ if(Q.cos.gants!=='gantsaimants'||state!=='play'||me.car||!pickups.length)return;
+ for(const s of pickups){if(!s.m.visible)continue;const dx=me.p.x-s.m.position.x,dz=me.p.z-s.m.position.z,d=Math.hypot(dx,dz);
+  if(d>AM_ATTIRE||d<.3)continue;const k=Math.min(1,dt*3.2);s.m.position.x+=dx*k;s.m.position.z+=dz*k;s.m.position.y+=(me.p.y+1.2-s.m.position.y)*k}};
+jeuTest({AM,AM_ATTIRE});
+const NOYAU={$,AB,get AC(){return AC},AGE,AM,AX,AXS,AXV,BM,BMB,BMS,BM_FL,BM_FLG,BM_FLM,BR,COL,CR,CU,CX,CXR,EC,ECT,ENCE,EN_CR,EN_CW,EN_FLAT,EN_G,GL,GR,GRAV,GRH,GRS,GS,GSS,GY,GYS,H,IS_MARS,IS_MOON,IS_SAT,ITEMS,MG,MONS,MOTS,MR,MSFX,MX,MXW,M_CONCEPTS,get Music(){return Music},OR,P,PH,PLATS,PO,PX,get PXK(){return PXK},set PXK(v){PXK=v},get PXM(){return PXM},set PXM(v){PXM=v},PXS,get PXSAT(){return PXSAT},PX_BOX,PX_COLS,PX_FX,Q,RACE_SAMPLES,RF,SAT,SAT_CHUNKS,SAT_SLIDE,get SAVE(){return SAVE},get SFX(){return SFX},SPELL_LV,SV,TB,TBH,TBS,THREE,TITAN,TI_LAKES,VX,WS,addCol,angDiff,applyCostumes,arrow,askQ,axV,beam,bigText,bip,bipGog,bmV,boss,bumpHero,burst,get camIdle(){return camIdle},set camIdle(v){camIdle=v},get camPitch(){return camPitch},set camPitch(v){camPitch=v},get camShake(){return camShake},set camShake(v){camShake=v},get camYaw(){return camYaw},set camYaw(v){camYaw=v},camera,car,cine,clamp,closeModal,cuLv,get cut(){return cut},set cut(v){cut=v},dayIdx,ecGoldTex,ecShowAlbum,enC,encH,esc,extFacts,extWords,fadeTo,fight,fightHit,fightPhase,fightStart,fightStun,film,flame,floatText,gabEpreuve,gabEtiquette,giveCostume,glChain,glowM,gyV,hemi,hero,inputVec,isTouch,jeuTest,lam,lerp,lieuRaconte,mIdx,mNext,mOptions,get mRevS(){return mRevS},makeBoss,makeGoggles,makeLair,makePilotHelmet,makeRobot,makeSat,get master(){return master},me,mesh,get momentOk(){return momentOk},monAfter,monCrys,monCur,monGiveCrystal,monSession,monWaitMin,mount,mountAsk,mrRace,mrTrial,mxRockObj,onEnc,onTitan,openDroid,openModal,openSpell,pads,parler,pick,pip,playFilm,poBadgeTex,poV,pushOut,pxV,race,reach,rest,rings,rint,robots,save,say,scene,setObjective,shipG,showFriendCard,showTeaser,showUnlock,shuffle,skyGroup,smoothE,sp,spAttend,spCeil,spDefi,spInit,spLv,speak,starGeo,starMat,get state(){return state},sun,tbV,titanH,tm,toast,today,tone,tour,unlockMove,updCam,updHUD,get voixParle(){return voixParle},wave};
 await chargerLieu(NOYAU);
 const earth={carry:null,bees:[],turtles:[],trash:[],beds:[],saplings:[],bins:[]};
 const BINS=[{id:'jaune',n:'jaune',c:0xffd23d,what:'les emballages et les papiers'},{id:'vert',n:'verte',c:0x3fae4a,what:'le verre'},{id:'marron',n:'marron',c:0x8a5a32,what:'les restes de repas, pour le compost'}];
