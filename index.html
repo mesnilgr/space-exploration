@@ -558,12 +558,12 @@ body.cine #hud,body.cine #acts,body.cine #stickHint,body.cine #stick{display:non
 })();
 </script>
 <div id="rotate"><div><div class="ic">📱</div><div>Tourne ta tablette<br>pour jouer !</div></div></div>
-<script>/* (écrit par la construction) le paquet du monde en cours se télécharge pendant que la page se prépare */try{var w=(JSON.parse(localStorage.getItem('etoiles.save')||'{}')||{}).world,N={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.0898a0c7.js","europe":"lieux/europe.e89e4d32.js","io":"lieux/io.4e6b8227.js","ganymede":"lieux/ganymede.b6cd1ce2.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.201d0e56.js"},p=typeof w==='string'&&Object.prototype.hasOwnProperty.call(N,w)?N[w]:w==='terre'?null:N.mars;if(p){var l=document.createElement('link');l.rel='modulepreload';l.href=p;document.head.appendChild(l)}}catch(e){}</script>
+<script>/* (écrit par la construction) le paquet du monde en cours se télécharge pendant que la page se prépare */try{var w=(JSON.parse(localStorage.getItem('etoiles.save')||'{}')||{}).world,N={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.7b15f631.js","europe":"lieux/europe.e89e4d32.js","io":"lieux/io.4e6b8227.js","ganymede":"lieux/ganymede.b6cd1ce2.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.201d0e56.js"},p=typeof w==='string'&&Object.prototype.hasOwnProperty.call(N,w)?N[w]:w==='terre'?null:N.mars;if(p){var l=document.createElement('link');l.rel='modulepreload';l.href=p;document.head.appendChild(l)}}catch(e){}</script>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js';
 const rest=()=>new Promise(r=>{let ok=0;const f=()=>{if(!ok){ok=1;r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)});let menuStill=3;await rest();
 {
-const LIEUX_PAQUETS={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.0898a0c7.js","europe":"lieux/europe.e89e4d32.js","io":"lieux/io.4e6b8227.js","ganymede":"lieux/ganymede.b6cd1ce2.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.201d0e56.js"};
+const LIEUX_PAQUETS={"soleil":"lieux/soleil.017c0804.js","jupiter":"lieux/jupiter.7b15f631.js","europe":"lieux/europe.e89e4d32.js","io":"lieux/io.4e6b8227.js","ganymede":"lieux/ganymede.b6cd1ce2.js","mars":"lieux/mars.a9cf6940.js","lune":"lieux/lune.a7a529b2.js","saturne":"lieux/saturne.201d0e56.js"};
 const rint=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -3499,7 +3499,7 @@ lieuDef('jupiter',{
   {r:16,pos:[-560,430,-470],c:['#efe6d6','#c9b49a','#f7f1e6']}
  ],
  sol:['#e2bf93','#f4e2c6','#b98458','#c65a36'],carte:'#ecd2ad',roches:[70,0xf2e6d2],blocs:[36,0xf6ead6],relief:.35,grav:28,
- plats:[[0,-95,40],[90,25,16],[-85,55,18],[62,108,16]],
+ plats:[[0,-95,40],[90,25,16],[-85,55,18],[62,108,16],[-95,-75,17],[100,-75,14],[-45,100,14],[124,58,20]],
  balises:[[-22,-24],[30,-26],[-40,20],[120,-40],[-120,-60],[140,-90],[-10,140],[-150,70]],
  robots:[[110,-110],[-110,-110],[-130,110],[120,130],[20,70]]
 });
@@ -5455,16 +5455,18 @@ function fightStrike(R){
 }
 
 const fmtDay=k=>{if(!k)return'';const[y,mo,d]=k.split('-').map(Number);return`${d} ${['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][mo-1]} ${y}`};
+const BEST_BTNS=[];
 function showBestiaire(){
  const friends=MONS.filter(m=>m.s.friend);const nexts=[];for(const m of MONS)if(m.next&&!MONS.some(x=>x.id===m.next.id)&&m.s.friend)nexts.push(m.next);
  const cards=MONS.map(m=>m.s.friend?`<div class="bcard"><em>${m.e}</em><b>${m.n}</b><i>${m.where}</i><p>${m.fact}</p><small>🎁 ${m.reward}</small><small>Amie depuis le ${fmtDay(m.s.date)}</small></div>`
   :`<div class="bcard lock"><em class="shadowE">${m.e}</em><b>${m.s.film?m.n:'???'}</b><i>${m.where}</i><p>${m.s.film?'Pas encore ton ami… Finis ses épreuves et va dans son repaire !':'Il arrive bientôt…'}</p></div>`).join('')
   +nexts.map(n=>`<div class="bcard lock"><em class="shadowE">${n.e}</em><b>???</b><i>${n.where}</i><p>Demain… une ombre approche.</p></div>`).join('');
  const m=openModal(`<div class="card" style="width:min(880px,100%)"><div class="ctop"><span class="tag">Mon Bestiaire · ${friends.length} ami${friends.length>1?'s':''}</span><div style="display:flex;gap:8px"><button class="say" id="bSay">🔊</button><button class="x" id="bX">✕</button></div></div>
-  <h2>Mes monstres amis</h2><div class="btns" style="margin:0 0 6px"><button class="btn" id="bAlb">🏷️ Mon album de stickers de la Lune</button></div><p class="instr">Chaque monstre était juste grognon. Une fois ton ami, il t’apprend un vrai secret de l’espace.</p><div class="album best">${cards}</div></div>`,'best');
+  <h2>Mes monstres amis</h2><div class="btns" style="margin:0 0 6px"><button class="btn" id="bAlb">🏷️ Mon album de stickers de la Lune</button>${BEST_BTNS.filter(b=>b.cond()).map(b=>`<button class="btn" id="${b.id}">${b.lab}</button>`).join('')}</div><p class="instr">Chaque monstre était juste grognon. Une fois ton ami, il t’apprend un vrai secret de l’espace.</p><div class="album best">${cards}</div></div>`,'best');
  const txt=friends.length?'Ton Bestiaire. '+friends.map(f=>f.n+' : '+f.fact).join(' '):'Ton Bestiaire est encore vide. Deviens l’ami d’un monstre pour remplir ta première carte !';
  parler(txt);m.querySelector('#bSay').onclick=()=>parler(txt);m.querySelector('#bX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()};
  m.querySelector('#bAlb').onclick=()=>{SFX.tap();ecShowAlbum(()=>showBestiaire())};
+ for(const b of BEST_BTNS){const e=m.querySelector('#'+b.id);if(e)e.onclick=()=>{SFX.tap();closeModal();b.act()}}
 }
 function showFriendCard(m,then){
  const txt=`Nouvel ami : ${m.n} ! ${m.why} Le secret de ${m.n} : ${m.fact}${AGE()>=8?' '+m.factMore:''} Tu gagnes : ${m.reward}.`;
@@ -6360,7 +6362,52 @@ AM.always=dt=>{
  for(const s of pickups){if(!s.m.visible)continue;const dx=me.p.x-s.m.position.x,dz=me.p.z-s.m.position.z,d=Math.hypot(dx,dz);
   if(d>AM_ATTIRE||d<.3)continue;const k=Math.min(1,dt*3.2);s.m.position.x+=dx*k;s.m.position.z+=dz*k;s.m.position.y+=(me.p.y+1.2-s.m.position.y)*k}};
 jeuTest({AM,AM_ATTIRE});
-const NOYAU={$,AB,get AC(){return AC},AGE,AM,AX,AXS,AXV,BM,BMB,BMS,BM_FL,BM_FLG,BM_FLM,BR,COL,CR,CU,CX,CXR,EC,ECT,ENCE,EN_CR,EN_CW,EN_FLAT,EN_G,GL,GR,GRAV,GRH,GRS,GS,GSS,GY,GYS,H,IS_MARS,IS_MOON,IS_SAT,ITEMS,MG,MONS,MOTS,MR,MSFX,MX,MXW,M_CONCEPTS,get Music(){return Music},OR,P,PH,PLATS,PO,PX,get PXK(){return PXK},set PXK(v){PXK=v},get PXM(){return PXM},set PXM(v){PXM=v},PXS,get PXSAT(){return PXSAT},PX_BOX,PX_COLS,PX_FX,Q,RACE_SAMPLES,RF,SAT,SAT_CHUNKS,SAT_SLIDE,get SAVE(){return SAVE},get SFX(){return SFX},SPELL_LV,SV,TB,TBH,TBS,THREE,TITAN,TI_LAKES,VX,WS,addCol,angDiff,applyCostumes,arrow,askQ,axV,beam,bigText,bip,bipGog,bmV,boss,bumpHero,burst,get camIdle(){return camIdle},set camIdle(v){camIdle=v},get camPitch(){return camPitch},set camPitch(v){camPitch=v},get camShake(){return camShake},set camShake(v){camShake=v},get camYaw(){return camYaw},set camYaw(v){camYaw=v},camera,car,cine,clamp,closeModal,cuLv,get cut(){return cut},set cut(v){cut=v},dayIdx,ecGoldTex,ecShowAlbum,enC,encH,esc,extFacts,extWords,fadeTo,fight,fightHit,fightPhase,fightStart,fightStun,film,flame,floatText,gabEpreuve,gabEtiquette,giveCostume,glChain,glowM,gyV,hemi,hero,inputVec,isTouch,jeuTest,lam,lerp,lieuRaconte,mIdx,mNext,mOptions,get mRevS(){return mRevS},makeBoss,makeGoggles,makeLair,makePilotHelmet,makeRobot,makeSat,get master(){return master},me,mesh,get momentOk(){return momentOk},monAfter,monCrys,monCur,monGiveCrystal,monSession,monWaitMin,mount,mountAsk,mrRace,mrTrial,mxRockObj,onEnc,onTitan,openDroid,openModal,openSpell,pads,parler,pick,pip,playFilm,poBadgeTex,poV,pushOut,pxV,race,reach,rest,rings,rint,robots,save,say,scene,setObjective,shipG,showFriendCard,showTeaser,showUnlock,shuffle,skyGroup,smoothE,sp,spAttend,spCeil,spDefi,spInit,spLv,speak,starGeo,starMat,get state(){return state},sun,tbV,titanH,tm,toast,today,tone,tour,unlockMove,updCam,updHUD,get voixParle(){return voixParle},wave};
+
+Object.assign(MSFX,{
+ roTic:()=>{tone(1900,.03,'square',.07,1)},
+ roDing:()=>{tone(1568,.5,'sine',.16,1);tone(2093,.6,'sine',.1,1,.08)},
+ roRoule:()=>{noise(.45,.08,900);tone(150,.4,'triangle',.08,.8)},
+ roBouh:()=>{sweep('sawtooth',[320,190,120],[.25,.6],.12,[900,500,300])}
+});
+
+const RO=addMonster({id:'roulette',day:25,planet:'jupiter',apres:'aimantor',appel:'« Tic, tic, tic… DING ! » Sur la station Nimbus, une grande roue tourne toute seule.',
+ n:'Roulette',e:'🎡',where:'Jupiter · la station Nimbus',crysC:0xffc23d,crysE:'🎡',
+ fact:'Jupiter est la planète qui tourne le plus vite sur elle-même : sa journée, la plus courte du système solaire, dure environ 10 heures.',
+ reward:'la roue de la chance 🎡 : un tour de roue gratuit chaque jour, dans ton Bestiaire, sur toutes les planètes',
+ next:{id:'fouillis',e:'🧚',where:'Mars · ta base',txt:'Hi hi hi ! Sur Mars, quelqu’un a posé une plante sur la tête d’un robot… Qui met tout ce bazar dans ta base ? C’est Fouillis, le farfadet !'}});
+RO.s.tr=Object.assign({r:0,e2:0,g:0,kid:[false,false,false]},RO.s.tr||{});
+
+const roUsed=new Set();
+function roQ(kind,title){const o={kind,easy:false,title};let r=null;
+ if(kind==='sp'){if(spLv()===2){const x=spDefi(6).find(d=>d.flash&&!roUsed.has(d.m.w));if(x){roUsed.add(x.m.w);r=[x.m.w,x.m.e||'',null];Object.assign(r,{lv:2,m:x.m,flash:true,why:'rev',isNew:false})}}}
+ else{const t=dayIdx(),a=AGE(),R=mRevS().filter(x=>t-x[3]<=7&&t>=x[3]&&!(x[5]>a)&&!roUsed.has(x[0])).reverse();
+  if(R.length){const x=R[0];roUsed.add(x[0]);r={txt:x[0],ans:x[1],say:x[2],cid:x[4],rev:true};r.opts=mOptions(r)}}
+ if(r){o[kind==='sp'?'w':'M']=r;Object.assign(o,{intro:'🎡 La roue fait revenir une question que tu avais ratée. Cette fois, tu vas l’avoir !'})}return o}
+
+const RO_LOTS=[3,5,2,8,4,10];
+function roRoue(back){
+ const libre=SAVE.roue!==today(),par=RO_LOTS.map((n,i)=>`<b style="position:absolute;left:50%;top:50%;transform-origin:0 0;transform:rotate(${i*60+30}deg) translate(-50%,-92px);font:800 19px sans-serif;color:#fff;text-shadow:0 1px 3px #000">${n}⭐</b>`).join('');
+ const m=openModal(`<div class="card"><div class="ctop"><span class="tag">🎡 La roue de Roulette</span><button class="x" id="rX">✕</button></div>
+  <h2>${libre?'Ton tour de roue gratuit !':'Tu as déjà tourné la roue aujourd’hui'}</h2>
+  <div style="position:relative;width:230px;height:246px;margin:4px auto"><div style="position:absolute;left:50%;top:-4px;transform:translateX(-50%);font-size:28px;z-index:2">🔻</div>
+  <div id="rW" style="position:absolute;left:5px;top:20px;width:220px;height:220px;border-radius:50%;border:6px solid #ffc23d;box-sizing:border-box;background:conic-gradient(#e23b4e 0 60deg,#3d7bff 0 120deg,#e0a800 0 180deg,#2fae55 0 240deg,#9b59e0 0 300deg,#ff7a2f 0 360deg)">${par}</div></div>
+  <p class="instr" id="rT">${libre?'Tourne la roue ! Ensuite, une question de révision : juste du premier coup, tes étoiles comptent double.':'Reviens demain pour un nouveau tour !'}</p>
+  <div class="btns">${libre?'<button class="btn main" id="rGo">Tourner !</button>':''}</div></div>`,'roue');
+ speak(libre?'Ton tour de roue gratuit ! Tourne la roue.':'Tu as déjà tourné la roue aujourd’hui. Reviens demain !');
+ m.querySelector('#rX').onclick=()=>{SFX.tap();closeModal();back&&back()};
+ const go=m.querySelector('#rGo');if(!go)return;
+ go.onclick=()=>{go.disabled=true;SFX.tap();SAVE.roue=today();save();const k=rint(0,5),n=RO_LOTS[k],W=m.querySelector('#rW');
+  W.style.transition='transform 3.6s cubic-bezier(.15,.85,.25,1)';W.style.transform=`rotate(${1800-(k*60+30)}deg)`;
+  const tic=d=>{if(d>520||!W.isConnected)return;MSFX.roTic();setTimeout(()=>tic(d*1.13),d)};tic(55);
+  setTimeout(()=>{if(!W.isConnected)return;MSFX.roDing();const t=`${n} étoiles ! Maintenant, une question de révision : juste du premier coup, et elles comptent double !`;m.querySelector('#rT').textContent=t;speak(t);
+   setTimeout(()=>{if(!W.isConnected)return;closeModal();askQ(Object.assign(roQ(Math.random()<.5?'sp':'m','🎡 La roue de Roulette'),{done:first=>{const g=first?n*2:n;SAVE.stars+=g;save();updHUD();SFX.star();toast(`🎡 +${g} ⭐`);
+    say(first?`Du premier coup ! Tu gagnes ${g} étoiles.`:`Bravo ! Tu gagnes ${g} étoiles.`);if(state==='menu')showMenu()}}))},3000)},3800)};
+}
+BEST_BTNS.push({id:'bRoue',lab:'🎡 Mon tour de roue',cond:()=>RO.s.friend,act:()=>roRoue(showBestiaire)});
+let roDit=false;
+RO.always=()=>{if(roDit||!RO.s.friend||SAVE.roue===today()||state!=='play'||cut||fight.on)return;roDit=true;setTimeout(()=>say('Roulette t’offre ton tour de roue gratuit du jour ! Ouvre ton Bestiaire 🐾 pour le jouer.'),5000)};
+jeuTest({RO,roQ,roRoue,RO_LOTS});
+const NOYAU={$,AB,get AC(){return AC},AGE,AM,AX,AXS,AXV,BM,BMB,BMS,BM_FL,BM_FLG,BM_FLM,BR,COL,CR,CU,CX,CXR,EC,ECT,ENCE,EN_CR,EN_CW,EN_FLAT,EN_G,GL,GR,GRAV,GRH,GRS,GS,GSS,GY,GYS,H,IS_MARS,IS_MOON,IS_SAT,ITEMS,MG,MONS,MOTS,MR,MSFX,MX,MXW,M_CONCEPTS,get Music(){return Music},OR,P,PH,PLATS,PO,PX,get PXK(){return PXK},set PXK(v){PXK=v},get PXM(){return PXM},set PXM(v){PXM=v},PXS,get PXSAT(){return PXSAT},PX_BOX,PX_COLS,PX_FX,Q,RACE_SAMPLES,RF,RO,SAT,SAT_CHUNKS,SAT_SLIDE,get SAVE(){return SAVE},get SFX(){return SFX},SPELL_LV,SV,TB,TBH,TBS,THREE,TITAN,TI_LAKES,VX,WS,addCol,angDiff,applyCostumes,arrow,askQ,axV,beam,bigText,bip,bipGog,bmV,boss,bumpHero,burst,get camIdle(){return camIdle},set camIdle(v){camIdle=v},get camPitch(){return camPitch},set camPitch(v){camPitch=v},get camShake(){return camShake},set camShake(v){camShake=v},get camYaw(){return camYaw},set camYaw(v){camYaw=v},camera,car,cine,clamp,closeModal,cuLv,get cut(){return cut},set cut(v){cut=v},dayIdx,ecGoldTex,ecShowAlbum,enC,encH,esc,extFacts,extWords,fadeTo,fight,fightHit,fightPhase,fightStart,fightStun,film,flame,floatText,gabEpreuve,gabEtiquette,giveCostume,glChain,glowM,gyV,hemi,hero,inputVec,isTouch,jeuTest,lam,lerp,lieuRaconte,mIdx,mNext,mOptions,get mRevS(){return mRevS},makeBoss,makeGoggles,makeLair,makePilotHelmet,makeRobot,makeSat,get master(){return master},me,mesh,get momentOk(){return momentOk},monAfter,monCrys,monCur,monGiveCrystal,monSession,monWaitMin,mount,mountAsk,mrRace,mrTrial,mxRockObj,onEnc,onTitan,openDroid,openModal,openSpell,pads,parler,pick,pip,playFilm,poBadgeTex,poV,pushOut,pxV,race,reach,rest,rings,rint,roQ,roRoue,robots,save,say,scene,setObjective,shipG,showFriendCard,showTeaser,showUnlock,shuffle,skyGroup,smoothE,sp,spAttend,spCeil,spDefi,spInit,spLv,speak,starGeo,starMat,get state(){return state},sun,tbV,titanH,tm,toast,today,tone,tour,unlockMove,updCam,updHUD,get voixParle(){return voixParle},wave};
 await chargerLieu(NOYAU);
 const earth={carry:null,bees:[],turtles:[],trash:[],beds:[],saplings:[],bins:[]};
 const BINS=[{id:'jaune',n:'jaune',c:0xffd23d,what:'les emballages et les papiers'},{id:'vert',n:'verte',c:0x3fae4a,what:'le verre'},{id:'marron',n:'marron',c:0x8a5a32,what:'les restes de repas, pour le compost'}];

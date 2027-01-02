@@ -150,16 +150,19 @@ function fightStrike(R){
 
 /* ---------- Bestiaire, carte d’ami et teaser ---------- */
 const fmtDay=k=>{if(!k)return'';const[y,mo,d]=k.split('-').map(Number);return`${d} ${['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'][mo-1]} ${y}`};
+// les boutons que des monstres amis ajoutent au Bestiaire (par exemple la roue de Roulette) : {id, lab, cond, act}
+const BEST_BTNS=[];
 function showBestiaire(){
  const friends=MONS.filter(m=>m.s.friend);const nexts=[];for(const m of MONS)if(m.next&&!MONS.some(x=>x.id===m.next.id)&&m.s.friend)nexts.push(m.next);
  const cards=MONS.map(m=>m.s.friend?`<div class="bcard"><em>${m.e}</em><b>${m.n}</b><i>${m.where}</i><p>${m.fact}</p><small>🎁 ${m.reward}</small><small>Amie depuis le ${fmtDay(m.s.date)}</small></div>`
   :`<div class="bcard lock"><em class="shadowE">${m.e}</em><b>${m.s.film?m.n:'???'}</b><i>${m.where}</i><p>${m.s.film?'Pas encore ton ami… Finis ses épreuves et va dans son repaire !':'Il arrive bientôt…'}</p></div>`).join('')
   +nexts.map(n=>`<div class="bcard lock"><em class="shadowE">${n.e}</em><b>???</b><i>${n.where}</i><p>Demain… une ombre approche.</p></div>`).join('');
  const m=openModal(`<div class="card" style="width:min(880px,100%)"><div class="ctop"><span class="tag">Mon Bestiaire · ${friends.length} ami${friends.length>1?'s':''}</span><div style="display:flex;gap:8px"><button class="say" id="bSay">🔊</button><button class="x" id="bX">✕</button></div></div>
-  <h2>Mes monstres amis</h2><div class="btns" style="margin:0 0 6px"><button class="btn" id="bAlb">🏷️ Mon album de stickers de la Lune</button></div><p class="instr">Chaque monstre était juste grognon. Une fois ton ami, il t’apprend un vrai secret de l’espace.</p><div class="album best">${cards}</div></div>`,'best');
+  <h2>Mes monstres amis</h2><div class="btns" style="margin:0 0 6px"><button class="btn" id="bAlb">🏷️ Mon album de stickers de la Lune</button>${BEST_BTNS.filter(b=>b.cond()).map(b=>`<button class="btn" id="${b.id}">${b.lab}</button>`).join('')}</div><p class="instr">Chaque monstre était juste grognon. Une fois ton ami, il t’apprend un vrai secret de l’espace.</p><div class="album best">${cards}</div></div>`,'best');
  const txt=friends.length?'Ton Bestiaire. '+friends.map(f=>f.n+' : '+f.fact).join(' '):'Ton Bestiaire est encore vide. Deviens l’ami d’un monstre pour remplir ta première carte !';
  parler(txt);m.querySelector('#bSay').onclick=()=>parler(txt);m.querySelector('#bX').onclick=()=>{SFX.tap();closeModal();if(state==='menu')showMenu()};
  m.querySelector('#bAlb').onclick=()=>{SFX.tap();ecShowAlbum(()=>showBestiaire())};
+ for(const b of BEST_BTNS){const e=m.querySelector('#'+b.id);if(e)e.onclick=()=>{SFX.tap();closeModal();b.act()}}
 }
 function showFriendCard(m,then){
  const txt=`Nouvel ami : ${m.n} ! ${m.why} Le secret de ${m.n} : ${m.fact}${AGE()>=8?' '+m.factMore:''} Tu gagnes : ${m.reward}.`;

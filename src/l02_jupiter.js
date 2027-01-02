@@ -4,7 +4,7 @@
    la station est inventée ; Jupiter, sa Grande Tache rouge et ses lunes sont vraies.
    Dans le ciel : la Grande Tache rouge au loin (un grand disque rouge orangé), Io (jaune) et Europe (blanche), les lunes des jours suivants.
    On y pèse plus lourd que sur la Terre : la pesanteur est la plus forte du jeu (on saute un peu moins haut).
-   Monstres : le Grand Orage (jour 21), puis Roulette (jour 25). Europe, Io et Ganymède auront leur propre lieu.
+   Monstres : le Grand Orage (jour 21), puis Roulette (jour 25, src/m25_roulette.js). Europe, Io et Ganymède auront leur propre lieu.
    Faits relus le 29 décembre 2026 sur la page « Facts about Jupiter » de l'ESA (esa.int, mission Juice) et la page « Jupiter Facts »
    de la NASA (science.nasa.gov/jupiter/facts). */
 lieuDef('jupiter',{
@@ -25,7 +25,8 @@ lieuDef('jupiter',{
  // le pont de la station : crème, avec des veines rouille comme les bandes de Jupiter
  sol:['#e2bf93','#f4e2c6','#b98458','#c65a36'],carte:'#ecd2ad',roches:[70,0xf2e6d2],blocs:[36,0xf6ead6],relief:.35,grav:28,
  // la piste des nuages (grande), les paratonnerres, les nuages des Orageons, le repaire
- plats:[[0,-95,40],[90,25,16],[-85,55,18],[62,108,16]],
+ // puis (jour 25) la grande roue de Roulette, ses dés, ses gobelets et son repaire
+ plats:[[0,-95,40],[90,25,16],[-85,55,18],[62,108,16],[-95,-75,17],[100,-75,14],[-45,100,14],[124,58,20]],
  balises:[[-22,-24],[30,-26],[-40,20],[120,-40],[-120,-60],[140,-90],[-10,140],[-150,70]],
  robots:[[110,-110],[-110,-110],[-130,110],[120,130],[20,70]]
 });
